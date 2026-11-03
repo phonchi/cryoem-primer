@@ -81,8 +81,10 @@ def square_lowpass(shape, cutoff):
 
 
 def gaussian_psf(shape, std):
-    psf = np.outer(signal.windows.gaussian(shape[0], std),
-                   signal.windows.gaussian(shape[1], std))
+    """中心在整數像素 shape//2，ifftshift 後恰好落在 FFT 原點。"""
+    y = np.arange(shape[0]) - shape[0] // 2
+    x = np.arange(shape[1]) - shape[1] // 2
+    psf = np.exp(-(y[:, None]**2 + x[None, :]**2) / (2 * std**2))
     return psf / psf.sum()
 
 
@@ -134,7 +136,7 @@ def montage(images, titles, signed=False, ncols=4, figsize=(12, 18)):
 
 
 # %% [markdown]
-# 以每秒 100 次的頻率取樣兩秒，得到 200 個取樣點。訊號 $h(t)=\sin(10\times2\pi t)$ 每秒重複 10 次；先看它在時間軸上的樣子。
+# 以每秒 100 次的頻率取樣兩秒，得到 200 個取樣點。訊號 $h(t)=\sin(10\times2\pi t)$（程式中的 `x`，其 FFT 為 `X`，對應下文的 $h$ 與 $H$）每秒重複 10 次；先看它在時間軸上的樣子。
 
 # %%
 f = 10  # Frequency, in cycles per second, or Hertz
@@ -157,7 +159,7 @@ ax.set_ylabel('Signal amplitude');
 # %% [markdown]
 # ### 用波表示訊號
 #
-# 傅立葉級數以離散頻率描述週期函數；傅立葉轉換則以連續頻率描述適當的非週期訊號。對電腦裡長度為 $N$ 的陣列，DFT 是一個可逆的線性座標轉換：使用 $N$ 個複指數基底，就能表示這 $N$ 個取樣值。這不表示原本的連續訊號已被完整量到，取樣與觀測時間仍會限制可恢復的資訊。
+# 傅立葉級數以離散頻率描述週期函數；傅立葉轉換則以連續頻率描述表現良好（well-behaved）的非週期訊號。對電腦裡長度為 $N$ 的陣列，DFT 是一個可逆的線性座標轉換：使用 $N$ 個複指數基底，就能表示這 $N$ 個取樣值。這不表示原本的連續訊號已被完整量到，取樣與觀測時間仍會限制可恢復的資訊。
 #
 # ```{dropdown} 「表現良好（well-behaved）」的訊號是什麼意思？
 #
@@ -230,9 +232,11 @@ ax.set_ylabel('Signal amplitude');
 #
 # $$H(\omega)=\int_{-\infty}^{\infty}h(t)e^{-i\omega t}\,dt.$$
 #
-# 有限時間 $T=N\Delta t$ 的觀測，可在取樣夠密且適合數值積分時近似為
+# 以 $t=0$ 為觀測起點、長度 $T=N\Delta t$ 的有限觀測 $H_{[0,T]}(\omega)=\int_0^T h(t)e^{-i\omega t}\,dt$，在取樣夠密且適合數值積分時近似為
 #
-# $$H_T(\omega)\approx\Delta t\sum_{n=0}^{N-1}h[n]e^{-i\omega n\Delta t}.$$
+# $$H_{[0,T]}(\omega)\approx\Delta t\sum_{n=0}^{N-1}h[n]e^{-i\omega n\Delta t}.$$
+#
+# 上方收合區的 $H_T$ 積分區間是 $[-T/2,T/2]$；這裡的觀測從 $t=0$ 開始，所以換一個符號，避免混用。
 #
 # DFT 選用 $\omega_k=2\pi k/(N\Delta t)$ 這組正交格點，並省去共同的 $\Delta t$ 縮放，得到
 #
@@ -262,7 +266,7 @@ ax.set_ylabel('Signal amplitude');
 #
 # 例：$\Delta t=0.01$ s、$N=1000$，則 $T_{\text{total}}=10$ s，頻率間隔 $\Delta f=1/T_{\text{total}}=f_s/N=0.1$ Hz。$k=1$ 是 10 秒內振盪 1 次（0.1 Hz），$k=10$ 是 1 Hz。
 #
-# 兩個參數各管一件事：觀測時間 $T_{\text{total}}$ 決定頻率間隔，也就是能否分開相近的頻率；取樣頻率 $f_s$ 決定可表示的最高頻率 $f_s/2$。FFT 則是一次算完全部 $N$ 個 $\omega_k$ 的快速方法，結果和逐一計算 DFT 相同。
+# 兩個參數各管一件事：觀測時間 $T_{\text{total}}$ 決定頻率格點的間距，較長的觀測通常較能分開相近的頻率，但實際分辨能力還受窗函數與雜訊影響；取樣頻率 $f_s$ 決定可表示的最高頻率 $f_s/2$。FFT 則是一次算完全部 $N$ 個 $\omega_k$ 的快速方法，結果和逐一計算 DFT 相同。
 # ```
 #
 # ```{dropdown} 為什麼 $k$ 和 $n$ 一樣長？
@@ -428,7 +432,7 @@ print("single-sided amplitude at 10 Hz:", single_sided_amplitude(x).max())
 # ```
 
 # %% [markdown]
-# #### 頻率與其排序方式（Frequencies and their ordering）
+# ### 頻率與其排序方式（Frequencies and their ordering）
 
 # %% [markdown]
 # FFT 的輸出先放零頻率，再放正頻率與負頻率。例如十個 1 組成的陣列沒有起伏，只有零頻率係數不為零。
@@ -522,7 +526,7 @@ plt.show()
 # [https://numpy.org/doc/stable/reference/generated/numpy.fft.fftfreq.html](https://numpy.org/doc/stable/reference/generated/numpy.fft.fftfreq.html)
 
 # %% [markdown]
-# ### 為什麼我們需要離散傅立葉轉換（DFT）？
+# ### 從一維到二維：頻域能做什麼
 
 # %% [markdown]
 # 頻域表示有兩個直接用途。它能顯示影像有哪些尺度與方向的變化，也能把卷積改寫成頻譜的逐元素相乘。許多自然影像的低頻能量較強，但重要邊緣、紋理或小物件也可能出現在高頻；係數較小的成分仍可能對辨認特徵有用。
@@ -541,7 +545,7 @@ plt.show()
 # $$H[k_y,k_x]=\sum_{y=0}^{M-1}\sum_{x=0}^{N-1}
 # h[y,x]e^{-2\pi i(k_y y/M+k_x x/N)}.$$
 #
-# 反轉換使用正指數，並除以 $MN$。影像的 DC 係數為像素總和。
+# 反轉換使用正指數，並除以 $MN$。影像的 DC 係數為像素總和。第二張原始示意圖把 $1/(MN)$ 放在 forward 轉換，而且用 $M$ 表示 x 軸（欄）長度、$N$ 表示 y 軸（列）長度，與本章相反；係數會差 $MN$ 倍。本章的計算一律以上面的公式與 `scipy.fft` 的慣例為準。
 #
 # ```{dropdown} 將各個二維基底加回像素值
 # 逆轉換為
@@ -638,7 +642,7 @@ show_images(gengar, gengar_reconstructed, titles=['Gengar', 'FFT then IFFT'])
 #
 # 三個頻譜分別描述紅、綠、藍通道的亮度如何隨位置變化，代表的是空間頻率，與光的波長無關。傅立葉轉換是線性的，所以灰階 $Y=w_RR+w_GG+w_BB$ 的頻譜可以從三個**複數**頻譜加權得到：$F_Y=w_RF_R+w_GF_G+w_BF_B$。先取絕對值再加權就會算錯，因為各通道的相位不同。若想知道某個空間頻率在三通道的總強度，可以用 $|F_R|^2+|F_G|^2+|F_B|^2$。
 #
-# 分析紋理、邊緣與方向時，灰階通常已足夠也較好解釋；顏色本身有紋理時（例如亮度相近的紅綠條紋）才需要保留通道。JPEG 則先轉到 YCbCr，再對亮度與色度分別做 DCT。本章其餘範例都先轉成灰階。
+# 分析紋理、邊緣與方向時，灰階通常已足夠也較好解釋；顏色本身有紋理時（例如亮度相近的紅綠條紋）才需要保留通道。JPEG 則先轉到 YCbCr，再對亮度與色度分別做 DCT。接下來的頻域濾波與復原範例都使用灰階；金字塔段落另外示範 RGB 多通道處理。
 # ```
 
 # %%
@@ -743,7 +747,7 @@ show_images(pikachu_magnitude_lucario_phase,
 # 在這兩張圖上，交換後的輪廓明顯受到相位來源影響。相位控制各個波如何在空間中對齊；幅度仍保留尺度、方向與能量分布，也會改變重建結果。完整重建需要兩者。
 #
 # ```{dropdown} 為什麼整張圖平移後，幅度不變？
-# 若將影像平移，頻譜只多出隨頻率變化的相位因子，其絕對值為 1。因此幅度對整體平移不敏感。這不表示幅度沒有空間資訊：例如水平與垂直條紋的幅度峰會落在不同方向。
+# 若將有限影像做整數像素的循環平移（`np.roll`），頻譜只多出隨頻率變化的相位因子，其絕對值為 1，因此幅度不變。平移若伴隨裁切或補零，邊界內容改變，幅度通常也會跟著變。這不表示幅度沒有空間資訊：例如水平與垂直條紋的幅度峰會落在不同方向。
 # ```
 
 # %% [markdown]
@@ -752,7 +756,7 @@ show_images(pikachu_magnitude_lucario_phase,
 # ## 卷積定理：在頻域做 Gaussian 平滑
 
 # %% [markdown]
-# **卷積定理（convolution theorem）**：空間域的卷積，等於頻率域的逐元素相乘，$h*f\leftrightarrow HF$。原本要在每個像素加權加總的運算，換到頻率域只剩乘法。
+# **卷積定理（convolution theorem）**：空間域的卷積，等於頻率域的逐元素相乘。以下沿用示意圖的符號，$f$ 是影像、$h$ 是核，頻譜分別寫成 $F$、$H$，則 $f*h\leftrightarrow FH$。前面以 $H$ 表示影像頻譜，從這裡起 $H$ 專指核的頻譜。原本要在每個像素加權加總的運算，換到頻率域只剩乘法。
 
 # %%
 # 圖片來源： https://drive.google.com/uc?id=1B5QZeuQ3NiujL7GZjN69DMWR7NoBwuXq
@@ -853,7 +857,7 @@ plt.show()
 # 高通濾波器移除低頻，保留較快速的空間變化，因此常顯示邊緣與細節，也會保留同頻帶的雜訊。以下使用 Gengar，將中心的一塊方形低頻區設為零。
 
 # %% [markdown]
-# 計算 `fft2`，以 `fftshift` 找到中央低頻區，套上遮罩，再用 `ifftshift` 和 `ifft2` 回到影像。遮罩必須讓正負共軛頻率成對處理，才能得到實數輸出。
+# 計算 `fft2` 後，用 `frequency_indices` 在 FFT 儲存順序上直接建立以零頻率為中心的方形遮罩（`square_lowpass`），相乘後以 `ifft2` 回到影像；`fftshift` 只在顯示遮罩與頻譜時使用。遮罩對 $\pm k$ 對稱，正負共軛頻率成對處理，才能得到實數輸出。
 
 # %%
 show_images(gengar, titles=['Gengar'])
@@ -878,14 +882,14 @@ high20 = real_ifft2(high_fft20)
 limit = np.max(np.abs(high20))
 fig, ax = plt.subplots(figsize=(5, 5))
 ax.imshow(high20, cmap='RdBu_r', vmin=-limit, vmax=limit)
-ax.set_title('Signed high-pass output: F=20')
+ax.set_title('Signed high-pass output: K=20')
 ax.axis('off')
 plt.show()
 
 # %% [markdown]
 # ### 從截止索引 1 看到 24
 #
-# 用同一張圖逐步加大被移除的中央方形。$F$ 是各軸保留／排除的最大頻率索引，方形邊長為 $2F+1$，不是一個徑向截止頻率。下方完整列出 24 個高通結果。
+# 用同一張圖逐步加大被移除的中央方形。$K$ 是各軸保留／排除的最大頻率索引，方形邊長為 $2K+1$，不是一個徑向截止頻率。下方完整列出 24 個高通結果。
 
 # %%
 cutoffs = list(range(1, 25))
@@ -893,7 +897,7 @@ lowpass_results = [real_ifft2(gengar_fft * square_lowpass(gengar.shape, f)) for 
 highpass_results = [real_ifft2(gengar_fft * ~square_lowpass(gengar.shape, f)) for f in cutoffs]
 for low, high in zip(lowpass_results, highpass_results):
     assert np.allclose(low + high, gengar, atol=1e-12)
-montage(highpass_results, [f'High-pass F={f}' for f in cutoffs], signed=True)
+montage(highpass_results, [f'High-pass K={f}' for f in cutoffs], signed=True)
 
 # %% [markdown]
 # ### 低通濾波器（Low-Pass Filter, LPF）
@@ -905,27 +909,27 @@ montage(highpass_results, [f'High-pass F={f}' for f in cutoffs], signed=True)
 # 對同一組 FFT 係數套上互補遮罩：高通排除的中央方形，就是低通保留的區域。
 
 # %% [markdown]
-# 先看 $F=20$ 的結果。中央區塊包含每一軸索引 −20 到 20，因此是 **41×41**。
+# 先看 $K=20$ 的結果。中央區塊包含每一軸索引 −20 到 20，因此是 **41×41**。
 
 # %%
 low_fft20 = gengar_fft * low_mask20
 low20 = real_ifft2(low_fft20)
-show_images(low20, titles=['Low-pass F=20'])
+show_images(low20, titles=['Low-pass K=20'])
 
 # %% [markdown]
 # 查看套過低通遮罩的頻譜，確認中心保留、外圍變成零。
 
 # %%
-show_images(np.log1p(np.abs(fp.fftshift(low_fft20))), titles=['Low-pass spectrum: F=20'])
+show_images(np.log1p(np.abs(fp.fftshift(low_fft20))), titles=['Low-pass spectrum: K=20'])
 
 # %% [markdown]
 # 用相同的 24 個截止索引計算低通結果；與前面的高通形成一組互補比較。
 
 # %%
-montage(lowpass_results, [f'Low-pass F={f}' for f in cutoffs])
+montage(lowpass_results, [f'Low-pass K={f}' for f in cutoffs])
 
 # %% [markdown]
-# $F$ 愈大，低通保留的頻帶愈寬，影像細節逐漸增加。互動圖可以逐一切換截止索引，同時比較遮罩、低通和保留正負值的高通結果。
+# $K$ 愈大，低通保留的頻帶愈寬，影像細節逐漸增加。互動圖可以逐一切換截止索引，同時比較遮罩、低通和保留正負值的高通結果。
 
 # %%
 lab('filter_sweep', original=gengar, cutoffs=cutoffs,
@@ -948,7 +952,7 @@ show_images(im, gauss_kernel, im_blur,
 
 # %% [markdown]
 # ### 反濾波與差值圖
-# 理想的無雜訊模型為 $G=HF$，在 $H\ne0$ 時可以除以 $H$。實際數值中，接近零的 $H$ 會放大捨入誤差。設定 $\epsilon=10^{-12}$，計算 $G/(H+\epsilon)$，並把重建與原圖的差值畫出來。
+# 理想的無雜訊模型為 $G=HF$，在 $H\ne0$ 時可以除以 $H$。實際數值中，接近零的 $H$ 會放大捨入誤差；分母加上很小的 $\epsilon$，等於捨棄這些頻率。設定 $\epsilon=10^{-12}$，計算 $G/(H+\epsilon)$，並把重建與原圖的差值畫出來。
 
 # %%
 inverse_epsilon = 1e-12
@@ -977,7 +981,7 @@ print('difference array shape:', inverse_difference.shape)
 print(inverse_difference)
 
 # %% [markdown]
-# 差值可能來自浮點誤差，以及分母加入 $\epsilon$ 後的偏差。當某些頻率的核響應很弱，近似反演就不會完全還原原係數；不能從這張差值圖推論每次無雜訊去卷積都必然丟失資訊。
+# 差值主要來自分母加入 $\epsilon$ 後的偏差。標準差為 3 的 Gaussian 在超過一半的頻率上 $|H|<10^{-12}$，這些係數的 $H/(H+\epsilon)$ 接近 0，近似反演因此接近原圖的低通版本，最大差值出現在銳利邊緣（約 0.3）；浮點捨入的貢獻只在 $10^{-4}$ 等級。核響應較強、或 $\epsilon$ 選得較小時，差值會跟著變小；不能從這張差值圖推論每次無雜訊去卷積都必然丟失資訊。
 
 # %% [markdown]
 # ```{dropdown} 為什麼含雜訊時除以 $H$ 特別危險？
@@ -1050,7 +1054,7 @@ show_images(im_new, titles=['Moon landing: low-pass reconstruction'])
 # %%
 F = fp.fft2(image)
 K = 40
-# A symmetric 81 x 81 protected center replaces the asymmetric [-40, 39] slice.
+# Protect a symmetric 81 x 81 (|k| <= 40) low-frequency block before scoring peaks.
 protected_center = square_lowpass(image.shape, K)
 peak_scores = np.abs(F).copy()
 peak_scores[protected_center] = 0
@@ -1074,7 +1078,7 @@ show_images(image, im_new, image_filtered,
 # %% [markdown]
 # 影像中的物件可能有不同大小。尋找人臉時，可以先建立一組由大到小的影像，在各尺度中搜尋；編輯影像時，也可以分開處理大尺度明暗與局部細節。這就是影像金字塔的用途。
 #
-# Gaussian pyramid 從原圖開始，每次先平滑，再取較少的像素，逐層得到較小的影像。下方兩張原始示意圖展示金字塔的層級與尺度關係。
+# Gaussian pyramid 從原圖開始，每次先平滑，再取較少的像素，逐層得到較小的影像。下方第一張原始示意圖展示金字塔的層級與尺度；第二張是 Laplacian pyramid 的分解與重建流程，符號說明見其後的收合區。
 #
 # 可重建的 residual Laplacian pyramid 儲存「某一層 Gaussian image 減去下一個粗層放大後的影像」，再保留最粗層；重建時按同一個放大操作逐層加回差值。稍後呼叫的 scikit-image `pyramid_laplacian` 採用另一種每層高通定義，兩者的輸出不能直接混用。
 
@@ -1145,7 +1149,7 @@ show_images(composite_gaussian, titles=['Pikachu: complete Gaussian pyramid'], f
 # %% [markdown]
 # ### `pyramid_laplacian` 的各尺度細節
 #
-# 這個 API 的每層是「當層影像減去其平滑版本」，接著從平滑、縮小後的影像繼續計算。因此它會凸顯各尺度的細節，但不是上一段提到的「相鄰 Gaussian 層－expand 粗層」residual 定義。本例只顯示各層與 montage，不拿這些回傳值套用另一套公式重建。
+# 這個 API 的每層是「當層影像減去其平滑版本」，接著從平滑、縮小後的影像繼續計算。因此它會凸顯各尺度的細節，但不是本節開頭（Burt–Adelson 示意圖）所說的「相鄰 Gaussian 層－expand 粗層」residual 定義。本例只顯示各層與 montage，不拿這些回傳值套用另一套公式重建。
 
 # %%
 laplacian_pyramid = tuple(ski.transform.pyramid_laplacian(
@@ -1265,7 +1269,7 @@ display(Image(filename=str(image_path('ch03-cell114-2.png'))))
 # 細節：
 #
 # - LoG 乘上 $\sigma^2$ 做尺度正規化，不同 $\sigma$ 的響應才能互相比較。亮斑中心的 Laplacian 是負值，scikit-image 取負號後找極大值。半徑 $r$ 的圓盤在 $\sigma=r/\sqrt2$ 時響應最強，所以本章把 $\sigma$ 乘上 $\sqrt2$ 當半徑。
-# - DoG 滿足 $G_{k\sigma}-G_\sigma\approx(k-1)\sigma^2\nabla^2G_\sigma$，是尺度正規化 LoG 的近似，而且可直接重用 Gaussian pyramid，計算較省；SIFT 用的就是它。
+# - DoG 中的 $k>1$ 是相鄰兩個 Gaussian 的尺度比，對應 `blob_dog` 的 `sigma_ratio`（預設 1.6）。$k$ 接近 1 時，$G_{k\sigma}-G_\sigma\approx(k-1)\sigma^2\nabla^2G_\sigma$，是尺度正規化 LoG 的近似。`blob_dog` 實際計算 $(G_\sigma-G_{k\sigma})*I/(k-1)$，反向相減讓亮斑中心呈正響應，再找極大值。DoG 可直接重用 Gaussian pyramid，計算較省；SIFT 用的就是它。
 # - DoH 的最後一步是行列式，屬於逐點運算；前面的二階導數仍是卷積。跨尺度比較時，每個二階導數各乘 $\sigma^2$，行列式因此乘上 $\sigma^4$。亮斑與暗斑的兩個曲率同號，行列式都是正值；鞍點為負。scikit-image 以積分影像近似，大斑點算得快，小於約 3 像素的斑點較不準。
 #
 # 三者都在一組 $\sigma$ 上重複計算，找出空間與尺度上的局部極值，因此同時得到斑點的中心與大小。Harris 找角點，這三種方法找斑點。
@@ -1275,11 +1279,11 @@ display(Image(filename=str(image_path('ch03-cell114-2.png'))))
 image = ski.data.hubble_deep_field()[0:500, 0:500]
 image_gray = ski.color.rgb2gray(image)
 
-# Note there is a parameter sigma_ratio
 blobs_log = ski.feature.blob_log(image_gray, max_sigma=30, num_sigma=10, threshold=.1)
 # Compute radii in the 3rd column.
 blobs_log[:, 2] = blobs_log[:, 2] * math.sqrt(2)
 
+# blob_dog 的 sigma_ratio 控制相鄰 Gaussian 的尺度比，預設為 1.6。
 blobs_dog = ski.feature.blob_dog(image_gray, max_sigma=30, threshold=.1)
 blobs_dog[:, 2] = blobs_dog[:, 2] * math.sqrt(2)
 
