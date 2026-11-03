@@ -210,7 +210,9 @@ ax.set_ylabel('Signal amplitude');
 #
 # $$h(t)=\frac1{2\pi}\sum_{n=-\infty}^{\infty}H_T(\omega_n)\,e^{i\omega_nt}\,\Delta\omega.$$
 #
-# 這正是黎曼和的形式。讓 $T\to\infty$：$\Delta\omega\to0$，頻率格點越來越密，$H_T\to H$，黎曼和收斂成積分，於是得到上面的 inverse Fourier transform。
+# 這正是黎曼和的形式。讓 $T\to\infty$：$\Delta\omega\to0$，頻率格點越來越密，$H_T\to H$，黎曼和收斂成積分，就得到連續的 inverse Fourier transform
+#
+# $$h(t)=\frac1{2\pi}\int_{-\infty}^{\infty}H(\omega)e^{i\omega t}\,d\omega.$$
 #
 # | | 傅立葉級數 | 傅立葉轉換 |
 # |---|---|---|
@@ -246,7 +248,7 @@ ax.set_ylabel('Signal amplitude');
 #
 # 在連續傅立葉轉換裡，$\omega$ 是自由變數，就像 $f(x)$ 的 $x$。每代入一個 $\omega$，就得到訊號在該角頻率的係數 $H(\omega)$。積分 $\int h(t)e^{-i\omega t}dt$ 量的是訊號和頻率 $\omega$ 的複數指數波有多相似：頻率吻合的分量乘上 $e^{-i\omega t}$ 後會留下一個不再振盪的常數項，積分時一路累積；頻率不同的分量相乘後仍在振盪，正負互相抵消。完整的頻譜就是所有 $\omega$ 的 $H(\omega)$。
 #
-# 實際計算時，訊號只有 $N$ 個取樣，間隔 $\Delta t=1/f_s$，總觀測時間 $T_{\text{total}}=N\Delta t$。DFT 把這段訊號當成週期 $T_{\text{total}}$ 的週期訊號，只檢查在觀測窗內恰好完成整數次振盪的頻率：
+# 實際計算時，訊號只有 $N$ 個取樣，間隔 $\Delta t=1/f_s$，總觀測時間 $T_{\text{total}}=N\Delta t$。DFT 把這段訊號當成週期 $T_{\text{total}}$ 的週期訊號，只檢查在觀測窗內恰好完成整數次振盪的頻率；基本頻率是 $f_0=1/T_{\text{total}}$：
 #
 # $$\omega_k=2\pi kf_0=\frac{2\pi k}{T_{\text{total}}}=\frac{2\pi k}{N\Delta t},\qquad
 # f_k=\frac{k}{N\Delta t}=\frac{kf_s}{N}.$$
@@ -409,7 +411,7 @@ print("single-sided amplitude at 10 Hz:", single_sided_amplitude(x).max())
 # amplitude = 2 * np.abs(X_windowed) / window.sum()  # 非 DC、非 Nyquist
 # ```
 #
-# 影像的 2D 版本是外積 `np.outer(np.hanning(N), np.hanning(M))`；讓影像邊緣平滑降到背景值的 soft mask 也是同樣的用途：減少邊界不連續造成的高頻假訊號。
+# 影像的 2D 版本是外積 `np.outer(np.hanning(M), np.hanning(N))`（$M$ 列、$N$ 欄）；讓影像邊緣平滑降到背景值的 soft mask 也是同樣的用途：減少邊界不連續造成的高頻假訊號。
 # ````
 #
 # ```{dropdown} DCT 為什麼只用 cosine 就夠？
@@ -574,7 +576,7 @@ for kind in ('cosine', 'sine'):
 lab('fourier_basis', n=128, kx=5, ky=2, amplitude=1.0)
 
 # %% [markdown]
-# 頻譜上成對的亮點來自實數影像的共軛對稱，cosine 和 sine 都會出現。兩者的 magnitude 相同，差別只在相位。
+# 頻譜上成對的亮點來自實數影像的共軛對稱，cosine 和 sine 都會出現。只要正負頻率落在不同位置，兩者的 magnitude 就相同，差別只在相位。
 #
 # ```{dropdown} 換成 sine，頻譜的兩個亮點會改變嗎？
 #
@@ -594,7 +596,7 @@ lab('fourier_basis', n=128, kx=5, ky=2, amplitude=1.0)
 # | 係數性質 | 實數、偶對稱 | 純虛數、奇對稱 |
 # | 相位 | $0$ | $\mp\pi/2$ |
 #
-# 所以 magnitude 圖完全相同，phase 圖相差 $\pi/2$。這也是任何實數影像都滿足 $H(-k)=\overline{H(k)}$、$|H(-k)|=|H(k)|$ 的特例。上方互動圖可以切換 cosine／sine 觀察；下方以 $(k_y,k_x)=(14,4)$ 的光柵驗證。
+# 所以 magnitude 圖完全相同，兩個非零係數的相位各差 $\pi/2$。這需要 $(k_y,k_x)$ 與 $(-k_y,-k_x)$ 按各軸長度取模後是不同位置；若兩者重合（DC，或各軸都在 0 或 Nyquist），sine 的取樣全為零，cosine 只剩一個實數係數，也就是上方基底程式檢查的 DC 情形。這也是任何實數影像都滿足 $H(-k)=\overline{H(k)}$、$|H(-k)|=|H(k)|$ 的特例。上方互動圖可以切換 cosine／sine 觀察；下方以 $(k_y,k_x)=(14,4)$ 的光柵驗證。
 # ```
 
 # %%
@@ -1090,7 +1092,7 @@ display(Image(filename=str(image_path('ch03-cell101-2.png'))))
 # 這張圖是 Burt 與 Adelson 的 Laplacian pyramid：左半邊分解，右半邊重建。
 #
 # - 黃色的 $I$、$L_1$、$L_2$ 是 Gaussian pyramid。$L$ 是低通濾波器，$\downarrow2$ 每隔一個像素取一個，得到較粗的一層。
-# - $\uparrow2$ 把粗層放大，$I$ 是插值濾波器，兩者合起來就是 expand。原圖減去 expand 後的粗層（黑點旁的 $-$），得到藍色的 $H_0$；$L_1$ 再做一次得到 $H_1$。
+# - $\uparrow2$ 把粗層放大，白色小框的 $I$ 是插值濾波器（和左上角的輸入影像 $I$ 同名、意思不同），兩者合起來就是 expand。原圖減去 expand 後的粗層（黑點旁的 $-$），得到藍色的 $H_0$；$L_1$ 再做一次得到 $H_1$。
 # - 藍色的 $H_0$、$H_1$ 就是 Laplacian pyramid 的 band-pass 影像，即相鄰兩個尺度之間少掉的細節：
 #
 #   $$H_0=I-\mathrm{expand}(L_1),\qquad H_1=L_1-\mathrm{expand}(L_2).$$
@@ -1258,13 +1260,13 @@ display(Image(filename=str(image_path('ch03-cell114-2.png'))))
 # |---|---|---|
 # | LoG | $\sigma^2\nabla^2G_\sigma * I$ | 平滑後看二階導數，量山丘或山谷有多彎 |
 # | DoG | $(G_{k\sigma}-G_\sigma)*I$ | 比較兩種模糊程度；大小合適的斑點在兩張模糊圖之間差最多 |
-# | DoH | $I_{xx}I_{yy}-I_{xy}^2$，其中 $I_{xx}=G_{\sigma,xx}*I$ 等 | 看兩個方向是否都彎；邊緣只有一個方向彎，行列式很小 |
+# | DoH | $\sigma^4(I_{xx}I_{yy}-I_{xy}^2)$，其中 $I_{xx}=G_{\sigma,xx}*I$ 等 | 看兩個方向是否都彎；邊緣只有一個方向彎，行列式很小 |
 #
 # 細節：
 #
 # - LoG 乘上 $\sigma^2$ 做尺度正規化，不同 $\sigma$ 的響應才能互相比較。亮斑中心的 Laplacian 是負值，scikit-image 取負號後找極大值。半徑 $r$ 的圓盤在 $\sigma=r/\sqrt2$ 時響應最強，所以本章把 $\sigma$ 乘上 $\sqrt2$ 當半徑。
 # - DoG 滿足 $G_{k\sigma}-G_\sigma\approx(k-1)\sigma^2\nabla^2G_\sigma$，是尺度正規化 LoG 的近似，而且可直接重用 Gaussian pyramid，計算較省；SIFT 用的就是它。
-# - DoH 的最後一步是行列式，屬於逐點運算；前面的二階導數仍是卷積。亮斑與暗斑的兩個曲率同號，行列式都是正值；鞍點為負。scikit-image 以積分影像近似，大斑點算得快，小於約 3 像素的斑點較不準。
+# - DoH 的最後一步是行列式，屬於逐點運算；前面的二階導數仍是卷積。跨尺度比較時，每個二階導數各乘 $\sigma^2$，行列式因此乘上 $\sigma^4$。亮斑與暗斑的兩個曲率同號，行列式都是正值；鞍點為負。scikit-image 以積分影像近似，大斑點算得快，小於約 3 像素的斑點較不準。
 #
 # 三者都在一組 $\sigma$ 上重複計算，找出空間與尺度上的局部極值，因此同時得到斑點的中心與大小。Harris 找角點，這三種方法找斑點。
 # ```
