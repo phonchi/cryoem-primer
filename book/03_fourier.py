@@ -158,6 +158,69 @@ ax.set_ylabel('Signal amplitude');
 # ### 用波表示訊號
 #
 # 傅立葉級數以離散頻率描述週期函數；傅立葉轉換則以連續頻率描述適當的非週期訊號。對電腦裡長度為 $N$ 的陣列，DFT 是一個可逆的線性座標轉換：使用 $N$ 個複指數基底，就能表示這 $N$ 個取樣值。這不表示原本的連續訊號已被完整量到，取樣與觀測時間仍會限制可恢復的資訊。
+#
+# ```{dropdown} 「表現良好（well-behaved）」的訊號是什麼意思？
+#
+# 這是非正式的說法：訊號要滿足某些條件，傅立葉表示才有明確的數學意義。條件多嚴，要看要求哪一種收斂。
+#
+# **逐點收斂：Dirichlet conditions。** 週期函數在一個週期內絕對可積、只有有限個極值、只有有限個跳躍不連續點時，傅立葉級數在每一點收斂到
+#
+# $$\frac{f(t^-)+f(t^+)}{2}.$$
+#
+# 連續點就收斂到 $f(t)$；跳躍點收斂到左右極限的平均。
+#
+# **均方收斂：$L^2$。** 只要 $\int_0^T|f(t)|^2\,dt<\infty$，前 $N$ 項部分和 $S_N$ 就滿足
+#
+# $$\lim_{N\to\infty}\int_0^T|f(t)-S_N(t)|^2\,dt=0.$$
+#
+# 這個條件允許訊號不連續、不可微。它保證整體誤差的能量趨近零，個別點的值仍可能有偏差，例如跳躍點附近的 Gibbs 振盪。影像是有限像素、有限值的陣列，DFT 一定存在而且可逆，所以這些條件只在理解連續理論時需要。
+# ```
+#
+# ```{dropdown} 複數為什麼突然出現？訊號明明是實數
+#
+# 三角形式的傅立葉級數是
+#
+# $$h(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}\left[a_n\cos(n\omega_0t)+b_n\sin(n\omega_0t)\right].$$
+#
+# Euler's formula $e^{i\theta}=\cos\theta+i\sin\theta$ 給出
+#
+# $$\cos\theta=\frac{e^{i\theta}+e^{-i\theta}}{2},\qquad
+# \sin\theta=\frac{e^{i\theta}-e^{-i\theta}}{2i}.$$
+#
+# 代入後，每一對 cosine／sine 項變成
+#
+# $$a_n\cos(n\omega_0t)+b_n\sin(n\omega_0t)
+# =\underbrace{\frac{a_n-ib_n}{2}}_{c_n}e^{in\omega_0t}
+# +\underbrace{\frac{a_n+ib_n}{2}}_{c_{-n}}e^{-in\omega_0t},$$
+#
+# 再令 $c_0=a_0/2$，就得到複數指數形式。複數只是換一種寫法，描述的仍是同一個訊號。
+#
+# 實數訊號的係數滿足 conjugate symmetry $c_{-n}=\overline{c_n}$，所以正負頻率兩項相加是 $2\operatorname{Re}(c_ne^{in\omega_0t})$，虛部互相抵消。這和 DFT 的 Hermitian symmetry $H[-k]=H[k]^*$ 是同一件事。
+#
+# 改用複數指數的好處是運算簡單：$\frac{d}{dt}e^{i\omega t}=i\omega e^{i\omega t}$，微分只要乘上 $i\omega$；平移只要乘上一個 phase factor；一個複數係數同時記下振幅與相位。
+# ```
+#
+# ```{dropdown} 為什麼非週期訊號的加總會變成積分？
+#
+# 傅立葉級數的係數是
+#
+# $$c_n=\frac1T\int_{-T/2}^{T/2}h(s)e^{-i\omega_ns}\,ds,\qquad \omega_n=n\omega_0=\frac{2\pi n}{T}.$$
+#
+# 相鄰頻率的間隔是 $\Delta\omega=2\pi/T$，所以 $1/T=\Delta\omega/2\pi$。定義有限區間的頻譜 $H_T(\omega)=\int_{-T/2}^{T/2}h(s)e^{-i\omega s}\,ds$，級數可以改寫成
+#
+# $$h(t)=\frac1{2\pi}\sum_{n=-\infty}^{\infty}H_T(\omega_n)\,e^{i\omega_nt}\,\Delta\omega.$$
+#
+# 這正是黎曼和的形式。讓 $T\to\infty$：$\Delta\omega\to0$，頻率格點越來越密，$H_T\to H$，黎曼和收斂成積分，於是得到上面的 inverse Fourier transform。
+#
+# | | 傅立葉級數 | 傅立葉轉換 |
+# |---|---|---|
+# | 訊號 | 週期 | 一般非週期 |
+# | 頻率 | 離散 $n\omega_0$ | 連續 $\omega$ |
+# | 表示 | $\sum$ | $\int$ |
+# | 頻率資訊 | 係數 $c_n$ | 頻譜函數 $H(\omega)$ |
+#
+# 極限成立仍需要適當的可積條件；純 cosine 這類無限延伸的訊號，其傅立葉轉換要用 Dirac delta 表示。
+# ```
 
 # %% [markdown]
 # ```{dropdown} 從連續積分到 DFT 的取樣格點
@@ -178,6 +241,47 @@ ax.set_ylabel('Signal amplitude');
 #
 # 對實數 $h[n]$，實部是與 cosine 的內積，虛部是與 sine 內積的**負值**。係數幅度與相位分別是 $|H[k]|$、$\arg H[k]$；正負頻率滿足 $H[-k]=H[k]^*$，索引按 $N$ 取模。
 # ```
+#
+# ```{dropdown} $\omega$ 要怎麼取？為什麼 DFT 只算 $\omega_k$？
+#
+# 在連續傅立葉轉換裡，$\omega$ 是自由變數，就像 $f(x)$ 的 $x$。每代入一個 $\omega$，就得到訊號在該角頻率的係數 $H(\omega)$。積分 $\int h(t)e^{-i\omega t}dt$ 量的是訊號和頻率 $\omega$ 的複數指數波有多相似：頻率吻合的分量乘上 $e^{-i\omega t}$ 後會留下一個不再振盪的常數項，積分時一路累積；頻率不同的分量相乘後仍在振盪，正負互相抵消。完整的頻譜就是所有 $\omega$ 的 $H(\omega)$。
+#
+# 實際計算時，訊號只有 $N$ 個取樣，間隔 $\Delta t=1/f_s$，總觀測時間 $T_{\text{total}}=N\Delta t$。DFT 把這段訊號當成週期 $T_{\text{total}}$ 的週期訊號，只檢查在觀測窗內恰好完成整數次振盪的頻率：
+#
+# $$\omega_k=2\pi kf_0=\frac{2\pi k}{T_{\text{total}}}=\frac{2\pi k}{N\Delta t},\qquad
+# f_k=\frac{k}{N\Delta t}=\frac{kf_s}{N}.$$
+#
+# 代入 $t_n=n\Delta t$：
+#
+# $$\omega_kt_n=\frac{2\pi k}{N\Delta t}\,n\Delta t=\frac{2\pi kn}{N}
+# \quad\Longrightarrow\quad e^{-i\omega_kt_n}=e^{-i2\pi kn/N}.$$
+#
+# 所以 DFT 的指數項和連續轉換的 $e^{-i\omega t}$ 是同一回事，只是時間和頻率都離散化了：$t\to n$、$\omega\to k$。
+#
+# 例：$\Delta t=0.01$ s、$N=1000$，則 $T_{\text{total}}=10$ s，頻率間隔 $\Delta f=1/T_{\text{total}}=f_s/N=0.1$ Hz。$k=1$ 是 10 秒內振盪 1 次（0.1 Hz），$k=10$ 是 1 Hz。
+#
+# 兩個參數各管一件事：觀測時間 $T_{\text{total}}$ 決定頻率間隔，也就是能否分開相近的頻率；取樣頻率 $f_s$ 決定可表示的最高頻率 $f_s/2$。FFT 則是一次算完全部 $N$ 個 $\omega_k$ 的快速方法，結果和逐一計算 DFT 相同。
+# ```
+#
+# ```{dropdown} 為什麼 $k$ 和 $n$ 一樣長？
+#
+# DFT 是從 $\mathbb C^N$ 到 $\mathbb C^N$ 的線性轉換：$N$ 筆時間資料換成 $N$ 個頻率係數，每一個 $H[k]$ 都用到全部 $N$ 個 $h[n]$。$N=4$ 時寫成矩陣：
+#
+# $$\begin{bmatrix}H[0]\\H[1]\\H[2]\\H[3]\end{bmatrix}
+# =\begin{bmatrix}1&1&1&1\\1&-i&-1&i\\1&-1&1&-1\\1&i&-1&-i\end{bmatrix}
+# \begin{bmatrix}h[0]\\h[1]\\h[2]\\h[3]\end{bmatrix}.$$
+#
+# 這個矩陣可逆，四個係數就能完整還原四筆資料。換句話說，DFT 把同一個向量換到另一組座標表示。
+#
+# 剛好需要 $N$ 個頻率，原因有兩個。第一，$e^{i2\pi(k+N)n/N}=e^{i2\pi kn/N}$，索引超過 $N-1$ 只會重複既有的基底。第二，這 $N$ 個基底互相正交：
+#
+# $$\sum_{n=0}^{N-1}e^{i2\pi(k-\ell)n/N}=\begin{cases}N,&k=\ell\\0,&k\ne\ell\end{cases}
+# \qquad(k,\ell\in\{0,\dots,N-1\}),$$
+#
+# 正好構成 $\mathbb C^N$ 的一組基底。
+#
+# 輸出長度也有和 $N$ 不同的情形：`np.fft.fft(x, n=2048)` 會先 zero-pad，輸出 2048 個係數，但只是同一段資料在更密的頻率上取樣，沒有增加獨立資訊；`rfft` 利用實數訊號的對稱性，只存 $\lfloor N/2\rfloor+1$ 個非負頻率係數，仍可完整還原。反過來，只保留部分係數（例如壓縮或濾波）通常就無法精確還原。
+# ```
 
 # %%
 X = fp.fft(x)
@@ -194,6 +298,69 @@ ax.set_ylim(-5, 110);
 
 # %% [markdown]
 # 頻譜在 +10 Hz 與 −10 Hz 各有一個峰。理想的數學結果只有這兩個非零係數；數值 FFT 還會留下浮點誤差尺度的小值。因為 forward DFT 沒有除以 $N$，振幅為 1 的 sine 在兩個峰上的係數幅度各是 $N/2=100$。
+#
+# ````{dropdown} 上面這段 FFT 程式每一行在做什麼？
+#
+# - `X = fp.fft(x)`：200 個取樣換成 200 個複數係數 `X[k]`，每個係數可寫成幅度與相位 $|X[k]|e^{i\phi_k}$。
+# - `freqs = fp.fftfreq(len(x), d=1/f_s)`：`fft` 只回傳 $X[0],\dots,X[N-1]$，不知道每個索引是多少 Hz。`fftfreq` 依取樣間隔 `d` 算出對應頻率 $f_k=kf_s/N$，後半段是負頻率：
+#
+#   ```python
+#   fp.fftfreq(8, d=1/8)
+#   # array([ 0.,  1.,  2.,  3., -4., -3., -2., -1.])
+#   ```
+#
+#   因為 $X[k+N]=X[k]$，索引 $k$ 和 $k-N$ 是同一個係數；$k>N/2$ 習慣解讀成負頻率 $k-N$。偶數 $N$ 的 $k=N/2$ 是 Nyquist bin，$+f_s/2$ 和 $-f_s/2$ 落在同一點，SciPy 與 NumPy 都標成 $-f_s/2$。
+# - 註解 `The first component is np.mean(x) * N`：$k=0$ 時指數項是 1，$X[0]=\sum x[n]=N\bar x$。這個正弦波平均為 0，所以 $X[0]\approx0$。
+# - `ax.stem(freqs, np.abs(X))`：DFT 只有離散的頻率點，所以畫成一根根直線。正負頻率高度相同，來自實數訊號的 $|X[-k]|=|X[k]|$。
+# - `set_xlim(-f_s / 2, f_s / 2)` 顯示 $\pm$ Nyquist frequency 之間；`set_ylim(-5, 110)` 只調整顯示範圍，不改變計算結果。
+# ````
+#
+# ```{dropdown} 為什麼峰值是 $NA/2$？怎麼還原振幅？
+#
+# 取 $x[n]=A\cos(2\pi k_0n/N)$，$k_0$ 是格點上的整數頻率，且非 DC、非 Nyquist。用 Euler's formula 拆成
+#
+# $$x[n]=\frac A2e^{i2\pi k_0n/N}+\frac A2e^{-i2\pi k_0n/N}.$$
+#
+# 代入 DFT 計算 $k=k_0$：
+#
+# $$H[k_0]=\frac A2\sum_{n=0}^{N-1}1+\frac A2\sum_{n=0}^{N-1}e^{-i4\pi k_0n/N}=\frac{NA}{2}+0.$$
+#
+# 第一項是 $N$ 個 $A/2$ 相加；第二項由正交性等於零。負頻率 $-k_0$ 同樣得到 $NA/2$。最小的例子是 $A=1$、$N=4$：$x=[1,0,-1,0]$ 的 FFT 是 $[0,2,0,2]$。
+#
+# 反過來，正頻率的實際振幅是 $A_k=2|H[k]|/N$。DC 只有一個頻率點，不乘 2：$H[0]/N=\bar x$ 就是帶正負號的平均值；偶數 $N$ 的 Nyquist bin 同理不乘 2。`H[0]` 是 $N\bar x$，平均值大的訊號（例如像素多為正的影像）DC 就特別大。
+#
+# 這個公式只在頻率剛好落在格點上時成立；落在格點之間時有 spectral leakage，峰值會變小並擴散到鄰近 bins（見下方「補充：實數 FFT、餘弦轉換與窗函數」與窗函數收合區）。下方程式驗證這些關係。
+# ```
+
+# %%
+def single_sided_amplitude(signal_values):
+    """以 rfft 計算單邊振幅；DC 與偶數長度的 Nyquist bin 不乘 2。"""
+    signal_values = np.asarray(signal_values, dtype=float)
+    length = signal_values.size
+    amplitude = np.abs(np.fft.rfft(signal_values)) / length
+    if length % 2 == 0:
+        amplitude[1:-1] *= 2
+    else:
+        amplitude[1:] *= 2
+    return amplitude
+
+
+tiny_cosine = np.array([1.0, 0.0, -1.0, 0.0])
+assert np.allclose(np.fft.fft(tiny_cosine), [0, 2, 0, 2])
+
+tone_bin = 10
+for amplitude_demo_length in (100, 101):  # 偶數與奇數長度
+    amplitude_demo_index = np.arange(amplitude_demo_length)
+    amplitude_demo = 0.5 + 3.0 * np.cos(2 * np.pi * tone_bin * amplitude_demo_index
+                                        / amplitude_demo_length)
+    amplitude_demo_spectrum = np.fft.fft(amplitude_demo)
+    amplitudes = single_sided_amplitude(amplitude_demo)
+    assert np.isclose(amplitude_demo_spectrum[0], amplitude_demo_length * amplitude_demo.mean())
+    assert np.isclose(abs(amplitude_demo_spectrum[tone_bin]), amplitude_demo_length * 3.0 / 2)
+    assert np.isclose(amplitudes[0], 0.5)
+    assert np.isclose(amplitudes[tone_bin], 3.0)
+print("peak of the 10 Hz sine above:", np.abs(X).max(), "= N/2 =", x.size / 2)
+print("single-sided amplitude at 10 Hz:", single_sided_amplitude(x).max())
 
 # %% [markdown]
 # > 有關一維討論，請參考以下資源：
@@ -214,6 +381,48 @@ ax.set_ylim(-5, 110);
 # 有限長度的截取可能讓訊號兩端接合時產生跳躍，使能量散到其他頻率，稱為頻譜洩漏（spectral leakage）。`np.hanning`、`np.hamming`、`np.bartlett`、`np.blackman`、`np.kaiser` 等窗函數讓邊界逐漸衰減；代價是主瓣變寬，鄰近頻率較難分開。
 #
 # 原稿提到的 [FFTPACK](https://www.netlib.org/fftpack/) 是歷史實作背景；[FFTW](https://www.fftw.org/) 是另一套 FFT 函式庫。使用本章的 `scipy.fft` 時，請以其文件為準，勿把舊 `fftpack.rfft` 的儲存格式直接套用到新 API。
+# ```
+#
+# ````{dropdown} NumPy 的各種窗函數差在哪裡？
+#
+# DFT 把觀測窗當成一個週期，首尾若接不上就有跳躍，跳躍需要大量頻率才能表示，能量便漏到遠處的 bins。窗函數 $w[n]$ 讓訊號兩端平順降到接近零，再做 FFT：
+#
+# $$X_w[k]=\sum_{n=0}^{N-1}x[n]\,w[n]\,e^{-i2\pi kn/N},\qquad
+# w_{\text{Hann}}[n]=\frac12\left(1-\cos\frac{2\pi n}{N-1}\right).$$
+#
+# 每種窗都在 main lobe 寬度與 side lobe 高度之間取捨。下表是 64 點窗的數值（主瓣半寬以 bin 計，旁瓣相對主峰）：
+#
+# | 函數 | 主瓣半寬 | 最高旁瓣 | 特性 |
+# |---|---:|---:|---|
+# | 不加窗（rectangular） | 1 | −13 dB | 主瓣最窄，leakage 最嚴重 |
+# | `np.bartlett` | 2 | −27 dB | 三角形，形式簡單 |
+# | `np.hanning` | 2 | −31 dB | 遠端旁瓣衰減快，常用的起點 |
+# | `np.hamming` | 2 | −42 dB | 第一旁瓣較低，遠端衰減較慢 |
+# | `np.blackman` | 3 | −58 dB | 旁瓣最低，主瓣最寬 |
+# | `np.kaiser(N, beta)` | 依 $\beta$ | 依 $\beta$ | $\beta$ 越大旁瓣越低、主瓣越寬 |
+#
+# 旁瓣低，弱訊號才不會被遠處強峰的 leakage 蓋過；主瓣寬，兩個相近頻率就較難分開。加窗也會降低峰值，要比較振幅時以窗的總和正規化：
+#
+# ```python
+# window = np.hanning(len(x))
+# X_windowed = np.fft.rfft(x * window)
+# amplitude = 2 * np.abs(X_windowed) / window.sum()  # 非 DC、非 Nyquist
+# ```
+#
+# 影像的 2D 版本是外積 `np.outer(np.hanning(N), np.hanning(M))`；讓影像邊緣平滑降到背景值的 soft mask 也是同樣的用途：減少邊界不連續造成的高頻假訊號。
+# ````
+#
+# ```{dropdown} DCT 為什麼只用 cosine 就夠？
+#
+# DFT 的基底 $e^{-i\theta}=\cos\theta-i\sin\theta$ 同時含 cosine 與 sine。常用的 DCT-II（省略正規化係數）只用 cosine：
+#
+# $$C[k]=\sum_{n=0}^{N-1}x[n]\cos\!\left[\frac{\pi}{N}\left(n+\tfrac12\right)k\right],\qquad k=0,\dots,N-1.$$
+#
+# 差別在邊界怎麼延拓。DFT 隱含週期延拓，DCT 則隱含把資料沿邊界鏡射的**偶對稱延拓**。偶函數乘上奇函數仍是奇函數，$\int_{-L}^{L}f(t)\sin(\omega t)\,dt=0$，所以偶延拓後的訊號只剩 cosine 項。原始資料本身不必是偶函數；DCT 換了一組基底與邊界條件，用 $N$ 個 cosine 就能完整表示 $N$ 個實數，而且輸出全為實數。DCT 也能從偶延拓訊號的 DFT 推導出來，本身就屬於傅立葉分析。
+#
+# 鏡射延拓在邊界處連續，避免週期延拓首尾跳躍造成的 leakage。平滑的自然影像相鄰像素相近，DCT 能把大部分能量集中在少數低頻係數上（energy compaction）。JPEG 把影像切成 $8\times8$ 區塊做 2D DCT，高頻係數量化得較粗，以此壓縮。
+#
+# 怎麼選：要分析物理頻率、相位或做卷積、平移這類運算，用 DFT／FFT；要以少量係數表示或壓縮影像，DCT 通常較合適。DCT 和加窗都在處理有限長度的邊界：前者改變延拓方式，後者降低邊界附近的權重。
 # ```
 
 # %% [markdown]
@@ -271,6 +480,40 @@ sorted_X = fp.fftshift(X)
 with np.printoptions(precision=2):
     print("Real part sorted:     ", sorted_X.real)
     print("Imaginary part sorted:", sorted_X.imag)
+
+# %% [markdown]
+# 頻率索引會繞回來，是因為取樣後差 $f_s$ 整數倍的頻率完全分不開。
+#
+# ```{dropdown} $k$ 和 $k+N$ 是同一個頻率嗎？
+#
+# 在取樣點上無法區分，但對應的連續頻率不同。因為 $n$ 是整數，
+#
+# $$e^{i2\pi(k+N)n/N}=e^{i2\pi n}\,e^{i2\pi kn/N}=e^{i2\pi kn/N}.$$
+#
+# 取 $N=8$、$f_s=8$ Hz，則 $f_k=k$ Hz：$k=1$ 是 1 Hz，$k=N+1=9$ 是 9 Hz。兩者的取樣值
+#
+# $$\cos\!\left(2\pi\tfrac98n\right)=\cos\!\left(2\pi n+2\pi\tfrac18n\right)=\cos\!\left(2\pi\tfrac18n\right)$$
+#
+# 完全一樣，電腦只看這些樣本時，分不出原始波形是 1 Hz 還是 9 Hz（下圖）。這就是 Nyquist frequency $f_s/2$ 的來源：在帶限條件下，訊號的最高頻率要嚴格低於 $f_s/2$ 才能避免混疊。DFT 只需要 $N$ 個頻率索引，超過的索引只是重複已有的取樣基底。影像也一樣：pixel size $p$ 決定 Nyquist frequency $1/(2p)$，縮小影像前要先 low-pass（例如 `resize(..., anti_aliasing=True)`）。
+# ```
+
+# %%
+alias_rate = 8
+alias_samples = np.arange(alias_rate + 1)
+alias_time_fine = np.linspace(0, 1, 801)
+low_tone = np.cos(2 * np.pi * 1 * alias_samples / alias_rate)
+high_tone = np.cos(2 * np.pi * 9 * alias_samples / alias_rate)
+assert np.allclose(low_tone, high_tone)
+
+fig, ax = plt.subplots(figsize=(8, 3))
+ax.plot(alias_time_fine, np.cos(2 * np.pi * 1 * alias_time_fine), label="1 Hz")
+ax.plot(alias_time_fine, np.cos(2 * np.pi * 9 * alias_time_fine), alpha=0.6, label="9 Hz")
+ax.plot(alias_samples / alias_rate, low_tone, "o", color="tab:red", label="samples at 8 Hz")
+ax.set_xlabel("time [s]")
+ax.set_title("1 Hz and 9 Hz give identical samples")
+ax.legend(loc="lower right")
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 # 請參考這個連結了解更多細節：
@@ -331,6 +574,47 @@ for kind in ('cosine', 'sine'):
 lab('fourier_basis', n=128, kx=5, ky=2, amplitude=1.0)
 
 # %% [markdown]
+# 頻譜上成對的亮點來自實數影像的共軛對稱，cosine 和 sine 都會出現。兩者的 magnitude 相同，差別只在相位。
+#
+# ```{dropdown} 換成 sine，頻譜的兩個亮點會改變嗎？
+#
+# 對原點的對稱性不同：cosine 是偶函數，$h(-y,-x)=h(y,x)$；sine 是奇函數，$h(-y,-x)=-h(y,x)$。這裡指 $y,x$ **同時**取負，和分別對兩軸鏡射是不同的操作。
+#
+# 兩者都拆成一對共軛頻率，所以頻譜在 $(k_y,k_x)$ 與 $(-k_y,-k_x)$ 都有亮點：
+#
+# $$\cos\theta=\frac{e^{i\theta}+e^{-i\theta}}{2},\qquad
+# \sin\theta=\frac{e^{i\theta}-e^{-i\theta}}{2i}.$$
+#
+# 以正規化係數（未正規化 DFT 除以 $NM$）表示，振幅 $A$ 的光柵在兩個亮點上的係數是
+#
+# | | cosine | sine |
+# |---|---|---|
+# | $(k_y,k_x)$ | $A/2$ | $A/(2i)=-iA/2$ |
+# | $(-k_y,-k_x)$ | $A/2$ | $+iA/2$ |
+# | 係數性質 | 實數、偶對稱 | 純虛數、奇對稱 |
+# | 相位 | $0$ | $\mp\pi/2$ |
+#
+# 所以 magnitude 圖完全相同，phase 圖相差 $\pi/2$。這也是任何實數影像都滿足 $H(-k)=\overline{H(k)}$、$|H(-k)|=|H(k)|$ 的特例。上方互動圖可以切換 cosine／sine 觀察；下方以 $(k_y,k_x)=(14,4)$ 的光柵驗證。
+# ```
+
+# %%
+basis_shape = (64, 64)
+basis_y, basis_x = np.mgrid[:basis_shape[0], :basis_shape[1]]
+basis_k = (14, 4)
+basis_argument = 2 * np.pi * (basis_k[0] * basis_y / basis_shape[0]
+                              + basis_k[1] * basis_x / basis_shape[1])
+cosine_spectrum = np.fft.fft2(np.cos(basis_argument))
+sine_spectrum = np.fft.fft2(np.sin(basis_argument))
+mirror_k = (-basis_k[0] % basis_shape[0], -basis_k[1] % basis_shape[1])
+
+assert np.allclose(np.abs(cosine_spectrum), np.abs(sine_spectrum), atol=1e-9)
+assert np.isclose(cosine_spectrum[basis_k], basis_y.size / 2)
+assert np.isclose(sine_spectrum[basis_k], -0.5j * basis_y.size)
+assert np.isclose(sine_spectrum[mirror_k], 0.5j * basis_y.size)
+print("phase at (14, 4): cosine", np.angle(cosine_spectrum[basis_k]),
+      "sine", np.angle(sine_spectrum[basis_k]))
+
+# %% [markdown]
 # ### Gengar：轉換後還能回到原圖嗎？
 #
 # 將 RGBA 圖片疊在白底上，轉成灰階，再計算 FFT 與 IFFT。比較重建誤差，確認改變表示方式並沒有刪掉資訊。
@@ -344,6 +628,35 @@ assert np.allclose(gengar, gengar_reconstructed, atol=1e-12)
 show_images(gengar, gengar_reconstructed, titles=['Gengar', 'FFT then IFFT'])
 
 # %% [markdown]
+# 這裡先轉成灰階，只需要一次 2D FFT。彩色影像也能直接轉換，但要指定軸。
+#
+# ```{dropdown} 彩色（RGB）影像可以直接做 FFT 嗎？
+#
+# 可以，但每個色彩通道要各做一次 2D FFT。RGB 陣列的 shape 是 `(rows, cols, 3)`，而 `np.fft.fft2` 預設轉換**最後兩個軸**，也就是欄方向與色彩軸；空間頻譜要寫成 `np.fft.fft2(rgb, axes=(0, 1))`。下方程式檢查兩者的差異。
+#
+# 三個頻譜分別描述紅、綠、藍通道的亮度如何隨位置變化，代表的是空間頻率，與光的波長無關。傅立葉轉換是線性的，所以灰階 $Y=w_RR+w_GG+w_BB$ 的頻譜可以從三個**複數**頻譜加權得到：$F_Y=w_RF_R+w_GF_G+w_BF_B$。先取絕對值再加權就會算錯，因為各通道的相位不同。若想知道某個空間頻率在三通道的總強度，可以用 $|F_R|^2+|F_G|^2+|F_B|^2$。
+#
+# 分析紋理、邊緣與方向時，灰階通常已足夠也較好解釋；顏色本身有紋理時（例如亮度相近的紅綠條紋）才需要保留通道。JPEG 則先轉到 YCbCr，再對亮度與色度分別做 DCT。本章其餘範例都先轉成灰階。
+# ```
+
+# %%
+rgb_image = read_rgb('pikachu.png')
+rgb_spectra = np.fft.fft2(rgb_image, axes=(0, 1))
+wrong_axes_spectra = np.fft.fft2(rgb_image)  # 轉換的是 (cols, channel) 兩軸
+assert not np.allclose(rgb_spectra, wrong_axes_spectra)
+assert np.allclose(rgb_spectra[..., 1], np.fft.fft2(rgb_image[..., 1]))
+
+luma_weights = np.array([0.2126, 0.7152, 0.0722])
+luma_image = rgb_image @ luma_weights
+luma_spectrum = np.fft.fft2(luma_image)
+assert np.allclose(luma_spectrum, rgb_spectra @ luma_weights)
+assert not np.allclose(np.abs(luma_spectrum), np.abs(rgb_spectra) @ luma_weights)
+
+show_images(*(np.log1p(np.abs(np.fft.fftshift(rgb_spectra[..., channel])))
+              for channel in range(3)),
+            titles=['red spectrum', 'green spectrum', 'blue spectrum'])
+
+# %% [markdown]
 # #### 繪製頻率頻譜（Plotting the frequency spectrum）
 
 # %% [markdown]
@@ -351,6 +664,23 @@ show_images(gengar, gengar_reconstructed, titles=['Gengar', 'FFT then IFFT'])
 
 # %% [markdown]
 # 使用 `log1p(abs(H))` 壓縮顯示範圍，再用 `fftshift` 把 DC 移到中心。取對數與位移只用於顯示；反轉換仍使用原本的複數係數。
+#
+# ```{dropdown} 為什麼 DC 係數通常最大？為什麼頻譜要取對數？
+#
+# $k_y=k_x=0$ 時指數項等於 1，所以 $H[0,0]=\sum h[y,x]=NM\bar h$。DC 是所有像素的總和，其他係數只描述相對於平均值的變化。一般影像的像素值多半為正，平均亮度又遠大於像素間的起伏，所以 DC 遠大於其他係數。例如 $4\times4$ 影像全為 100 時，$H[0,0]=1600$，其他係數全為 0；若四列依序是 $[100,101,100,99]$、$[99,100,101,100]$、$[100,99,100,101]$、$[101,100,99,100]$，平均仍是 100，$H[0,0]$ 仍是 1600，其他係數的絕對值最大只有 8。
+#
+# DC 很大是因為影像平均值很大，DFT 本身沒有這個性質。平均為零的 cosine 光柵 $H[0,0]=0$；先做 mean subtraction $h-\bar h$，DC 變成 0，其他係數完全不變。
+#
+# 頻譜的動態範圍因此很大，直接顯示時只看得到中央一個亮點。`np.log1p(np.abs(H))` 計算 $\log(1+|H|)$，壓縮動態範圍，也避免 $\log 0$：
+#
+# | 成分 | $\lvert H\rvert$ | $\log(1+\lvert H\rvert)$ |
+# |---|---:|---:|
+# | DC | 100000 | 11.51 |
+# | 低頻 | 1000 | 6.91 |
+# | 高頻 | 10 | 2.40 |
+#
+# 對數只改變顯示，計算濾波或復原時仍要用原始的複數頻譜。
+# ```
 
 # %%
 show_images(np.log1p(np.abs(fp.fftshift(freq))), titles=['Gengar: centered log spectrum'])
@@ -366,6 +696,21 @@ freq1 = draw_spectrum_panels(lucario, 'Lucario')
 
 # %% [markdown]
 # Lucario 的頻譜中，低頻通常較強；不同方向的紋理也會留下對應的頻率分布。相位圖雖然看起來雜亂，重建時仍需要它決定各頻率如何疊合。
+#
+# ```{dropdown} np.angle 怎麼算？為什麼 $H=|H|e^{i\phi}$？
+#
+# 把係數 $H=a+bi$ 看成複數平面上的點 $(a,b)$。長度 $|H|=\sqrt{a^2+b^2}$，與正實軸的夾角 $\phi$ 滿足 $a=|H|\cos\phi$、$b=|H|\sin\phi$，所以
+#
+# $$H=|H|(\cos\phi+i\sin\phi)=|H|e^{i\phi},$$
+#
+# 最後一步用的是 Euler's formula。這是任何非零複數都能寫成的極形式，和 DFT 沒有特別關係。對應的 NumPy 函式是
+#
+# $$\texttt{np.abs}(H)=|H|,\qquad \texttt{np.angle}(H)=\operatorname{atan2}(\operatorname{Im}H,\operatorname{Re}H)\in[-\pi,\pi].$$
+#
+# 使用 `atan2` 而非 $\arctan(b/a)$，是因為它能依 $a,b$ 的正負判斷象限；$a=0$ 時也能計算。例：$3+4i$ 的 `np.abs` 是 5，`np.angle` 是 0.9273 rad（約 $53.13^\circ$），`5 * np.exp(1j * 0.9273)` 回到 $3+4i$。
+#
+# `fftshift` 只搬動係數位置，不改相位值。$|H|=0$ 時相位沒有定義，NumPy 仍會依實部與虛部的符號回傳一個角度；振幅很小的頻率，相位值接近雜訊，不值得解讀。
+# ```
 
 # %% [markdown]
 # 用同樣的色彩轉換與 FFT 流程處理 Pikachu，準備比較兩張圖的頻譜。
@@ -740,6 +1085,39 @@ display(Image(filename=str(image_path('ch03-cell101-1.png'))))
 display(Image(filename=str(image_path('ch03-cell101-2.png'))))
 
 # %% [markdown]
+# ```{dropdown} 第二張示意圖的 $L$、$I$、$Q$、$H_0$、$H_1$ 各是什麼？
+#
+# 這張圖是 Burt 與 Adelson 的 Laplacian pyramid：左半邊分解，右半邊重建。
+#
+# - 黃色的 $I$、$L_1$、$L_2$ 是 Gaussian pyramid。$L$ 是低通濾波器，$\downarrow2$ 每隔一個像素取一個，得到較粗的一層。
+# - $\uparrow2$ 把粗層放大，$I$ 是插值濾波器，兩者合起來就是 expand。原圖減去 expand 後的粗層（黑點旁的 $-$），得到藍色的 $H_0$；$L_1$ 再做一次得到 $H_1$。
+# - 藍色的 $H_0$、$H_1$ 就是 Laplacian pyramid 的 band-pass 影像，即相鄰兩個尺度之間少掉的細節：
+#
+#   $$H_0=I-\mathrm{expand}(L_1),\qquad H_1=L_1-\mathrm{expand}(L_2).$$
+#
+#   $H_0$、$H_1$ 與最粗層 $L_2$ 合起來，才能重建原圖。
+# - $Q$ 是量化器（quantizer），用來壓縮：把係數除以間距 $\Delta$ 後四捨五入，只存整數等級。例如 $\Delta=4$ 時，$[-12.3,-5.8,0.7,6.2,13.9]$ 量化成 $[-3,-1,0,2,3]$，重建為 $[-12,-4,0,8,12]$。自然影像的 Laplacian 係數多半接近零，量化後有更多 0，後續編碼就更省空間；$\Delta$ 越大越省，失真也越大。
+# - 右半邊由粗到細加回去：$L_2$ 經 expand 加上 $H_1$ 得到 $L_1$，再 expand 加上 $H_0$ 得到輸出 $O$。分解與重建使用同一個 expand、且沒有量化時，$O$ 與原圖完全相同；誤差全部來自 $Q$。
+# ```
+#
+# ```{dropdown} Gaussian 與 Laplacian pyramid 各用在哪裡？
+#
+# Gaussian pyramid 讓我們看見不同尺度的影像，常用於：
+#
+# - 多尺度搜尋：同一個物件遠近大小不同，就在每一層用同尺寸的偵測器找一次。
+# - 尺度空間特徵：SIFT 在相鄰 Gaussian 層相減得到的 DoG 中找極值，同時估計位置與大小（見本章的斑點偵測）。
+# - 由粗到細估計：位移很大時，先在小圖估計大範圍運動或配準，再逐層放大修正，例如 pyramidal Lucas–Kanade optical flow。
+#
+# Laplacian pyramid 讓我們看見相鄰尺度之間少掉的細節，常用於：
+#
+# - 影像融合（multi-band blending）：低頻層用寬的過渡、高頻層用窄的過渡，接縫較不明顯（見下方「金字塔也能用來融合影像」）。
+# - 壓縮：如上圖，量化各層細節後再編碼。
+# - 分尺度增強：把第 $j$ 層乘上 $\alpha_j$ 再重建，$\alpha_j>1$ 強化該尺度的紋理，$\alpha_j<1$ 壓低該尺度的雜訊。
+#
+# 建立 Laplacian pyramid 本來就要先算 Gaussian pyramid，所以兩者常一起出現。
+# ```
+
+# %% [markdown]
 # ### Pikachu 的 Gaussian pyramid
 #
 # `pyramid_gaussian(image, downscale=2, channel_axis=-1)` 每次先平滑，再縮小。保留各層尺寸與完整 montage，觀察細節如何隨尺度消失。
@@ -815,6 +1193,35 @@ plt.show()
 #
 # [CS131範例notebook](https://github.com/mikucy/CS131/blob/master/hw3_release/hw3.ipynb)提供角點與特徵比對的延伸練習。
 
+# %% [markdown]
+# ```{dropdown} Harris response $R$ 是怎麼來的？
+#
+# 把視窗平移 $(u,v)$，計算加權的平方差
+#
+# $$E(u,v)=\sum_{x,y}w(x,y)\,[I(x+u,y+v)-I(x,y)]^2,$$
+#
+# $w$ 通常是 Gaussian 視窗。位移很小時用一階 Taylor 展開 $I(x+u,y+v)\approx I+I_xu+I_yv$，得到
+#
+# $$E(u,v)\approx\begin{bmatrix}u&v\end{bmatrix}M\begin{bmatrix}u\\v\end{bmatrix},\qquad
+# M=\sum_{x,y}w\begin{bmatrix}I_x^2&I_xI_y\\I_xI_y&I_y^2\end{bmatrix}.$$
+#
+# $M$ 稱為 structure tensor（second-moment matrix），是對稱半正定矩陣。兩個特徵值 $\lambda_1,\lambda_2$ 分別描述兩個主方向上的亮度變化：
+#
+# | $\lambda_1,\lambda_2$ | 區域 |
+# |---|---|
+# | 都很小 | 平坦區，往哪裡移都差不多 |
+# | 一大一小 | 邊緣，只有跨過邊緣的方向變化大 |
+# | 都很大 | 角點，往任何方向移都變化大 |
+#
+# 為了不在每個像素解特徵值，Harris 改用
+#
+# $$R=\det M-k\,(\operatorname{tr}M)^2=\lambda_1\lambda_2-k(\lambda_1+\lambda_2)^2.$$
+#
+# 角點的 $R$ 是大的正值，邊緣為負，平坦區接近 0。$k$ 常取 0.04 到 0.06，`corner_harris` 的預設是 0.05。$k$ 越小，$R$ 越接近 $\det M$，對邊緣的懲罰越輕；本例用 `k=0.001`，會有較多區域超過閾值。
+#
+# 閾值圖只是候選區域。要得到一個個角點，還要做 non-maximum suppression，例如 `ski.feature.corner_peaks(harris_response)`。Shi–Tomasi 把 $R$ 改成 $\min(\lambda_1,\lambda_2)$（`ski.feature.corner_shi_tomasi`），直接要求兩個方向都夠強。Harris 對旋轉不敏感，但沒有尺度不變性；要處理不同大小的角點，可在 Gaussian pyramid 的每一層各算一次，或改用 Harris–Laplace 這類多尺度方法。
+# ```
+
 # %%
 image = read_rgb('chess_football.png')
 image_gray = ski.color.rgb2gray(image)
@@ -841,6 +1248,26 @@ display(Image(filename=str(image_path('ch03-cell114-2.png'))))
 
 # %% [markdown]
 # https://medium.com/@vad710/cv-for-busy-devs-improving-features-df20c3aa5887
+
+# %% [markdown]
+# ```{dropdown} LoG、DoG、DoH 怎麼找斑點？都是卷積嗎？
+#
+# 把亮度想成地形：亮斑是小山丘，暗斑是小山谷。三種方法都先用 Gaussian 相關的核卷積，量出局部的彎曲程度，再在位置與尺度上找極值。
+#
+# | 方法 | 卷積做法 | 直覺 |
+# |---|---|---|
+# | LoG | $\sigma^2\nabla^2G_\sigma * I$ | 平滑後看二階導數，量山丘或山谷有多彎 |
+# | DoG | $(G_{k\sigma}-G_\sigma)*I$ | 比較兩種模糊程度；大小合適的斑點在兩張模糊圖之間差最多 |
+# | DoH | $I_{xx}I_{yy}-I_{xy}^2$，其中 $I_{xx}=G_{\sigma,xx}*I$ 等 | 看兩個方向是否都彎；邊緣只有一個方向彎，行列式很小 |
+#
+# 細節：
+#
+# - LoG 乘上 $\sigma^2$ 做尺度正規化，不同 $\sigma$ 的響應才能互相比較。亮斑中心的 Laplacian 是負值，scikit-image 取負號後找極大值。半徑 $r$ 的圓盤在 $\sigma=r/\sqrt2$ 時響應最強，所以本章把 $\sigma$ 乘上 $\sqrt2$ 當半徑。
+# - DoG 滿足 $G_{k\sigma}-G_\sigma\approx(k-1)\sigma^2\nabla^2G_\sigma$，是尺度正規化 LoG 的近似，而且可直接重用 Gaussian pyramid，計算較省；SIFT 用的就是它。
+# - DoH 的最後一步是行列式，屬於逐點運算；前面的二階導數仍是卷積。亮斑與暗斑的兩個曲率同號，行列式都是正值；鞍點為負。scikit-image 以積分影像近似，大斑點算得快，小於約 3 像素的斑點較不準。
+#
+# 三者都在一組 $\sigma$ 上重複計算，找出空間與尺度上的局部極值，因此同時得到斑點的中心與大小。Harris 找角點，這三種方法找斑點。
+# ```
 
 # %%
 image = ski.data.hubble_deep_field()[0:500, 0:500]
