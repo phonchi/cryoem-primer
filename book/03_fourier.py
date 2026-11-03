@@ -149,7 +149,7 @@ ax.set_xlabel('Time [s]')
 ax.set_ylabel('Signal amplitude');
 
 # %% [markdown]
-# 這是一個頻率為 10 Hz 的正弦波，其在時間域（time domain）中呈現出規律的波動。
+# 這就是 10 Hz 正弦波在時間域（time domain）的樣子：每 0.1 秒重複一次。
 
 # %% [markdown]
 # DFT 將這 200 個數改寫成不同頻率的複數係數。某個係數的幅度大，表示對應的波在訊號中占有較大分量。對實數正弦波，正、負頻率需要成對出現。
@@ -365,7 +365,7 @@ print("peak of the 10 Hz sine above:", np.abs(X).max(), "= N/2 =", x.size / 2)
 print("single-sided amplitude at 10 Hz:", single_sided_amplitude(x).max())
 
 # %% [markdown]
-# > 有關一維討論，請參考以下資源：
+# > 一維 DFT 的延伸資源：
 #
 # > [https://github.com/elegant-scipy/notebooks/blob/master/notebooks/ch4.ipynb](https://github.com/elegant-scipy/notebooks/blob/master/notebooks/ch4.ipynb)
 #
@@ -382,7 +382,7 @@ print("single-sided amplitude at 10 Hz:", single_sided_amplitude(x).max())
 #
 # 有限長度的截取可能讓訊號兩端接合時產生跳躍，使能量散到其他頻率，稱為頻譜洩漏（spectral leakage）。`np.hanning`、`np.hamming`、`np.bartlett`、`np.blackman`、`np.kaiser` 等窗函數讓邊界逐漸衰減；代價是主瓣變寬，鄰近頻率較難分開。
 #
-# 原稿提到的 [FFTPACK](https://www.netlib.org/fftpack/) 是歷史實作背景；[FFTW](https://www.fftw.org/) 是另一套 FFT 函式庫。使用本章的 `scipy.fft` 時，請以其文件為準，勿把舊 `fftpack.rfft` 的儲存格式直接套用到新 API。
+# 舊版 `scipy.fftpack` 建立在 [FFTPACK](https://www.netlib.org/fftpack/) 上，屬於歷史背景；[FFTW](https://www.fftw.org/) 是另一套 FFT 函式庫。使用本章的 `scipy.fft` 時，請以其文件為準，勿把舊 `fftpack.rfft` 的儲存格式直接套用到新 API。
 # ```
 #
 # ````{dropdown} NumPy 的各種窗函數差在哪裡？
@@ -458,7 +458,7 @@ with np.printoptions(precision=2):
     print("Imaginary part:", X.imag)
 
 # %% [markdown]
-# `fftfreq` 函數可以告訴我們所對應的頻率為何，也就是每個頻譜成分實際代表的頻率:
+# `fftfreq` 列出每個係數實際對應的頻率：
 
 # %%
 print(fp.fftfreq(len(x), d=1))
@@ -518,7 +518,7 @@ fig.tight_layout()
 plt.show()
 
 # %% [markdown]
-# 請參考這個連結了解更多細節：
+# `fftfreq` 的完整說明見 NumPy 文件：
 # [https://numpy.org/doc/stable/reference/generated/numpy.fft.fftfreq.html](https://numpy.org/doc/stable/reference/generated/numpy.fft.fftfreq.html)
 
 # %% [markdown]
@@ -536,7 +536,7 @@ plt.show()
 # 對灰階影像使用 `fft2()` 與 `ifft2()`。它們等價於沿每一軸各做一次一維轉換；兩個軸的長度不必相同。
 
 # %% [markdown]
-# 二維的連續與離散轉換可對照下列三張原始示意圖。對 $M$ 列、$N$ 欄的影像，各軸長度分別寫成
+# 二維的連續與離散轉換可對照下列三張原始示意圖。對 $M$ 列、$N$ 欄的影像，兩個軸各用自己的長度：
 #
 # $$H[k_y,k_x]=\sum_{y=0}^{M-1}\sum_{x=0}^{N-1}
 # h[y,x]e^{-2\pi i(k_y y/M+k_x x/N)}.$$
@@ -752,14 +752,14 @@ show_images(pikachu_magnitude_lucario_phase,
 # ## 卷積定理：在頻域做 Gaussian 平滑
 
 # %% [markdown]
-# 讓我們從 **卷積定理（convolution theorem）** 開始，看看在頻率域中，卷積運算是如何變得更簡單的。
+# **卷積定理（convolution theorem）**：空間域的卷積，等於頻率域的逐元素相乘，$h*f\leftrightarrow HF$。原本要在每個像素加權加總的運算，換到頻率域只剩乘法。
 
 # %%
 # 圖片來源： https://drive.google.com/uc?id=1B5QZeuQ3NiujL7GZjN69DMWR7NoBwuXq
 display(Image(filename=str(image_path('ch03-cell46-1.png'))))
 
 # %% [markdown]
-# 下圖說明了在頻率域中進行濾波的基本步驟：
+# 頻率域濾波的基本步驟如下圖：
 
 # %%
 # 圖片來源： https://drive.google.com/uc?id=1BAhUknFnpeQeRdqO8LaviZksTv7l_nQ-
@@ -805,7 +805,7 @@ show_images(im, gauss_kernel, im_blurred,
             titles=['Lucario', '11 x 11 Gaussian: std=1', 'Linear FFT convolution'])
 
 # %% [markdown]
-# 下列程式碼區塊示範了如何在卷積後繪製原始影像與模糊影像的頻譜（spectrum）：
+# 比較原圖與模糊後的頻譜（spectrum）：Gaussian 核壓低高頻，外圍會明顯變暗。
 
 # %%
 show_images(np.log1p(np.abs(fp.fftshift(fp.fft2(im)))),
@@ -871,7 +871,7 @@ show_images(fp.fftshift(high_mask20), np.log1p(np.abs(fp.fftshift(high_fft20))),
             titles=['High-pass mask: 41 x 41 center removed', 'Filtered spectrum'])
 
 # %% [markdown]
-# 高通結果含有正、負響應。使用以零為中心的對称色階，就能同時看見邊緣兩側；把負值截成零會改變結果。
+# 高通結果含有正、負響應。使用以零為中心的對稱色階，就能同時看見邊緣兩側；把負值截成零會改變結果。
 
 # %%
 high20 = real_ifft2(high_fft20)
@@ -925,7 +925,7 @@ show_images(np.log1p(np.abs(fp.fftshift(low_fft20))), titles=['Low-pass spectrum
 montage(lowpass_results, [f'Low-pass F={f}' for f in cutoffs])
 
 # %% [markdown]
-# $F$ 愈大，低通保留的頻帶愈寬，圖像細節逐漸增加。互動圖可以逐一切換截止索引，同時比較遮罩、低通和保留正負值的高通結果。
+# $F$ 愈大，低通保留的頻帶愈寬，影像細節逐漸增加。互動圖可以逐一切換截止索引，同時比較遮罩、低通和保留正負值的高通結果。
 
 # %%
 lab('filter_sweep', original=gengar, cutoffs=cutoffs,
@@ -1017,14 +1017,14 @@ show_images(image, titles=['Moon landing: original image'])
 print(image.shape, image.dtype)
 
 # %% [markdown]
-# 二維傅立葉轉換（2-D FFT）等價於先對影像的每一列進行一維傅立葉轉換，再對每一欄進行一維傅立葉轉換（或反過來亦可）。
+# 2D FFT 等於先對每一列做一維 FFT，再對每一欄做一次，順序可以對調。
 
 # %%
 F = fp.fft2(image)
 F_magnitude = fp.fftshift(np.abs(F))
 
 # %% [markdown]
-# 同樣地，在顯示之前，我們先對頻譜取對數，以壓縮數值範圍：
+# 顯示前同樣先取對數，壓縮數值範圍：
 
 # %%
 show_images(np.log1p(F_magnitude), titles=['Moon landing: log spectrum'], cmap='viridis')
@@ -1145,7 +1145,7 @@ show_images(composite_gaussian, titles=['Pikachu: complete Gaussian pyramid'], f
 # %% [markdown]
 # ### `pyramid_laplacian` 的各尺度細節
 #
-# 這個 API 的每層是「當層影像減去其平滑版本」，接著從平滑、縮小後的影像繼續計算。因此它會凸顯各尺度的細節，但不是上一段提到的「相鄰 Gaussian 層－expand 粗層」residual 定義。本例顯示各層及 montage，不宣稱用這些回傳值即可按另一套公式精確重建。
+# 這個 API 的每層是「當層影像減去其平滑版本」，接著從平滑、縮小後的影像繼續計算。因此它會凸顯各尺度的細節，但不是上一段提到的「相鄰 Gaussian 層－expand 粗層」residual 定義。本例只顯示各層與 montage，不拿這些回傳值套用另一套公式重建。
 
 # %%
 laplacian_pyramid = tuple(ski.transform.pyramid_laplacian(
@@ -1191,9 +1191,9 @@ plt.show()
 # ### Harris 角點：棋盤與足球
 
 # %% [markdown]
-# 邊緣主要沿一個方向有強烈變化；在角點附近，視窗往不同方向移動都會遇到明顯的強度變化。Harris response 就用這個差別找候選角點。設定 `k=0.001`，將大於最大response 1%的區域塗紅。這是response閾值圖，尚未使用局部極大值抑制把每一區縮成一個點。
+# 邊緣主要沿一個方向有強烈變化；在角點附近，視窗往不同方向移動都會遇到明顯的強度變化。Harris response 就用這個差別找候選角點。設定 `k=0.001`，把超過最大 response 1% 的區域塗紅。這是 response 的閾值圖，還沒有用局部極大值抑制把每一區縮成一個點。
 #
-# [CS131範例notebook](https://github.com/mikucy/CS131/blob/master/hw3_release/hw3.ipynb)提供角點與特徵比對的延伸練習。
+# [CS131 範例 notebook](https://github.com/mikucy/CS131/blob/master/hw3_release/hw3.ipynb) 提供角點與特徵比對的延伸練習。
 
 # %% [markdown]
 # ```{dropdown} Harris response $R$ 是怎麼來的？
@@ -1238,7 +1238,7 @@ show_images(image, harris_response, harris_overlay,
 # ### Hubble 影像：LoG、DoG 與 DoH 斑點偵測
 
 # %% [markdown]
-# 高斯模糊會將影像「平滑化」。在對比度變化非常小的區域，即使一張影像的模糊程度比另一張強，這些區域看起來仍然相似。當某區域變化很小時，兩張影像相減的結果接近零（黑色）。而在高對比度的區域（例如邊緣或斑點），模糊強度的影響較大。
+# 先看 DoG 的想法。Gaussian 模糊會把影像抹平：對比變化很小的區域，模糊程度不同的兩張圖看起來仍差不多，相減後接近零（黑色）；邊緣或斑點這類高對比區域受模糊程度影響大，相減後會留下明顯的值。
 
 # %%
 # 圖片來源： https://drive.google.com/uc?id=1C-bXNQH9ad1HNGMHvqh4XUJjHAoZ8FcZ
@@ -1249,7 +1249,7 @@ display(Image(filename=str(image_path('ch03-cell114-1.png'))))
 display(Image(filename=str(image_path('ch03-cell114-2.png'))))
 
 # %% [markdown]
-# https://medium.com/@vad710/cv-for-busy-devs-improving-features-df20c3aa5887
+# [CV for Busy Devs: Improving Features](https://medium.com/@vad710/cv-for-busy-devs-improving-features-df20c3aa5887)：以圖解說明 DoG 與斑點偵測。
 
 # %% [markdown]
 # ```{dropdown} LoG、DoG、DoH 怎麼找斑點？都是卷積嗎？
@@ -1309,8 +1309,8 @@ plt.show();
 # %% [markdown]
 # 比較三種方法畫出的圓：中心與尺度是否相近？某些模糊小點是否只被一種方法找出？LoG／DoG 的二維半徑以 $\sqrt2\sigma$ 近似，DoH 的輸出尺度則直接當作半徑。三者閾值的意義不同，要將中心位置、尺度與實際物件一起比較，才能判斷結果。
 #
-# - [scikit-image feature API](https://scikit-image.org/docs/stable/api/skimage.feature.html)：查看三種blob函式的尺度與閾值定義。
-# - [CS131特徵實作](https://github.com/mikucy/CS131/blob/master/hw3_release/hw3.ipynb)：延伸到特徵描述與比對。
+# - [scikit-image feature API](https://scikit-image.org/docs/stable/api/skimage.feature.html)：查看三種 blob 函式的尺度與閾值定義。
+# - [CS131 特徵實作](https://github.com/mikucy/CS131/blob/master/hw3_release/hw3.ipynb)：延伸到特徵描述與比對。
 
 # %% [markdown]
 # ## 延伸閱讀與參考資料
@@ -1319,6 +1319,6 @@ plt.show();
 # - [OpenCV Image Processing](https://docs.opencv.org/4.x/d2/d96/tutorial_py_table_of_contents_imgproc.html)：從濾波、頻域操作到影像金字塔，依本章單元對照實作。
 # - [OpenCV Feature Detection and Description](https://docs.opencv.org/4.x/db/d27/tutorial_py_table_of_contents_feature2d.html)：從角點偵測接到描述子與影像匹配。
 # - 課程指定教科書第 3.4、3.5 與 7.1 節：依課堂使用的版本查閱，對照濾波、金字塔與特徵偵測。
-# - [Hands-On Image Processing with Python 原始碼](https://github.com/PacktPublishing/Hands-On-Image-Processing-with-Python)：本章moonlanding、chess_football影像與頻域實驗的來源之一。
-# - [SciPy FFT文件](https://docs.scipy.org/doc/scipy/reference/fft.html)：核對頻率排序、正規化與多維轉換。
-# - [scikit-image金字塔API](https://scikit-image.org/docs/stable/api/skimage.transform.html#skimage.transform.pyramid_laplacian)：特別比較本章兩種Laplacian定義。
+# - [Hands-On Image Processing with Python 原始碼](https://github.com/PacktPublishing/Hands-On-Image-Processing-with-Python)：本章 moonlanding、chess_football 影像與頻域實驗的來源之一。
+# - [SciPy FFT 文件](https://docs.scipy.org/doc/scipy/reference/fft.html)：核對頻率排序、正規化與多維轉換。
+# - [scikit-image 金字塔 API](https://scikit-image.org/docs/stable/api/skimage.transform.html#skimage.transform.pyramid_laplacian)：特別比較本章兩種 Laplacian 定義。
