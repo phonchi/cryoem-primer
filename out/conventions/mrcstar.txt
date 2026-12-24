@@ -1,0 +1,5 @@
+nx, ny, nz = 32 32 4 | mz = 1 | mode = 2 | ispg = 0 | mapc, mapr, maps = 1 2 3
+numpy 形狀 (4, 32, 32) | 像素大小 3.0 Å | cella.x = 96.0 Å
+000003@parts.mrcs → 索引從 1 起算，取 data[2]： True
+驗證格式： True
+檔案大小 17408 = 1024 + 4 × 4096 | 位元組 208–211： b'MAP '

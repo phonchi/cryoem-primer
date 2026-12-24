@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>單粒子分析總覽：把整條流程寫成一個反問題｜Cryo-EM 計算與統計自學</title><meta name="description" content="手上有幾十萬張幾乎全是雜訊的投影，每張的方向都不知道，要還原同一個分子的三維結構。這一章把未知、已知和看不出來的東西分清楚，後面各章才知道自己在估什麼。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html" aria-current="page"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="model_building.html"><span>16</span>後處理與建模</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">單粒子分析　1</div><h1>單粒子分析總覽：把整條流程寫成一個反問題</h1>
+<p class="sub">手上有幾十萬張幾乎全是雜訊的投影，每張的方向都不知道，要還原同一個分子的三維結構。這一章把未知、已知和看不出來的東西分清楚，後面各章才知道自己在估什麼。</p><div class="hero-f"><span class="math">\(y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i\)</span></div><div class="btns"><a class="btn" href="notebooks/spa_overview.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/spa_overview.ipynb">在 Colab 開啟</a></div></header>
+<article><div class="intro"><p>冷凍電子顯微鏡（cryogenic electron microscopy，cryo-EM，簡稱冷凍電鏡）的單粒子分析（single-particle analysis，SPA）要回答一個問題：同一種分子的許多份複本，各自以未知的方向躺在冰裡，每一份只拍到一張很模糊的投影，怎麼算出它的三維結構？</p>
+<p>全站都用同一個式子描述這件事：</p>
+<div class="math-block numbered" id="eq-model" tabindex="0">\[y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i,\qquad i=1,\dots,n .\]<span class="eqno">(1.1)</span></div>
+<p><span class="math">\(V\)</span> 是想要的三維體積，<span class="math">\(y_i\)</span> 是第 <span class="math">\(i\)</span> 張觀測影像。中間三個算子依序把體積投影成影像、平移、再經過顯微鏡的調變，最後加上雜訊。給定 <span class="math">\(V\)</span> 算出 <span class="math">\(y\)</span> 叫正問題（forward problem）；由 <span class="math">\(y\)</span> 回推 <span class="math">\(V\)</span> 叫反問題（inverse problem）。</p>
+<p>這一章先說明式子裡每一項從哪裡來，接著回答四個問題：姿態已知時有多容易、姿態未知時難在哪裡、有哪些量再多資料也估不出來、需要多少影像與計算。最後畫出整條流程，並介紹後面各章共用的模擬器。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#background"><span>1.1</span>影像從哪裡來</a><a href="#model"><span>1.2</span>觀測模型的每一項</a><a href="#snr"><span>1.3</span>雜訊有多大</a><a href="#known"><span>1.4</span>姿態已知時，這是線性問題</a><a href="#nuisance"><span>1.5</span>姿態未知時，難在哪裡</a><a href="#ident"><span>1.6</span>哪些量估不出來</a><a href="#samples"><span>1.7</span>需要多少影像</a><a href="#cost"><span>1.8</span>需要多少計算</a><a href="#pipeline"><span>1.9</span>整條流程</a><a href="#simulator"><span>1.10</span>共用的假體與模擬器</a><a href="#routes"><span>1.11</span>各章在講什麼，可以怎麼讀</a></div></nav>
+<section id="background"><div class="sec-num">1.1</div><h2>影像從哪裡來</h2>
+<h3>樣品：很多份相同的分子，凍在薄冰裡</h3>
+<p>把純化過的蛋白質溶液滴在有小孔的金屬網上，吸掉多餘液體，只剩一層薄膜，再快速投入液態乙烷。冷得夠快，水分子來不及排成晶格，會形成玻璃態冰（vitreous ice）（<a class="cite" href="#ref-dubochet1988">Dubochet et al., 1988</a>）。常見的液膜厚度是 200–600 Å （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>），一顆 1 MDa 的複合體直徑約 200 Å，所以冰只比分子厚一點。</p>
+<p>這個步驟決定了三件和統計有關的事：</p>
+<ul>
+<li><strong>每顆粒子（particle）是一個樣本。</strong> 同一張影像裡有幾百顆，彼此方向不同。晶體學靠晶格把上億個分子排整齊，這裡的「排整齊」要靠計算。</li>
+<li><strong>方向的分布不受控制。</strong> 分子常會貼在氣液界面上，某些方向特別多。模型裡若假設方向均勻，這是第一個會被打破的假設。</li>
+<li><strong>分子不一定都相同。</strong> 有的少了一個次單元，有的正在改變構形（conformation），還有壞掉的和不是蛋白質的東西。</li>
+</ul>
+<h3>曝光：電子不能多給</h3>
+<p>電子穿過樣品時，大多數沒有發生作用，少數被彈性散射，帶著結構的訊息；還有一些發生非彈性散射，把能量留在樣品裡，打斷化學鍵。照得越久，影像統計越好，分子也壞得越多。傳統的低劑量影像約用每 Å<span class="math">\(^2\)</span> 20 個電子（<a class="cite" href="#ref-sigworth2016">Sigworth, 2016</a>），現在常用到數十個，分散在一段影片裡。</p>
+<p>影片來自直接電子偵測器（direct electron detector，DED）。它讀得夠快，可以把一次曝光拆成數十格。電子束打上去時冰會移動，拆成影片後就能把每格對齊再加起來，這是<a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>的第一步。</p>
+<h3>對比：蛋白質和冰差不多</h3>
+<p>電子感受到的是靜電位能。玻璃態冰的平均內電位約 5 V，蛋白質約 7.5 V （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>），影像裡看到的是這兩者的差。蛋白質又薄又輕，幾乎不吸收電子，只讓電子波的相位偏一點點。偵測器只記錄強度，量不到相位，所以要刻意讓鏡頭失焦，把相位差換成明暗。失焦的代價是不同尺度的對比忽正忽負，這個調變就是 <span class="nb"><span class="math">\(H_i\)</span>，</span><a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>會一步步推導。</p>
+<div class="box info"><div class="box-label">三個層級的影像</div>
+<p><strong>影片</strong>（movie）是偵測器的原始輸出。對齊相加後得到一張<strong>顯微照片</strong>（micrograph），大小從幾千萬到一億像素。從照片上把每顆粒子裁出來，就是<strong>粒子影像</strong> <span class="nb"><span class="math">\(y_i\)</span>，</span>邊長通常是 200–500 個像素。式 <a class="eqref" href="#eq-model">(1.1)</a> 描述的是最後這一層。</p>
+</div>
+<p>一個實際的規模：PaaZ 蛋白的研究用了 502 張顯微照片，裁出 118,000 張粒子影像，最後拿 86,400 張算出 2.9 Å 的密度圖（<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>）。有四分之一以上的粒子在途中被捨棄。</p>
+</section>
+<section id="model"><div class="sec-num">1.2</div><h2>觀測模型的每一項</h2>
+<p>把式 <a class="eqref" href="#eq-model">(1.1)</a> 從右往左讀。</p>
+<p><strong>體積 <span class="nb"><span class="math">\(V\)</span>。</span></strong> <span class="math">\(V:\R^3\to\R\)</span> 是靜電位能的分布，實作時存成 <span class="math">\(L\times L\times L\)</span> 的陣列。<span class="math">\(L=200\)</span> 就有八百萬個體素。</p>
+<p><strong>投影 <span class="nb"><span class="math">\(P_{R_i}\)</span>。</span></strong> 先把分子轉到取向 <span class="nb"><span class="math">\(R_i\in\SO(3)\)</span>，</span>再沿光束方向積分：</p>
+<div class="math-block numbered" id="eq-proj" tabindex="0">\[(P_RV)(x,y)=\int_{-\infty}^{\infty}V\big(R\T(x,y,z)\T\big)\,dz .\]<span class="eqno">(1.2)</span></div>
+<p><span class="math">\(R\)</span> 把結構的座標轉成影像的座標。結構上位於 <span class="math">\(c\)</span> 的一顆原子，會出現在影像的 <span class="math">\((Rc)_{1,2}\)</span> 位置，因為 <span class="math">\(R\T u=c\)</span> 等價於 <span class="nb"><span class="math">\(u=Rc\)</span>。</span>軟體之間 <span class="math">\(R\)</span> 與 <span class="math">\(R\T\)</span> 的用法不一致，對照表在<a title="座標、旋轉與檔案慣例" href="conventions.html">座標與慣例</a>。</p>
+<p><strong>平移 <span class="nb"><span class="math">\(T_{t_i}\)</span>。</span></strong> <span class="nb"><span class="math">\((T_tf)(u)=f(u-t)\)</span>。</span>裁切粒子時中心抓不準，誤差通常是幾個像素。</p>
+<p><strong>CTF <span class="nb"><span class="math">\(H_i\)</span>。</span></strong> 對比轉移函數（contrast transfer function，CTF）把每個空間頻率乘上一個介於 <span class="math">\(-1\)</span> 與 <span class="math">\(1\)</span> 之間的數。同一張顯微照片上的粒子大致共用一組參數，其中最重要的是離焦（defocus）。</p>
+<p><strong>雜訊 <span class="nb"><span class="math">\(\varepsilon_i\)</span>。</span></strong> 本章先當成 <span class="nb"><span class="math">\(N(0,\sigma^2I_d)\)</span>，</span><span class="math">\(d=L^2\)</span> 是像素數。真實雜訊在低頻比較強，<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>會處理。</p>
+<p>把三個算子合起來，記作 <span class="nb"><span class="math">\(A_i=H_iT_{t_i}P_{R_i}\)</span>，</span>模型就是 <span class="nb"><span class="math">\(y_i=A_iV+\varepsilon_i\)</span>。</span><span class="math">\(A_i\)</span> 對 <span class="math">\(V\)</span> 是線性的，這件事後面會一直用到。</p>
+<details class="fold proof"><summary>推導：<span class="math">\(A_i\)</span> 是線性算子</summary><div class="fold-body">
+<p>取兩個體積 <span class="math">\(V,W\)</span> 和實數 <span class="nb"><span class="math">\(a,b\)</span>。</span>投影是積分：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+P_R(aV+bW)(x,y)&amp;=\int\big[aV(R\T(x,y,z)\T)+bW(R\T(x,y,z)\T)\big]dz\\
+&amp;=a\,(P_RV)(x,y)+b\,(P_RW)(x,y).
+\end{aligned}\]</div>
+<p>平移只是換自變數，<span class="nb"><span class="math">\(T_t(af+bg)(u)=af(u-t)+bg(u-t)\)</span>。</span>CTF 在 Fourier 域逐點相乘，<span class="nb"><span class="math">\(\widehat{Hf}(k)=H(k)\widehat f(k)\)</span>，</span>對 <span class="math">\(f\)</span> 也是線性。線性算子的合成仍是線性：</p>
+<div class="math-block" tabindex="0">\[A_i(aV+bW)=aA_iV+bA_iW .\]</div>
+<p>但是 <span class="math">\(A_i\)</span> 對 <span class="math">\((R_i,t_i)\)</span> 不是線性的。<span class="math">\(P_{R}V\)</span> 隨 <span class="math">\(R\)</span> 的變化要看 <span class="math">\(V\)</span> 長什麼樣子，兩個旋轉矩陣相加也不再是旋轉矩陣。</p>
+</div></details>
+<figure id="fig-forward"><img src="img/spa_overview/forward.webp" alt="三顆粒子的影像怎麼一步步產生。最後一欄只留低頻，勉強看得出粒子在哪裡，細節已經分不清楚。" loading="lazy"><figcaption><b>圖 1.1</b>　三顆粒子的影像怎麼一步步產生。最後一欄只留低頻，勉強看得出粒子在哪裡，細節已經分不清楚。</figcaption></figure>
+<p>圖中的粒子從第三欄開始變暗，那是 CTF 在低頻為負的結果，真實的顯微照片也是暗粒子配亮背景。</p>
+<h3 id="unknowns">誰已知，誰未知</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>個數</th>
+<th>狀態</th>
+<th>在哪裡處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="nb"><span class="math">\(V\)</span>，</span>或 <span class="math">\(K\)</span> 個 <span class="math">\(V_k\)</span></td>
+<td><span class="math">\(L^3\)</span> 或 <span class="math">\(KL^3\)</span></td>
+<td>想估的目標</td>
+<td><a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a>、<a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a></td>
+</tr>
+<tr>
+<td>取向 <span class="math">\(R_i\)</span></td>
+<td>每張 3 個</td>
+<td>未知，干擾參數</td>
+<td><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a>、<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>位移 <span class="math">\(t_i\)</span></td>
+<td>每張 2 個</td>
+<td>未知，干擾參數</td>
+<td><a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>、<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>類別或構形 <span class="math">\(z_i\)</span></td>
+<td>每張 1 個以上</td>
+<td>未知；有時本身就是目標</td>
+<td><a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>、<a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>離焦、散光</td>
+<td>每張照片 3 個</td>
+<td>先估好，之後當成已知，也可再微調</td>
+<td><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>電壓、球差、像素大小</td>
+<td>全部共用</td>
+<td>儀器給定</td>
+<td><a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>雜訊功率譜 <span class="math">\(\sigma^2(k)\)</span></td>
+<td>每組一條曲線</td>
+<td>未知，邊做邊更新</td>
+<td><a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>干擾參數</strong>（nuisance parameter）是指不關心它的值、但不處理就估不了目標的量。單粒子分析的特徵是干擾參數隨影像張數增加：多一張影像，就多五個未知數。</p>
+<p>用數字感受一下。<span class="math">\(n=10^5\)</span> 張、<span class="math">\(256\times256\)</span> 的影像共有 <span class="math">\(6.6\times10^9\)</span> 個觀測值；未知數是 <span class="math">\(200^3=8\times10^6\)</span> 個體素加上 <span class="math">\(5\times10^5\)</span> 個姿態參數。觀測值看起來多了將近八百倍，問題出在每個觀測值幾乎都是雜訊。</p>
+</section>
+<section id="snr"><div class="sec-num">1.3</div><h2>雜訊有多大</h2>
+<p>訊雜比（signal-to-noise ratio，SNR）在本站一律定義成變異數的比：</p>
+<div class="math-block" tabindex="0">\[\mathrm{SNR}=\frac{\Var(\text{乾淨影像的像素值})}{\sigma^2} .\]</div>
+<p>它的大小可以從電子計數直接估出來。一個像素收到的電子數服從 Poisson 分布，平均值等於變異數。</p>
+<details class="fold proof"><summary>推導：由電子劑量推出 SNR</summary><div class="fold-body">
+<p>設像素邊長 <span class="math">\(a\)</span>（Å），劑量 <span class="math">\(D_e\)</span>（電子/Å<span class="nb"><span class="math">\(^2\)</span>）</span>，沒有粒子的地方平均收到 <span class="math">\(m=D_ea^2\)</span> 個電子。粒子讓第 <span class="math">\(j\)</span> 個像素的期望值改變一個比例 <span class="nb"><span class="math">\(c_j\)</span>，</span><span class="nb"><span class="math">\(|c_j|\ll1\)</span>：</span></p>
+<div class="math-block" tabindex="0">\[N_j\sim\mathrm{Poisson}\big(m(1-c_j)\big),\qquad \E N_j=m(1-c_j),\qquad \Var N_j=m(1-c_j)\approx m .\]</div>
+<p>訊號是期望值相對於背景的起伏，<span class="nb"><span class="math">\(s_j=-mc_j\)</span>。</span>單一像素的功率比為</p>
+<div class="math-block" tabindex="0">\[\frac{s_j^2}{\Var N_j}=\frac{m^2c_j^2}{m}=c_j^2\,m=c_j^2D_ea^2 .\]</div>
+<p>對整張影像，令 <span class="math">\(\Var_j(c)\)</span> 是 <span class="math">\(c_j\)</span> 在像素間的變異數，</p>
+<div class="math-block" tabindex="0">\[\mathrm{SNR}=\frac{m^2\Var_j(c)}{m}=D_ea^2\,\Var_j(c) .\]</div>
+<p>SNR 和劑量成正比，和對比的平方成正比。推導用到計數獨立，以及 <span class="math">\(c_j\)</span> 很小、變異數可當成常數。</p>
+</div></details>
+<p>下圖取像素 3 Å，粒子最濃的地方對比 5%。</p>
+<figure id="fig-dose"><img src="img/spa_overview/dose.webp" alt="同一顆粒子在不同劑量下的電子計數。1,000 個電子/Å² 時才看得清楚，但分子早就被打壞了。" loading="lazy"><figcaption><b>圖 1.2</b>　同一顆粒子在不同劑量下的電子計數。1,000 個電子/Å² 時才看得清楚，但分子早就被打壞了。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>電子/Å²   每像素電子   峰值處 c²n   整張影像的 SNR
+     1            9        0.023         0.0002
+    20          180        0.450         0.0048
+    50          450        1.125         0.0121
+  1000         9000       22.500         0.2412</pre></div>
+<p>20 個電子/Å<span class="math">\(^2\)</span> 時，連最濃的那個像素，訊號功率也只有雜訊的 0.45 倍；把粒子外面的空白算進來，整張影像的 SNR 是 0.0048。文獻常說粒子影像的 SNR 可以低到 0.01（<span class="math">\(-20\)</span> dB）（<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>），和這個粗估是同一個數量級。</p>
+<p>這個計算也說明比較 SNR 前要先問定義。方框加大一倍，空白變多，<span class="math">\(\Var_j(c)\)</span> 就變小，資料沒變、數字卻變了。像素合併成兩倍大時 <span class="math">\(a^2\)</span> 變四倍，SNR 跟著上升，因為高頻的雜訊被丟掉了。</p>
+<details class="fold codefold"><summary>程式：Poisson 計數的模擬</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;電子計數有多少？Poisson 雜訊下的單張影像。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">L</span><span class="p">,</span> <span class="n">pixel</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span> <span class="mf">3.0</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">random_rotations</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span> <span class="n">L</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">c</span> <span class="o">=</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">p</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>                          <span class="c1"># 相對對比：粒子最濃的地方少 5% 的電子</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;電子/Å²   每像素電子   峰值處 c²n   整張影像的 SNR&quot;</span><span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">dose</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">1000</span><span class="p">):</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">dose</span> <span class="o">*</span> <span class="n">pixel</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span>          <span class="c1"># 每個像素的期望電子數</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">-</span> <span class="n">mean</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">snr</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">/</span> <span class="n">mean</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>                 <span class="c1"># Poisson 變異數等於平均</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">dose</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">snr</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">dose</span><span class="si">:</span><span class="s2">6d</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">dose</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pixel</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="si">:</span><span class="s2">12.0f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="mf">0.05</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dose</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pixel</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="si">:</span><span class="s2">12.3f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">snr</span><span class="si">:</span><span class="s2">14.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>電子/Å²   每像素電子   峰值處 c²n   整張影像的 SNR
+     1            9        0.023         0.0002
+    20          180        0.450         0.0048
+    50          450        1.125         0.0121
+  1000         9000       22.500         0.2412</pre></div></div></details>
+</section>
+<section id="known"><div class="sec-num">1.4</div><h2>姿態已知時，這是線性問題</h2>
+<p>先假設有人告訴我們每張影像的 <span class="math">\(R_i\)</span> 和 <span class="nb"><span class="math">\(t_i\)</span>。</span><span class="math">\(A_i\)</span> 全部已知，常態雜訊下的最大概似估計就是最小平方：</p>
+<div class="math-block" tabindex="0">\[\widehat V=\argmin_V\ \sum_{i=1}^n\|y_i-A_iV\|^2 .\]</div>
+<details class="fold proof"><summary>推導：正規方程式與估計的共變異數</summary><div class="fold-body">
+<p>目標函數對 <span class="math">\(V\)</span> 是二次式：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+J(V)&amp;=\sum_i\big(y_i\T y_i-2V\T A_i\T y_i+V\T A_i\T A_iV\big),\\
+\nabla J(V)&amp;=-2\sum_iA_i\T y_i+2\Big(\sum_iA_i\T A_i\Big)V .
+\end{aligned}\]</div>
+<p>令梯度為 0，得到</p>
+<div class="math-block" tabindex="0">\[\underbrace{\Big(\sum_iA_i\T A_i\Big)}_{M}\widehat V=\sum_iA_i\T y_i .\]</div>
+<p><span class="math">\(M\)</span> 可逆時解唯一。把 <span class="math">\(y_i=A_iV+\varepsilon_i\)</span> 代入，</p>
+<div class="math-block" tabindex="0">\[\widehat V=V+M^{-1}\sum_iA_i\T\varepsilon_i .\]</div>
+<p>雜訊平均為 0，所以 <span class="nb"><span class="math">\(\E\widehat V=V\)</span>。</span>各張影像的雜訊獨立且 <span class="nb"><span class="math">\(\Var(\varepsilon_i)=\sigma^2I\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\Var(\widehat V)=M^{-1}\Big(\sum_iA_i\T\sigma^2A_i\Big)M^{-1}=\sigma^2M^{-1} .\]</div>
+<p><span class="math">\(M\)</span> 是 <span class="math">\(n\)</span> 項的和。各張影像的取向與離焦從同一個分布抽出時，<span class="nb"><span class="math">\(M\approx n\,\E[A\T A]\)</span>，</span>所以變異數以 <span class="math">\(1/n\)</span> 下降。</p>
+</div></details>
+<p><span class="math">\(A_i\T\)</span> 是反投影：把影像沿光束方向抹回三維。右邊是「所有影像抹回去相加」，左邊的 <span class="math">\(M\)</span> 記錄每個地方被看過幾次。</p>
+<h3 id="illposed">看得少的地方，雜訊會被放大</h3>
+<p><span class="math">\(M\)</span> 可逆不代表問題好解。若有某個方向幾乎沒有影像看過，<span class="math">\(M\)</span> 在那個方向的特徵值就很小，<span class="math">\(\sigma^2M^{-1}\)</span> 很大。這種反問題稱為<strong>病態</strong>（ill-conditioned）。單粒子分析有兩個主要來源：CTF 在某些頻率等於 0，那些頻率在這張影像裡完全沒有訊號；取向分布不均時，三維 Fourier 空間會有一塊區域沒有切片經過。</p>
+<p>常用的補救是加進先驗。用一個頻率上的純量問題就能看清楚它做了什麼。</p>
+<details class="fold proof"><summary>推導：加入先驗之後，估計值會往 0 縮</summary><div class="fold-body">
+<p>只看一個頻率上的係數 <span class="math">\(v\)</span>（當成實數，複數的實部與虛部各做一次）。有 <span class="math">\(n\)</span> 張影像看到它，<span class="nb"><span class="math">\(y_i=h_iv+\varepsilon_i\)</span>，</span><span class="nb"><span class="math">\(\varepsilon_i\sim N(0,\sigma^2)\)</span>，</span><span class="math">\(h_i\)</span> 是 CTF 的值。令 <span class="nb"><span class="math">\(m=\sum_ih_i^2\)</span>。</span>最小平方估計是</p>
+<div class="math-block" tabindex="0">\[\widehat v_{\rm LS}=\frac{\sum_ih_iy_i}{m},\qquad \Var(\widehat v_{\rm LS})=\frac{\sum_ih_i^2\sigma^2}{m^2}=\frac{\sigma^2}{m} .\]</div>
+<p><span class="math">\(m\to0\)</span> 時變異數發散。改假設 <span class="nb"><span class="math">\(v\sim N(0,\tau^2)\)</span>，</span>取事後機率的負對數：</p>
+<div class="math-block" tabindex="0">\[-\log p(v\mid y)=\frac1{2\sigma^2}\sum_i(y_i-h_iv)^2+\frac{v^2}{2\tau^2}+\text{常數} .\]</div>
+<p>微分設為 0：</p>
+<div class="math-block" tabindex="0">\[-\frac1{\sigma^2}\sum_ih_i(y_i-h_iv)+\frac v{\tau^2}=0
+\ \Rightarrow\
+\widehat v=\frac{\sum_ih_iy_i}{m+\sigma^2/\tau^2}=\frac{m}{m+\sigma^2/\tau^2}\,\widehat v_{\rm LS} .\]</div>
+<p>前面的倍率介於 0 與 1。資料多時 <span class="nb"><span class="math">\(m\gg\sigma^2/\tau^2\)</span>，</span>倍率接近 1，先驗沒有影響；資料少時倍率接近 0，估計值退回先驗的平均，不會爆掉。均方誤差可以分成兩部分，令 <span class="nb"><span class="math">\(\lambda=\sigma^2/\tau^2\)</span>：</span></p>
+<div class="math-block" tabindex="0">\[\E(\widehat v-v)^2=\underbrace{\frac{\lambda^2v^2}{(m+\lambda)^2}}_{\text{偏差平方}}+\underbrace{\frac{m\sigma^2}{(m+\lambda)^2}}_{\text{變異數}} .\]</div>
+<p>對 <span class="math">\(v\sim N(0,\tau^2)\)</span> 再取平均，得到 <span class="nb"><span class="math">\(\sigma^2/(m+\lambda)\)</span>，</span>永遠小於最小平方的 <span class="nb"><span class="math">\(\sigma^2/m\)</span>。</span></p>
+</div></details>
+<p>這就是訊號處理的 Wiener 濾波，也是 RELION 重建公式的骨架，差別在 <span class="math">\(\tau^2\)</span> 與 <span class="math">\(\sigma^2\)</span> 都是從資料估出來、隨頻率改變的（<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012a</a>）。估計 <span class="math">\(\tau^2\)</span> 若被雜訊騙了，縮得不夠，雜訊就會留在結構裡；<a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a>會談怎麼避免。</p>
+<h3>在 Fourier 域重建</h3>
+<p>換到 Fourier 域，計算會簡單很多。Fourier 切片定理說，投影 <span class="math">\(P_RV\)</span> 的二維 Fourier 轉換，等於 <span class="math">\(V\)</span> 的三維 Fourier 轉換在一個通過原點的平面上的值（證明見<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>）。所以每張影像提供一個平面的資料，重建就是把平面放回三維格點，落在同一格的取平均。下面的動畫逐張加入影像，為了單純，影像沒有位移也沒有 CTF。</p>
+<div class="steps" id="st-slice-steps" role="group" aria-label="姿態已知的重建：把一張張投影的頻譜放回三維">
+<div class="st-title">姿態已知的重建：把一張張投影的頻譜放回三維</div>
+<div class="st-main"><div class="st-stage"><img src="img/spa_overview/slice-steps-00.webp" alt="一張影像只填滿一個通過原點的平面。剖面上看到的是這個平面和 k_y=0 平面的交線，反轉換後結構還看不出來。"></div><div class="pseudo" tabindex="0" id="st-slice-steps-ps"><div class="ps-title">姿態已知的重建(y, R)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">num, den = 0, 0</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> <span class="kw">each</span> image i:</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:4ch">Y = FFT(y_i)</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:4ch"><span class="kw">for</span> <span class="kw">each</span> frequency k <span class="kw">in</span> Y:</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:8ch">q = R_i^T (kx, ky, 0)</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:8ch">num[q] += Y[k]; den[q] += 1</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> IFFT(num / (den + lam))</span></div></div></div>
+<div class="st-text" aria-live="polite">一張影像只填滿一個通過原點的平面。剖面上看到的是這個平面和 k_y=0 平面的交線，反轉換後結構還看不出來。</div>
+<div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
+<input type="range" min="0" max="5" value="0" aria-label="步驟"><span class="st-count">1 / 6</span></div>
+<script type="application/json">[{"img": "img/spa_overview/slice-steps-00.webp", "text": "一張影像只填滿一個通過原點的平面。剖面上看到的是這個平面和 k_y=0 平面的交線，反轉換後結構還看不出來。", "line": [4, 5, 6]}, {"img": "img/spa_overview/slice-steps-01.webp", "text": "五張影像，五個平面。它們兩兩都相交於一條通過原點的直線，這就是第 11 章的共同線。", "line": [4, 5, 6]}, {"img": "img/spa_overview/slice-steps-02.webp", "text": "30 張。低頻附近已經填得很密，高頻還有空隙，因為平面之間的距離隨頻率變大。", "line": [4, 5, 6]}, {"img": "img/spa_overview/slice-steps-03.webp", "text": "200 張。每個格點平均了許多次，雜訊開始降下來。", "line": [4, 5, 6]}, {"img": "img/spa_overview/slice-steps-04.webp", "text": "1,000 張。姿態已知時，重建只是分格平均，結構已經清楚。", "line": [7]}, {"img": "img/spa_overview/slice-steps-05.webp", "text": "同樣 1,000 張影像，姿態改用亂數。填到的頻率一樣多，平均後只剩一團球狀的低頻。資料沒有變，差別全在姿態。", "line": [3]}]</script></div>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>張數    與真實結構的相關
+    1         0.09
+    5         0.20
+   30         0.44
+  200         0.58
+1,000         0.76
+1,000 張，姿態全錯：0.03</pre></div>
+<p>相關係數計算前先扣掉球對稱的部分，免得「中間亮、外面暗」這種任何重建都有的特徵灌水。1,000 張影像、姿態正確時是 0.76；同一批影像配上隨機的姿態，掉到 0.03。</p>
+<details class="fold codefold"><summary>程式：把切片放回三維的重建</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;姿態已知時的重建：把投影的 Fourier 係數逐張填進三維。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">add_noise</span>
+
+<span class="n">L</span> <span class="o">=</span> <span class="mi">32</span><span class="p">;</span> <span class="n">h</span> <span class="o">=</span> <span class="n">L</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="n">F2</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftshift</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifftshift</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))),</span> <span class="n">axes</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">L</span><span class="p">)</span> <span class="o">-</span> <span class="n">h</span>
+<span class="n">KX</span><span class="p">,</span> <span class="n">KY</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">g</span><span class="p">);</span> <span class="n">low</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">KX</span><span class="p">,</span> <span class="n">KY</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">11</span>                         <span class="c1"># 只重建到第 11 圈</span>
+<span class="n">K2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">KX</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">KY</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">KX</span><span class="o">.</span><span class="n">ravel</span><span class="p">()])[:,</span> <span class="n">low</span><span class="p">]</span>                           <span class="c1"># 切片上的頻率 (kx, ky, 0)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">insert</span><span class="p">(</span><span class="n">num</span><span class="p">,</span> <span class="n">den</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">R</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;把每張影像放到平面 Rᵀ(kx, ky, 0)，最近的格點累加。&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">Yk</span><span class="p">,</span> <span class="n">Ri</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">F2</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">R</span><span class="p">):</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">Ri</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">K2</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="o">+</span> <span class="n">h</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel_multi_index</span><span class="p">(</span><span class="n">q</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">))</span>                        <span class="c1"># 陣列順序 [z, y, x]</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">Yk</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[</span><span class="n">low</span><span class="p">]</span>
+        <span class="n">num</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">L</span> <span class="o">**</span> <span class="mi">3</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="n">L</span> <span class="o">**</span> <span class="mi">3</span><span class="p">)</span>
+        <span class="n">den</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="n">L</span> <span class="o">**</span> <span class="mi">3</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span><span class="n">num</span><span class="p">,</span> <span class="n">den</span><span class="p">,</span> <span class="n">lam</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;每個格點取加權平均，再轉回實空間。&quot;&quot;&quot;</span>
+    <span class="n">Vh</span> <span class="o">=</span> <span class="p">(</span><span class="n">num</span> <span class="o">/</span> <span class="p">(</span><span class="n">den</span> <span class="o">+</span> <span class="n">lam</span><span class="p">))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftshift</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifftn</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifftshift</span><span class="p">(</span><span class="n">Vh</span><span class="p">))))</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>張數    與真實結構的相關
+    1         0.09
+    5         0.20
+   30         0.44
+  200         0.58
+1,000         0.76
+1,000 張，姿態全錯：0.03</pre></div></div></details>
+<p>這個實驗把困難的所在講清楚了：影像本身的訊息夠用，缺的是姿態。同樣的雜訊、同樣的張數，只因為方向給錯，每個切片放進了不該放的位置，相加之後互相抵消，只剩球對稱的平均。</p>
+<h3>和電腦斷層、X 光晶體學比較</h3>
+<p>醫院的電腦斷層（computed tomography，CT）也是從投影還原三維，差別在每個投影角度都由機器控制，雜訊也小得多。那是「姿態已知」的版本，濾波反投影等工具可以直接借來用。</p>
+<p>X 光晶體學的情形相反。分子在晶格裡排得很整齊，方向一致，不需要估姿態；但是偵測器只記錄繞射強度，Fourier 係數的相位全部遺失，難題是找回相位。電子顯微鏡用鏡頭直接成像，相位留在影像裡，代價是要自己找出每顆粒子的方向。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>未知的干擾參數</th>
+<th>量到什麼</th>
+<th>主要難處</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>電腦斷層</td>
+<td>幾乎沒有</td>
+<td>已知角度的投影</td>
+<td>角度數與劑量</td>
+</tr>
+<tr>
+<td>X 光晶體學</td>
+<td>每個繞射點的相位</td>
+<td>繞射強度</td>
+<td>相位問題、長晶體</td>
+</tr>
+<tr>
+<td>單粒子分析</td>
+<td>每張影像的方向與位移</td>
+<td>未知角度的投影</td>
+<td>雜訊大、姿態未知</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="nuisance"><div class="sec-num">1.5</div><h2>姿態未知時，難在哪裡</h2>
+<p>最直接的做法是輪流估計：先用目前的 <span class="math">\(V\)</span> 替每張影像找最像的姿態，再用這些姿態重建 <span class="nb"><span class="math">\(V\)</span>。</span>這叫投影匹配（projection matching）。它把 <span class="math">\((R_i,t_i)\)</span> 當成一般參數，和 <span class="math">\(V\)</span> 一起最大化概似。</p>
+<h3>一張影像能把角度估多準</h3>
+<details class="fold proof"><summary>推導：單張影像的角度誤差下界</summary><div class="fold-body">
+<p>設 <span class="math">\(V\)</span> 已知，只有一個角度 <span class="math">\(\theta\)</span> 未知，<span class="nb"><span class="math">\(y=x(\theta)+\varepsilon\)</span>，</span><span class="nb"><span class="math">\(\varepsilon\sim N(0,\sigma^2I)\)</span>。</span>對數概似與它的導數是</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\ell(\theta)&amp;=-\frac1{2\sigma^2}\|y-x(\theta)\|^2+\text{常數},\\
+\ell'(\theta)&amp;=\frac1{\sigma^2}\,\Big\langle\frac{\partial x}{\partial\theta},\,y-x(\theta)\Big\rangle .
+\end{aligned}\]</div>
+<p>在真值處 <span class="nb"><span class="math">\(y-x(\theta)=\varepsilon\)</span>，</span>Fisher 訊息量為</p>
+<div class="math-block" tabindex="0">\[I(\theta)=\E[\ell'(\theta)^2]
+=\frac1{\sigma^4}\Big(\frac{\partial x}{\partial\theta}\Big)\T\E[\varepsilon\varepsilon\T]\Big(\frac{\partial x}{\partial\theta}\Big)
+=\frac1{\sigma^2}\Big\|\frac{\partial x}{\partial\theta}\Big\|^2 .\]</div>
+<p>Cramér–Rao 不等式給出任何無偏估計的下界</p>
+<div class="math-block" tabindex="0">\[\Var(\widehat\theta)\ge\frac{\sigma^2}{\|\partial x/\partial\theta\|^2} .\]</div>
+</div></details>
+<p>式子裡沒有 <span class="nb"><span class="math">\(n\)</span>。</span>再收十萬張別的影像，也不會讓這一張的角度估得更準（<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>）。粒子越大、細節越多，<span class="math">\(\|\partial x/\partial\theta\|\)</span> 越大，所以大分子好對，小分子難對。</p>
+<p>角度要多準才夠？離中心 <span class="math">\(r\)</span> 的地方，角度誤差 <span class="math">\(\delta\)</span> 造成 <span class="math">\(r\delta\)</span> 的位移。<span class="math">\(r=50\)</span> Å、<span class="math">\(\delta=1°\)</span>（0.0175 弧度）時是 0.87 Å。若每張影像的位移誤差是標準差 <span class="math">\(\sigma_t\)</span> 的常態分布，平均之後相當於多了 <span class="math">\(B=8\pi^2\sigma_t^2\)</span> 的衰減（推導見<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>），0.87 Å 對應約 60 Å<span class="nb"><span class="math">\(^2\)</span>，</span>和影像本身的 <span class="math">\(B\)</span> 一樣大。所以姿態差一度，外圍的高頻就會明顯變弱，中心則不受影響。這也是局部解析度常由內往外變差的原因之一。</p>
+<h3>參數跟著資料一起長</h3>
+<p>一般的最大概似理論假設參數個數固定、資料無限增加。這裡每張影像都帶來新的參數，理論就不適用。Neyman 與 Scott 用一個很短的例子說明後果（<a class="cite" href="#ref-neyman1948">Neyman &amp; Scott, 1948</a>）。</p>
+<details class="fold proof"><summary>推導：干擾參數太多時，最大概似會收斂到錯的地方</summary><div class="fold-body">
+<p>每個 <span class="math">\(i\)</span> 有兩個獨立觀測 <span class="nb"><span class="math">\(y_{i1},y_{i2}\sim N(\mu_i,\sigma^2)\)</span>，</span><span class="math">\(\mu_i\)</span> 各不相同。想估共同的 <span class="nb"><span class="math">\(\sigma^2\)</span>。</span>固定 <span class="math">\(\sigma^2\)</span> 時 <span class="nb"><span class="math">\(\widehat\mu_i=(y_{i1}+y_{i2})/2\)</span>，</span>殘差平方和是</p>
+<div class="math-block" tabindex="0">\[(y_{i1}-\widehat\mu_i)^2+(y_{i2}-\widehat\mu_i)^2=\tfrac12(y_{i1}-y_{i2})^2 .\]</div>
+<p>全部有 <span class="math">\(2n\)</span> 個觀測，代回後對 <span class="math">\(\sigma^2\)</span> 最大化，</p>
+<div class="math-block" tabindex="0">\[\widehat\sigma^2=\frac1{2n}\sum_{i=1}^n\tfrac12(y_{i1}-y_{i2})^2 .\]</div>
+<p><span class="nb"><span class="math">\(y_{i1}-y_{i2}\sim N(0,2\sigma^2)\)</span>，</span>所以 <span class="nb"><span class="math">\(\E(y_{i1}-y_{i2})^2=2\sigma^2\)</span>，</span>由大數法則</p>
+<div class="math-block" tabindex="0">\[\widehat\sigma^2\ \to\ \frac12\cdot\frac12\cdot2\sigma^2=\frac{\sigma^2}2 .\]</div>
+<p><span class="math">\(n\to\infty\)</span> 也只估到一半。原因是每個 <span class="math">\(\widehat\mu_i\)</span> 都用掉一部分雜訊去貼合資料，而且這個貼合不會隨 <span class="math">\(n\)</span> 消失。</p>
+</div></details>
+<p>單粒子分析有同樣的結構：替每張影像挑「最像」的姿態，等於讓雜訊也參與投票，選出來的姿態會偏向目前的 <span class="nb"><span class="math">\(V\)</span>。</span>做到極端，純雜訊影像對齊到一張參考圖再平均，會長出那張參考圖（<a class="cite" href="#ref-henderson2013">Henderson, 2013</a>）。</p>
+<p>另一條路是不替姿態選一個值，而是把所有可能的姿態依機率加總：</p>
+<div class="math-block numbered" id="eq-marg" tabindex="0">\[p(y_i\mid V)=\int p(y_i\mid\phi,V)\,p(\phi)\,d\phi,\qquad \phi=(R,t) .\]<span class="eqno">(1.3)</span></div>
+<p>干擾參數被積分掉，剩下的參數只有 <span class="math">\(V\)</span> 和少數共用的量，個數不再隨 <span class="math">\(n\)</span> 增加。這叫邊際概似，<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>和<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>會完整說明怎麼算、怎麼最大化。RELION 的精修走的是這條路線（<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012a</a>）。</p>
+<h3>兩種做法實際差多少</h3>
+<p>用一維的例子看。「結構」是 32 個數，每次觀測被循環平移一個未知的量，再加上雜訊，SNR 是 0.2。兩種做法都從真正的結構出發，輪流更新位移與結構，差別只在位移是選一個還是加權。</p>
+<figure id="fig-pose_avg"><img src="img/spa_overview/pose_avg.webp" alt="左：選一個最像的，誤差停在固定的水準。右：停下來的地方，尖峰被拉高，平坦處長出起伏。" loading="lazy"><figcaption><b>圖 1.3</b>　左：選一個最像的，誤差停在固定的水準。右：停下來的地方，尖峰被拉高，平坦處長出起伏。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>   張數   位移已知   選一個   加權平均   （相對誤差）
+    100      0.203    0.539      0.489
+  1,000      0.075    0.425      0.195
+ 10,000      0.018    0.357      0.079
+100,000      0.007    0.352      0.030</pre></div>
+<p>影像從 1,000 張加到 100,000 張，「選一個」的誤差從 0.43 只降到 0.35，加權則從 0.20 降到 0.030。位移已知時是 0.007，加權和它的差距是「不知道姿態」必須付的代價，可以用更多影像補回來；「選一個」的差距補不回來。SNR 提高時，每張影像的位移都選得對，兩種做法就會一致，所以大粒子用投影匹配也能得到好結果。</p>
+<details class="fold codefold"><summary>程式：選一個位移，或依機率加權</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;位移未知時：選一個最像的，還是全部加權？誤差怎麼隨張數改變。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">L</span> <span class="o">=</span> <span class="mi">32</span><span class="p">;</span> <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">g</span> <span class="o">-</span> <span class="mi">10</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">8</span><span class="p">)</span> <span class="o">+</span> <span class="mf">.6</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">g</span> <span class="o">-</span> <span class="mi">19</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="p">);</span> <span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>     <span class="c1"># 一維「結構」，變異數 1</span>
+<span class="n">ROLL</span> <span class="o">=</span> <span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">g</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">%</span> <span class="n">L</span>                             <span class="c1"># x[ROLL] 的第 s 列是 x 位移 s</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">estimate</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">60</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;從真值出發，輪流更新位移與結構。mode：argmax 選一個，average 依機率加權。&quot;&quot;&quot;</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">();</span> <span class="n">Fy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span><span class="p">):</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft</span><span class="p">(</span><span class="n">Fy</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">conj</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft</span><span class="p">(</span><span class="n">v</span><span class="p">))))</span> <span class="o">/</span> <span class="n">sigma</span> <span class="o">**</span> <span class="mi">2</span>       <span class="c1"># 每個位移的對數概似（差常數）</span>
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">&quot;argmax&quot;</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">L</span><span class="p">)[</span><span class="n">c</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="mi">1</span><span class="p">)]</span>
+        <span class="k">else</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">c</span> <span class="o">-</span> <span class="n">c</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">));</span> <span class="n">w</span> <span class="o">/=</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">conj</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft</span><span class="p">(</span><span class="n">w</span><span class="p">))</span> <span class="o">*</span> <span class="n">Fy</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)))</span>          <span class="c1"># 反位移後加權平均</span>
+    <span class="k">return</span> <span class="n">v</span>
+
+<span class="n">error</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="o">-</span> <span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">g</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>     <span class="c1"># 整體位移不可識別，先對齊</span>
+<span class="n">snr</span> <span class="o">=</span> <span class="mf">0.2</span><span class="p">;</span> <span class="n">sigma</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">snr</span><span class="p">);</span> <span class="n">ns</span> <span class="o">=</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">10000</span><span class="p">,</span> <span class="mi">100000</span><span class="p">];</span> <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;   張數   位移已知   選一個   加權平均   （相對誤差）&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ns</span><span class="p">:</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">);</span> <span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">ROLL</span><span class="p">[</span><span class="n">s</span><span class="p">]]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="n">sigma</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">L</span><span class="p">))</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">%</span> <span class="n">L</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">one</span><span class="p">,</span> <span class="n">avg</span> <span class="o">=</span> <span class="n">estimate</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="s2">&quot;argmax&quot;</span><span class="p">),</span> <span class="n">estimate</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="s2">&quot;average&quot;</span><span class="p">)</span>
+    <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">error</span><span class="p">(</span><span class="n">known</span><span class="p">),</span> <span class="n">error</span><span class="p">(</span><span class="n">one</span><span class="p">),</span> <span class="n">error</span><span class="p">(</span><span class="n">avg</span><span class="p">)])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">7,d</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">10.3f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">8.3f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span><span class="si">:</span><span class="s2">10.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>   張數   位移已知   選一個   加權平均   （相對誤差）
+    100      0.203    0.539      0.489
+  1,000      0.075    0.425      0.195
+ 10,000      0.018    0.357      0.079
+100,000      0.007    0.352      0.030</pre></div></div></details>
+</section>
+<section id="ident"><div class="sec-num">1.6</div><h2>哪些量估不出來</h2>
+<p>如果兩組不同的參數給出一模一樣的資料分布，再多資料也分不出來，這叫<strong>不可識別</strong>（non-identifiable）。單粒子分析有好幾個這樣的對稱。先知道它們，才不會去解釋影像無法決定的東西，也才知道怎麼和真值比較。</p>
+<h3>整體旋轉</h3>
+<p>把體積轉 <span class="nb"><span class="math">\(Q\in\SO(3)\)</span>，</span>定義 <span class="nb"><span class="math">\(V^Q(r)=V(Q\T r)\)</span>。</span></p>
+<details class="fold proof"><summary>推導：<span class="math">\((V^Q,\,RQ\T)\)</span> 與 <span class="math">\((V,\,R)\)</span> 給出相同的投影</summary><div class="fold-body">
+<p>直接代入式 <a class="eqref" href="#eq-proj">(1.2)</a>：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+(P_{RQ\T}V^Q)(x,y)
+&amp;=\int V^Q\big((RQ\T)\T(x,y,z)\T\big)\,dz\\
+&amp;=\int V^Q\big(QR\T(x,y,z)\T\big)\,dz\\
+&amp;=\int V\big(Q\T QR\T(x,y,z)\T\big)\,dz\\
+&amp;=\int V\big(R\T(x,y,z)\T\big)\,dz=(P_RV)(x,y).
+\end{aligned}\]</div>
+<p>第三行用 <span class="math">\(V^Q\)</span> 的定義，第四行用 <span class="nb"><span class="math">\(Q\T Q=I\)</span>。</span>把每張影像的 <span class="math">\(R_i\)</span> 都換成 <span class="nb"><span class="math">\(R_iQ\T\)</span>，</span>所有 <span class="math">\(A_iV\)</span> 不變，概似也不變。</p>
+<p>在邊際概似 <a class="eqref" href="#eq-marg">(1.3)</a> 裡還需要先驗的對稱性。若取向的先驗是均勻（Haar）的，<span class="math">\(R\)</span> 與 <span class="math">\(RQ\T\)</span> 的分布相同，<span class="nb"><span class="math">\(p(y\mid V^Q)=p(y\mid V)\)</span>。</span>若先驗的密度是 <span class="nb"><span class="math">\(\rho(R)\)</span>，</span>則 <span class="math">\(V^Q\)</span> 要搭配 <span class="math">\(\rho(RQ)\)</span> 才不可分辨，而 <span class="math">\(\rho\)</span> 通常也未知。</p>
+</div></details>
+<p>所以結構只能確定到「差一個整體旋轉」。兩次獨立的重建要先對齊才能相減；拿估計的姿態和真值比較時，也要先找出最好的共同 <span class="nb"><span class="math">\(Q\)</span>。</span></p>
+<h3>鏡像</h3>
+<p>沿 <span class="math">\(z\)</span> 方向做鏡射 <span class="nb"><span class="math">\(J=\diag(1,1,-1)\)</span>，</span><span class="nb"><span class="math">\(\det J=-1\)</span>，</span>它不是旋轉。令 <span class="nb"><span class="math">\(V^J(r)=V(Jr)\)</span>，</span>也就是左右手互換的分子。</p>
+<details class="fold proof"><summary>推導：<span class="math">\((V^J,\,JRJ)\)</span> 與 <span class="math">\((V,\,R)\)</span> 給出相同的投影</summary><div class="fold-body">
+<p>先確認 <span class="math">\(\widetilde R=JRJ\)</span> 仍是旋轉：<span class="nb"><span class="math">\(\widetilde R\T\widetilde R=JR\T JJRJ=JR\T RJ=J^2=I\)</span>，</span><span class="nb"><span class="math">\(\det\widetilde R=(-1)\cdot1\cdot(-1)=1\)</span>。</span>接著</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+(P_{\widetilde R}V^J)(x,y)
+&amp;=\int V^J\big(JR\T J\,(x,y,z)\T\big)\,dz\\
+&amp;=\int V\big(J\,JR\T J\,(x,y,z)\T\big)\,dz\\
+&amp;=\int V\big(R\T(x,y,-z)\T\big)\,dz\\
+&amp;=\int V\big(R\T(x,y,z')\T\big)\,dz'=(P_RV)(x,y).
+\end{aligned}\]</div>
+<p>第三行用 <span class="math">\(J^2=I\)</span> 與 <span class="nb"><span class="math">\(J(x,y,z)\T=(x,y,-z)\T\)</span>，</span>最後一行換變數 <span class="nb"><span class="math">\(z'=-z\)</span>，</span>積分範圍是整條直線，所以值不變。</p>
+</div></details>
+<figure id="fig-ident"><img src="img/spa_overview/ident.webp" alt="上排是原結構與四個方向的投影，下排是鏡像結構配上對應的方向。六顆球的空間排列不同，投影完全一樣。" loading="lazy"><figcaption><b>圖 1.4</b>　上排是原結構與四個方向的投影，下排是鏡像結構配上對應的方向。六顆球的空間排列不同，投影完全一樣。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>整體旋轉：與原影像的最大差 5.33e-15
+鏡像：與原影像的最大差 0.00e+00
+整體平移：與原影像的最大差 5.33e-15
+只鏡射體積、姿態不變：與原影像的最大差 8.34e+00
+J R J 的行列式 1.0</pre></div>
+<p>鏡像結構配上 <span class="nb"><span class="math">\(JRJ\)</span>，</span>影像一模一樣；只鏡射結構而不改方向，影像就對不上。這代表手性（handedness）無法從投影決定。天然蛋白質由 L 型胺基酸組成，α 螺旋是右手螺旋，所以解析度夠高、看得到螺旋時就能判斷；解析度不夠時，可以把樣品傾斜一個已知角度再拍一次（<a class="cite" href="#ref-rosenthal2003">Rosenthal &amp; Henderson, 2003</a>）。推導用到「投影是整條直線的積分」。解析度很高時電子波的曲率不能忽略，這個對稱會被打破，<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>會說明。</p>
+<details class="fold codefold"><summary>程式：旋轉、鏡像與平移的核對</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;整體旋轉、鏡像與中心平移：換一個體積，產生完全相同的影像。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span><span class="p">,</span> <span class="n">CENTERS</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">L</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="mi">48</span><span class="p">,</span> <span class="mi">200</span>
+<span class="n">R</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">random_rotations</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">random_rotations</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">rng</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>                              <span class="c1"># 任意的整體旋轉</span>
+<span class="n">J</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])</span>                                <span class="c1"># 對 z = 0 平面的鏡射，det J = -1</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>                               <span class="c1"># 整體平移</span>
+
+<span class="n">y</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">shifts</span><span class="o">=</span><span class="n">t</span><span class="p">)</span>
+<span class="n">y_rot</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">R</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">shifts</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">CENTERS</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>          <span class="c1"># 體積轉 Q，姿態換成 R Qᵀ</span>
+<span class="n">y_mir</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">J</span> <span class="o">@</span> <span class="n">R</span> <span class="o">@</span> <span class="n">J</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">shifts</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">CENTERS</span> <span class="o">@</span> <span class="n">J</span><span class="p">)</span>          <span class="c1"># 體積鏡射，姿態換成 J R J</span>
+<span class="n">y_shift</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">shifts</span><span class="o">=</span><span class="n">t</span> <span class="o">-</span> <span class="p">(</span><span class="n">R</span> <span class="o">@</span> <span class="n">a</span><span class="p">)[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">],</span> <span class="n">centers</span><span class="o">=</span><span class="n">CENTERS</span> <span class="o">+</span> <span class="n">a</span><span class="p">)</span>   <span class="c1"># 體積平移 a，位移抵銷</span>
+<span class="n">y_bad</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">shifts</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">CENTERS</span> <span class="o">@</span> <span class="n">J</span><span class="p">)</span>                  <span class="c1"># 只鏡射體積，姿態不變</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">u</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;整體旋轉&quot;</span><span class="p">,</span> <span class="n">y_rot</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;鏡像&quot;</span><span class="p">,</span> <span class="n">y_mir</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;整體平移&quot;</span><span class="p">,</span> <span class="n">y_shift</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;只鏡射體積、姿態不變&quot;</span><span class="p">,</span> <span class="n">y_bad</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">：與原影像的最大差 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">u</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;J R J 的行列式&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">J</span> <span class="o">@</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">@</span> <span class="n">J</span><span class="p">),</span> <span class="mi">6</span><span class="p">))</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>整體旋轉：與原影像的最大差 5.33e-15
+鏡像：與原影像的最大差 0.00e+00
+整體平移：與原影像的最大差 5.33e-15
+只鏡射體積、姿態不變：與原影像的最大差 8.34e+00
+J R J 的行列式 1.0</pre></div></div></details>
+<h3>整體平移與尺度</h3>
+<p>把結構平移 <span class="nb"><span class="math">\(a\in\R^3\)</span>，</span><span class="nb"><span class="math">\(V^a(r)=V(r-a)\)</span>。</span>取向 <span class="math">\(R_i\)</span> 之下，投影平移 <span class="nb"><span class="math">\((R_ia)_{1,2}\)</span>，</span>可以被 <span class="math">\(t_i\)</span> 完全吸收：<span class="nb"><span class="math">\(t_i\to t_i-(R_ia)_{1,2}\)</span>。</span>所以重建的中心在哪裡是人為約定。軟體通常把質心放在方框中央，並對位移加上以 0 為中心的先驗。</p>
+<p>亮度也一樣。若每張影像容許一個未知的倍率 <span class="nb"><span class="math">\(s_i\)</span>，</span><span class="math">\((V,s_i)\)</span> 與 <span class="math">\((cV,s_i/c)\)</span> 無法區分。密度圖的數值單位因此沒有絕對意義，比較兩張圖要先調整尺度。</p>
+<h3>類別的編號</h3>
+<p>設資料來自 <span class="math">\(K\)</span> 個結構，占比 <span class="nb"><span class="math">\(\pi_k\)</span>：</span></p>
+<div class="math-block" tabindex="0">\[p(y_i\mid\Theta)=\sum_{k=1}^K\pi_k\,p(y_i\mid V_k),\qquad \Theta=\{(\pi_k,V_k)\}_{k=1}^K .\]</div>
+<p>對任何排列 <span class="nb"><span class="math">\(\tau\)</span>，</span>把 <span class="math">\((\pi_k,V_k)\)</span> 換成 <span class="nb"><span class="math">\((\pi_{\tau(k)},V_{\tau(k)})\)</span>，</span>加總的項目相同，只是順序不同：</p>
+<div class="math-block" tabindex="0">\[\sum_{k=1}^K\pi_{\tau(k)}\,p(y_i\mid V_{\tau(k)})=\sum_{l=1}^K\pi_l\,p(y_i\mid V_l),\qquad l=\tau(k) .\]</div>
+<p>所以「第 2 類」在兩次執行之間沒有對應關係。每一類的結構又可以各自旋轉、各自鏡射。比較兩次分類結果時，應該看哪些影像被分在一起，不要看編號。</p>
+<h3>潛座標的刻度</h3>
+<p>結構連續變化時，常寫成 <span class="nb"><span class="math">\(V_i=D(z_i)\)</span>，</span><span class="math">\(z_i\in\R^q\)</span> 是潛座標（latent coordinate），<span class="math">\(D\)</span> 是把座標變成體積的函數。取任何可逆函數 <span class="nb"><span class="math">\(g\)</span>，</span>令 <span class="nb"><span class="math">\(\widetilde z_i=g(z_i)\)</span>、</span><span class="nb"><span class="math">\(\widetilde D=D\circ g^{-1}\)</span>，</span>則</p>
+<div class="math-block" tabindex="0">\[\widetilde D(\widetilde z_i)=D\big(g^{-1}(g(z_i))\big)=D(z_i) .\]</div>
+<p>影像的分布完全相同。假如 <span class="math">\(z_i\)</span> 的先驗密度是 <span class="nb"><span class="math">\(p_z\)</span>，</span>而且 <span class="math">\(g\)</span> 可微，變換後的密度依變數變換公式是</p>
+<div class="math-block" tabindex="0">\[p_{\widetilde z}(\widetilde z)=p_z\big(g^{-1}(\widetilde z)\big)\,\big|\det\nabla g^{-1}(\widetilde z)\big| .\]</div>
+<p>這個 Jacobian 很重要。有人會把 <span class="math">\(-\log p(z)\)</span> 當成自由能，但換一個 <span class="nb"><span class="math">\(g\)</span>，</span>密度的高低就會改變。座標圖上哪裡粒子多、哪裡是谷，會隨參數化而變；沿著路徑看到的體積 <span class="math">\(D(z)\)</span> 才不受影響。<a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a>會再回到這一點。</p>
+<h3>整理</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>對稱</th>
+<th>參數怎麼換</th>
+<th>如何固定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整體旋轉 <span class="math">\(Q\)</span></td>
+<td><span class="nb"><span class="math">\(V^Q\)</span>，</span><span class="math">\(R_iQ\T\)</span></td>
+<td>對齊到參考結構，或依對稱軸擺放</td>
+</tr>
+<tr>
+<td>鏡像 <span class="math">\(J\)</span></td>
+<td><span class="nb"><span class="math">\(V^J\)</span>，</span><span class="math">\(JR_iJ\)</span></td>
+<td>α 螺旋的方向、傾斜實驗</td>
+</tr>
+<tr>
+<td>平移 <span class="math">\(a\)</span></td>
+<td><span class="nb"><span class="math">\(V^a\)</span>，</span><span class="math">\(t_i-(R_ia)_{1,2}\)</span></td>
+<td>質心置中</td>
+</tr>
+<tr>
+<td>倍率 <span class="math">\(c\)</span></td>
+<td><span class="nb"><span class="math">\(cV\)</span>，</span><span class="math">\(s_i/c\)</span></td>
+<td>正規化</td>
+</tr>
+<tr>
+<td>類別排列 <span class="math">\(\tau\)</span></td>
+<td><span class="math">\((\pi_{\tau(k)},V_{\tau(k)})\)</span></td>
+<td>比較分群，不比編號</td>
+</tr>
+<tr>
+<td>潛座標 <span class="math">\(g\)</span></td>
+<td><span class="nb"><span class="math">\(g(z_i)\)</span>，</span><span class="math">\(D\circ g^{-1}\)</span></td>
+<td>看體積，不看座標密度</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="samples"><div class="sec-num">1.7</div><h2>需要多少影像</h2>
+<h3>對齊之後的平均</h3>
+<p>姿態已知、看同一個方向的 <span class="math">\(n\)</span> 張影像平均後，訊號不變，雜訊變異從 <span class="math">\(\sigma^2\)</span> 變成 <span class="nb"><span class="math">\(\sigma^2/n\)</span>，</span>SNR 乘上 <span class="nb"><span class="math">\(n\)</span>。</span>單張 SNR 是 0.01，平均 1,000 張就到 10。這是單粒子分析可行的根本原因。</p>
+<p>但不同頻率的處境不同。影像中的細節會因為殘留的移動、輻射損傷、電子束不完全同調而衰減，通常用高斯函數 <span class="math">\(e^{-B|k|^2/4}\)</span> 描述振幅，<span class="math">\(B\)</span> 的單位是 Å<span class="nb"><span class="math">\(^2\)</span>，</span>稱為 B 因子。品質好的影像約在 60–100 Å<span class="math">\(^2\)</span> （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>）。</p>
+<details class="fold proof"><summary>推導：張數與解析度的指數關係</summary><div class="fold-body">
+<p>在空間頻率 <span class="nb"><span class="math">\(|k|=1/d\)</span>，</span>訊號振幅衰減為 <span class="nb"><span class="math">\(e^{-B/(4d^2)}\)</span>，</span>功率衰減為 <span class="nb"><span class="math">\(e^{-B/(2d^2)}\)</span>。</span>設沒有衰減時單張影像每個頻率的訊號雜訊功率比是 <span class="nb"><span class="math">\(\rho_0\)</span>，</span><span class="math">\(n\)</span> 張平均後</p>
+<div class="math-block" tabindex="0">\[\mathrm{SSNR}_n(d)=n\,\rho_0\,e^{-B/(2d^2)} .\]</div>
+<p>規定功率比達到門檻 <span class="math">\(\tau\)</span> 才算「看得到」，則</p>
+<div class="math-block" tabindex="0">\[n\,\rho_0\,e^{-B/(2d^2)}=\tau
+\ \Rightarrow\
+\ln n=\frac B2\cdot\frac1{d^2}+\ln\frac\tau{\rho_0} .\]</div>
+<p><span class="math">\(\ln n\)</span> 對 <span class="math">\(1/d^2\)</span> 是一條直線，斜率 <span class="nb"><span class="math">\(B/2\)</span>。</span></p>
+<p>三維重建要再考慮切片的疏密。直徑 <span class="math">\(D\)</span> 的粒子，頻率相距 <span class="math">\(1/D\)</span> 以上的點可視為獨立。一張影像在半徑 <span class="math">\(|k|\)</span> 處覆蓋面積 <span class="nb"><span class="math">\(2\pi|k|\,d|k|\)</span>、</span>厚度 <span class="nb"><span class="math">\(1/D\)</span>，</span>球殼體積是 <span class="nb"><span class="math">\(4\pi|k|^2d|k|\)</span>，</span>所以 <span class="math">\(n\)</span> 張均勻分布的影像讓球殼上每一點平均被看到</p>
+<div class="math-block" tabindex="0">\[\frac{n\cdot2\pi|k|\cdot(1/D)}{4\pi|k|^2}=\frac{n}{2|k|D}=\frac{nd}{2D}\]</div>
+<p>次。把上面的 <span class="math">\(n\)</span> 換成 <span class="nb"><span class="math">\(nd/(2D)\)</span>，</span>得到 <span class="nb"><span class="math">\(n=\dfrac{2D}{d}\cdot\dfrac\tau{\rho_0}\,e^{B/(2d^2)}\)</span>。</span>多了一個溫和的 <span class="nb"><span class="math">\(1/d\)</span>，</span>指數項仍然主導。</p>
+</div></details>
+<p>這個關係由 Rosenthal 與 Henderson 拿來估計資料的 B 因子（<a class="cite" href="#ref-rosenthal2003">Rosenthal &amp; Henderson, 2003</a>）。下圖用頻譜平坦的測試影像模擬：把 <span class="math">\(n\)</span> 張已對齊的影像分成兩半各自平均，算兩個平均在每個頻率的相關，以低於 0.143 的位置當作解析度（這個門檻的來由見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>）。</p>
+<figure id="fig-bfactor"><img src="img/spa_overview/bfactor.webp" alt="左：影像越多，兩個半組一致的範圍越往高頻延伸。右：張數取對數後，對 1/d^2 是直線。" loading="lazy"><figcaption><b>圖 1.5</b>　左：影像越多，兩個半組一致的範圍越往高頻延伸。右：張數取對數後，對 <span class="math">\(1/d^2\)</span> 是直線。</figcaption></figure>
+<p>模擬的斜率是 58.8，理論值 <span class="math">\(B/2\)</span> 是 60。指數裡的 <span class="math">\(1/d^2\)</span> 讓最後幾埃非常昂貴。<span class="math">\(B=120\)</span> Å<span class="math">\(^2\)</span> 時，從 4 Å 進步到 3 Å，影像要多 <span class="math">\(e^{60(1/9-1/16)}\)</span> 倍，約 18 倍；從 3 Å 到 2 Å 要 <span class="math">\(e^{60(1/4-1/9)}\)</span> 倍，約 4,160 倍。把 <span class="math">\(B\)</span> 降低一點，比多收幾倍資料更有效，這是影片對齊、劑量加權和改善樣品受重視的原因。</p>
+<details class="fold codefold"><summary>程式：張數、解析度與 B 因子</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;姿態已知時，要多少張影像才能看到更細的尺度？&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">L</span><span class="p">,</span> <span class="n">pixel</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">120.0</span><span class="p">,</span> <span class="mf">10.0</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftfreq</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">pixel</span><span class="p">);</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">f</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span>
+<span class="n">ring</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">L</span> <span class="o">*</span> <span class="n">pixel</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">);</span> <span class="n">nr</span> <span class="o">=</span> <span class="n">L</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">)),</span> <span class="n">norm</span><span class="o">=</span><span class="s2">&quot;ortho&quot;</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">X</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>                                              <span class="c1"># 真訊號：各頻率功率都是 1，相位隨機</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">X</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">B</span> <span class="o">*</span> <span class="n">s</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span>                             <span class="c1"># 每張影像共同的包絡</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">frc</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;逐環的 Fourier 相關。&quot;&quot;&quot;</span>
+    <span class="n">num</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">ring</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span><span class="o">.</span><span class="n">conj</span><span class="p">())</span><span class="o">.</span><span class="n">real</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+    <span class="n">den</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">ring</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">ring</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">num</span> <span class="o">/</span> <span class="n">den</span><span class="p">)[:</span><span class="n">nr</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">half</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>                                                <span class="c1"># n 張已對齊影像的平均：雜訊變異 σ²/n</span>
+    <span class="k">return</span> <span class="n">X</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="n">sigma</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">)),</span> <span class="n">norm</span><span class="o">=</span><span class="s2">&quot;ortho&quot;</span><span class="p">)</span>
+
+<span class="n">ns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">3.95</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">));</span> <span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">nr</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">L</span> <span class="o">*</span> <span class="n">pixel</span><span class="p">)</span>
+<span class="n">res2</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ns</span><span class="p">:</span>
+    <span class="n">curve</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">frc</span><span class="p">(</span><span class="n">half</span><span class="p">(</span><span class="n">n</span> <span class="o">//</span> <span class="mi">2</span><span class="p">),</span> <span class="n">half</span><span class="p">(</span><span class="n">n</span> <span class="o">//</span> <span class="mi">2</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">40</span><span class="p">)],</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">curve</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">&lt;</span> <span class="mf">0.143</span><span class="p">)</span>                            <span class="c1"># 第一次低於 0.143 的環</span>
+    <span class="n">kc</span> <span class="o">=</span> <span class="n">k</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">curve</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">.143</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">curve</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">curve</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">res2</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">kc</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">slope</span><span class="p">,</span> <span class="n">icpt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">res2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">ns</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ln n 對 1/d² 的斜率 </span><span class="si">{</span><span class="n">slope</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">，理論值 B/2 = </span><span class="si">{</span><span class="n">B</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;解析度 </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> Å：需要約 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">icpt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">slope</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> 張&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>ln n 對 1/d² 的斜率 58.8，理論值 B/2 = 60
+解析度 6 Å：需要約 188 張
+解析度 5 Å：需要約 385 張
+解析度 4 Å：需要約 1,447 張
+解析度 3.5 Å：需要約 4,456 張</pre></div></div></details>
+<h3>連姿態都看不出來時</h3>
+<p>上面假設姿態已知。SNR 低到單張影像的姿態估不出來時，需要的張數會以更快的速度增加。用最簡單的例子看：只有一個數 <span class="nb"><span class="math">\(x\)</span>，</span>每次觀測被乘上隨機的正負號，<span class="nb"><span class="math">\(y_i=s_ix+\varepsilon_i\)</span>，</span><span class="math">\(s_i=\pm1\)</span> 各半。這個 <span class="math">\(s_i\)</span> 扮演姿態的角色，<span class="math">\(x\)</span> 只能確定到差一個負號，所以估 <span class="nb"><span class="math">\(x^2\)</span>。</span></p>
+<details class="fold proof"><summary>推導：正負號未知時，張數要多到 <span class="math">\(1/\mathrm{SNR}^2\)</span></summary><div class="fold-body">
+<p>記 <span class="nb"><span class="math">\(\mathrm{SNR}=x^2/\sigma^2\)</span>。</span></p>
+<p><strong>正負號已知。</strong> <span class="nb"><span class="math">\(\bar y=\frac1n\sum s_iy_i\sim N(x,\sigma^2/n)\)</span>。</span>用 <span class="math">\(\bar y^2-\sigma^2/n\)</span> 估 <span class="nb"><span class="math">\(x^2\)</span>，</span>當 <span class="math">\(n\,\mathrm{SNR}\gg1\)</span> 時主要的變異是 <span class="nb"><span class="math">\(4x^2\sigma^2/n\)</span>，</span>相對變異</p>
+<div class="math-block" tabindex="0">\[\frac{4x^2\sigma^2/n}{x^4}=\frac4{n\,\mathrm{SNR}} .\]</div>
+<p><strong>正負號未知。</strong> <span class="nb"><span class="math">\(\E y_i=0\)</span>，</span>一階動差沒有任何訊息。二階動差有：<span class="nb"><span class="math">\(\E y_i^2=x^2+\sigma^2\)</span>，</span>所以用 <span class="nb"><span class="math">\(\frac1n\sum y_i^2-\sigma^2\)</span>。</span>因為 <span class="nb"><span class="math">\(y_i^2=x^2+2s_ix\varepsilon_i+\varepsilon_i^2\)</span>，</span>而且 <span class="nb"><span class="math">\(\Cov(s_i\varepsilon_i,\varepsilon_i^2)=0\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\Var(y_i^2)=4x^2\sigma^2+2\sigma^4 .\]</div>
+<p>相對變異是</p>
+<div class="math-block" tabindex="0">\[\frac{4x^2\sigma^2+2\sigma^4}{n\,x^4}=\frac1n\Big(\frac4{\mathrm{SNR}}+\frac2{\mathrm{SNR}^2}\Big) .\]</div>
+<p><span class="math">\(\mathrm{SNR}\ll1\)</span> 時第二項主導，要維持固定精度，<span class="math">\(n\)</span> 必須和 <span class="math">\(1/\mathrm{SNR}^2\)</span> 成正比。</p>
+</div></details>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR     n = 100/SNR 時的相對誤差：已知、未知     未知時要達到相同精度的倍數（理論）
+ 1.00                   0.20     0.24                          1.5
+ 0.10                   0.20     0.49                          6.0
+ 0.01                   0.20     1.42                         51.0</pre></div>
+<p>固定 <span class="nb"><span class="math">\(n=100/\mathrm{SNR}\)</span>，</span>正負號已知時相對誤差一直是 0.2；未知時，SNR 降到 0.01 誤差就升到 1.4，估計值已經沒有用。要追回相同精度，資料得有 51 倍。</p>
+<p>一般的規律是：需要的張數由「第一個能分辨不同訊號的動差」決定，若是第 <span class="math">\(q\)</span> 階，張數和 <span class="math">\(1/\mathrm{SNR}^q\)</span> 成正比（<a class="cite" href="#ref-perry2019">Perry et al., 2019</a>；<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>）。在沒有 CTF、挑粒子完美的理想化模型下，取向均勻時要到三階動差，<span class="nb"><span class="math">\(n\propto1/\mathrm{SNR}^3\)</span>；</span>取向不均勻的一般情形二階就夠，<span class="math">\(n\propto1/\mathrm{SNR}^2\)</span> （<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>）。這些是 SNR 趨近 0 的漸近結果。實際資料常介於兩種情況之間：大略的取向看得出來，精細的角度看不出來。</p>
+<details class="fold codefold"><summary>程式：正負號已知與未知的比較</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;少知道一個正負號，要多付多少資料？&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">trials</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">4000</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">errors</span><span class="p">(</span><span class="n">snr</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;回傳兩種做法估計 x² 的相對均方根誤差。用充分統計量的分布直接抽樣，不必真的產生 n 筆。&quot;&quot;&quot;</span>
+    <span class="n">s2</span> <span class="o">=</span> <span class="n">x</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">snr</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">s2</span> <span class="o">/</span> <span class="n">n</span><span class="p">),</span> <span class="n">trials</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">s2</span> <span class="o">/</span> <span class="n">n</span>                <span class="c1"># 正負號已知：先平均再平方</span>
+    <span class="n">unknown</span> <span class="o">=</span> <span class="n">s2</span> <span class="o">/</span> <span class="n">n</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">noncentral_chisquare</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span> <span class="o">*</span> <span class="n">snr</span><span class="p">,</span> <span class="n">trials</span><span class="p">)</span> <span class="o">-</span> <span class="n">s2</span>        <span class="c1"># 未知：Σy²/n - σ²</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">e</span> <span class="o">/</span> <span class="n">x</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="n">known</span><span class="p">,</span> <span class="n">unknown</span><span class="p">)]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;SNR     n = 100/SNR 時的相對誤差：已知、未知     未知時要達到相同精度的倍數（理論）&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">snr</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">errors</span><span class="p">(</span><span class="n">snr</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="mi">100</span> <span class="o">/</span> <span class="n">snr</span><span class="p">));</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">snr</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">22.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">8.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">snr</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">4</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">snr</span><span class="p">)</span><span class="si">:</span><span class="s2">28.1f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR     n = 100/SNR 時的相對誤差：已知、未知     未知時要達到相同精度的倍數（理論）
+ 1.00                   0.20     0.24                          1.5
+ 0.10                   0.20     0.49                          6.0
+ 0.01                   0.20     1.42                         51.0</pre></div></div></details>
+</section>
+<section id="cost"><div class="sec-num">1.8</div><h2>需要多少計算</h2>
+<h3>取向要試幾個</h3>
+<p>設粒子直徑 <span class="nb"><span class="math">\(D\)</span>，</span>目標解析度 <span class="nb"><span class="math">\(d\)</span>。</span>取向差 <span class="math">\(\delta\)</span> 弧度時，粒子最外緣移動 <span class="nb"><span class="math">\(\delta D/2\)</span>。</span>希望它不超過 <span class="nb"><span class="math">\(d\)</span>，</span>角度步距就要取 <span class="nb"><span class="math">\(\delta\le 2d/D\)</span>。</span></p>
+<p>取向空間有三個維度。用 ZYZ Euler 角 <span class="math">\((\alpha,\beta,\gamma)\)</span> 描述，體積元素是 <span class="nb"><span class="math">\(\sin\beta\,d\alpha\,d\beta\,d\gamma\)</span>，</span>總體積</p>
+<div class="math-block" tabindex="0">\[\int_0^{2\pi}\!\!\int_0^\pi\!\!\int_0^{2\pi}\sin\beta\,d\alpha\,d\beta\,d\gamma=2\pi\cdot2\cdot2\pi=8\pi^2 .\]</div>
+<p>每格約占 <span class="nb"><span class="math">\(\delta^3\)</span>，</span>所以</p>
+<div class="math-block" tabindex="0">\[N_{\rm rot}\approx\frac{8\pi^2}{\delta^3}=\pi^2\Big(\frac Dd\Big)^3 .\]</div>
+<p>解析度提高一倍，取向數變八倍。位移是二維，步距取一個像素；像素大小取 <span class="math">\(d/2\)</span>（Nyquist 條件），搜尋範圍固定時位移數大致和 <span class="math">\(1/d^2\)</span> 成正比。每次比對要算過影像的所有 Fourier 係數，約 <span class="math">\(\pi(L/2)^2\)</span> 個，也和 <span class="math">\(1/d^2\)</span> 成正比。全部乘起來：</p>
+<div class="math-block" tabindex="0">\[n\times\underbrace{d^{-3}}_{\text{取向}}\times\underbrace{d^{-2}}_{\text{位移}}\times\underbrace{d^{-2}}_{\text{係數}}\ \propto\ n\,d^{-7} .\]</div>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>解析度  像素   方框  角度步距   取向數     位移數  全部比對的乘法次數
+  20 Å  10.0     30    11.46°   9.87e+03        9        6.3e+12
+  10 Å   5.0     60     5.73°   7.90e+04       25        5.6e+14
+   5 Å   2.5    120     2.86°   6.32e+05       81        5.8e+16
+   3 Å   1.5    200     1.72°   2.92e+06      205        1.9e+18</pre></div>
+<p>表中 <span class="nb"><span class="math">\(n=10^5\)</span>、</span><span class="math">\(D=200\)</span> Å、位移範圍 <span class="math">\(\pm10\)</span> Å。假設每秒能做 <span class="math">\(10^{12}\)</span> 次乘法，20 Å 時掃一輪要 6 秒，3 Å 時要 22 天，而且精修要重複很多輪。這張表說明了省計算的方向：</p>
+<ul>
+<li><strong>由粗到細</strong>：先用低解析度和大步距，排除絕大多數取向，再只在附近加密。</li>
+<li><strong>分支定界</strong>（branch and bound）：證明某一區的取向不可能是最佳解，整區跳過（<a class="cite" href="#ref-punjani2017">Punjani et al., 2017</a>）。</li>
+<li><strong>共用計算</strong>：同一個觀看方向的平面內旋轉可以用 FFT 一次算完。這樣一輪比對的成本約 <span class="nb"><span class="math">\(O(nL^4\log L)\)</span>，</span>還沒算位移（<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>），見<a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>。</li>
+<li><strong>攤提推論</strong>（amortized inference）：訓練一個網路直接從影像預測姿態，見<a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a>。</li>
+<li><strong>降維</strong>：先把影像壓到幾十維再比較，見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>。</li>
+</ul>
+<details class="fold codefold"><summary>程式：姿態網格與計算量估算</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;姿態網格要多細、要比對幾次？&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">shift_range</span><span class="o">=</span><span class="mf">10.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;D：粒子直徑（Å）；res：目標解析度（Å）；n：影像張數。&quot;&quot;&quot;</span>
+    <span class="n">pixel</span> <span class="o">=</span> <span class="n">res</span> <span class="o">/</span> <span class="mi">2</span>                               <span class="c1"># Nyquist 剛好等於目標解析度</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">D</span> <span class="o">/</span> <span class="n">pixel</span><span class="p">))</span>             <span class="c1"># 方框取直徑的 1.5 倍</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">res</span> <span class="o">/</span> <span class="n">D</span>                            <span class="c1"># 角度步距（弧度）：半徑 D/2 處移動 res</span>
+    <span class="n">n_rot</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">step</span> <span class="o">**</span> <span class="mi">3</span>            <span class="c1"># SO(3) 體積 / 每格體積</span>
+    <span class="n">n_shift</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">shift_range</span> <span class="o">/</span> <span class="n">pixel</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="n">pixel</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">step</span><span class="p">),</span> <span class="n">n_rot</span><span class="p">,</span> <span class="n">n_shift</span><span class="p">,</span> <span class="n">n</span> <span class="o">*</span> <span class="n">n_rot</span> <span class="o">*</span> <span class="n">n_shift</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">L</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;解析度  像素   方框  角度步距   取向數     位移數  全部比對的乘法次數&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">px</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">deg</span><span class="p">,</span> <span class="n">nr</span><span class="p">,</span> <span class="n">ns</span><span class="p">,</span> <span class="n">ops</span> <span class="o">=</span> <span class="n">plan</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="mf">1e5</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">res</span><span class="si">:</span><span class="s2">4d</span><span class="si">}</span><span class="s2"> Å </span><span class="si">{</span><span class="n">px</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">L</span><span class="si">:</span><span class="s2">6d</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">deg</span><span class="si">:</span><span class="s2">8.2f</span><span class="si">}</span><span class="s2">° </span><span class="si">{</span><span class="n">nr</span><span class="si">:</span><span class="s2">10.2e</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">ns</span><span class="si">:</span><span class="s2">8.0f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">ops</span><span class="si">:</span><span class="s2">14.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>解析度  像素   方框  角度步距   取向數     位移數  全部比對的乘法次數
+  20 Å  10.0     30    11.46°   9.87e+03        9        6.3e+12
+  10 Å   5.0     60     5.73°   7.90e+04       25        5.6e+14
+   5 Å   2.5    120     2.86°   6.32e+05       81        5.8e+16
+   3 Å   1.5    200     1.72°   2.92e+06      205        1.9e+18</pre></div></div></details>
+<h3>記憶體與讀寫</h3>
+<p><span class="math">\(10^5\)</span> 張 <span class="math">\(256\times256\)</span> 的單精度影像是 26 GB，原始影片則可達數 TB （<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>）。所以演算法的實際限制常在讀寫：能不能一批一批讀、需要掃過資料幾次、能不能平行。各章討論複雜度時，除了乘法次數，也會說明要掃幾次資料。</p>
+</section>
+<section id="pipeline"><div class="sec-num">1.9</div><h2>整條流程</h2>
+<p>沒有人直接對式 <a class="eqref" href="#eq-model">(1.1)</a> 求解。實際流程把它拆成一串較小的估計問題，每一步的輸出當成下一步的已知量。</p>
+<figure id="fig-flow"><img src="img/spa_overview/flow.webp" alt="單粒子分析的主要步驟。藍色在整張顯微照片上進行，其餘在粒子影像與體積上進行。" loading="lazy"><figcaption><b>圖 1.6</b>　單粒子分析的主要步驟。藍色在整張顯微照片上進行，其餘在粒子影像與體積上進行。</figcaption></figure>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>輸入 → 輸出</th>
+<th>估的是什麼</th>
+<th>這一步出錯，後面會怎樣</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>動作校正</td>
+<td>影片 → 顯微照片</td>
+<td>每格的位移場</td>
+<td>高頻變糊，等於 <span class="math">\(B\)</span> 變大</td>
+</tr>
+<tr>
+<td>CTF 估計</td>
+<td>照片的功率譜 → 離焦、散光</td>
+<td><span class="math">\(H_i\)</span> 的參數</td>
+<td>高頻的正負號弄反，影像互相抵消</td>
+</tr>
+<tr>
+<td>挑粒子</td>
+<td>照片 → 座標、粒子影像</td>
+<td>粒子的位置</td>
+<td>混入冰塊與碎片，或漏掉少見的方向</td>
+</tr>
+<tr>
+<td>二維分類</td>
+<td>粒子影像 → 類平均、篩選</td>
+<td>類別與平面內姿態</td>
+<td>好粒子被當成壞粒子丟掉</td>
+</tr>
+<tr>
+<td>初始模型</td>
+<td>粒子影像 → 低解析 <span class="math">\(V\)</span></td>
+<td>大致的取向</td>
+<td>精修卡在錯誤的局部解</td>
+</tr>
+<tr>
+<td>三維分類</td>
+<td>粒子影像、<span class="math">\(V\)</span> → 多個 <span class="math">\(V_k\)</span></td>
+<td><span class="math">\(z_i\)</span></td>
+<td>不同構形被平均成模糊的一團</td>
+</tr>
+<tr>
+<td>精修</td>
+<td>粒子影像、初始 <span class="math">\(V\)</span> → 高解析 <span class="math">\(V\)</span></td>
+<td><span class="math">\(V\)</span> 與姿態，交替更新</td>
+<td>過度配適，雜訊看起來像細節</td>
+</tr>
+<tr>
+<td>驗證與後處理</td>
+<td>兩個半組的 <span class="math">\(V\)</span> → 解析度、銳化圖</td>
+<td>各頻率的可信度</td>
+<td>把雜訊銳化成假的側鏈</td>
+</tr>
+<tr>
+<td>建模</td>
+<td>銳化圖、序列 → 原子座標</td>
+<td>原子的位置</td>
+<td>結論建立在不可靠的密度上</td>
+</tr>
+</tbody>
+</table></div>
+<p>有兩點值得先知道。</p>
+<p><strong>前一步的不確定性多半沒有往後傳。</strong> CTF 估好之後，後面的步驟通常把它當成真值。最後報告的解析度，因此沒有完整反映前面每一步的估計誤差。</p>
+<p><strong>流程會繞圈。</strong> 有了好的 <span class="nb"><span class="math">\(V\)</span>，</span>可以回頭改善前面的步驟：用 <span class="math">\(V\)</span> 的投影重新估每顆粒子的離焦與移動、重新挑粒子、重新分類。每繞一次，資料都被 <span class="math">\(V\)</span> 看過一次，所以驗證要在精修一開始就把資料分成兩半，全程不混用（見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>）。</p>
+<h3>每一步的資料縮了多少</h3>
+<p>用整數估一次。假設 5,000 段影片，每段 40 格，每格 <span class="math">\(4{,}096\times4{,}096\)</span> 像素：</p>
+<ul>
+<li>影片：<span class="math">\(5{,}000\times40\times1.7\times10^7\approx3.4\times10^{12}\)</span> 個像素，每像素一個位元組就是 3.4 TB。</li>
+<li>顯微照片：40 格合成 1 張，剩 <span class="math">\(8.4\times10^{10}\)</span> 個像素，單精度約 340 GB。</li>
+<li>粒子影像：每張照片 200 顆，共 <span class="math">\(10^6\)</span> 顆，裁成 <span class="nb"><span class="math">\(256\times256\)</span>，</span>約 260 GB。</li>
+<li>二維分類挑掉一半以上，並把影像縮成 <span class="math">\(64\times64\)</span> 先做初步分析，不到 10 GB。</li>
+<li>最後的結果：一個 <span class="math">\(256^3\)</span> 的體積，67 MB。</li>
+</ul>
+<p>從頭到尾縮了約五萬倍。前半段的瓶頸是讀寫，適合逐張平行；後半段的瓶頸是姿態搜尋，適合 GPU。分析時常先用縮小的影像把分類與初始模型做完，最後才回到原始像素做精修，因為前面看到，計算量對解析度是七次方。</p>
+<h3>常見的失敗，在模型裡是什麼</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>看到的現象</th>
+<th>模型裡哪裡出了問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>類平均很清楚，但和起始模板一模一樣</td>
+<td>對齊時雜訊跟著模板走，姿態的偏差累積進 <span class="math">\(V\)</span></td>
+</tr>
+<tr>
+<td>體積在某個方向被拉長</td>
+<td>取向分布缺了一塊，<span class="math">\(M\)</span> 在那些頻率上接近 0</td>
+</tr>
+<tr>
+<td>解析度數字很好，圖上看不到對應的細節</td>
+<td>兩個半組不獨立，或遮罩讓雜訊看起來一致</td>
+</tr>
+<tr>
+<td>局部特別模糊</td>
+<td>那一段在動，<span class="math">\(V\)</span> 應該隨影像改變，卻只用了一個</td>
+</tr>
+<tr>
+<td>螺旋的旋向相反</td>
+<td>收斂到鏡像解，手性要翻過來</td>
+</tr>
+<tr>
+<td>影像加倍，解析度不動</td>
+<td>受限的可能是 <span class="nb"><span class="math">\(B\)</span>、</span>像素大小或異質性，與張數無關</td>
+</tr>
+</tbody>
+</table></div>
+<p>這張表的用處是反過來查：看到現象，先問式 <a class="eqref" href="#eq-model">(1.1)</a> 的哪個假設不成立，再決定要收資料、改模型，還是換演算法。</p>
+<h3>有哪些軟體</h3>
+<p>沒有哪個套件的演算法完全相同，但介面上的步驟大致對應上面的流程表。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>套件</th>
+<th>核心做法</th>
+<th>取得方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RELION</td>
+<td>把姿態積分掉的 EM，配上隨頻率估計的先驗（<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012a</a>；<a class="cite" href="#ref-scheres2012relion">Scheres, 2012b</a>）</td>
+<td>開放原始碼</td>
+</tr>
+<tr>
+<td>cryoSPARC</td>
+<td>隨機梯度下降做初始模型，分支定界加速姿態搜尋（<a class="cite" href="#ref-punjani2017">Punjani et al., 2017</a>）</td>
+<td>商業軟體，學術可申請免費授權</td>
+</tr>
+<tr>
+<td>cisTEM</td>
+<td>最大概似分類與加權的精修（<a class="cite" href="#ref-grant2018">Grant et al., 2018</a>）</td>
+<td>開放原始碼</td>
+</tr>
+<tr>
+<td>EMAN2</td>
+<td>投影匹配、多變量統計與神經網路工具</td>
+<td>開放原始碼</td>
+</tr>
+<tr>
+<td>Xmipp</td>
+<td>影像處理工具集，常經由 Scipion 平台串接</td>
+<td>開放原始碼</td>
+</tr>
+<tr>
+<td>ASPIRE</td>
+<td>旋轉不變表示、共同線、共變異數估計等演算法的研究平台</td>
+<td>開放原始碼</td>
+</tr>
+</tbody>
+</table></div>
+<p>本站的程式先用短的 numpy 版本把演算法寫清楚，再用 ASPIRE、RELION 或 EMAN2 跑同一筆資料對照。Xmipp 只介紹做法，沒有實際執行。</p>
+<h3>精修迴圈長什麼樣子</h3>
+<p>精修的骨架可以寫成下面的迴圈，後面一半的章節都在說明其中某一行怎麼做得更好或更快。</p>
+<div class="pseudo" tabindex="0"><div class="ps-title">精修(影像 y, 初始體積 V)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">split images into two halves     <span class="com">// 兩半全程分開，第 13 章</span></span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch"><span class="kw">for</span> <span class="kw">each</span> half h:</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:4ch"><span class="kw">for</span> <span class="kw">each</span> image i <span class="kw">in</span> half h:</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:6ch"><span class="kw">for</span> <span class="kw">each</span> candidate pose phi:</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:8ch">r = y_i - A(phi) V_h      <span class="com">// 預測影像與殘差，第 2 章</span></span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:8ch">w[i, phi] = exp(-|r|^2 / (2 sigma^2)) * prior(phi)      <span class="com">// 第 3、6 章</span></span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:6ch">normalize w[i, :]</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:4ch">V_h = weighted reconstruction from all (y_i, phi, w)      <span class="com">// 第 10 章</span></span></div><div class="ps-line" data-l="10"><span class="ps-no">10</span><span class="ps-txt" style="--ind:2ch">compare V_1 <span class="kw">and</span> V_2 <span class="kw">in</span> <span class="kw">each</span> frequency shell      <span class="com">// 第 13 章</span></span></div><div class="ps-line" data-l="11"><span class="ps-no">11</span><span class="ps-txt" style="--ind:2ch">update sigma^2(k) <span class="kw">and</span> the regularization of V      <span class="com">// 第 12 章</span></span></div><div class="ps-line" data-l="12"><span class="ps-no">12</span><span class="ps-txt" style="--ind:0ch"><span class="kw">until</span> poses <span class="kw">and</span> resolution stop changing</span></div><div class="ps-line" data-l="13"><span class="ps-no">13</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> V_1, V_2</span></div></div>
+</section>
+<section id="simulator"><div class="sec-num">1.10</div><h2>共用的假體與模擬器</h2>
+<p>演算法對不對，要有真值才驗得出來。真實資料沒有真值，所以全站的例子大多用同一個小型模擬器 <code>_spa.py</code>。它的假體（phantom）是六顆三維高斯球：</p>
+<div class="math-block" tabindex="0">\[V(r)=\sum_{j=1}^6a_j\exp\Big(-\frac{\|r-c_j\|^2}{2w_j^2}\Big) .\]</div>
+<p>選高斯球是因為投影有公式，不必內插，也就沒有數值誤差混進來。</p>
+<details class="fold proof"><summary>推導：高斯球的投影</summary><div class="fold-body">
+<p>旋轉只移動球心：<span class="math">\(V(R\T u)\)</span> 的指數是 <span class="nb"><span class="math">\(\|R\T u-c_j\|^2=\|u-Rc_j\|^2\)</span>，</span>因為 <span class="math">\(R\)</span> 保持長度。令 <span class="nb"><span class="math">\(q_j=Rc_j\)</span>，</span><span class="nb"><span class="math">\(u=(x,y,z)\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+(P_RV)(x,y)&amp;=\sum_ja_j\int\exp\Big(-\frac{(x-q_{j1})^2+(y-q_{j2})^2+(z-q_{j3})^2}{2w_j^2}\Big)dz\\
+&amp;=\sum_ja_j\exp\Big(-\frac{(x-q_{j1})^2+(y-q_{j2})^2}{2w_j^2}\Big)\int e^{-s^2/(2w_j^2)}\,ds\\
+&amp;=\sum_ja_j\sqrt{2\pi}\,w_j\exp\Big(-\frac{(x-q_{j1})^2+(y-q_{j2})^2}{2w_j^2}\Big).
+\end{aligned}\]</div>
+<p>球心轉過去、丟掉 <span class="math">\(z\)</span> 座標、畫一個二維高斯，就是投影。位移只要加在球心上。</p>
+</div></details>
+<p>六顆球的位置刻意不對稱，也不共面，所以鏡像和原結構無法靠旋轉重合。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>函數</th>
+<th>做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random_rotations(n, rng)</code></td>
+<td>在 <span class="math">\(\SO(3)\)</span> 上均勻抽 <span class="math">\(n\)</span> 個旋轉：四個標準常態數正規化成單位四元數</td>
+</tr>
+<tr>
+<td><code>project(R, L, shifts, centers)</code></td>
+<td>解析投影，含位移；<code>centers</code> 可以每張不同，用來模擬構形變化</td>
+</tr>
+<tr>
+<td><code>volume(L)</code></td>
+<td>產生體素陣列 <span class="math">\(V[z,y,x]\)</span></td>
+</tr>
+<tr>
+<td><code>ctf(L, defocus, pixel)</code></td>
+<td>二維 CTF，頻率排列和 <code>np.fft.fft2</code> 相同，欠焦為正</td>
+</tr>
+<tr>
+<td><code>apply_ctf(img, H)</code></td>
+<td>在 Fourier 域相乘</td>
+</tr>
+<tr>
+<td><code>add_noise(img, snr, rng)</code></td>
+<td>依 SNR 加白雜訊，並回傳 <span class="math">\(\sigma\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<details class="fold detail"><summary>為什麼正規化的常態向量給出均勻的旋轉</summary><div class="fold-body">
+<p><span class="math">\(q\sim N(0,I_4)\)</span> 的密度只和 <span class="math">\(\|q\|\)</span> 有關，所以 <span class="math">\(q/\|q\|\)</span> 在四維單位球面上均勻。把 <span class="math">\(q\)</span> 左乘任一單位四元數 <span class="nb"><span class="math">\(p\)</span>，</span>對 <span class="math">\(\R^4\)</span> 來說是一個正交變換，分布不變。對應到旋轉，就是 <span class="math">\(R\)</span> 與 <span class="math">\(R_pR\)</span> 同分布，這正是 <span class="math">\(\SO(3)\)</span> 上均勻（Haar）分布的定義。若改成三個 Euler 角各自均勻抽樣，兩極附近的方向會太多，因為體積元素裡有 <span class="nb"><span class="math">\(\sin\beta\)</span>。</span></p>
+</div></details>
+<p>產生一批完整資料只要十幾行：</p>
+<div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用共用模擬器產生一批有真值的粒子影像。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span><span class="p">,</span> <span class="n">ctf</span><span class="p">,</span> <span class="n">apply_ctf</span><span class="p">,</span> <span class="n">add_noise</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">n</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">pixel</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mf">3.0</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">random_rotations</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>                            <span class="c1"># 取向：SO(3) 上均勻</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>                  <span class="c1"># 位移，單位像素</span>
+<span class="n">group</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>                           <span class="c1"># 每張影像來自哪一張顯微照片</span>
+<span class="n">defocus</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)[</span><span class="n">group</span><span class="p">]</span>               <span class="c1"># 同一張顯微照片共用離焦（µm）</span>
+<span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">ctf</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">pixel</span><span class="p">)</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">defocus</span><span class="p">])</span>
+
+<span class="n">clean</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span>                                   <span class="c1"># P_R V</span>
+<span class="n">shifted</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">shifts</span><span class="o">=</span><span class="n">t</span><span class="p">)</span>                       <span class="c1"># T_t P_R V</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">apply_ctf</span><span class="p">(</span><span class="n">shifted</span><span class="p">,</span> <span class="n">H</span><span class="p">)</span>                               <span class="c1"># H T_t P_R V</span>
+<span class="n">y</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">add_noise</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">snr</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>              <span class="c1"># 觀測影像</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;影像堆疊&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;共 </span><span class="si">{</span><span class="n">y</span><span class="o">.</span><span class="n">size</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> 個數字；未知的姿態參數 </span><span class="si">{</span><span class="mi">5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> 個&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;雜訊標準差 </span><span class="si">{</span><span class="n">sigma</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">，乾淨影像標準差 </span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">，實測 SNR = </span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">var</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">var</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>影像堆疊 (1000, 64, 64) 共 4,096,000 個數字；未知的姿態參數 5,000 個
+雜訊標準差 2.21，乾淨影像標準差 0.49，實測 SNR = 0.050</pre></div>
+<p>這批資料帶著全部真值：取向、位移、離焦、乾淨影像。藏起其中幾項，就對應到某一章的問題。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要測試的方法</th>
+<th>給演算法什麼</th>
+<th>藏起來什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>去雜訊、降維</td>
+<td><span class="nb"><span class="math">\(y\)</span>、</span><span class="math">\(H\)</span></td>
+<td>乾淨影像</td>
+</tr>
+<tr>
+<td>二維分類</td>
+<td>只取幾個方向、各轉不同角度的 <span class="math">\(y\)</span></td>
+<td>方向的編號與平面內角度</td>
+</tr>
+<tr>
+<td>重建</td>
+<td><span class="nb"><span class="math">\(y\)</span>、</span><span class="nb"><span class="math">\(H\)</span>、</span><span class="nb"><span class="math">\(R\)</span>、</span><span class="math">\(t\)</span></td>
+<td><span class="math">\(V\)</span></td>
+</tr>
+<tr>
+<td>取向估計</td>
+<td><span class="nb"><span class="math">\(y\)</span>、</span><span class="nb"><span class="math">\(H\)</span>、</span><span class="math">\(V\)</span></td>
+<td><span class="nb"><span class="math">\(R\)</span>、</span><span class="math">\(t\)</span></td>
+</tr>
+<tr>
+<td>初始模型、精修</td>
+<td><span class="nb"><span class="math">\(y\)</span>、</span><span class="math">\(H\)</span></td>
+<td><span class="nb"><span class="math">\(V\)</span>、</span><span class="nb"><span class="math">\(R\)</span>、</span><span class="math">\(t\)</span></td>
+</tr>
+<tr>
+<td>異質性</td>
+<td>每張用不同 <code>centers</code> 的 <span class="math">\(y\)</span></td>
+<td>每張的構形</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="aspire">和公開套件對照</h3>
+<p>自己寫的模擬器可能錯得很一致，所以拿公開套件核對。<a href="https://github.com/ComputationalCryoEM/ASPIRE-Python">ASPIRE</a> 是開放原始碼的 Python 套件，<code>Simulation</code> 類別可以從體素陣列產生同樣的資料。這裡用 0.14.3 版。</p>
+<div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用 ASPIRE 產生同一批影像，與共用模擬器比對。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">disable</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">aspire</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aspire.noise</span><span class="w"> </span><span class="kn">import</span> <span class="n">WhiteNoiseAdder</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aspire.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">CTFFilter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aspire.source</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aspire.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rotation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aspire.volume</span><span class="w"> </span><span class="kn">import</span> <span class="n">Volume</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">volume</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">ctf</span><span class="p">,</span> <span class="n">apply_ctf</span>
+
+<span class="n">L</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">pixel</span> <span class="o">=</span> <span class="mi">48</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mf">3.0</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">V</span> <span class="o">=</span> <span class="n">volume</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>                                            <span class="c1"># 陣列順序 [z, y, x]</span>
+<span class="n">angles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)),</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">n</span><span class="p">)])</span>
+<span class="n">offsets</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">defocus</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.2</span><span class="p">,</span> <span class="mf">1.8</span><span class="p">,</span> <span class="mf">2.4</span><span class="p">]);</span> <span class="n">idx</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+
+<span class="n">src</span> <span class="o">=</span> <span class="n">Simulation</span><span class="p">(</span><span class="n">L</span><span class="o">=</span><span class="n">L</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">vols</span><span class="o">=</span><span class="n">Volume</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">pixel_size</span><span class="o">=</span><span class="n">pixel</span><span class="p">),</span> <span class="n">angles</span><span class="o">=</span><span class="n">angles</span><span class="p">,</span> <span class="n">offsets</span><span class="o">=-</span><span class="n">offsets</span><span class="p">,</span>   <span class="c1"># ASPIRE 的 offsets 是「移回中心」的量</span>
+ <span class="n">amplitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+                 <span class="n">unique_filters</span><span class="o">=</span><span class="p">[</span><span class="n">CTFFilter</span><span class="p">(</span><span class="n">voltage</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">defocus_u</span><span class="o">=</span><span class="n">u</span> <span class="o">*</span> <span class="mf">1e4</span><span class="p">,</span> <span class="n">defocus_v</span><span class="o">=</span><span class="n">u</span> <span class="o">*</span> <span class="mf">1e4</span><span class="p">,</span> <span class="n">Cs</span><span class="o">=</span><span class="mf">2.7</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">defocus</span><span class="p">],</span>
+                 <span class="n">filter_indices</span><span class="o">=</span><span class="n">idx</span><span class="p">,</span> <span class="n">noise_adder</span><span class="o">=</span><span class="n">WhiteNoiseAdder</span><span class="o">.</span><span class="n">from_snr</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">clean</span><span class="p">,</span> <span class="n">noisy</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">clean_images</span><span class="p">[:]</span><span class="o">.</span><span class="n">asnumpy</span><span class="p">(),</span> <span class="n">src</span><span class="o">.</span><span class="n">images</span><span class="p">[:]</span><span class="o">.</span><span class="n">asnumpy</span><span class="p">()</span>
+
+<span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">Rotation</span><span class="o">.</span><span class="n">from_euler</span><span class="p">(</span><span class="n">angles</span><span class="p">)</span><span class="o">.</span><span class="n">matrices</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>     <span class="c1"># ASPIRE 的矩陣是本站 R 的轉置</span>
+<span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">ctf</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">pixel</span><span class="p">,</span> <span class="n">B</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">defocus</span><span class="p">])[</span><span class="n">idx</span><span class="p">]</span>
+<span class="n">mine</span> <span class="o">=</span> <span class="n">apply_ctf</span><span class="p">(</span><span class="n">project</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">shifts</span><span class="o">=</span><span class="n">offsets</span><span class="p">),</span> <span class="n">H</span><span class="p">)</span> <span class="o">/</span> <span class="n">L</span>                <span class="c1"># ASPIRE 的投影多除以 L</span>
+<span class="n">err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">clean</span> <span class="o">-</span> <span class="n">mine</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">mine</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ASPIRE </span><span class="si">{</span><span class="n">aspire</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">：</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> 張影像，相對誤差 </span><span class="si">{</span><span class="n">err</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">nv</span> <span class="o">=</span> <span class="p">(</span><span class="n">noisy</span> <span class="o">-</span> <span class="n">clean</span><span class="p">)</span><span class="o">.</span><span class="n">var</span><span class="p">();</span> <span class="n">disk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">L</span><span class="p">)</span> <span class="o">-</span> <span class="n">L</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">L</span><span class="p">)</span> <span class="o">-</span> <span class="n">L</span> <span class="o">//</span> <span class="mi">2</span><span class="p">))</span> <span class="o">&lt;</span> <span class="n">L</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;設定 SNR 0.1；內切圓內的訊號均方／雜訊變異 </span><span class="si">{</span><span class="p">(</span><span class="n">clean</span><span class="p">[:,</span><span class="w"> </span><span class="n">disk</span><span class="p">]</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">nv</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">，整張影像的訊號變異／雜訊變異 </span><span class="si">{</span><span class="n">clean</span><span class="o">.</span><span class="n">var</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">nv</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+<figure id="fig-aspire_sim"><img src="img/spa_overview/aspire_sim.webp" alt="同樣的結構、姿態、位移與離焦。上排由 ASPIRE 產生，下排是共用模擬器。" loading="lazy"><figcaption><b>圖 1.7</b>　同樣的結構、姿態、位移與離焦。上排由 ASPIRE 產生，下排是共用模擬器。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>ASPIRE 0.14.3：200 張影像，相對誤差 3.55e-05
+設定 SNR 0.1；內切圓內的訊號均方／雜訊變異 0.100，整張影像的訊號變異／雜訊變異 0.077</pre></div>
+<p>兩邊的算法不同：ASPIRE 從體素陣列用非均勻 FFT 取切片，這裡用解析公式。乾淨影像的相對誤差只有十萬分之幾，代表兩套程式描述的是同一個模型。對起來之前要先處理三個約定：</p>
+<ol>
+<li>ASPIRE 的旋轉矩陣是本站 <span class="math">\(R\)</span> 的轉置。用錯的話，影像仍然像一顆合理的粒子，只是方向全錯，和正確影像的相關剩 0.63。</li>
+<li>ASPIRE 的 <code>offsets</code> 是把粒子<strong>移回</strong>中心的量，和 <span class="math">\(t_i\)</span> 差一個負號。</li>
+<li>ASPIRE 的投影多除以 <span class="nb"><span class="math">\(L\)</span>。</span></li>
+</ol>
+<p>SNR 的定義也不同。ASPIRE 的 <code>from_snr</code> 用影像內切圓裡的平均平方當訊號功率，本站用整張影像的變異數。設定同樣是 0.1，依本站的定義量出來是 0.077。比較不同論文的 SNR 時，這種差異很常見。</p>
+<p>ASPIRE 適合需要真實密度圖、有色雜訊或大量影像的實驗；共用模擬器適合看清楚每一步。更接近真實資料的模擬見<a title="synthetic_data" href="synthetic_data.html">第 17 章</a>。</p>
+</section>
+<section id="routes"><div class="sec-num">1.11</div><h2>各章在講什麼，可以怎麼讀</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>從式 <a class="eqref" href="#eq-model">(1.1)</a> 看，在處理什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a> 成像模型</td>
+<td><span class="nb"><span class="math">\(P_R\)</span>、</span><span class="nb"><span class="math">\(T_t\)</span>、</span><span class="nb"><span class="math">\(H\)</span>、</span><span class="math">\(\varepsilon\)</span> 從哪裡來，怎麼算</td>
+</tr>
+<tr>
+<td><a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a> 概似</td>
+<td>給定參數，資料出現的機率；雜訊有色時怎麼辦</td>
+</tr>
+<tr>
+<td><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a> 前處理</td>
+<td>從影片得到可用的影像與 <span class="math">\(H_i\)</span></td>
+</tr>
+<tr>
+<td><a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a> 挑粒子</td>
+<td>找出 <span class="math">\(y_i\)</span> 在照片上的位置</td>
+</tr>
+<tr>
+<td><a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a> EM 與 MAP</td>
+<td>把姿態積分掉，再最大化</td>
+</tr>
+<tr>
+<td><a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a> 二維對齊</td>
+<td>只估平面內的角度與位移</td>
+</tr>
+<tr>
+<td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a> 降維</td>
+<td>影像住在低維空間，先擋掉雜訊</td>
+</tr>
+<tr>
+<td><a title="二維分類" href="classification_2d.html">第 9 章</a> 二維分類</td>
+<td>把方向相同的影像找出來</td>
+</tr>
+<tr>
+<td><a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a> 重建</td>
+<td>姿態已知，解線性問題</td>
+</tr>
+<tr>
+<td><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a> 取向與初始模型</td>
+<td>沒有 <span class="nb"><span class="math">\(V\)</span>，</span>怎麼開始</td>
+</tr>
+<tr>
+<td><a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a> 精修</td>
+<td>交替更新姿態與 <span class="nb"><span class="math">\(V\)</span>，</span>避免過度配適</td>
+</tr>
+<tr>
+<td><a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a> 解析度</td>
+<td>每個頻率可信到什麼程度</td>
+</tr>
+<tr>
+<td><a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>、<a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a></td>
+<td><span class="math">\(V\)</span> 隨影像改變：有限種，或連續變化</td>
+</tr>
+<tr>
+<td><a title="後處理與原子建模：從密度圖到座標" href="model_building.html">第 16 章</a> 建模</td>
+<td>從 <span class="math">\(V\)</span> 到原子</td>
+</tr>
+<tr>
+<td><a title="synthetic_data" href="synthetic_data.html">第 17 章</a> 合成資料</td>
+<td>產生更真實、帶真值的資料</td>
+</tr>
+</tbody>
+</table></div>
+<p>依目的可以選三條路線。</p>
+<p><strong>先看懂流程。</strong> 讀這一章，再讀<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>、<a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>、<a title="二維分類" href="classification_2d.html">第 9 章</a>、<a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a>、<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。推導可以先不展開，把每一步的輸入、輸出和失敗的樣子弄清楚。讀完能看懂論文方法段的流程圖。</p>
+<p><strong>專攻分類與降維。</strong> <a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>的投影與 CTF 部分 → <a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a> → <a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a> → <a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a> → <a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a> → <a title="二維分類" href="classification_2d.html">第 9 章</a>，接著看「我們的研究」裡的<a href="lab_mpca.html">MPCA</a>、<a href="lab_2sdr.html">2SDR</a> 與 <a href="lab_gamma_sup.html">γ-SUP</a>。這條路線的問題都在二維，小電腦就能跑，統計背景的讀者最容易上手。</p>
+<p><strong>專攻異質性與重建。</strong> <a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>全章 → <a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a> → <a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a> → <a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a> → <a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a> → <a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a> → <a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a> → <a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a> → <a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a>。這條路線最長，三維 Fourier 空間的幾何要先熟悉，切片定理是關鍵。</p>
+<p>統計或線性代數的工具不熟，隨時回<a title="統計、線代與最佳化工具箱" href="prereq_stats.html">統計與線代</a>查；遇到不認得的詞，看<a title="名詞與縮寫對照" href="glossary.html">名詞對照</a>；要把資料在軟體之間搬動，看<a title="座標、旋轉與檔案慣例" href="conventions.html">座標與慣例</a>。</p>
+<div class="box key"><div class="box-label">這一章的重點</div>
+<ul>
+<li>單粒子分析是一個反問題：<span class="nb"><span class="math">\(y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i\)</span>。</span>姿態已知時對 <span class="math">\(V\)</span> 是線性的，最小平方就能解；困難來自每張影像都多五個未知的姿態參數。</li>
+<li>雜訊大是電子劑量受限的直接結果。SNR 約等於劑量乘上像素面積、再乘上對比的變異數，常在 0.01 上下。</li>
+<li>一張影像的姿態誤差有下界，和影像總數無關。替每張影像選一個最佳姿態會帶來偏差，把姿態積分掉可以避免參數隨資料增加。</li>
+<li>整體旋轉、鏡像、平移、尺度、類別編號與潛座標的刻度都無法從影像決定。比較結果前要先固定它們。</li>
+<li>姿態已知時，張數的對數和 <span class="math">\(1/d^2\)</span> 成線性關係，斜率 <span class="nb"><span class="math">\(B/2\)</span>；</span>姿態看不出來時，需要的張數以 <span class="math">\(1/\mathrm{SNR}^2\)</span> 或更快的速度增加。</li>
+<li>直接搜尋所有姿態的成本約和 <span class="math">\(d^{-7}\)</span> 成正比，後面許多演算法都在設法繞過它。</li>
+</ul>
+</div>
+<p>下一章把 <span class="math">\(A_i\)</span> 打開，從電子波開始推導投影、CTF 與雜訊，並說明怎麼在電腦上算。</p>
+</section>
+<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-bendory2020">Bendory, T., Bartesaghi, A., Singer, A. (2020). <a href="https://doi.org/10.1109/MSP.2019.2957822">Single-Particle Cryo-Electron Microscopy: Mathematical Theory, Computational Challenges, and Opportunities</a>. <i>IEEE Signal Processing Magazine</i>, 37(2), 58–76.</li><li id="ref-dubochet1988">Dubochet, J., Adrian, M., Chang, J., Homo, J., Lepault, J., McDowall, A. W., Schultz, P. (1988). <a href="https://doi.org/10.1017/s0033583500004297">Cryo-electron microscopy of vitrified specimens</a>. <i>Quarterly Reviews of Biophysics</i>, 21(2), 129–228.</li><li id="ref-grant2018">Grant, T., Rohou, A., Grigorieff, N. (2018). <a href="https://doi.org/10.7554/elife.35383">cisTEM, user-friendly software for single-particle image processing</a>. <i>eLife</i>, 7.</li><li id="ref-henderson2013">Henderson, R. (2013). <a href="https://doi.org/10.1073/pnas.1314449110">Avoiding the pitfalls of single particle cryo-electron microscopy: Einstein from noise</a>. <i>Proceedings of the National Academy of Sciences</i>, 110(45), 18037–18041.</li><li id="ref-neyman1948">Neyman, J., Scott, E. L. (1948). <a href="https://doi.org/10.2307/1914288">Consistent Estimates Based on Partially Consistent Observations</a>. <i>Econometrica</i>, 16(1), 1.</li><li id="ref-perry2019">Perry, A., Weed, J., Bandeira, A. S., Rigollet, P., Singer, A. (2019). <a href="https://doi.org/10.1137/18m1214317">The Sample Complexity of Multireference Alignment</a>. <i>SIAM Journal on Mathematics of Data Science</i>, 1(3), 497–517.</li><li id="ref-punjani2017">Punjani, A., Rubinstein, J. L., Fleet, D. J., Brubaker, M. A. (2017). <a href="https://doi.org/10.1038/nmeth.4169">cryoSPARC: Algorithms for Rapid Unsupervised Cryo-EM Structure Determination</a>. <i>Nature Methods</i>, 14(3), 290–296.</li><li id="ref-rosenthal2003">Rosenthal, P. B., Henderson, R. (2003). <a href="https://doi.org/10.1016/j.jmb.2003.07.013">Optimal Determination of Particle Orientation, Absolute Hand, and Contrast Loss in Single-particle Electron Cryomicroscopy</a>. <i>Journal of Molecular Biology</i>, 333(4), 721–745.</li><li id="ref-scheres2012bayes">Scheres, S. H. W. (2012a). <a href="https://doi.org/10.1016/j.jmb.2011.11.010">A Bayesian View on Cryo-EM Structure Determination</a>. <i>Journal of Molecular Biology</i>, 415, 406–418.</li><li id="ref-scheres2012relion">Scheres, S. H. (2012b). <a href="https://doi.org/10.1016/j.jsb.2012.09.006">RELION: Implementation of a Bayesian approach to cryo-EM structure determination</a>. <i>Journal of Structural Biology</i>, 180(3), 519–530.</li><li id="ref-sigworth2016">Sigworth, F. J. (2016). <a href="https://doi.org/10.1093/jmicro/dfv370">Principles of Cryo-EM Single-Particle Image Processing</a>. <i>Microscopy</i>, 65(1), 57–67.</li><li id="ref-singer2020">Singer, A., Sigworth, F. J. (2020). <a href="https://doi.org/10.1146/annurev-biodatasci-021020-093826">Computational Methods for Single-Particle Electron Cryomicroscopy</a>. <i>Annual Review of Biomedical Data Science</i>, 3, 163–190.</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="prereq_stats.html"><small>上一章</small>統計、線代與最佳化工具箱</a><a class="next" href="image_formation.html"><small>下一章</small>成像模型：從電子波到可以計算的前向算子</a></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

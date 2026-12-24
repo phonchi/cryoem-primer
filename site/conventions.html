@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>座標、旋轉與檔案慣例｜Cryo-EM 計算與統計自學</title><meta name="description" content="同一個旋轉在四套軟體裡可以有四種寫法。這一頁把本站的約定寫清楚，列出它和 RELION、cryoSPARC、EMAN2、ASPIRE 的換算，能驗證的都附上程式。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="model_building.html"><span>16</span>後處理與建模</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details open><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html" aria-current="page"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">查閱　A2</div><h1>座標、旋轉與檔案慣例</h1>
+<p class="sub">同一個旋轉在四套軟體裡可以有四種寫法。這一頁把本站的約定寫清楚，列出它和 RELION、cryoSPARC、EMAN2、ASPIRE 的換算，能驗證的都附上程式。</p><div class="btns"><a class="btn" href="notebooks/conventions.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/conventions.ipynb">在 Colab 開啟</a></div></header>
+<article><div class="intro"><p>資料在軟體之間搬動時，陣列形狀對、程式不報錯、影像看起來也合理，結果卻可能是錯的。原因多半是座標或正負號的約定不同。這類錯誤用眼睛看不出來，只能用已知答案的例子核對。</p>
+<p>這一頁的換算以三種方式確認：直接執行（RELION 5.1.0、EMAN2 2.99.86、ASPIRE 0.14.3）、官方文件、或公開原始碼。只有文件或原始碼依據、沒有實際執行的，會在該處註明。軟體改版時約定可能改變，請以你使用的版本的文件為準。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#ours"><span>A2.1</span>本站的約定</a><a href="#arrays"><span>A2.2</span>陣列、原點與 FFT</a><a href="#active"><span>A2.3</span>主動與被動</a><a href="#euler"><span>A2.4</span>Euler 角</a><a href="#quat"><span>A2.5</span>四元數與旋轉向量</a><a href="#mirror"><span>A2.6</span>鏡像與對面的方向</a><a href="#software"><span>A2.7</span>各軟體怎麼換算</a><a href="#coords"><span>A2.8</span>影像在照片上的座標</a><a href="#mrc"><span>A2.9</span>MRC 檔</a><a href="#star"><span>A2.10</span>STAR 檔</a><a href="#check"><span>A2.11</span>搬資料時怎麼核對</a><a href="#more"><span>A2.12</span>延伸查閱</a></div></nav>
+<section id="ours"><div class="sec-num">A2.1</div><h2>本站的約定</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>約定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>體積陣列</td>
+<td><code>V[z, y, x]</code>，影像 <code>I[y, x]</code>，都從 0 起算</td>
+</tr>
+<tr>
+<td>原點</td>
+<td>第 <code>L // 2</code> 個元素（0 起算），奇偶邊長都一樣</td>
+</tr>
+<tr>
+<td>座標軸</td>
+<td><span class="math">\(x\)</span> 往右（行號增加），<span class="math">\(y\)</span> 沿列號增加的方向，右手座標系，電子束沿 <span class="math">\(z\)</span></td>
+</tr>
+<tr>
+<td>旋轉 <span class="math">\(R\)</span></td>
+<td>把結構座標轉成影像座標：<span class="math">\(u=Rr\)</span></td>
+</tr>
+<tr>
+<td>投影</td>
+<td><span class="math">\((P_RV)(x,y)=\int V(R\T(x,y,z)\T)\,dz\)</span></td>
+</tr>
+<tr>
+<td>切片</td>
+<td><span class="math">\(\widehat{P_RV}(k_x,k_y)=\widehat V(R\T(k_x,k_y,0)\T)\)</span></td>
+</tr>
+<tr>
+<td>位移 <span class="math">\(t\)</span></td>
+<td>粒子出現在離中心 <span class="math">\(t\)</span> 的地方：<span class="math">\((T_tf)(u)=f(u-t)\)</span></td>
+</tr>
+<tr>
+<td>Fourier 轉換</td>
+<td>正轉換的指數是 <span class="math">\(-2\pi\mathrm i\)</span></td>
+</tr>
+<tr>
+<td>CTF</td>
+<td><span class="nb"><span class="math">\(H=-\sin(\chi+\arcsin w)\,e^{-Bs^2/4}\)</span>，</span>欠焦為正，<span class="math">\(H(0)=-w\)</span></td>
+</tr>
+<tr>
+<td>單位</td>
+<td>長度 Å，頻率 1/Å，離焦在文字中用 µm</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="math">\(R\)</span> 的三列各有意義：第一、二列是影像的 <span class="nb"><span class="math">\(x\)</span>、</span><span class="math">\(y\)</span> 軸在結構座標裡的方向，第三列是觀看方向。舊版教材把 <span class="math">\(R\)</span> 定義成相反方向（影像到結構），等於這裡的 <span class="nb"><span class="math">\(R\T\)</span>。</span></p>
+</section>
+<section id="arrays"><div class="sec-num">A2.2</div><h2>陣列、原點與 FFT</h2>
+<h3>列與行，上與下</h3>
+<p>NumPy 的索引順序是 <code>[列, 行]</code>，也就是 <code>[y, x]</code>。數學式習慣寫 <span class="nb"><span class="math">\((x,y)\)</span>，</span>兩者相反。<code>matplotlib</code> 的 <code>imshow</code> 預設把第 0 列畫在最上面，所以 <span class="math">\(y\)</span> 往下增加；加上 <code>origin=&quot;lower&quot;</code> 則畫在最下面。資料沒有變，只是顯示方式不同，但畫面上「逆時針」的方向會跟著顛倒。</p>
+<h3>中心在哪裡</h3>
+<p>長度 <span class="math">\(L\)</span> 的陣列，本站取第 <span class="math">\(\lfloor L/2\rfloor\)</span> 個元素（0 起算）當原點。<span class="math">\(L=64\)</span> 是第 32 個，<span class="math">\(L=65\)</span> 也是第 32 個。這也是 <code>np.fft.fftshift</code> 之後零頻率的位置。偶數邊長時，座標從 <span class="math">\(-L/2\)</span> 到 <span class="nb"><span class="math">\(L/2-1\)</span>，</span>左右不對稱，所以把陣列直接反轉（<code>a[::-1]</code>）會讓原點移動一格，要再用 <code>np.roll</code> 移回來。</p>
+<h3>FFT 假設原點在第 0 個元素</h3>
+<details class="fold proof"><summary>推導：原點放錯，頻譜會多一個棋盤相位</summary><div class="fold-body">
+<p>離散 Fourier 轉換是 <span class="nb"><span class="math">\(F_j=\sum_{a=0}^{L-1}x_ae^{-2\pi\mathrm ija/L}\)</span>，</span><span class="math">\(a=0\)</span> 是原點。若影像真正的中心在 <span class="nb"><span class="math">\(c\)</span>，</span><span class="nb"><span class="math">\(x_a=f(a-c)\)</span>，</span>令 <span class="math">\(b=a-c\)</span>（以 <span class="math">\(L\)</span> 為週期）：</p>
+<div class="math-block" tabindex="0">\[F_j=\sum_bf(b)e^{-2\pi\mathrm ij(b+c)/L}=e^{-2\pi\mathrm ijc/L}\,\widehat f_j .\]</div>
+<p><span class="math">\(L\)</span> 為偶數、<span class="math">\(c=L/2\)</span> 時，<span class="nb"><span class="math">\(e^{-\pi\mathrm ij}=(-1)^j\)</span>，</span>每隔一個頻率變號。只看功率譜不受影響；一旦要在頻譜上內插或旋轉，正負交錯的係數會互相抵消。先做 <code>ifftshift</code> 把中心搬到第 0 個元素，相位就消失。</p>
+</div></details>
+<p>正確的順序是：空間上 <code>ifftshift</code> → <code>fft</code> → 頻率上 <code>fftshift</code>。邊長是奇數時，<code>fftshift</code> 與 <code>ifftshift</code> 不是同一個函數，用錯會差一個像素。</p>
+<details class="fold codefold"><summary>程式：原點與 FFT 排列</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;原點在哪裡：奇偶邊長的中心、fftshift 與棋盤相位。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">for</span> <span class="n">L</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">):</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">L</span><span class="p">)</span> <span class="o">-</span> <span class="n">L</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;L = </span><span class="si">{</span><span class="n">L</span><span class="si">}</span><span class="s2">：中心索引 </span><span class="si">{</span><span class="n">L</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">2</span><span class="si">}</span><span class="s2">，實空間座標 </span><span class="si">{</span><span class="n">g</span><span class="si">}</span><span class="s2">，fftshift 後的頻率 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftshift</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftfreq</span><span class="p">(</span><span class="n">L</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">L</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">L</span><span class="p">);</span> <span class="n">x</span><span class="p">[</span><span class="n">L</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>                              <span class="c1"># 放在中心的點</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;   直接 FFT：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">&quot; 先 ifftshift：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifftshift</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;奇數邊長 ifftshift(fftshift(x)) 還原：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifftshift</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftshift</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span> <span class="n">x</span><span class="p">),</span> <span class="s2">&quot;；fftshift 做兩次還原：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftshift</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftshift</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span> <span class="n">x</span><span class="p">))</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">));</span> <span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;翻轉 y 軸的影像：頻譜是 F(-ky, kx)：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">y</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">F</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;實數影像 F(-k) = conj F(k)：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">F</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">F</span><span class="o">.</span><span class="n">conj</span><span class="p">()),</span> <span class="s2">&quot;；rfft2 的形狀&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfft2</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>L = 6：中心索引 3，實空間座標 [-3 -2 -1  0  1  2]，fftshift 後的頻率 [-3 -2 -1  0  1  2]
+   直接 FFT： [ 1. -1.  1. -1.  1. -1.]  先 ifftshift： [1. 1. 1. 1. 1. 1.]
+L = 7：中心索引 3，實空間座標 [-3 -2 -1  0  1  2  3]，fftshift 後的頻率 [-3 -2 -1  0  1  2  3]
+   直接 FFT： [ 1.   -0.9   0.62 -0.22 -0.22  0.62 -0.9 ]  先 ifftshift： [1. 1. 1. 1. 1. 1. 1.]
+奇數邊長 ifftshift(fftshift(x)) 還原： True ；fftshift 做兩次還原： False
+翻轉 y 軸的影像：頻譜是 F(-ky, kx)： True
+實數影像 F(-k) = conj F(k)： True ；rfft2 的形狀 (8, 5)</pre></div></div></details>
+<p>輸出最後兩行是另外兩個常用的事實。翻轉影像的 <span class="math">\(y\)</span> 軸，頻譜的 <span class="math">\(k_y\)</span> 也跟著翻轉，所以 <span class="math">\(y\)</span> 軸方向弄反等於做了一次鏡射，會影響手性。實數影像滿足 <span class="nb"><span class="math">\(\widehat f(-k)=\overline{\widehat f(k)}\)</span>，</span>只需要存一半：<code>rfft2</code> 省掉的是最後一個軸，<span class="math">\(8\times8\)</span> 的影像得到 <span class="math">\(8\times5\)</span> 的係數。</p>
+<h3>像素座標與頻率的換算</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要算什麼</th>
+<th>公式</th>
+<th>例子（像素 <span class="math">\(a=1.5\)</span> Å，<span class="nb"><span class="math">\(L=200\)</span>）</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方框實際大小</td>
+<td><span class="math">\(La\)</span></td>
+<td>300 Å</td>
+</tr>
+<tr>
+<td>第 <span class="math">\(j\)</span> 圈的頻率</td>
+<td><span class="math">\(j/(La)\)</span></td>
+<td>第 50 圈是 0.167/Å</td>
+</tr>
+<tr>
+<td>第 <span class="math">\(j\)</span> 圈的解析度</td>
+<td><span class="math">\(La/j\)</span></td>
+<td>第 50 圈是 6 Å</td>
+</tr>
+<tr>
+<td>Nyquist 頻率</td>
+<td><span class="math">\(1/(2a)\)</span></td>
+<td>0.333/Å，即 3 Å</td>
+</tr>
+<tr>
+<td>Fourier 裁切到 <span class="math">\(L'\)</span> 後的像素</td>
+<td><span class="math">\(a\,L/L'\)</span></td>
+<td><span class="math">\(L'=100\)</span> 時是 3 Å</td>
+</tr>
+</tbody>
+</table></div>
+<p>位移與頻率的單位要成對。指數 <span class="math">\(2\pi k\cdot t\)</span> 沒有單位：<span class="math">\(k\)</span> 用 1/Å，<span class="math">\(t\)</span> 就用 Å；<span class="math">\(k\)</span> 用週期/像素，<span class="math">\(t\)</span> 就用像素。縮小影像後，以像素記錄的位移要跟著除以倍率，以 Å 記錄的則不必。</p>
+</section>
+<section id="active"><div class="sec-num">A2.3</div><h2>主動與被動</h2>
+<p>同一個矩陣 <span class="math">\(M\)</span> 有兩種用法。</p>
+<ul>
+<li><strong>主動</strong>（active）：座標軸不動，把物體上的點 <span class="math">\(p\)</span> 搬到 <span class="nb"><span class="math">\(Mp\)</span>。</span></li>
+<li><strong>被動</strong>（passive）：物體不動，把座標軸轉 <span class="nb"><span class="math">\(M\)</span>。</span>同一點在新座標軸下的讀數是 <span class="nb"><span class="math">\(M\T p\)</span>。</span></li>
+</ul>
+<details class="fold proof"><summary>推導：被動的讀數為什麼是 <span class="math">\(M\T p\)</span></summary><div class="fold-body">
+<p>新的座標軸是 <span class="math">\(M\)</span> 的各行 <span class="nb"><span class="math">\(m_1,m_2,m_3\)</span>，</span>彼此垂直、長度為 1。點 <span class="math">\(p\)</span> 在第 <span class="math">\(j\)</span> 軸上的讀數是內積 <span class="nb"><span class="math">\(m_j\T p\)</span>。</span>把它們排成向量就是 <span class="nb"><span class="math">\(M\T p\)</span>。</span>所以被動地用 <span class="nb"><span class="math">\(M\)</span>，</span>等於主動地用 <span class="nb"><span class="math">\(M\T=M^{-1}\)</span>。</span></p>
+</div></details>
+<p>影像與體積還多一層容易弄反的地方。它們是函數，不是點。要讓物體主動轉 <span class="nb"><span class="math">\(M\)</span>，</span>新函數是 <span class="nb"><span class="math">\(g(u)=f(M\T u)\)</span>，</span>因為物體上位於 <span class="math">\(r\)</span> 的點要出現在 <span class="nb"><span class="math">\(u=Mr\)</span>，</span>所以在 <span class="math">\(u\)</span> 處應該讀取 <span class="math">\(r=M\T u\)</span> 的值。</p>
+<figure id="fig-active"><img src="img/conventions/active.webp" alt="同一個物體用 f(M^mathsf Tu) 與 f(Mu) 取值，轉的方向相反。y 軸往下，所以正的角度看起來是順時針。" loading="lazy"><figcaption><b>圖 A2.1</b>　同一個物體用 <span class="math">\(f(M^{\mathsf T}u)\)</span> 與 <span class="math">\(f(Mu)\)</span> 取值，轉的方向相反。<span class="math">\(y\)</span> 軸往下，所以正的角度看起來是順時針。</figcaption></figure>
+<details class="fold codefold"><summary>程式：主動與被動的核對</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;主動與被動：同一個矩陣，轉物體還是轉座標軸？&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">grid</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">30</span><span class="p">);</span> <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">)],</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">)]])</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>                                    <span class="c1"># 物體上的一個點</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;主動，點轉到新位置：      &quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">M</span> <span class="o">@</span> <span class="n">p</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;被動，座標軸轉了 30 度：  &quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">p</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">&quot;（同一個點在新座標系的讀數）&quot;</span><span class="p">)</span>
+
+<span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">grid</span><span class="p">(</span><span class="mi">41</span><span class="p">);</span> <span class="n">blob</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="mi">8</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">y</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">8</span><span class="p">)</span> <span class="o">+</span> <span class="mf">.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">x</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">y</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">xy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">X</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">Y</span><span class="o">.</span><span class="n">ravel</span><span class="p">()])</span>
+<span class="n">pull</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">B</span><span class="p">:</span> <span class="n">blob</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">B</span> <span class="o">@</span> <span class="n">xy</span><span class="p">))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">41</span><span class="p">,</span> <span class="mi">41</span><span class="p">)</span>            <span class="c1"># 影像在 (x, y) 的值取自物體的 B(x, y)</span>
+<span class="n">peak</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">I</span><span class="p">:</span> <span class="n">xy</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">I</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;I(u) = f(Mᵀu) 的亮點在&quot;</span><span class="p">,</span> <span class="n">peak</span><span class="p">(</span><span class="n">pull</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">T</span><span class="p">)),</span> <span class="s2">&quot;；I(u) = f(Mu) 的亮點在&quot;</span><span class="p">,</span> <span class="n">peak</span><span class="p">(</span><span class="n">pull</span><span class="p">(</span><span class="n">M</span><span class="p">)))</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>主動，點轉到新位置：       [6.928 4.   ]
+被動，座標軸轉了 30 度：   [ 6.928 -4.   ] （同一個點在新座標系的讀數）
+I(u) = f(Mᵀu) 的亮點在 [7 4] ；I(u) = f(Mu) 的亮點在 [ 7 -4]</pre></div></div></details>
+<p>本站的 <span class="math">\(R\)</span> 作用在點上是主動的：原子 <span class="math">\(c\)</span> 移到 <span class="nb"><span class="math">\(Rc\)</span>。</span>在函數上則以 <span class="math">\(V(R\T u)\)</span> 出現。看到別人的程式有 <code>R.T</code>，先問它乘的是點還是格點座標，再判斷有沒有弄反。</p>
+</section>
+<section id="euler"><div class="sec-num">A2.4</div><h2>Euler 角</h2>
+<p>單粒子分析最常用 ZYZ 三個角，RELION 稱為 <code>rot</code>、<code>tilt</code>、<code>psi</code>。這套約定出自 2005 年提出的共同標準（<a class="cite" href="#ref-heymann2005">Heymann et al., 2005</a>）；依 RELION 的文件，Xmipp、SPIDER 與 FREALIGN 也採用它。寫成矩陣是</p>
+<div class="math-block numbered" id="eq-zyz" tabindex="0">\[A(\text{rot},\text{tilt},\text{psi})=\big(R_z(\text{rot})\,R_y(\text{tilt})\,R_z(\text{psi})\big)\T ,\]<span class="eqno">(A2.1)</span></div>
+<p>其中 <span class="math">\(R_z,R_y\)</span> 是主動的旋轉矩陣</p>
+<div class="math-block" tabindex="0">\[R_z(\alpha)=\begin{pmatrix}\cos\alpha&amp;-\sin\alpha&amp;0\\\sin\alpha&amp;\cos\alpha&amp;0\\0&amp;0&amp;1\end{pmatrix},\qquad
+R_y(\beta)=\begin{pmatrix}\cos\beta&amp;0&amp;\sin\beta\\0&amp;1&amp;0\\-\sin\beta&amp;0&amp;\cos\beta\end{pmatrix}.\]</div>
+<p><span class="math">\(A\)</span> 把結構座標轉成影像座標，就是本站的 <span class="nb"><span class="math">\(R\)</span>。</span></p>
+<details class="fold proof"><summary>推導：三個角各管什麼</summary><div class="fold-body">
+<p>由式 <a class="eqref" href="#eq-zyz">(A2.1)</a>，<span class="nb"><span class="math">\(A=R_z(\text{psi})\T R_y(\text{tilt})\T R_z(\text{rot})\T\)</span>。</span>觀看方向是 <span class="math">\(A\)</span> 的第三列，也就是</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+A\T e_3&amp;=R_z(\text{rot})R_y(\text{tilt})R_z(\text{psi})e_3\\
+&amp;=R_z(\text{rot})R_y(\text{tilt})e_3\qquad(\text{繞 }z\text{ 轉不動 }e_3)\\
+&amp;=R_z(\text{rot})\,(\sin\text{tilt},\,0,\,\cos\text{tilt})\T\\
+&amp;=(\sin\text{tilt}\cos\text{rot},\ \sin\text{tilt}\sin\text{rot},\ \cos\text{tilt})\T .
+\end{aligned}\]</div>
+<p>這是球座標：<code>rot</code> 是經度，<code>tilt</code> 是離 <span class="math">\(z\)</span> 軸的角度，和 <code>psi</code> 無關。<code>psi</code> 出現在 <span class="math">\(A\)</span> 的最左邊，只在影像平面內轉。</p>
+</div></details>
+<details class="fold codefold"><summary>程式：ZYZ 的三種寫法與反解</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;Euler 角 ZYZ 與旋轉矩陣：三種寫法是同一個矩陣。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rotation</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">Rz</span><span class="p">(</span><span class="n">a</span><span class="p">):</span> <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">);</span> <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">c</span><span class="p">,</span> <span class="o">-</span><span class="n">s</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>     <span class="c1"># 主動：物體繞 z 逆時針</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">Ry</span><span class="p">(</span><span class="n">a</span><span class="p">):</span> <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">);</span> <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">s</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">s</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">c</span><span class="p">]])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">relion_matrix</span><span class="p">(</span><span class="n">rot</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">psi</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;RELION 的 Euler_angles2matrix：參考座標 → 影像座標。角度為弧度。&quot;&quot;&quot;</span>
+    <span class="n">ca</span><span class="p">,</span> <span class="n">cb</span><span class="p">,</span> <span class="n">cg</span><span class="p">,</span> <span class="n">sa</span><span class="p">,</span> <span class="n">sb</span><span class="p">,</span> <span class="n">sg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">rot</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">tilt</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">psi</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">rot</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">tilt</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">psi</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">cg</span> <span class="o">*</span> <span class="n">cb</span> <span class="o">*</span> <span class="n">ca</span> <span class="o">-</span> <span class="n">sg</span> <span class="o">*</span> <span class="n">sa</span><span class="p">,</span> <span class="n">cg</span> <span class="o">*</span> <span class="n">cb</span> <span class="o">*</span> <span class="n">sa</span> <span class="o">+</span> <span class="n">sg</span> <span class="o">*</span> <span class="n">ca</span><span class="p">,</span> <span class="o">-</span><span class="n">cg</span> <span class="o">*</span> <span class="n">sb</span><span class="p">],</span>
+                     <span class="p">[</span><span class="o">-</span><span class="n">sg</span> <span class="o">*</span> <span class="n">cb</span> <span class="o">*</span> <span class="n">ca</span> <span class="o">-</span> <span class="n">cg</span> <span class="o">*</span> <span class="n">sa</span><span class="p">,</span> <span class="o">-</span><span class="n">sg</span> <span class="o">*</span> <span class="n">cb</span> <span class="o">*</span> <span class="n">sa</span> <span class="o">+</span> <span class="n">cg</span> <span class="o">*</span> <span class="n">ca</span><span class="p">,</span> <span class="n">sg</span> <span class="o">*</span> <span class="n">sb</span><span class="p">],</span>
+                     <span class="p">[</span><span class="n">sb</span> <span class="o">*</span> <span class="n">ca</span><span class="p">,</span> <span class="n">sb</span> <span class="o">*</span> <span class="n">sa</span><span class="p">,</span> <span class="n">cb</span><span class="p">]])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">matrix_to_euler</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;上式的反函數；tilt 為 0 或 180 度時只有 rot ± psi 有定義，令 rot = 0。&quot;&quot;&quot;</span>
+    <span class="n">tilt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span> <span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">tilt</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">:</span> <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="o">-</span><span class="n">A</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="p">,</span> <span class="n">A</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="o">-</span><span class="n">A</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">([</span><span class="mf">30.0</span><span class="p">,</span> <span class="mf">65.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">40.0</span><span class="p">]);</span> <span class="n">A</span> <span class="o">=</span> <span class="n">relion_matrix</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;(Rz(rot) Ry(tilt) Rz(psi))ᵀ：最大差&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">Rz</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="w"> </span><span class="o">@</span><span class="w"> </span><span class="n">Ry</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="w"> </span><span class="o">@</span><span class="w"> </span><span class="n">Rz</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">2</span><span class="p">]))</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;scipy &#39;ZYZ&#39;（大寫，內旋）轉置：最大差&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Rotation</span><span class="o">.</span><span class="n">from_euler</span><span class="p">(</span><span class="s1">&#39;ZYZ&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">as_matrix</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;scipy &#39;zyz&#39;（小寫，外旋）轉置：最大差&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Rotation</span><span class="o">.</span><span class="n">from_euler</span><span class="p">(</span><span class="s1">&#39;zyz&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">as_matrix</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;觀看方向 = 第三列：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">&quot;=&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">])],</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;還原的角度：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">matrix_to_euler</span><span class="p">(</span><span class="n">A</span><span class="p">)),</span> <span class="mi">6</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">):</span>
+    <span class="n">B</span> <span class="o">=</span> <span class="n">relion_matrix</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;tilt = </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">°：還原角度 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">matrix_to_euler</span><span class="p">(</span><span class="n">B</span><span class="p">)),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">，矩陣差 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">relion_matrix</span><span class="p">(</span><span class="o">*</span><span class="n">matrix_to_euler</span><span class="p">(</span><span class="n">B</span><span class="p">))</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">B</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>[[ 0.6018 -0.3948 -0.6943]
+ [-0.1478  0.7992 -0.5826]
+ [ 0.7849  0.4532  0.4226]]
+(Rz(rot) Ry(tilt) Rz(psi))ᵀ：最大差 3e-17
+scipy 'ZYZ'（大寫，內旋）轉置：最大差 2e-16
+scipy 'zyz'（小寫，外旋）轉置：最大差 1.04
+觀看方向 = 第三列： [0.7849 0.4532 0.4226] = [0.7849 0.4532 0.4226]
+還原的角度： [ 30.  65. -40.]
+tilt = 0°：還原角度 [ 0.    0.   80.21]，矩陣差 8e-17
+tilt = 180°：還原角度 [  0.   180.    22.92]，矩陣差 6e-17</pre></div></div></details>
+<p>輸出說明了三件事。</p>
+<p><strong>大小寫有差。</strong> <code>scipy</code> 的 <code>from_euler</code> 用大寫 <code>&quot;ZYZ&quot;</code> 表示內旋（每次繞轉過之後的軸），小寫 <code>&quot;zyz&quot;</code> 表示外旋（每次繞固定的軸）。大寫的結果再轉置才是 <span class="nb"><span class="math">\(A\)</span>，</span>小寫則完全不同。</p>
+<p><strong>兩極的角度不唯一。</strong> <code>tilt</code> 是 0 時，<span class="nb"><span class="math">\(A=R_z(\text{rot}+\text{psi})\T\)</span>，</span>只有兩個角的和有意義；<code>tilt</code> 是 180° 時只有差有意義。所以比較兩組姿態要比矩陣，不要逐一比較角度。</p>
+<p><strong>同一個旋轉有兩組角度。</strong> <span class="math">\((\text{rot},\text{tilt},\text{psi})\)</span> 與 <span class="math">\((\text{rot}+180°,-\text{tilt},\text{psi}+180°)\)</span> 是同一個矩陣。限制 <code>tilt</code> 在 0–180° 可以消除這個重複。</p>
+</section>
+<section id="quat"><div class="sec-num">A2.5</div><h2>四元數與旋轉向量</h2>
+<p>單位四元數 <span class="math">\(q=(w,x,y,z)\)</span> 表示繞單位軸 <span class="math">\(n\)</span> 轉 <span class="nb"><span class="math">\(\theta\)</span>：</span></p>
+<div class="math-block" tabindex="0">\[q=\Big(\cos\frac\theta2,\ n\sin\frac\theta2\Big).\]</div>
+<p>它的好處是沒有兩極的問題、合成只要 16 個乘法、正規化就能修正累積誤差。要注意 <span class="math">\(q\)</span> 與 <span class="math">\(-q\)</span> 是同一個旋轉。</p>
+<details class="fold proof"><summary>推導：兩個取向相差幾度</summary><div class="fold-body">
+<p>相對旋轉是 <span class="nb"><span class="math">\(R_1\T R_2\)</span>，</span>它的轉角 <span class="math">\(\theta\)</span> 可以從跡求出：任何繞單位軸轉 <span class="math">\(\theta\)</span> 的矩陣，跡都是 <span class="nb"><span class="math">\(1+2\cos\theta\)</span>，</span>因為跡在換座標軸後不變，換到以轉軸為 <span class="math">\(z\)</span> 的座標就是 <span class="nb"><span class="math">\(R_z(\theta)\)</span>。</span>所以</p>
+<div class="math-block" tabindex="0">\[\cos\theta=\frac{\tr(R_1\T R_2)-1}2 .\]</div>
+<p>用四元數，<span class="math">\(q_1^{-1}q_2\)</span> 的實部是 <span class="math">\(q_1\cdot q_2\)</span>（四維內積），等於 <span class="nb"><span class="math">\(\cos(\theta/2)\)</span>。</span>因為 <span class="math">\(\pm q\)</span> 相同，取絕對值：</p>
+<div class="math-block" tabindex="0">\[\theta=2\arccos|q_1\cdot q_2| .\]</div>
+</div></details>
+<p>旋轉向量（rotation vector，也叫軸角）把軸與角合成一個三維向量 <span class="nb"><span class="math">\(v=\theta n\)</span>。</span>換成矩陣用 Rodrigues 公式</p>
+<div class="math-block" tabindex="0">\[R=I+\sin\theta\,K+(1-\cos\theta)K^2,\qquad
+K=\begin{pmatrix}0&amp;-n_3&amp;n_2\\n_3&amp;0&amp;-n_1\\-n_2&amp;n_1&amp;0\end{pmatrix}.\]</div>
+<details class="fold codefold"><summary>程式：四元數、角距離與 Rodrigues 公式</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;四元數與旋轉向量：雙重覆蓋、合成順序、角距離。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rotation</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">quat_to_matrix</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;q = (w, x, y, z)，單位長度；回傳主動旋轉矩陣。&quot;&quot;&quot;</span>
+    <span class="n">w</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">q</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">z</span><span class="p">),</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">y</span> <span class="o">-</span> <span class="n">z</span> <span class="o">*</span> <span class="n">w</span><span class="p">),</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">z</span> <span class="o">+</span> <span class="n">y</span> <span class="o">*</span> <span class="n">w</span><span class="p">)],</span>
+                     <span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">w</span><span class="p">),</span> <span class="mi">1</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">z</span><span class="p">),</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">z</span> <span class="o">-</span> <span class="n">x</span> <span class="o">*</span> <span class="n">w</span><span class="p">)],</span>
+                     <span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">z</span> <span class="o">-</span> <span class="n">y</span> <span class="o">*</span> <span class="n">w</span><span class="p">),</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">z</span> <span class="o">+</span> <span class="n">x</span> <span class="o">*</span> <span class="n">w</span><span class="p">),</span> <span class="mi">1</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">*</span> <span class="n">y</span><span class="p">)]])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">quat_mul</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">),</span> <span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">Y</span><span class="p">,</span> <span class="n">Z</span><span class="p">)</span> <span class="o">=</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">w</span> <span class="o">*</span> <span class="n">W</span> <span class="o">-</span> <span class="n">x</span> <span class="o">*</span> <span class="n">X</span> <span class="o">-</span> <span class="n">y</span> <span class="o">*</span> <span class="n">Y</span> <span class="o">-</span> <span class="n">z</span> <span class="o">*</span> <span class="n">Z</span><span class="p">,</span> <span class="n">w</span> <span class="o">*</span> <span class="n">X</span> <span class="o">+</span> <span class="n">x</span> <span class="o">*</span> <span class="n">W</span> <span class="o">+</span> <span class="n">y</span> <span class="o">*</span> <span class="n">Z</span> <span class="o">-</span> <span class="n">z</span> <span class="o">*</span> <span class="n">Y</span><span class="p">,</span>
+                     <span class="n">w</span> <span class="o">*</span> <span class="n">Y</span> <span class="o">-</span> <span class="n">x</span> <span class="o">*</span> <span class="n">Z</span> <span class="o">+</span> <span class="n">y</span> <span class="o">*</span> <span class="n">W</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">X</span><span class="p">,</span> <span class="n">w</span> <span class="o">*</span> <span class="n">Z</span> <span class="o">+</span> <span class="n">x</span> <span class="o">*</span> <span class="n">Y</span> <span class="o">-</span> <span class="n">y</span> <span class="o">*</span> <span class="n">X</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">W</span><span class="p">])</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="n">u</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)))</span>
+<span class="n">Ma</span><span class="p">,</span> <span class="n">Mb</span> <span class="o">=</span> <span class="n">quat_to_matrix</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">quat_to_matrix</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;q 與 -q 的矩陣差：</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Ma</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">quat_to_matrix</span><span class="p">(</span><span class="o">-</span><span class="n">a</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;矩陣乘積 對應 四元數乘積：</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Ma</span><span class="w"> </span><span class="o">@</span><span class="w"> </span><span class="n">Mb</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">quat_to_matrix</span><span class="p">(</span><span class="n">quat_mul</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)))</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;scipy 的順序是 (x, y, z, w)：</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Ma</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Rotation</span><span class="o">.</span><span class="n">from_quat</span><span class="p">([</span><span class="o">*</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span><span class="o">.</span><span class="n">as_matrix</span><span class="p">())</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">trace</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">Ma</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Mb</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">));</span> <span class="n">quat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">b</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;兩個取向的夾角：由矩陣的跡 </span><span class="si">{</span><span class="n">trace</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">°，由四元數內積 </span><span class="si">{</span><span class="n">quat</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">°&quot;</span><span class="p">)</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">Rotation</span><span class="o">.</span><span class="n">from_matrix</span><span class="p">(</span><span class="n">Ma</span><span class="p">)</span><span class="o">.</span><span class="n">as_rotvec</span><span class="p">();</span> <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">v</span><span class="p">);</span> <span class="n">n</span> <span class="o">=</span> <span class="n">v</span> <span class="o">/</span> <span class="n">t</span>
+<span class="n">K</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">n</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="p">[</span><span class="n">n</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="p">[</span><span class="o">-</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">0</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Rodrigues 公式：</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">K</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">K</span><span class="w"> </span><span class="o">@</span><span class="w"> </span><span class="n">K</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Ma</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>q 與 -q 的矩陣差：0e+00
+矩陣乘積 對應 四元數乘積：2e-16
+scipy 的順序是 (x, y, z, w)：2e-16
+兩個取向的夾角：由矩陣的跡 91.1468°，由四元數內積 91.1468°
+Rodrigues 公式：6e-16</pre></div></div></details>
+<p>存檔順序也有兩種：<code>scipy</code> 是 <span class="nb"><span class="math">\((x,y,z,w)\)</span>，</span>許多論文與程式是 <span class="nb"><span class="math">\((w,x,y,z)\)</span>。</span></p>
+</section>
+<section id="mirror"><div class="sec-num">A2.6</div><h2>鏡像與對面的方向</h2>
+<p>從正對面看同一個結構，得到的投影是原投影的鏡像。角度的換法是</p>
+<div class="math-block" tabindex="0">\[(\text{rot},\text{tilt},\text{psi})\ \to\ (180°+\text{rot},\ 180°-\text{tilt},\ -\text{psi}) .\]</div>
+<details class="fold proof"><summary>推導：對面的投影是上下翻轉</summary><div class="fold-body">
+<p>令 <span class="nb"><span class="math">\(F=\diag(1,-1,-1)\)</span>，</span>它是繞 <span class="math">\(x\)</span> 軸轉 180° 的旋轉。取 <span class="nb"><span class="math">\(R'=FR\)</span>，</span>觀看方向由 <span class="math">\(r_3\)</span> 變成 <span class="nb"><span class="math">\(-r_3\)</span>，</span>正好是對面。</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+(P_{FR}V)(x,y)&amp;=\int V\big(R\T F(x,y,z)\T\big)dz=\int V\big(R\T(x,-y,-z)\T\big)dz\\
+&amp;=\int V\big(R\T(x,-y,z')\T\big)dz'=(P_RV)(x,-y) .
+\end{aligned}\]</div>
+<p>剩下是核對 <span class="math">\(FR\)</span> 的角度。用 <span class="math">\(F=R_x(180°)\)</span> 直接乘開式 <a class="eqref" href="#eq-zyz">(A2.1)</a>，第三列變號，對應經度加 180°、傾角變成 <span class="nb"><span class="math">\(180°-\text{tilt}\)</span>；</span>比較其餘元素得到 <code>psi</code> 變號。</p>
+</div></details>
+<details class="fold codefold"><summary>程式：對面方向的投影</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;對面看過去的投影，是原投影的鏡像。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rotation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span>
+
+<span class="n">L</span> <span class="o">=</span> <span class="mi">49</span>
+<span class="n">A</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">rot</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">psi</span><span class="p">:</span> <span class="n">Rotation</span><span class="o">.</span><span class="n">from_euler</span><span class="p">(</span><span class="s2">&quot;ZYZ&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">rot</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">psi</span><span class="p">],</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">as_matrix</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">A</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="o">-</span><span class="mi">40</span><span class="p">),</span> <span class="n">L</span><span class="p">)[</span><span class="mi">0</span><span class="p">];</span> <span class="n">q</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">A</span><span class="p">(</span><span class="mi">30</span> <span class="o">+</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">180</span> <span class="o">-</span> <span class="mi">65</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">L</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">flip</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;左右翻轉&quot;</span><span class="p">:</span> <span class="n">p</span><span class="p">[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s2">&quot;上下翻轉&quot;</span><span class="p">:</span> <span class="n">p</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s2">&quot;轉 180 度&quot;</span><span class="p">:</span> <span class="n">p</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">]}</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">flip</span><span class="o">.</span><span class="n">items</span><span class="p">():</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;(180+rot, 180-tilt, -psi) 的投影 與 原投影</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">：最大差 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">q</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>(180+rot, 180-tilt, -psi) 的投影 與 原投影左右翻轉：最大差 4.4e+00
+(180+rot, 180-tilt, -psi) 的投影 與 原投影上下翻轉：最大差 4.0e-15
+(180+rot, 180-tilt, -psi) 的投影 與 原投影轉 180 度：最大差 4.7e+00</pre></div></div></details>
+<p>這個關係讓姿態搜尋只需要涵蓋半個球面，另一半用翻轉得到。二維分類時，也要決定鏡像影像算不算同一類。它和「結構本身的手性」是兩回事：這裡的結構沒有變，只是換了方向看；整個結構換成鏡像的證明在<a title="單粒子分析總覽：把整條流程寫成一個反問題" href="spa_overview.html">第 1 章</a>。</p>
+</section>
+<section id="software"><div class="sec-num">A2.7</div><h2>各軟體怎麼換算</h2>
+<details class="fold codefold"><summary>程式：用同一組角度與位移實跑三個套件</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;把同一組角度與位移交給 RELION、EMAN2、ASPIRE，看它們各自怎麼解讀。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">disable</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mrcfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aspire.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rotation</span> <span class="k">as</span> <span class="n">AspireRotation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aspire.volume</span><span class="w"> </span><span class="kn">import</span> <span class="n">Volume</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">volume</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rotation</span>
+
+<span class="n">L</span><span class="p">,</span> <span class="p">(</span><span class="n">rot</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">psi</span><span class="p">),</span> <span class="n">off</span> <span class="o">=</span> <span class="mi">48</span><span class="p">,</span> <span class="p">(</span><span class="mf">30.0</span><span class="p">,</span> <span class="mf">65.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">40.0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">])</span>        <span class="c1"># 角度（度）與 xoff、yoff（像素）</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">Rotation</span><span class="o">.</span><span class="n">from_euler</span><span class="p">(</span><span class="s2">&quot;ZYZ&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">rot</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">psi</span><span class="p">),</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">as_matrix</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>      <span class="c1"># 結構座標 → 影像座標</span>
+<span class="n">corr</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">b</span><span class="o">.</span><span class="n">ravel</span><span class="p">())[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">mine</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">project</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">L</span><span class="p">,</span> <span class="n">shifts</span><span class="o">=</span><span class="n">s</span><span class="p">[</span><span class="kc">None</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span> <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span><span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="n">d</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span><span class="o">.</span><span class="n">stdout</span>
+    <span class="k">with</span> <span class="n">mrcfile</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">/v.mrc&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">m</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">volume</span><span class="p">(</span><span class="n">L</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">));</span> <span class="n">m</span><span class="o">.</span><span class="n">voxel_size</span> <span class="o">=</span> <span class="mf">3.0</span>
+    <span class="n">version</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="s2">&quot;relion_project&quot;</span><span class="p">,</span> <span class="s2">&quot;--version&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">&quot;relion_project&quot;</span><span class="p">,</span> <span class="s2">&quot;--i&quot;</span><span class="p">,</span> <span class="s2">&quot;v.mrc&quot;</span><span class="p">,</span> <span class="s2">&quot;--o&quot;</span><span class="p">,</span> <span class="s2">&quot;p.mrc&quot;</span><span class="p">,</span> <span class="s2">&quot;--angpix&quot;</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;--rot&quot;</span><span class="p">,</span> <span class="n">rot</span><span class="p">,</span> <span class="s2">&quot;--tilt&quot;</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="s2">&quot;--psi&quot;</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="s2">&quot;--xoff&quot;</span><span class="p">,</span> <span class="n">off</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">&quot;--yoff&quot;</span><span class="p">,</span> <span class="n">off</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">&quot;e2project3d.py&quot;</span><span class="p">,</span> <span class="s2">&quot;v.mrc&quot;</span><span class="p">,</span> <span class="s2">&quot;--outfile=q.mrc&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;--orientgen=single:az=</span><span class="si">{</span><span class="n">rot</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">90</span><span class="si">}</span><span class="s2">:alt=</span><span class="si">{</span><span class="n">tilt</span><span class="si">}</span><span class="s2">:phi=</span><span class="si">{</span><span class="n">psi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">90</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;--projector=standard&quot;</span><span class="p">,</span> <span class="s2">&quot;--compressbits=0&quot;</span><span class="p">)</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">&quot;e2project3d.py&quot;</span><span class="p">,</span> <span class="s2">&quot;v.mrc&quot;</span><span class="p">,</span> <span class="s2">&quot;--outfile=w.mrc&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;--orientgen=single:az=</span><span class="si">{</span><span class="n">rot</span><span class="si">}</span><span class="s2">:alt=</span><span class="si">{</span><span class="n">tilt</span><span class="si">}</span><span class="s2">:phi=</span><span class="si">{</span><span class="n">psi</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;--projector=standard&quot;</span><span class="p">,</span> <span class="s2">&quot;--compressbits=0&quot;</span><span class="p">)</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="p">(</span><span class="n">mrcfile</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s2">.mrc&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="s2">&quot;pqw&quot;</span><span class="p">)</span>
+<span class="n">zero</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span> <span class="n">Ra</span> <span class="o">=</span> <span class="n">AspireRotation</span><span class="o">.</span><span class="n">from_euler</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">([(</span><span class="n">rot</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">psi</span><span class="p">)]))</span><span class="o">.</span><span class="n">matrices</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">Volume</span><span class="p">(</span><span class="n">volume</span><span class="p">(</span><span class="n">L</span><span class="p">))</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="n">Ra</span><span class="p">)</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">off</span><span class="p">[</span><span class="kc">None</span><span class="p">])</span><span class="o">.</span><span class="n">asnumpy</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;RELION </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">：位移取 -offset，相關 </span><span class="si">{</span><span class="n">corr</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">mine</span><span class="p">(</span><span class="o">-</span><span class="n">off</span><span class="p">))</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">；取 +offset，相關 </span><span class="si">{</span><span class="n">corr</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">mine</span><span class="p">(</span><span class="n">off</span><span class="p">))</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;EMAN2：az, alt, phi = rot+90, tilt, psi-90，相關 </span><span class="si">{</span><span class="n">corr</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">mine</span><span class="p">(</span><span class="n">zero</span><span class="p">))</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">；直接填 rot, tilt, psi，相關 </span><span class="si">{</span><span class="n">corr</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="n">mine</span><span class="p">(</span><span class="n">zero</span><span class="p">))</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ASPIRE：矩陣與 Aᵀ 最大差 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Ra</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">；shift(offset) 之後取 -offset，相關 </span><span class="si">{</span><span class="n">corr</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">mine</span><span class="p">(</span><span class="o">-</span><span class="n">off</span><span class="p">))</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>RELION 5.1.0：位移取 -offset，相關 1.0000；取 +offset，相關 0.4682
+EMAN2：az, alt, phi = rot+90, tilt, psi-90，相關 0.9999；直接填 rot, tilt, psi，相關 0.8761
+ASPIRE：矩陣與 Aᵀ 最大差 0e+00；shift(offset) 之後取 -offset，相關 1.0000</pre></div></div></details>
+<p>輸出裡的相關係數以本站的解析投影為準。符合約定時相關在 0.999 以上，用錯時仍有 0.47 到 0.88，單看數字或影像都不容易察覺。</p>
+<h3>旋轉</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>軟體</th>
+<th>檔案裡存什麼</th>
+<th>換成本站的 <span class="math">\(R\)</span></th>
+<th>依據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RELION</td>
+<td><code>rlnAngleRot</code>、<code>rlnAngleTilt</code>、<code>rlnAnglePsi</code>，度</td>
+<td><span class="nb"><span class="math">\(R=A\)</span>，</span>式 <a class="eqref" href="#eq-zyz">(A2.1)</a></td>
+<td>實跑</td>
+</tr>
+<tr>
+<td>EMAN2</td>
+<td><code>az</code>、<code>alt</code>、<code>phi</code>，度，ZXZ</td>
+<td><code>az = rot+90</code>、<code>alt = tilt</code>、<code>phi = psi−90</code></td>
+<td>實跑</td>
+</tr>
+<tr>
+<td>ASPIRE</td>
+<td>矩陣，或 ZYZ 弧度</td>
+<td><span class="math">\(R\)</span> 是它的矩陣的轉置</td>
+<td>實跑</td>
+</tr>
+<tr>
+<td>cryoSPARC</td>
+<td><code>alignments3D/pose</code>，旋轉向量，弧度</td>
+<td><span class="math">\(R=\exp([v]_\times)\T\)</span></td>
+<td>公開原始碼，未實跑</td>
+</tr>
+</tbody>
+</table></div>
+<p>EMAN2 的角度關係可以由 <span class="math">\(R_y(\beta)=R_z(90°)R_x(\beta)R_z(-90°)\)</span> 得到：</p>
+<div class="math-block" tabindex="0">\[R_z(\text{rot})R_y(\text{tilt})R_z(\text{psi})=R_z(\text{rot}+90°)\,R_x(\text{tilt})\,R_z(\text{psi}-90°) .\]</div>
+<p>EMAN2 的 <code>Transform</code> 也能直接接受 <code>&quot;type&quot;:&quot;spider&quot;</code> 的角度，不必自己加減。cryoSPARC 這一列依據的是官方人員對格式的說明，以及轉檔工具 <a href="https://github.com/asarnow/pyem">pyem</a> 的原始碼；要用之前，先轉一小批粒子做一次重建確認。</p>
+<h3>位移</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>軟體</th>
+<th>欄位</th>
+<th>單位</th>
+<th>和本站 <span class="math">\(t\)</span> 的關係</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RELION 3.1 起</td>
+<td><code>rlnOriginXAngst</code>、<code>rlnOriginYAngst</code></td>
+<td>Å</td>
+<td><span class="math">\(t=-\text{origin}\)</span></td>
+</tr>
+<tr>
+<td>RELION 3.0 以前</td>
+<td><code>rlnOriginX</code>、<code>rlnOriginY</code></td>
+<td>像素</td>
+<td><span class="math">\(t=-\text{origin}\)</span></td>
+</tr>
+<tr>
+<td>ASPIRE</td>
+<td><code>offsets</code></td>
+<td>像素</td>
+<td><span class="math">\(t=-\text{offset}\)</span></td>
+</tr>
+<tr>
+<td>cryoSPARC</td>
+<td><code>alignments3D/shift</code></td>
+<td>像素，大小另存在 <code>psize_A</code></td>
+<td>正負號以轉檔後的重建確認</td>
+</tr>
+</tbody>
+</table></div>
+<p>RELION 的 origin 是「要把影像移多少才能置中」，本站的 <span class="math">\(t\)</span> 是「粒子偏了多少」，所以差一個負號。</p>
+<h3>CTF 與離焦</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>軟體</th>
+<th>離焦單位</th>
+<th>欠焦</th>
+<th>零頻率的 CTF</th>
+<th>其他</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本站</td>
+<td>µm</td>
+<td>正</td>
+<td><span class="math">\(-w\)</span></td>
+<td><span class="math">\(e^{-Bs^2/4}\)</span></td>
+</tr>
+<tr>
+<td>RELION</td>
+<td>Å（<code>rlnDefocusU</code>、<code>V</code>）</td>
+<td>正</td>
+<td><span class="math">\(+w\)</span></td>
+<td>散光角用度</td>
+</tr>
+<tr>
+<td>EMAN2</td>
+<td>µm</td>
+<td>正</td>
+<td><span class="math">\(+w\)</span></td>
+<td>振幅對比用百分比</td>
+</tr>
+<tr>
+<td>ASPIRE</td>
+<td>Å</td>
+<td>正</td>
+<td><span class="math">\(-w\)</span></td>
+<td>散光角用弧度；<span class="math">\(B\)</span> 的定義是 <span class="nb"><span class="math">\(e^{-Bs^2}\)</span>，</span><span class="math">\(s\)</span> 用 1/nm</td>
+</tr>
+</tbody>
+</table></div>
+<p>正負號相反的兩邊描述同一個物理現象。欠焦時蛋白質在原始影像裡是暗的；若先把影像反轉成亮粒子，CTF 就要取 <span class="math">\(+w\)</span> 的那一種。一套流程裡影像與 CTF 必須配對。實跑的對照見<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>。</p>
+<p>以 ASPIRE 的 <span class="math">\(B\)</span> 為例說明單位換算：<span class="math">\(s\)</span> 用 1/nm 時數值是用 1/Å 的 10 倍，而且少了除以 4，所以本站的 <span class="math">\(B\)</span>（Å<span class="nb"><span class="math">\(^2\)</span>）</span>要除以 400 才是它的輸入值。</p>
+<p>散光由兩個主軸的離焦 <span class="math">\(\Delta f_U,\Delta f_V\)</span> 與一個角度描述，角度量的是 <span class="math">\(U\)</span> 軸與 <span class="math">\(x\)</span> 軸的夾角（<a class="cite" href="#ref-mindell2003">Mindell &amp; Grigorieff, 2003</a>）。若影像沿 <span class="math">\(y\)</span> 翻轉過，這個角度要變號，否則高解析度的圓環會對錯方向。高階像差的參數在 RELION 與 cryoSPARC 之間格式不同，不能直接複製。</p>
+</section>
+<section id="coords"><div class="sec-num">A2.8</div><h2>影像在照片上的座標</h2>
+<p>挑粒子得到的是粒子在顯微照片上的位置，搬動前先確認三件事：</p>
+<ul>
+<li><strong>指中心還是角落。</strong> RELION 的 <code>rlnCoordinateX/Y</code> 是粒子中心。EMAN 的 <code>.box</code> 檔記錄方框的一個角落與邊長，要加上半個方框；EMAN2 的 <code>.json</code> 記錄中心。</li>
+<li><strong>原點在哪一邊。</strong> RELION 以檔案裡第一個像素為原點，顯示在左上角。有些程式把同一個檔案的第一列顯示在下方，座標的 <span class="math">\(y\)</span> 要換成 <span class="nb"><span class="math">\(N_y-1-y\)</span>。</span></li>
+<li><strong>用哪一種像素。</strong> 座標可能以原始照片、超解析影片或縮小過的照片為單位。照片縮小成四分之一時，座標也要除以 4；回到原始照片裁切時再乘回來。</li>
+</ul>
+<p>最快的檢查是裁出前一百顆粒子平均一下。座標正確時中央會出現一團暗的訊號；弄錯時是平的。</p>
+<p>TIFF 與 MRC 的列順序可能相反。影片、gain 參考圖與照片若來自不同格式，要確認它們的上下方向一致。</p>
+</section>
+<section id="mrc"><div class="sec-num">A2.9</div><h2>MRC 檔</h2>
+<p>MRC 是影像與體積共用的二進位格式：1,024 位元組的檔頭、可有可無的延伸檔頭，接著是資料（<a class="cite" href="#ref-cheng2015mrc">Cheng et al., 2015</a>）。目前的標準是 <a href="https://www.ccpem.ac.uk/mrc_format/mrc2014.php">MRC2014</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+<th>容易出錯的地方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NX, NY, NZ</code></td>
+<td>行、列、層的數量</td>
+<td>NumPy 讀進來的形狀順序相反，是 <code>(NZ, NY, NX)</code></td>
+</tr>
+<tr>
+<td><code>MODE</code></td>
+<td>0：8 位元有號整數，1：16 位元整數，2：單精度浮點，6：16 位元無號整數，12：半精度浮點</td>
+<td>舊檔的 mode 0 有時存成無號</td>
+</tr>
+<tr>
+<td><code>MX, MY, MZ</code></td>
+<td>一個單位晶胞的取樣數</td>
+<td>影像堆疊的 <code>MZ</code> 是 1</td>
+</tr>
+<tr>
+<td><code>CELLA</code></td>
+<td>晶胞大小，Å</td>
+<td>像素大小是 <code>CELLA.x / MX</code>，沒有獨立欄位</td>
+</tr>
+<tr>
+<td><code>MAPC, MAPR, MAPS</code></td>
+<td>行、列、層對應哪個軸</td>
+<td>通常是 1, 2, 3，不是的話要先轉置</td>
+</tr>
+<tr>
+<td><code>ISPG</code></td>
+<td>0：影像或堆疊，1：單一體積，401：體積的堆疊</td>
+<td>用來分辨體積與堆疊</td>
+</tr>
+<tr>
+<td><code>NSYMBT</code></td>
+<td>延伸檔頭的位元組數</td>
+<td>資料從 1,024 加上這個數開始</td>
+</tr>
+<tr>
+<td><code>ORIGIN</code></td>
+<td>原點位置</td>
+<td>各軟體的解讀不同，標準沒有規定死</td>
+</tr>
+</tbody>
+</table></div>
+<p>檔頭沒有記錄手性、對比正負或旋轉約定。這些只能從產生檔案的軟體得知。</p>
+<p><code>.mrcs</code> 是同一種格式，副檔名提醒讀的人這是二維影像的堆疊。RELION 依副檔名判斷，把堆疊存成 <code>.mrc</code> 會被當成體積。</p>
+</section>
+<section id="star"><div class="sec-num">A2.10</div><h2>STAR 檔</h2>
+<p>STAR 是純文字的表格格式，由一到多個 <code>data_</code> 區塊組成（<a class="cite" href="#ref-hall1991">Hall, 1991</a>）。每個區塊可以是「欄名 值」的清單，或 <code>loop_</code> 開頭的表格。RELION 3.1 之後，粒子檔有兩個表格：</p>
+<ul>
+<li><code>data_optics</code>：每組光學條件一列，記錄電壓、球差、像素大小、影像大小。</li>
+<li><code>data_particles</code>：每顆粒子一列，記錄影像位置、離焦、角度、位移，用 <code>rlnOpticsGroup</code> 指到上面的表。</li>
+</ul>
+<p><code>rlnImageName</code> 的寫法是 <code>000003@parts.mrcs</code>，表示堆疊裡的第三張，<strong>從 1 起算</strong>，在 NumPy 要讀 <code>data[2]</code>。欄位的順序不固定，要用欄名去查，不要假設第幾欄是什麼。</p>
+<details class="fold codefold"><summary>程式：寫出一組 MRCS 與 STAR，再讀回來</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;寫一組 MRCS 與 STAR，再只靠檔案內容讀回來。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mrcfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_star</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;最小的 STAR 讀取器：{區塊名: {欄名: [字串…]}}，只處理 loop_ 表格。&quot;&quot;&quot;</span>
+    <span class="n">blocks</span><span class="p">,</span> <span class="n">cur</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="p">{},</span> <span class="kc">None</span><span class="p">,</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot; #&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span> <span class="ow">or</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;#&quot;</span><span class="p">):</span> <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;data_&quot;</span><span class="p">):</span> <span class="n">cur</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">blocks</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">5</span><span class="p">:],</span> <span class="p">{}),</span> <span class="p">[]</span>
+        <span class="k">elif</span> <span class="n">line</span> <span class="o">==</span> <span class="s2">&quot;loop_&quot;</span><span class="p">:</span> <span class="n">cols</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;_&quot;</span><span class="p">):</span> <span class="n">cols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">]);</span> <span class="n">cur</span><span class="p">[</span><span class="n">cols</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()):</span> <span class="n">cur</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">blocks</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">R</span> <span class="o">=</span> <span class="n">random_rotations</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">rng</span><span class="p">);</span> <span class="n">y</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">mrcfile</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="s2">&quot;parts.mrcs&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">m</span><span class="p">:</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">y</span><span class="p">);</span> <span class="n">m</span><span class="o">.</span><span class="n">set_image_stack</span><span class="p">();</span> <span class="n">m</span><span class="o">.</span><span class="n">voxel_size</span> <span class="o">=</span> <span class="mf">3.0</span>
+    <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="s2">&quot;parts.star&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;data_optics</span>
+
+<span class="s2">loop_</span>
+<span class="s2">_rlnOpticsGroup #1</span>
+<span class="s2">_rlnVoltage #2</span>
+<span class="s2">_rlnImagePixelSize #3</span>
+<span class="s2">1 300.0 3.0</span>
+
+<span class="s2">data_particles</span>
+
+<span class="s2">loop_</span>
+<span class="s2">_rlnImageName #1</span>
+<span class="s2">_rlnDefocusU #2</span>
+<span class="s2">_rlnOriginXAngst #3</span>
+<span class="s2">_rlnOpticsGroup #4</span>
+<span class="s2">&quot;&quot;&quot;</span> <span class="o">+</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">06d</span><span class="si">}</span><span class="s2">@parts.mrcs </span><span class="si">{</span><span class="mi">12000</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="mf">1.5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="si">}</span><span class="s2"> 1</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)))</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">read_star</span><span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="s2">&quot;parts.star&quot;</span><span class="p">);</span> <span class="n">name</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="s2">&quot;particles&quot;</span><span class="p">][</span><span class="s2">&quot;_rlnImageName&quot;</span><span class="p">][</span><span class="mi">2</span><span class="p">];</span> <span class="n">idx</span><span class="p">,</span> <span class="n">f</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;@&quot;</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">mrcfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="n">f</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;r&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">m</span><span class="p">:</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">header</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;nx, ny, nz =&quot;</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">nx</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">ny</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">nz</span><span class="p">),</span> <span class="s2">&quot;| mz =&quot;</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">mz</span><span class="p">),</span> <span class="s2">&quot;| mode =&quot;</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">mode</span><span class="p">),</span> <span class="s2">&quot;| ispg =&quot;</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">ispg</span><span class="p">),</span> <span class="s2">&quot;| mapc, mapr, maps =&quot;</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">mapc</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">mapr</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">maps</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;numpy 形狀&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">&quot;| 像素大小&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">voxel_size</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="s2">&quot;Å | cella.x =&quot;</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">cella</span><span class="o">.</span><span class="n">x</span><span class="p">),</span> <span class="s2">&quot;Å&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">&quot;→ 索引從 1 起算，取 data[2]：&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="mi">2</span><span class="p">]))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;驗證格式：&quot;</span><span class="p">,</span> <span class="n">mrcfile</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="n">f</span><span class="p">,</span> <span class="n">print_file</span><span class="o">=</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()))</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="s2">&quot;parts.mrcs&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;檔案大小&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="s2">&quot;= 1024 + 4 ×&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="s2">&quot;| 位元組 208–211：&quot;</span><span class="p">,</span> <span class="n">raw</span><span class="p">[</span><span class="mi">208</span><span class="p">:</span><span class="mi">212</span><span class="p">])</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>nx, ny, nz = 32 32 4 | mz = 1 | mode = 2 | ispg = 0 | mapc, mapr, maps = 1 2 3
+numpy 形狀 (4, 32, 32) | 像素大小 3.0 Å | cella.x = 96.0 Å
+000003@parts.mrcs → 索引從 1 起算，取 data[2]： True
+驗證格式： True
+檔案大小 17408 = 1024 + 4 × 4096 | 位元組 208–211： b'MAP '</pre></div></div></details>
+<p>程式裡的讀取器只有十幾行，用來說明格式。實際工作請用 <a href="https://github.com/teamtomo/starfile">starfile</a> 與 <a href="https://github.com/ccpem/mrcfile">mrcfile</a>，它們處理了引號、註解與大檔案。</p>
+<p>cryoSPARC 的 <code>.cs</code> 檔是 NumPy 的結構化陣列，用 <code>np.load</code> 就能打開。同一批粒子的資訊會拆成幾個檔案，靠 <code>uid</code> 欄位對應，不能假設列的順序相同。</p>
+</section>
+<section id="check"><div class="sec-num">A2.11</div><h2>搬資料時怎麼核對</h2>
+<p>最可靠的方法是用一個不對稱、沒有鏡像對稱的已知結構走一次完整的路。</p>
+<div class="pseudo" tabindex="0"><div class="ps-title">核對慣例(軟體甲, 軟體乙)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">V = asymmetric test volume</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">pick one pose: rot = 30, tilt = 65, psi = -40, shift = (3, -2)     <span class="com">// 避開 0、90、180 度</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">a = 用甲產生投影，存成檔案</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">b = 用換算後的參數在乙產生投影</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch"><span class="kw">if</span> corr(a, b) &lt; 0.99:</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch">try: 轉置矩陣、位移變號、對比反轉、上下翻轉</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch">每次只改一項，記下哪一項讓相關回到 1</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:0ch">再用 100 個隨機姿態重複，確認不是巧合</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch">用甲的投影與角度在乙做重建，和 V 比較，確認手性</span></div></div>
+<p>角度要避開 0、90、180 度，因為這些位置上轉置或變號常給出相同的影像。位移要取兩個不同的數，才分得出 <span class="math">\(x\)</span> 與 <span class="math">\(y\)</span> 對調。最後一步不能省：前面都用投影比較，而整體鏡像在投影上看不出來。</p>
+</section>
+<section id="more"><div class="sec-num">A2.12</div><h2>延伸查閱</h2>
+<ul>
+<li><a href="https://relion.readthedocs.io/en/latest/Reference/Conventions.html">RELION 的慣例說明</a>：角度、原點、CTF 與檔案。</li>
+<li><a href="https://github.com/azazellochg/3DEM-conventions">3DEM conventions</a>：各軟體的角度、位移與對稱軸對照。</li>
+<li><a href="https://www.ccpem.ac.uk/mrc_format/mrc2014.php">MRC2014 格式</a>：檔頭每個位元組的定義。</li>
+<li>本站用語的中英對照見<a title="名詞與縮寫對照" href="glossary.html">名詞對照</a>，各工具的安裝與下載見<a title="軟體、資料與讀物" href="tools_data.html">軟體與資料</a>。</li>
+</ul>
+</section>
+<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-cheng2015mrc">Cheng, A., Henderson, R., Mastronarde, D., Ludtke, S. J., Schoenmakers, R. H., Short, J., Marabini, R., …, Winn, M. (2015). <a href="https://doi.org/10.1016/j.jsb.2015.04.002">MRC2014: Extensions to the MRC format header for electron cryo-microscopy and tomography</a>. <i>Journal of Structural Biology</i>, 192(2), 146–150.</li><li id="ref-hall1991">Hall, S. R. (1991). <a href="https://doi.org/10.1021/ci00002a020">The STAR file: a new format for electronic data transfer and archiving</a>. <i>Journal of Chemical Information and Computer Sciences</i>, 31(2), 326–333.</li><li id="ref-heymann2005">Heymann, J. B., Chagoyen, M., Belnap, D. M. (2005). <a href="https://doi.org/10.1016/j.jsb.2005.06.001">Common conventions for interchange and archiving of three-dimensional electron microscopy information in structural biology</a>. <i>Journal of Structural Biology</i>, 151(2), 196–207.</li><li id="ref-mindell2003">Mindell, J. A., Grigorieff, N. (2003). <a href="https://doi.org/10.1016/s1047-8477(03)00069-8">Accurate determination of local defocus and specimen tilt in electron microscopy</a>. <i>Journal of Structural Biology</i>, 142(3), 334–347.</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="tools_data.html"><small>上一章</small>軟體、資料與讀物</a><a class="next" href="glossary.html"><small>下一章</small>名詞與縮寫對照</a></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

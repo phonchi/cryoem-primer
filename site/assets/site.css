@@ -1,5 +1,5 @@
 /* 白底、明亮；元件名稱沿用演算法與統計自學站的語彙 */
-:root{--ink:#1c2333;--soft:#4a5468;--muted:#667085;--line:#e3e8ef;--wash:#f6f8fb;--blue:#1f5fbf;--blue-w:#eaf2ff;--green:#0f7a55;--green-w:#e9f8f1;--orange:#b45309;--orange-w:#fff5e6;--purple:#7a3ea8;--purple-w:#f7f0fc;--red:#c0392b;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Noto Sans TC','Noto Sans CJK TC',sans-serif;--serif:'Noto Serif TC','Noto Serif CJK TC',serif}
+:root{--ink:#1c2333;--soft:#4a5468;--muted:#667085;--line:#e3e8ef;--wash:#f6f8fb;--blue:#1f5fbf;--blue-w:#eaf2ff;--green:#0f7a55;--green-w:#e9f8f1;--orange:#b45309;--orange-w:#fff5e6;--purple:#7a3ea8;--purple-w:#f7f0fc;--red:#c0392b;--mono:'JetBrains Mono',ui-monospace,Menlo,"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",monospace;--sans:'Noto Sans TC','Noto Sans CJK TC',sans-serif;--serif:'Noto Serif TC','Noto Serif CJK TC',serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:1rem}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -147,6 +147,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;padd
 main{margin-left:0}article{padding:1rem 1.1rem 5rem}.hero{padding:2rem 1.1rem 1.4rem}body{font-size:16.5px}
 .st-main{grid-template-columns:1fr}.toc div{grid-template-columns:1fr}}
 @media print{.side,.menu,.pager,.btns,.st-bar{display:none}main{margin:0}}
+
+pre,code,.code,.out,.pseudo{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 
 pre { line-height: 125%; }
 td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }

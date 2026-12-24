@@ -12,7 +12,7 @@ SITE = ROOT / "site"
 LEGACY = {"01_image_basics", "02_filter_segment", "03_fourier", "04_wavelet"}
 QUIZ = re.compile(r"quiz|練習題|習題|思考題|自我檢查|自我檢測|小測驗|試著回答|動手做做看|課後")
 MAINLAND = re.compile(r"信息(?!準則)|數據集|視頻|軟件|硬件|網絡|默認|質量(?!分數|數|守恆)|優化器|程序員|函數庫調用|矢量|魯棒|協方差|標籤頁|內存|服務器|噪聲|噪音|圖像|概率|採樣率|採集|支持向量|範式|泛化|梯度下降法優化")
-PRIVATE = re.compile(r"/home/\w+|[\w.]+@[\w-]+\.[\w.]+")
+PRIVATE = re.compile(r"/home/\w+|(?<![\w.])(?!\d+@)[\w.]+@(?!\w+\.(?:mrcs?|star)\b)[\w-]+\.[\w.]+")
 err, warn = [], []
 pages = {p.name: BeautifulSoup(p.read_text(encoding="utf-8"), "html.parser") for p in sorted(SITE.glob("*.html"))}
 ids = {n: {t["id"] for t in s.select("[id]")} for n, s in pages.items()}

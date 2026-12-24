@@ -79,27 +79,63 @@ def order(stem):
     return sorted(files, key=key)
 
 
+PIP = {"aspire": "aspire", "mrcfile": "mrcfile", "gemmi": "gemmi", "finufft": "finufft", "healpy": "healpy", "umap": "umap-learn",
+       "optuna": "optuna", "skdim": "scikit-dimension", "starfile": "starfile", "pywt": "PyWavelets", "nmslib": "nmslib-metabrainz"}
+
+
+def helpers(stem, texts):
+    """程式用到的共用模組（含模組之間的引用），回傳 {模組名: 內容}。"""
+    found, todo = {}, list(texts)
+    while todo:
+        for m in re.findall(r"^\s*(?:from|import) (_\w+)", todo.pop(), re.M):
+            f = next((d / f"{m}.py" for d in (SRC / stem, SRC) if (d / f"{m}.py").exists()), None)
+            if m != "_lab" and m not in found and f:
+                found[m] = f.read_text()
+                todo.append(found[m])
+    return found
+
+
+def needs(text):
+    out = []
+    if re.search(r"relion_\w+|import _relion|from _relion", text):
+        out.append("RELION")
+    if re.search(r"\be2\w+\.py", text):
+        out.append("EMAN2")
+    if "rsup_em" in text:
+        out.append("實驗室的 RE2DC 套件")
+    return out
+
+
 def notebook(stem):
     files = order(stem)
     if not files:
         return
     md = ROOT / "content" / f"{stem}.md"
     title = re.search(r"^title: *(.+)$", md.read_text(), re.M).group(1) if md.exists() else stem
-    cells = [nbf.v4.new_markdown_cell(f"# {title}\n\n講解在 https://phonchi.github.io/cryoem-primer/{stem}.html 。每一格對應網頁中的一支程式。"),
-             nbf.v4.new_code_cell(NB_HEAD)]
-    for f in files:
-        t = f.read_text()
+    texts = {f: f.read_text() for f in files}
+    mods = helpers(stem, texts.values())
+    code = "\n".join([*texts.values(), *mods.values()])
+    cells = [nbf.v4.new_markdown_cell(f"# {title}\n\n講解在 https://phonchi.github.io/cryoem-primer/{stem}.html 。每一格對應網頁中的一支程式。")]
+    pip = [(m, p) for m, p in PIP.items() if re.search(rf"^\s*(?:from|import) {m}\b", code, re.M)]
+    if pip:
+        cells.append(nbf.v4.new_code_cell("# 缺少的套件會在這裡安裝\nimport importlib.util\n" + "\n".join(
+            f'if importlib.util.find_spec("{m}") is None:\n    %pip install -q {p}' for m, p in pip)))
+    cells.append(nbf.v4.new_code_cell(NB_HEAD))
+    if mods:
+        cells.append(nbf.v4.new_markdown_cell("## 共用模組\n\n下面幾格把本章共用的函式寫成檔案，後面的程式直接 `import`。"))
+        if "from _lab" in "".join(mods.values()):
+            cells.append(nbf.v4.new_code_cell("%%writefile _lab.py\n" + NB_HEAD))
+        cells += [nbf.v4.new_code_cell(f"%%writefile {m}.py\n" + t.strip()) for m, t in mods.items()]
+    for f, t in texts.items():
+        ext = needs(t + "".join(helpers(stem, [t]).values()))
         doc = re.match(r'\s*"""(.*?)"""\n', t, re.S)
         if doc:
-            cells.append(nbf.v4.new_markdown_cell("## " + doc.group(1).strip()))
             t = t[doc.end():]
+        note = f"\n\n這一格需要另外安裝 {'、'.join(ext)}。" if ext else ""
+        if doc or note:
+            cells.append(nbf.v4.new_markdown_cell(("## " + doc.group(1).strip() if doc else f"## {f.stem}") + note))
         t = re.sub(r"^from _lab import .*\n", "", t, flags=re.M)
         t = re.sub(r"^# (hide|show)\n", "", t, flags=re.M)
-        for m in re.finditer(r"^from (_\w+) import .*\n", t, flags=re.M):
-            helper = (SRC / stem / f"{m.group(1)}.py")
-            if helper.exists():
-                h = re.sub(r"^from _lab import .*\n", "", helper.read_text(), flags=re.M)
-                t = t.replace(m.group(0), h + "\n")
         cells.append(nbf.v4.new_code_cell(t.strip()))
     nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}})
     for i, c in enumerate(nb.cells):

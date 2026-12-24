@@ -159,7 +159,7 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 |---|---|
 | 為什麼要對所有角度加權，而不是選一個 | [-@sigworth1998]、[-@scheres2005] |
 | 正則化強度怎麼由資料決定 | [-@scheres2012bayes] |
-| 低訊雜比下需要多少影像 | [-@perry2019]、[-@bandeira2020] |
+| 低訊雜比下需要多少影像 | [-@perry2019]、[-@bandeira2020mra] |
 | 分類怎樣才算穩定 | [-@yang2012]、[-@chen2014] |
 | 高維資料的 PCA 哪裡會失效 | [-@johnstone2001]、[-@gavish2017] |
 | 解析度數字代表什麼 | [-@rosenthal2003]、[-@sorzano2022] |
