@@ -1,0 +1,11 @@
+ASPIRE 0.14.3 　 60 張影像
+SNR　　方法　　　　　　誤差中位數　誤差 >30° 的比例
+ 32　　CLSyncVoting  　　   2.7°　　　0.00
+ 32　　CLSync3N      　　   2.0°　　　0.00
+ 32　　CommonlineSDP 　　   2.6°　　　0.00
+  8　　CLSyncVoting  　　   5.6°　　　0.02
+  8　　CLSync3N      　　   3.6°　　　0.00
+  8　　CommonlineSDP 　　   7.8°　　　0.02
+  2　　CLSyncVoting  　　  20.0°　　　0.37
+  2　　CLSync3N      　　  15.6°　　　0.23
+  2　　CommonlineSDP 　　  39.2°　　　0.57

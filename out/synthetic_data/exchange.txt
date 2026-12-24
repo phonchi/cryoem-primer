@@ -1,0 +1,6 @@
+檔案大小（MB）： {'particles.star': 0.09, 'ground_truth.jsonl': 0.16, 'particles.mrcs': 5.12}
+旋轉矩陣 → 三個角 → STAR → 旋轉矩陣，最大差 4.3e-07
+RELION：FSC = 0.5 在 9.9 Å
+本站：FSC = 0.5 在 10.4 Å
+角度次序寫反：FSC = 0.5 在 21.9 Å
+兩個重建之間：第 5、10、15 殼的 FSC 0.997、0.962、0.813

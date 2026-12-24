@@ -1,0 +1,3 @@
+lai2011changepoint 10.5705/ss.2011.025a
+cotter2013 10.1214/13-STS421
+penczek2011codim 10.1016/j.str.2011.10.003

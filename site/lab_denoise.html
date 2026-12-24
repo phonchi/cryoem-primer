@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>去雜訊：自監督學習、雜訊模型，以及它幫得上哪一步｜Cryo-EM 計算與統計自學</title><meta name="description" content="三本碩士論文接成一條線：先學會不靠乾淨影像去雜訊，再把雜訊模型做得更像真的，最後放進重建流程，看它到底有沒有幫助。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html" aria-current="page"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">我們的研究　R12</div><h1>去雜訊：自監督學習、雜訊模型，以及它幫得上哪一步</h1>
+<p class="sub">三本碩士論文接成一條線：先學會不靠乾淨影像去雜訊，再把雜訊模型做得更像真的，最後放進重建流程，看它到底有沒有幫助。</p><div class="hero-f"><span class="math">\(\E\|f(y)-x\|^2=\E\|f(y)-y\|^2+2\,\E\langle f(y),\varepsilon\rangle-d\sigma^2\)</span></div><div class="btns"><a class="btn" href="notebooks/lab_denoise.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_denoise.ipynb">在 Colab 開啟</a></div></header>
+<article><div class="intro"><p>低劑量的顯微照片，雜訊變異數常是訊號的十倍以上。去雜訊之後，粒子一眼就看得到。但看得清楚，和後面估得準，是兩件不同的事。</p>
+<p>這一頁跟著三本碩士論文走：</p>
+<ul>
+<li><strong>楊竣皓</strong> <a class="cite" href="#ref-yang2023ssl">楊竣皓（2023）</a> 問：沒有乾淨影像，也沒有成對的含雜訊影像，能不能訓練去雜訊網路？他比較了 Noise2Void、Self2Self、Noise2Same 與 Neighbor2Neighbor 四種自監督方法。</li>
+<li><strong>江宇鴻</strong> <a class="cite" href="#ref-chiang2024denoise">江宇鴻（2024）</a> 問：真實雜訊不是單純的加性高斯雜訊，能不能用生成模型做出更像的雜訊，再拿來訓練？</li>
+<li><strong>鄭巧盈</strong> <a class="cite" href="#ref-zheng2025denoise">鄭巧盈（2025）</a> 問：去雜訊後的影像放進同質重建、二維分類與粒子挑選，結果真的會變好嗎？</li>
+</ul>
+<p>三本論文的內容依公開摘要與目次整理。方法的推導來自原始文獻，頁中的模擬都是<strong>教學示範</strong>，資料是自己產生的小影像，數字和論文的實驗無關。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#model"><span>R12.1</span>模型與一條恆等式</a><a href="#n2n"><span>R12.2</span>Noise2Noise：為什麼含雜訊的目標也可以</a><a href="#blind"><span>R12.3</span>Blind-spot：只有一份影像時</a><a href="#same"><span>R12.4</span>Noise2Same：不挖洞，改給上界</a><a href="#nei"><span>R12.5</span>Neighbor2Neighbor：從一張影像抽兩份</a><a href="#noise"><span>R12.6</span>雜訊模型寫錯的代價</a><a href="#avg"><span>R12.7</span>先去雜訊再平均，會發生什麼</a><a href="#thesis"><span>R12.8</span>三本論文的結果怎麼讀</a><a href="#limits"><span>R12.9</span>限制</a></div></nav>
+<section id="model"><div class="sec-num">R12.1</div><h2>模型與一條恆等式</h2>
+<p>一張影像寫成 <span class="nb"><span class="math">\(y=x+\varepsilon\)</span>，</span><span class="math">\(x\in\R^d\)</span> 是乾淨影像，<span class="nb"><span class="math">\(\E[\varepsilon\mid x]=0\)</span>，</span>每個像素的雜訊變異數是 <span class="nb"><span class="math">\(\sigma^2\)</span>。</span>去雜訊器是一個函數 <span class="nb"><span class="math">\(f:\R^d\to\R^d\)</span>，</span>想最小化的是風險 <span class="nb"><span class="math">\(\E\|f(y)-x\|^2\)</span>。</span></p>
+<p><span class="math">\(x\)</span> 看不到，能算的只有 <span class="nb"><span class="math">\(\|f(y)-y\|^2\)</span>。</span>兩者的關係是</p>
+<div class="math-block numbered" id="eq-cross" tabindex="0">\[\E\|f(y)-x\|^2=\E\|f(y)-y\|^2+2\,\E\langle f(y),\varepsilon\rangle-d\sigma^2 .\]<span class="eqno">(R12.1)</span></div>
+<details class="fold proof"><summary>推導：交叉項從哪裡來</summary><div class="fold-body">
+<p>把 <span class="math">\(y=x+\varepsilon\)</span> 代進去：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\|f(y)-y\|^2&amp;=\|f(y)-x-\varepsilon\|^2\\
+&amp;=\|f(y)-x\|^2-2\langle f(y),\varepsilon\rangle+2\langle x,\varepsilon\rangle+\|\varepsilon\|^2 .
+\end{aligned}\]</div>
+<p>取期望值。<span class="math">\(\E\langle x,\varepsilon\rangle=\E\langle x,\E[\varepsilon\mid x]\rangle=0\)</span>，<span class="nb"><span class="math">\(\E\|\varepsilon\|^2=d\sigma^2\)</span>，</span>移項就是式 <a class="eqref" href="#eq-cross">(R12.1)</a>。這裡只用到零均值與變異數，沒有用到常態或獨立。</p>
+</div></details>
+<p>直接最小化 <span class="math">\(\|f(y)-y\|^2\)</span> 會得到 <span class="nb"><span class="math">\(f(y)=y\)</span>，</span>因為交叉項 <span class="math">\(\E\langle f(y),\varepsilon\rangle=d\sigma^2\)</span> 被忽略了。這一項量的是輸出跟著雜訊走了多少。以下每種方法，都是對付它的一種方式：</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>怎麼處理 <span class="math">\(\E\langle f(y),\varepsilon\rangle\)</span></th>
+<th>需要什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Noise2Noise</td>
+<td>目標換成另一份影像，雜訊與輸入無關，交叉項為 0</td>
+<td>同一訊號的兩份獨立觀測</td>
+</tr>
+<tr>
+<td>Noise2Void、Noise2Self、Self2Self</td>
+<td>限制 <span class="math">\(f_j\)</span> 不看 <span class="nb"><span class="math">\(y_j\)</span>，</span>交叉項為 0</td>
+<td>雜訊逐像素條件獨立</td>
+</tr>
+<tr>
+<td>Noise2Same</td>
+<td>用 Cauchy–Schwarz 給上界</td>
+<td>同上，以及 <span class="math">\(\sigma\)</span></td>
+</tr>
+<tr>
+<td>SURE</td>
+<td>用 Stein 恆等式算出來</td>
+<td>常態雜訊、已知 <span class="math">\(\sigma^2\)</span></td>
+</tr>
+<tr>
+<td>Neighbor2Neighbor</td>
+<td>從一張影像抽兩張小圖，近似 Noise2Noise</td>
+<td>同上，且相鄰像素的訊號接近</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="n2n"><div class="sec-num">R12.2</div><h2>Noise2Noise：為什麼含雜訊的目標也可以</h2>
+<p>設 <span class="math">\(y'=x+\varepsilon'\)</span> 是同一訊號的另一份觀測。Noise2Noise （<a class="cite" href="#ref-noise2noise">Lehtinen et al., 2018</a>）用 <span class="math">\(y\)</span> 當輸入、<span class="math">\(y'\)</span> 當目標，最小化 <span class="nb"><span class="math">\(\E\|f(y)-y'\|^2\)</span>。</span></p>
+<details class="fold proof"><summary>推導：兩種目標的風險只差一個常數</summary><div class="fold-body">
+<p>假設 <span class="nb"><span class="math">\(\E[\varepsilon'\mid x,\varepsilon]=0\)</span>，</span>也就是給定訊號與第一份雜訊之後，第二份雜訊仍然平均為零。展開：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\E\|f(y)-y'\|^2
+&amp;=\E\|f(y)-x\|^2-2\,\E\langle f(y)-x,\varepsilon'\rangle+\E\|\varepsilon'\|^2 .
+\end{aligned}\]</div>
+<p><span class="math">\(f(y)-x\)</span> 是 <span class="math">\((x,\varepsilon)\)</span> 的函數，所以</p>
+<div class="math-block" tabindex="0">\[\E\langle f(y)-x,\varepsilon'\rangle=\E\big\langle f(y)-x,\ \E[\varepsilon'\mid x,\varepsilon]\big\rangle=0 ,\]</div>
+<div class="math-block" tabindex="0">\[\E\|f(y)-y'\|^2=\E\|f(y)-x\|^2+\E\|\varepsilon'\|^2 .\]</div>
+<p>最後一項和 <span class="math">\(f\)</span> 無關，兩邊的最小值在同一個 <span class="nb"><span class="math">\(f\)</span>。</span></p>
+<p>也可以從條件期望看。平方損失的最佳解是 <span class="nb"><span class="math">\(f^*(y)=\E[y'\mid y]\)</span>，</span>而</p>
+<div class="math-block" tabindex="0">\[\E[y'\mid y]=\E[x\mid y]+\E\big[\E[\varepsilon'\mid x,\varepsilon]\mid y\big]=\E[x\mid y],\]</div>
+<p>正好是有乾淨目標時的最佳解，即事後平均。</p>
+</div></details>
+<p>這個結論不要求 <span class="math">\(\varepsilon'\)</span> 是常態、是白的，或變異數固定。它要求的是<strong>零均值</strong>和<strong>與輸入的雜訊無關</strong>。代價出現在有限樣本：目標的變異數變大，同樣的準確度需要更多訓練影像。</p>
+<p>Topaz-Denoise （<a class="cite" href="#ref-topazdenoise">Bepler et al., 2020</a>）把這個想法用在顯微照片。一段影片有很多張 frame，奇數張與偶數張各自加總，就是同一視野的兩份觀測。式子也說清楚它學到什麼：<span class="math">\(x\)</span> 是兩份影像<strong>共有</strong>的部分。冰的紋理、碳膜與鄰近粒子在兩半都一樣，會被當成訊號留下。</p>
+</section>
+<section id="blind"><div class="sec-num">R12.3</div><h2>Blind-spot：只有一份影像時</h2>
+<p>若只有一份影像，可以把影像的一部分當成另一部分的目標。限制第 <span class="math">\(j\)</span> 個輸出 <span class="math">\(f_j\)</span> 不依賴 <span class="nb"><span class="math">\(y_j\)</span>，</span>稱為 <span class="math">\(\mathcal J\)</span>-invariant （<a class="cite" href="#ref-noise2self">Batson &amp; Royer, 2019</a>），也叫 blind-spot。Noise2Void （<a class="cite" href="#ref-noise2void">Krull et al., 2019</a>）的實作是訓練時把中心像素換成鄰居的隨機值，再只在那些像素上算損失。</p>
+<details class="fold proof"><summary>推導：blind-spot 損失等於風險加常數</summary><div class="fold-body">
+<p>假設給定 <span class="math">\(x\)</span> 時，各像素的雜訊互相獨立、零均值。<span class="math">\(f_j\)</span> 只看 <span class="math">\(y_{-j}\)</span>（去掉第 <span class="math">\(j\)</span> 個像素的影像），所以</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\E\big[f_j(y_{-j})\,\varepsilon_j\big]
+&amp;=\E\Big[\E\big[f_j(y_{-j})\mid x\big]\ \E[\varepsilon_j\mid x]\Big]=0 .
+\end{aligned}\]</div>
+<p>第一個等號用到條件獨立，第二個用到零均值。對 <span class="math">\(j\)</span> 加總，<span class="nb"><span class="math">\(\E\langle f(y),\varepsilon\rangle=0\)</span>，</span>代入式 <a class="eqref" href="#eq-cross">(R12.1)</a>：</p>
+<div class="math-block" tabindex="0">\[\E\|f(y)-y\|^2=\E\|f(y)-x\|^2+d\sigma^2 .\]</div>
+<p>若雜訊是常態，這也是 SURE 的特例：<span class="math">\(f_j\)</span> 不看 <span class="nb"><span class="math">\(y_j\)</span>，</span>所以 <span class="nb"><span class="math">\(\partial f_j/\partial y_j=0\)</span>，</span>散度為零。</p>
+</div></details>
+<p>代價是丟掉中心像素。最佳的 blind-spot 解是 <span class="nb"><span class="math">\(\E[x_j\mid y_{-j}]\)</span>，</span>而不是 <span class="nb"><span class="math">\(\E[x_j\mid y]\)</span>。</span>假設給定 <span class="math">\(y_{-j}\)</span> 時 <span class="math">\(x_j\)</span> 近似常態，變異數為 <span class="nb"><span class="math">\(v_j\)</span>，</span>把中心像素加回來，事後精度會從 <span class="math">\(1/v_j\)</span> 變成 <span class="nb"><span class="math">\(1/v_j+1/\sigma^2\)</span>。</span>雜訊越強、鄰居越能預測中心，損失就越小。低劑量影像正好是這種情況。</p>
+<h3 id="corr">雜訊相關時</h3>
+<p>條件獨立是真正吃緊的假設。偵測器的點擴散、影像內插與動作校正都會讓相鄰像素的雜訊相關。</p>
+<details class="fold proof"><summary>推導：雜訊相關時，網路學會預測雜訊</summary><div class="fold-body">
+<p>取線性的 blind-spot 濾波器 <span class="nb"><span class="math">\(f_j(y)=\sum_{k\ne0}w_k\,y_{j+k}\)</span>，</span>雜訊平穩，<span class="nb"><span class="math">\(\Cov(\varepsilon_j,\varepsilon_{j+k})=\sigma^2\rho_k\)</span>。</span>交叉項是</p>
+<div class="math-block" tabindex="0">\[\E\langle f(y),\varepsilon\rangle=\sum_j\sum_{k\ne0}w_k\,\E[\varepsilon_{j+k}\varepsilon_j]=d\sigma^2\sum_{k\ne0}w_k\rho_k .\]</div>
+<p>代入式 <a class="eqref" href="#eq-cross">(R12.1)</a>，</p>
+<div class="math-block" tabindex="0">\[\frac1d\E\|f(y)-y\|^2-\sigma^2=\frac1d\E\|f(y)-x\|^2-2\sigma^2\sum_{k\ne0}w_k\rho_k .\]</div>
+<p><span class="math">\(\rho_k&gt;0\)</span> 時，把權重放在相關的鄰居上，損失會下降，但真實風險不會。</p>
+<p>不限於線性，最佳解是</p>
+<div class="math-block" tabindex="0">\[f_j^*=\E[y_j\mid y_{-j}]=\E[x_j\mid y_{-j}]+\E[\varepsilon_j\mid y_{-j}] ,\]</div>
+<p>第二項不再為零。網路把可以由鄰居猜到的那部分雜訊，原樣放回輸出。</p>
+</div></details>
+<p>下面用最簡單的去雜訊器核對：一個 <span class="math">\(7\times7\)</span> 的摺積濾波器，權重由最小平方決定，差別只在訓練目標。</p>
+<figure id="fig-targets"><img src="img/lab_denoise/targets.webp" alt="上列是白雜訊，下列是相鄰像素相關的雜訊，兩者變異數相同。每欄是一種訓練目標，標題的數字是測試影像的每像素誤差。" loading="lazy"><figcaption><b>圖 R12.1</b>　上列是白雜訊，下列是相鄰像素相關的雜訊，兩者變異數相同。每欄是一種訓練目標，標題的數字是測試影像的每像素誤差。</figcaption></figure>
+<p>白雜訊時，Noise2Noise（0.187）和有乾淨目標（0.186）幾乎相同，blind-spot 是 0.196，多出的一點就是丟掉中心像素的代價。輸入等於目標時，濾波器學成恆等函數，誤差等於雜訊變異數。</p>
+<p>雜訊相關之後，Noise2Noise 仍然和有乾淨目標一樣好（0.411 對 0.411），因為兩份雜訊之間還是獨立的。blind-spot 的誤差升到 3.64，和沒去雜訊差不多。</p>
+<details class="fold codefold"><summary>程式：四種訓練目標的比較</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;四種訓練目標學出來的濾波器：乾淨影像、另一份雜訊、挖掉中心的自己、原封不動的自己。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">views</span><span class="p">,</span> <span class="n">colored</span><span class="p">,</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">fit</span><span class="p">,</span> <span class="n">apply</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">train_all</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;x：乾淨影像。noise()：每次呼叫產生一份獨立雜訊。回傳各種目標學到的 (濾波器, 位移表)。&quot;&quot;&quot;</span>
+    <span class="n">y1</span><span class="p">,</span> <span class="n">y2</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">noise</span><span class="p">(),</span> <span class="n">x</span> <span class="o">+</span> <span class="n">noise</span><span class="p">()</span>
+    <span class="n">full</span><span class="p">,</span> <span class="n">blind</span> <span class="o">=</span> <span class="n">offsets</span><span class="p">(</span><span class="n">h</span><span class="p">),</span> <span class="n">offsets</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">blind</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;乾淨目標&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">fit</span><span class="p">(</span><span class="n">y1</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">full</span><span class="p">),</span> <span class="n">full</span><span class="p">),</span>
+            <span class="s2">&quot;Noise2Noise&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">fit</span><span class="p">(</span><span class="n">y1</span><span class="p">,</span> <span class="n">y2</span><span class="p">,</span> <span class="n">full</span><span class="p">),</span> <span class="n">full</span><span class="p">),</span>
+            <span class="s2">&quot;blind-spot&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">fit</span><span class="p">(</span><span class="n">y1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">blind</span><span class="p">),</span> <span class="n">blind</span><span class="p">),</span>
+            <span class="s2">&quot;輸入等於目標&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">fit</span><span class="p">(</span><span class="n">y1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">full</span><span class="p">),</span> <span class="n">full</span><span class="p">)}</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR = 0.25，雜訊變異數 4.0；表中是測試影像的每像素平方誤差
+                    乾淨目標   Noise2Noise    blind-spot        輸入等於目標
+白雜訊                0.186           0.187           0.196           3.998
+相鄰像素相關             0.411           0.411           3.641           3.984</pre></div></div></details>
+<p>換成小型神經網路，現象相同。動畫中的損失可以由資料算出，真實誤差要有乾淨影像才知道；兩者都在沒參加訓練的影像上計算。</p>
+<div class="steps" id="st-blind-steps" role="group" aria-label="blind-spot 訓練：白雜訊與相關雜訊">
+<div class="st-title">blind-spot 訓練：白雜訊與相關雜訊</div>
+<div class="st-main"><div class="st-stage"><img src="img/lab_denoise/blind-steps-00.webp" alt="第 0 輪：網路還沒看過資料。左兩欄是乾淨影像與含雜訊的輸入，上列雜訊逐像素獨立，下列相鄰像素相關。"></div><div class="pseudo" tabindex="0" id="st-blind-steps-ps"><div class="ps-title">BlindSpotTrain(Y)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">初始化網路 f</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch">隨機挑影像與像素 j</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">u ← 像素 j 周圍的值，不含 y_j</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch">損失 ← (f(u) − y_j)²</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch">沿梯度更新 f</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">until</span> 損失不再下降</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> f</span></div></div></div>
+<div class="st-text" aria-live="polite">第 0 輪：網路還沒看過資料。左兩欄是乾淨影像與含雜訊的輸入，上列雜訊逐像素獨立，下列相鄰像素相關。</div>
+<div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
+<input type="range" min="0" max="4" value="0" aria-label="步驟"><span class="st-count">1 / 5</span></div>
+<script type="application/json">[{"img": "img/lab_denoise/blind-steps-00.webp", "text": "第 0 輪：網路還沒看過資料。左兩欄是乾淨影像與含雜訊的輸入，上列雜訊逐像素獨立，下列相鄰像素相關。", "line": [1]}, {"img": "img/lab_denoise/blind-steps-01.webp", "text": "第 1 輪。白雜訊：損失減去 <span class=\"math\">\\(\\sigma^2\\)<\/span> 是 0.09，真實誤差 0.09。相關雜訊：損失減去 <span class=\"math\">\\(\\sigma^2\\)<\/span> 是 -3.60，真實誤差 3.59。", "line": [3, 4, 5, 6]}, {"img": "img/lab_denoise/blind-steps-02.webp", "text": "第 2 輪。白雜訊：損失減去 <span class=\"math\">\\(\\sigma^2\\)<\/span> 是 0.08，真實誤差 0.08。相關雜訊：損失減去 <span class=\"math\">\\(\\sigma^2\\)<\/span> 是 -3.62，真實誤差 3.62。", "line": [3, 4, 5, 6]}, {"img": "img/lab_denoise/blind-steps-03.webp", "text": "第 4 輪。白雜訊：損失減去 <span class=\"math\">\\(\\sigma^2\\)<\/span> 是 0.08，真實誤差 0.08。相關雜訊：損失減去 <span class=\"math\">\\(\\sigma^2\\)<\/span> 是 -3.62，真實誤差 3.81。", "line": [3, 4, 5, 6]}, {"img": "img/lab_denoise/blind-steps-04.webp", "text": "第 8 輪。白雜訊：損失減去 <span class=\"math\">\\(\\sigma^2\\)<\/span> 是 0.09，真實誤差 0.09。相關雜訊：損失減去 <span class=\"math\">\\(\\sigma^2\\)<\/span> 是 -3.63，真實誤差 3.48。", "line": [3, 4, 5, 6]}]</script></div>
+<p>白雜訊下，損失減去 <span class="math">\(\sigma^2\)</span> 是 0.087，真實誤差 0.091。相關雜訊下，損失降到 <span class="math">\(\sigma^2\)</span> 以下（-3.63），這正是警訊：若 blind-spot 真的看不到雜訊，損失不可能低於 <span class="nb"><span class="math">\(\sigma^2\)</span>。</span></p>
+<p>因此，把粒子影像交給 blind-spot 方法之前，應先看背景的功率譜平不平。白化可以恢復平穩雜訊的不相關性，見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>。</p>
+<h3>Self2Self：用 dropout 代替挖洞</h3>
+<p>Self2Self （<a class="cite" href="#ref-self2self">Quan et al., 2020</a>）只用一張影像訓練。每次抽一個伯努利遮罩 <span class="nb"><span class="math">\(b\in\{0,1\}^d\)</span>，</span>以 <span class="math">\(b\circ y\)</span> 為輸入，在被遮住的像素上算損失：</p>
+<div class="math-block" tabindex="0">\[\E\big\|(1-b)\circ\{f(b\circ y)-y\}\big\|^2=\E\big\|(1-b)\circ\{f(b\circ y)-x\}\big\|^2+\sigma^2\,\E\|1-b\|_1 .\]</div>
+<p>被遮住的像素沒有進入輸入，所以證明和前面完全相同，仍需要條件獨立。單張影像很容易過度擬合；做法是訓練與推論都開著 dropout，推論時把多次輸出平均，壓低估計的變異數。</p>
+</section>
+<section id="same"><div class="sec-num">R12.4</div><h2>Noise2Same：不挖洞，改給上界</h2>
+<p>丟掉中心像素有代價。Noise2Same （<a class="cite" href="#ref-noise2same">Xie et al., 2020</a>）讓 <span class="math">\(f\)</span> 看完整影像，再限制它對中心像素的依賴。令 <span class="math">\(J\)</span> 是隨機抽出的一組像素，<span class="math">\(y_{J^c}\)</span> 表示把 <span class="math">\(J\)</span> 上的值換掉之後的影像。</p>
+<div class="math-block numbered" id="eq-same" tabindex="0">\[\E\|f(y)-x\|^2+d\sigma^2\ \le\ \E\|f(y)-y\|^2+2d\sigma\,\E_J\Big[\frac{\E\|f(y)_J-f(y_{J^c})_J\|^2}{|J|}\Big]^{1/2} .\]<span class="eqno">(R12.2)</span></div>
+<details class="fold proof"><summary>推導：Noise2Same 的上界</summary><div class="fold-body">
+<p>由式 <a class="eqref" href="#eq-cross">(R12.1)</a>，只要控制 <span class="nb"><span class="math">\(\E\langle f(y),\varepsilon\rangle\)</span>。</span><span class="math">\(J\)</span> 均勻抽樣，每個像素被抽中的機率是 <span class="nb"><span class="math">\(|J|/d\)</span>，</span>所以</p>
+<div class="math-block" tabindex="0">\[\E\langle f(y),\varepsilon\rangle=d\ \E_J\Big[\frac1{|J|}\sum_{j\in J}\E[f_j(y)\varepsilon_j]\Big].\]</div>
+<p><span class="math">\(f_j(y_{J^c})\)</span> 沒看到 <span class="nb"><span class="math">\(y_j\)</span>，</span>由條件獨立與零均值，<span class="nb"><span class="math">\(\E[f_j(y_{J^c})\varepsilon_j]=0\)</span>，</span>可以減掉而不改變值：</p>
+<div class="math-block" tabindex="0">\[\sum_{j\in J}\E[f_j(y)\varepsilon_j]=\sum_{j\in J}\E\big[\{f_j(y)-f_j(y_{J^c})\}\,\varepsilon_j\big].\]</div>
+<p>對右邊用 Cauchy–Schwarz（把 <span class="math">\(j\)</span> 的加總與期望值一起當成內積）：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\sum_{j\in J}\E\big[\{f_j(y)-f_j(y_{J^c})\}\varepsilon_j\big]
+&amp;\le\Big(\E\|f(y)_J-f(y_{J^c})_J\|^2\Big)^{1/2}\Big(\sum_{j\in J}\E\varepsilon_j^2\Big)^{1/2}\\
+&amp;=\Big(\E\|f(y)_J-f(y_{J^c})_J\|^2\Big)^{1/2}\sqrt{|J|}\,\sigma .
+\end{aligned}\]</div>
+<p>除以 <span class="nb"><span class="math">\(|J|\)</span>、</span>乘上 <span class="nb"><span class="math">\(d\)</span>，</span>再對 <span class="math">\(J\)</span> 取平均。平方根是凹函數，由 Jensen 不等式可以把 <span class="math">\(\E_J\)</span> 移進根號，乘 2 就是式 <a class="eqref" href="#eq-same">(R12.2)</a>。</p>
+</div></details>
+<p>除以 <span class="math">\(d\)</span> 之後，右邊正是論文的訓練損失：重建誤差加上 <span class="math">\(\lambda\)</span> 倍的不變項。若影像先標準化成變異數 1，則 <span class="nb"><span class="math">\(\sigma\le1\)</span>，</span>取 <span class="math">\(\lambda=2\)</span> 仍是上界，連 <span class="math">\(\sigma\)</span> 都不必知道；代價是界變鬆。</p>
+<p>上界不等於風險，它的最小點也不保證相同。界鬆多少，可以和 SURE 對照。SURE（<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>）直接算出交叉項：雜訊為常態時 <span class="math">\(\E\langle f(y),\varepsilon\rangle=\sigma^2\E[\operatorname{div}f(y)]\)</span>。Noise2Same 用一個只需前向計算的量去蓋住它，省下微分，也省下常態假設。</p>
+<figure id="fig-estimators"><img src="img/lab_denoise/estimators.webp" alt="高斯濾波器的寬度從窄到寬，各種不看乾淨影像的誤差估計。左：白雜訊。右：相鄰像素相關的雜訊。blind-spot 估計的是「挖掉中心的濾波器」的誤差，所以對照淺綠線。" loading="lazy"><figcaption><b>圖 R12.2</b>　高斯濾波器的寬度從窄到寬，各種不看乾淨影像的誤差估計。左：白雜訊。右：相鄰像素相關的雜訊。blind-spot 估計的是「挖掉中心的濾波器」的誤差，所以對照淺綠線。</figcaption></figure>
+<p>左圖中，SURE 和 Noise2Noise 都疊在真實誤差上，blind-spot 疊在自己的真實誤差上，Noise2Same 的界在上方，濾波器夠寬時幾乎貼合。每個準則選到的寬度都是 2.0 像素。</p>
+<p>右圖只有 Noise2Noise 還貼著真實誤差。SURE 在這裡用的是白雜訊的公式，選到寬度 1.0，真正最好的是 3.2；照它的建議，誤差是 1.24，而不是 0.37。Noise2Same 的「上界」跑到真實誤差下方，因為它的證明也用到條件獨立。</p>
+<details class="fold codefold"><summary>程式：四種誤差估計</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;不看乾淨影像，估計一個濾波器的誤差：四種做法和真實誤差比較。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">views</span><span class="p">,</span> <span class="n">colored</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">kernel</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">blind</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;高斯濾波器（總和為 1）；blind 時把中心歸零再正規化。&quot;&quot;&quot;</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftfreq</span><span class="p">(</span><span class="n">L</span><span class="p">)</span> <span class="o">*</span> <span class="n">L</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">r</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">r</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">width</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">blind</span><span class="p">:</span> <span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">k</span> <span class="o">/</span> <span class="n">k</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">estimates</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">y2</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;每像素的誤差估計。x 只用來算真實誤差。&quot;&quot;&quot;</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">];</span> <span class="n">k</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">kernel</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">width</span><span class="p">),</span> <span class="n">kernel</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="n">conv</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">h</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">h</span><span class="p">))</span><span class="o">.</span><span class="n">real</span>
+    <span class="n">f</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">conv</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">conv</span><span class="p">(</span><span class="n">b</span><span class="p">);</span> <span class="n">m</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">u</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">u</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;真實誤差&quot;</span><span class="p">:</span> <span class="n">m</span><span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">x</span><span class="p">),</span> <span class="s2">&quot;SURE&quot;</span><span class="p">:</span> <span class="n">m</span><span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">s2</span> <span class="o">*</span> <span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">s2</span><span class="p">,</span>
+            <span class="s2">&quot;Noise2Noise&quot;</span><span class="p">:</span> <span class="n">m</span><span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">y2</span><span class="p">)</span> <span class="o">-</span> <span class="n">s2</span><span class="p">,</span> <span class="s2">&quot;Noise2Same 上界&quot;</span><span class="p">:</span> <span class="n">m</span><span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">s2</span> <span class="o">*</span> <span class="n">m</span><span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">g</span><span class="p">))</span> <span class="o">-</span> <span class="n">s2</span><span class="p">,</span>
+            <span class="s2">&quot;blind-spot&quot;</span><span class="p">:</span> <span class="n">m</span><span class="p">(</span><span class="n">g</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">-</span> <span class="n">s2</span><span class="p">,</span> <span class="s2">&quot;blind-spot 真實誤差&quot;</span><span class="p">:</span> <span class="n">m</span><span class="p">(</span><span class="n">g</span> <span class="o">-</span> <span class="n">x</span><span class="p">)}</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>白雜訊 各準則選到的寬度： {'真實誤差': 2.0, 'SURE': 2.0, 'Noise2Noise': 2.0, 'Noise2Same 上界': 2.0, 'blind-spot 真實誤差': 2.0, 'blind-spot': 2.0}
+相鄰像素相關的雜訊 各準則選到的寬度： {'真實誤差': 3.2, 'SURE': 1.0, 'Noise2Noise': 3.2, 'Noise2Same 上界': 0.8, 'blind-spot 真實誤差': 3.2, 'blind-spot': 0.4}</pre></div></div></details>
+<h3>用套件核對</h3>
+<p>scikit-image 的 <code>denoise_invariant</code> 可以把任何去雜訊函數包成 <span class="math">\(\mathcal J\)</span>-invariant：它把影像分成交錯的格子，每次用鄰居內插值取代一組像素，再只取那組像素的輸出。下面拿它包住總變差（total variation）去雜訊，用自監督損失選強度。</p>
+<div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用 scikit-image 的 J-invariant 工具，只看含雜訊影像來選去雜訊強度。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">skimage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">skimage.restoration</span><span class="w"> </span><span class="kn">import</span> <span class="n">denoise_invariant</span><span class="p">,</span> <span class="n">denoise_tv_chambolle</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">views</span><span class="p">,</span> <span class="n">colored</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">scan</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">weights</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;每個強度：自監督損失（看得到）與真實誤差（看不到）。&quot;&quot;&quot;</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="p">[</span><span class="n">denoise_invariant</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">denoise_tv_chambolle</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">denoiser_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;weight&quot;</span><span class="p">:</span> <span class="n">w</span><span class="p">})</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">weights</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">a</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">g</span><span class="p">],</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">a</span> <span class="o">-</span> <span class="n">x</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">g</span><span class="p">]</span>
+</code></pre></div>
+<figure id="fig-calibrate"><img src="img/lab_denoise/calibrate.webp" alt="scikit-image 的 mathcal J-invariant 工具，六張影像的平均。左：損失與真實誤差的走勢一致。右：雜訊相關時，損失偏好最弱的去雜訊。" loading="lazy"><figcaption><b>圖 R12.3</b>　scikit-image 的 <span class="math">\(\mathcal J\)</span>-invariant 工具，六張影像的平均。左：損失與真實誤差的走勢一致。右：雜訊相關時，損失偏好最弱的去雜訊。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>scikit-image 0.26.0
+白雜訊：損失選 4（誤差 0.186），真正最好的是 4（誤差 0.186）
+相鄰像素相關的雜訊：損失選 0.5（誤差 1.408），真正最好的是 6（誤差 0.316）</pre></div>
+<p>和自己寫的濾波器結論一致。套件多處理了一件事：每個像素都輪流被遮住，所以輸出整張影像都有值，代價是同一個去雜訊器要跑 16 次。</p>
+</section>
+<section id="nei"><div class="sec-num">R12.5</div><h2>Neighbor2Neighbor：從一張影像抽兩份</h2>
+<p>相鄰像素的訊號通常很接近。Neighbor2Neighbor （<a class="cite" href="#ref-nei2nei">Huang et al., 2021</a>）把影像切成 <span class="math">\(2\times2\)</span> 小格，每格隨機挑兩個相鄰像素，分別放進兩張小圖 <span class="nb"><span class="math">\(g_1(y)\)</span>、</span><span class="nb"><span class="math">\(g_2(y)\)</span>，</span>一張當輸入，一張當目標。</p>
+<p>兩張小圖的雜訊獨立，但訊號不完全相同。令 <span class="nb"><span class="math">\(\delta=g_2(x)-g_1(x)\)</span>。</span></p>
+<details class="fold proof"><summary>推導：訊號有差時多出什麼</summary><div class="fold-body">
+<p>記 <span class="nb"><span class="math">\(u=g_1(y)\)</span>、</span><span class="nb"><span class="math">\(x_1=g_1(x)\)</span>，</span>目標是 <span class="nb"><span class="math">\(g_2(y)=x_1+\delta+\varepsilon_2\)</span>，</span>小圖有 <span class="math">\(m\)</span> 個像素。<span class="math">\(\varepsilon_2\)</span> 零均值且與 <span class="math">\(u\)</span> 的雜訊獨立，</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\E\|f(u)-g_2(y)\|^2
+&amp;=\E\|f(u)-x_1-\delta\|^2+m\sigma^2\\
+&amp;=\E\|f(u)-x_1\|^2-2\,\E\langle f(u)-x_1,\delta\rangle+\E\|\delta\|^2+m\sigma^2 .
+\end{aligned}\]</div>
+<p><span class="math">\(\delta=0\)</span> 時就是 Noise2Noise。<span class="math">\(\delta\ne0\)</span> 時，最佳解是 <span class="nb"><span class="math">\(f^*(u)=\E[x_1+\delta\mid u]=\E[g_2(x)\mid u]\)</span>，</span>也就是「鄰居的訊號」。挑到哪個鄰居是隨機的，所以網路學到幾個鄰居的平均，結果過度平滑。</p>
+</div></details>
+<p>正則項用來補回 <span class="nb"><span class="math">\(\delta\)</span>。</span>理想的去雜訊器滿足 <span class="nb"><span class="math">\(f(g_1(y))\approx g_1(x)\)</span>、</span><span class="nb"><span class="math">\(f(y)\approx x\)</span>，</span>因此</p>
+<div class="math-block" tabindex="0">\[\E\big[f(g_1(y))-g_2(y)\big]\approx g_1(x)-g_2(x)\approx g_1(f(y))-g_2(f(y)).\]</div>
+<p>把兩邊的差當成懲罰，完整的損失是</p>
+<div class="math-block" tabindex="0">\[\|f(g_1(y))-g_2(y)\|^2+\gamma\,\big\|f(g_1(y))-g_2(y)-\{g_1(f(y))-g_2(f(y))\}\big\|^2 ,\]</div>
+<p>大括號內不傳梯度。這裡的 <span class="math">\(\gamma\)</span> 是正則項權重，與其他頁的 <span class="math">\(\gamma\)</span> 無關。固定大括號內的值 <span class="nb"><span class="math">\(D\)</span>，</span>兩個平方項合起來等於把目標換成 <span class="nb"><span class="math">\(g_2(y)+\frac{\gamma}{1+\gamma}D\)</span>，</span>也就是用目前的去雜訊結果，把鄰居的訊號差補回去一部分。</p>
+<figure id="fig-nei2nei"><img src="img/lab_denoise/nei2nei.webp" alt="線性濾波器的 Neighbor2Neighbor。左：在訓練用的小圖上評估，參考做法是有乾淨目標的同一種濾波器。右：把學到的濾波器用到原圖，參考做法是 Noise2Noise。1 表示和參考做法一樣好。" loading="lazy"><figcaption><b>圖 R12.4</b>　線性濾波器的 Neighbor2Neighbor。左：在訓練用的小圖上評估，參考做法是有乾淨目標的同一種濾波器。右：把學到的濾波器用到原圖，參考做法是 Noise2Noise。1 表示和參考做法一樣好。</figcaption></figure>
+<p>左圖符合推導。SNR 為 4 時，不加正則項的誤差是參考做法的 1.053 倍，<span class="math">\(\gamma=0.5\)</span> 降到 1.005 倍。<span class="math">\(\gamma\)</span> 太大則會把去雜訊結果裡殘留的雜訊也加進目標。SNR 為 0.25 時，<span class="math">\(\delta\)</span> 遠小於雜訊，正則項幾乎沒有作用。</p>
+<p>右圖的趨勢不同，<span class="math">\(\gamma=0\)</span> 反而最好。小圖的像素間距是原圖的兩倍，在小圖上學到的濾波器搬回原圖就太窄；正則項讓它更銳利，差距更大。這是固定大小的線性濾波器特有的問題，深度網路可以依影像內容調整，不能直接類推。它提醒的是：<span class="math">\(\gamma\)</span> 要在實際使用的尺度上選。</p>
+<details class="fold codefold"><summary>程式：子取樣、正則項與兩種尺度的評估</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;Neighbor2Neighbor：從一張影像抽兩張小圖互相當目標，正則項補回鄰居之間的訊號差。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">views</span><span class="p">,</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">lag</span><span class="p">,</span> <span class="n">fit</span><span class="p">,</span> <span class="n">apply</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pick</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;每個 2×2 小格隨機挑兩個相鄰像素，回傳兩張小圖在原圖中的索引。&quot;&quot;&quot;</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">shape</span><span class="p">;</span> <span class="n">h</span> <span class="o">=</span> <span class="n">L</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>       <span class="c1"># 格內編號 0 1 / 2 3</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">))]</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">h</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">L</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">h</span><span class="p">)[</span><span class="kc">None</span><span class="p">])[</span><span class="kc">None</span><span class="p">]</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="p">[</span><span class="n">base</span> <span class="o">+</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">L</span> <span class="o">+</span> <span class="n">c</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">%</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="k">lambda</span> <span class="n">im</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">take_along_axis</span><span class="p">(</span><span class="n">im</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">g</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">nei2nei</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">off</span><span class="p">,</span> <span class="n">gam</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">60</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;min ‖f(g₁y) − g₂y‖² + γ‖f(g₁y) − g₂y − (g₁f(y) − g₂f(y))‖²；和論文一樣，括號內的 f(y) 不傳梯度，</span>
+<span class="sd">    所以每輪等於把目標換成 g₂y + γ/(1+γ)·(g₁f(y) − g₂f(y)) 再做一次最小平方。&quot;&quot;&quot;</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">pick</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">rng</span><span class="p">);</span> <span class="n">s1</span><span class="p">,</span> <span class="n">s2</span> <span class="o">=</span> <span class="n">g</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">g</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">lag</span><span class="p">(</span><span class="n">s1</span><span class="p">,</span> <span class="o">*</span><span class="n">o</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">off</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([(</span><span class="n">g</span><span class="p">(</span><span class="n">lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="o">*</span><span class="n">o</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">g</span><span class="p">(</span><span class="n">lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="o">*</span><span class="n">o</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">off</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>          <span class="c1"># g₁f(y) − g₂f(y) = D w</span>
+    <span class="n">G</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">A</span><span class="p">);</span> <span class="n">a</span><span class="p">,</span> <span class="n">M</span> <span class="o">=</span> <span class="n">G</span> <span class="o">@</span> <span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">s2</span><span class="p">),</span> <span class="n">G</span> <span class="o">@</span> <span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">D</span><span class="p">);</span> <span class="n">w</span> <span class="o">=</span> <span class="n">a</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span><span class="p">):</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="n">gam</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gam</span><span class="p">)</span> <span class="o">*</span> <span class="n">M</span> <span class="o">@</span> <span class="n">w</span>
+    <span class="k">return</span> <span class="n">w</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR=4：鄰居訊號差的平方平均 0.092（雜訊變異數 0.25）
+   小圖上：有乾淨目標 0.0976；γ=0 0.1028；最好 γ=0.5 0.0981
+   原圖上：Noise2Noise 0.0408；γ=0 0.0464；最好 γ=0 0.0464
+SNR=0.25：鄰居訊號差的平方平均 0.092（雜訊變異數 4.00）
+   小圖上：有乾淨目標 0.3287；γ=0 0.3300；最好 γ=0.25 0.3297
+   原圖上：Noise2Noise 0.1870；γ=0 0.2005；最好 γ=0 0.2005</pre></div></div></details>
+</section>
+<section id="noise"><div class="sec-num">R12.6</div><h2>雜訊模型寫錯的代價</h2>
+<p>另一條路是監督式學習：用模擬的乾淨影像加上雜訊，做成訓練對。這時關鍵變成雜訊像不像真的。</p>
+<p>看逐頻率的線性去雜訊器。訊號功率譜為 <span class="nb"><span class="math">\(S\)</span>，</span>真實雜訊為 <span class="nb"><span class="math">\(P\)</span>，</span>訓練時卻用了 <span class="nb"><span class="math">\(P'\)</span>。</span>訓練學到 <span class="nb"><span class="math">\(w'=S/(S+P')\)</span>，</span>最佳的是 <span class="nb"><span class="math">\(w^*=S/(S+P)\)</span>。</span></p>
+<details class="fold proof"><summary>推導：多出來的誤差</summary><div class="fold-body">
+<p>令 <span class="math">\(Y=X+E\)</span> 是某個頻率的係數，<span class="nb"><span class="math">\(\E|X|^2=S\)</span>，</span><span class="nb"><span class="math">\(\E|E|^2=P\)</span>，</span><span class="math">\(X\)</span> 與 <span class="math">\(E\)</span> 不相關。對任意 <span class="nb"><span class="math">\(w\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[w Y-X=(w-w^*)Y+(w^*Y-X).\]</div>
+<p><span class="math">\(w^*\)</span> 滿足正規方程 <span class="nb"><span class="math">\(\E[(w^*Y-X)\overline Y]=w^*(S+P)-S=0\)</span>，</span>所以展開後交叉項為零：</p>
+<div class="math-block" tabindex="0">\[\E|w'Y-X|^2=\E|w^*Y-X|^2+(w'-w^*)^2(S+P).\]</div>
+<p>第二項不會是負的；在有訊號的頻率（<span class="nb"><span class="math">\(S&gt;0\)</span>）</span>，只有 <span class="math">\(P'=P\)</span> 時才是零。</p>
+</div></details>
+<p>若 <span class="math">\(P\)</span> 集中在低頻，用變異數相同的白雜訊訓練，低頻會去得不夠，高頻會去得太多。</p>
+<figure id="fig-mismatch"><img src="img/lab_denoise/mismatch.webp" alt="左：訓練雜訊的形狀與強度對誤差的影響。橫軸是訓練雜訊的變異數相對於真實值的倍數。右三張：同一張測試影像，兩種訓練雜訊的結果。訓練影像來自三個別的分子。" loading="lazy"><figcaption><b>圖 R12.5</b>　左：訓練雜訊的形狀與強度對誤差的影響。橫軸是訓練雜訊的變異數相對於真實值的倍數。右三張：同一張測試影像，兩種訓練雜訊的結果。訓練影像來自三個別的分子。</figcaption></figure>
+<p>用變異數相同的白雜訊訓練，誤差是 0.426；從 8 張背景小圖估計功率譜，再產生雜訊來訓練，誤差是 0.359，和直接使用真實雜訊（0.359）相當。逐頻率公式算出多出的誤差 0.065，模擬得到 0.062。</p>
+<p>紅線的最低點不在 1 倍：把白雜訊的變異數放大到 4 倍，誤差降到 0.360，再大又回升。原因在公式裡。<span class="math">\((w'-w^*)^2(S+P)\)</span> 只有在 <span class="math">\(S\)</span> 不小的頻率才重要，而這裡的訊號集中在低頻，那一帶的真實雜訊是全頻平均的 4.7 倍。所以「變異數對」不等於「有訊號的頻段對」。該放大幾倍要有真值才知道，背景小圖則直接給出答案。</p>
+<details class="fold codefold"><summary>程式：雜訊失配的模擬</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;訓練時的雜訊模型寫錯，代價多大？高斯白雜訊、從背景估的雜訊、真實雜訊。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">views</span><span class="p">,</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">fit</span><span class="p">,</span> <span class="n">apply</span><span class="p">,</span> <span class="n">atoms</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">spectrum</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;由沒有粒子的背景小圖估計雜訊功率譜（週期圖平均）。&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">b</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">size</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">synthesize</span><span class="p">(</span><span class="n">P</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;依功率譜產生新的雜訊。這裡的產生器只學二階統計，GAN 想學的是整個分布。&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">shape</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">P</span><span class="p">))</span><span class="o">.</span><span class="n">real</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>用真實雜訊訓練 0.359；用白雜訊訓練 0.426；用背景估計的雜訊 0.359；白雜訊的變異數怎麼調，最好是 0.360（真實值的 4 倍）
+逐頻率 Wiener 多出的誤差：模擬 0.0619，公式 0.0649</pre></div></div></details>
+<p>這個示範的產生器只模仿二階統計。真實雜訊還可能和訊號有關、也不是常態，功率譜管不到那些。生成對抗網路（generative adversarial network，GAN）想學的是整個分布。Wasserstein GAN （<a class="cite" href="#ref-wgan">Arjovsky et al., 2017</a>）訓練一個評分函數 <span class="math">\(D\)</span> 與一個產生器 <span class="nb"><span class="math">\(G\)</span>：</span></p>
+<div class="math-block" tabindex="0">\[\min_G\ \max_{\|D\|_{\rm Lip}\le1}\ \E_{v\sim p_{\rm real}}[D(v)]-\E_{u}[D(G(u))] ,\]</div>
+<p>內層的最大值等於兩個分布的 Wasserstein-1 距離。Noise-Transfer2Clean（NT2C）（<a class="cite" href="#ref-nt2c">Li et al., 2022</a>）用它學 cryo-EM 的雜訊：</p>
+<div class="pseudo" tabindex="0"><div class="ps-title">NT2C(顯微照片)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">用模擬的乾淨影像加簡單雜訊，訓練粗略的去雜訊網路 f0</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">用 f0 提高對比，找出沒有粒子的背景小圖 v_1..v_m</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">用 v_1..v_m 訓練 GAN 產生器 G</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> 每張模擬的乾淨影像 s</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:4ch">v ← G(隨機向量)</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:4ch">依對比決定係數，把 v 與 s 重新加權，合成含雜訊的影像 y</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:4ch">加入訓練對 (y, s)</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:0ch">用全部訓練對訓練最後的去雜訊網路 f</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> f</span></div></div>
+<p>背景小圖混進粒子，產生器就會把訊號當雜訊學走，所以第二步的挑選很要緊。另外，乾淨影像 <span class="math">\(s\)</span> 來自哪些結構，決定了網路的先驗，下一節會看到這件事的影響。</p>
+<h3 id="jpeg">轉成 JPEG 損失多少</h3>
+<p>顯微照片以 32 位元浮點存成 MRC，檔案很大。轉成 8 位元再壓成 JPEG，會多出量化誤差。雜訊在這裡反而有好處。</p>
+<details class="fold proof"><summary>推導：雜訊讓量化誤差平均後消失</summary><div class="fold-body">
+<p>以步長 <span class="math">\(\Delta\)</span> 量化 <span class="nb"><span class="math">\(Q(c)=\Delta\operatorname{round}(c/\Delta)\)</span>。</span><span class="math">\(Q(c)-c\)</span> 是週期 <span class="math">\(\Delta\)</span> 的鋸齒函數，Fourier 級數是</p>
+<div class="math-block" tabindex="0">\[Q(c)-c=\sum_{m\ge1}\frac{(-1)^m\Delta}{\pi m}\sin\frac{2\pi mc}{\Delta} .\]</div>
+<p>令 <span class="nb"><span class="math">\(c=\theta+e\)</span>，</span><span class="nb"><span class="math">\(e\sim N(0,\sigma^2)\)</span>。</span>由 <span class="nb"><span class="math">\(\E e^{i\omega e}=e^{-\omega^2\sigma^2/2}\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\E[Q(\theta+e)]-\theta=\sum_{m\ge1}\frac{(-1)^m\Delta}{\pi m}\,e^{-2\pi^2m^2\sigma^2/\Delta^2}\sin\frac{2\pi m\theta}{\Delta} .\]</div>
+<p><span class="math">\(\sigma=\Delta/2\)</span> 時，第一項的係數已縮到 <span class="nb"><span class="math">\(e^{-\pi^2/2}\approx0.007\)</span>。</span>偏差幾乎消失，剩下的只有大約 <span class="math">\(\Delta^2/12\)</span> 的額外變異數，會和雜訊一起被平均掉。</p>
+</div></details>
+<p>8 位元量化若涵蓋 <span class="nb"><span class="math">\(\pm4\sigma\)</span>，</span>步長是 <span class="nb"><span class="math">\(8\sigma/255\)</span>，</span>額外變異數只有 <span class="math">\(\sigma^2\)</span> 的 <span class="nb"><span class="math">\((8/255)^2/12\approx8\times10^{-5}\)</span>。</span>JPEG 在離散餘弦轉換的係數上量化，高頻的步長較大；步長遠大於雜訊時，係數全被歸零，上面的好處就沒了。</p>
+<figure id="fig-jpeg"><img src="img/lab_denoise/jpeg.webp" alt="模擬的顯微照片，每類約 v jpeg.n 張粒子，依已知位置與類別平均。左：平均影像對真值的 FRC。右：檔案大小與平均影像的誤差。" loading="lazy"><figcaption><b>圖 R12.6</b>　模擬的顯微照片，每類約 896 張粒子，依已知位置與類別平均。左：平均影像對真值的 FRC。右：檔案大小與平均影像的誤差。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>格式       檔案大小  多出的誤差÷σ²  平均影像對真值的誤差
+原始浮點       100.0%       0.0000          0.01104
+8 位元        25.0%       0.0002          0.01104
+JPEG 95     18.5%       0.0043          0.01114
+JPEG 80     10.9%       0.0653          0.01175
+JPEG 50      6.7%       0.3425          0.01237
+JPEG 20      2.9%       0.7013          0.00790</pre></div>
+<p>品質 95 的 JPEG 已把檔案縮到浮點檔的 19%，平均影像的誤差幾乎不變。品質 20 的誤差看起來最小，是假象：高頻係數全被歸零，等於做了低通濾波，連雜訊一起刪掉；左圖的 FRC 在頻率 0.3 以上明顯低於其他曲線，訊號也少了。真實資料也有同樣的結論：<a class="cite" href="#ref-eng2019">Eng et al.（2019）</a> 對已對齊加總的影片做有損壓縮，檔案減少 90–95%，仍可重建到優於 2 Å 的密度圖；作者同時說明，不建議拿它當典藏格式。</p>
+<details class="fold codefold"><summary>程式：量化、JPEG 與粒子平均</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;把含雜訊的顯微照片存成 8 位元與 JPEG：檔案多大、對平均後的粒子有什麼影響。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">views</span><span class="p">,</span> <span class="n">frc</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">to_uint8</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">clip</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;減平均、除標準差、截在 ±clip 倍標準差，再量化成 256 階。回傳影像與還原用的 (平均, 階距)。&quot;&quot;&quot;</span>
+    <span class="n">mu</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">clip</span> <span class="o">*</span> <span class="n">m</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">/</span> <span class="mi">255</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">((</span><span class="n">m</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">/</span> <span class="n">d</span> <span class="o">+</span> <span class="mf">127.5</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">),</span> <span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">jpeg</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">quality</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;回傳 (還原後的影像, 檔案位元組數)。&quot;&quot;&quot;</span>
+    <span class="n">u</span><span class="p">,</span> <span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">=</span> <span class="n">to_uint8</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+    <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">u</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="s2">&quot;JPEG&quot;</span><span class="p">,</span> <span class="n">quality</span><span class="o">=</span><span class="n">quality</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">buf</span><span class="p">),</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-</span> <span class="mf">127.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">d</span> <span class="o">+</span> <span class="n">mu</span><span class="p">,</span> <span class="n">buf</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>格式       檔案大小  多出的誤差÷σ²  平均影像對真值的誤差
+原始浮點       100.0%       0.0000          0.01104
+8 位元        25.0%       0.0002          0.01104
+JPEG 95     18.5%       0.0043          0.01114
+JPEG 80     10.9%       0.0653          0.01175
+JPEG 50      6.7%       0.3425          0.01237
+JPEG 20      2.9%       0.7013          0.00790</pre></div></div></details>
+</section>
+<section id="avg"><div class="sec-num">R12.7</div><h2>先去雜訊再平均，會發生什麼</h2>
+<p>單粒子分析靠平均大量影像得到高解析度。去雜訊是收縮：把沒把握的成分往先驗拉。單看一張，誤差變小；很多張一起用，被拉掉的部分不會因為平均而回來。</p>
+<details class="fold proof"><summary>推導：偏差不隨張數消失</summary><div class="fold-body">
+<p>令 <span class="nb"><span class="math">\(\widehat x_i=f(y_i)\)</span>，</span><span class="math">\(y_i=x+\varepsilon_i\)</span> 獨立同分布，<span class="nb"><span class="math">\(b(x)=\E f(x+\varepsilon)-x\)</span>，</span><span class="nb"><span class="math">\(v=\tr\Cov f(y_i)\)</span>。</span>則</p>
+<div class="math-block" tabindex="0">\[\E\Big\|\frac1n\sum_i\widehat x_i-x\Big\|^2=\|b(x)\|^2+\frac vn .\]</div>
+<p>張數只壓低第二項。直接平均的 <span class="nb"><span class="math">\(b=0\)</span>，</span>誤差是 <span class="nb"><span class="math">\(d\sigma^2/n\)</span>，</span>一路降到零。</p>
+</div></details>
+<p><span class="math">\(b(x)\)</span> 長什麼樣子，要看 <span class="math">\(f\)</span> 是哪一種函數。</p>
+<p><strong>線性且平移不變。</strong> 逐頻率乘上 <span class="nb"><span class="math">\(w(k)\)</span>，</span>去雜訊與平均可以交換：<span class="nb"><span class="math">\(\frac1n\sum_if(y_i)=f(\bar y)\)</span>。</span>資訊沒有丟，只是強度定錯了。單張影像的 Wiener 權重是 <span class="nb"><span class="math">\(S/(S+\sigma^2)\)</span>，</span>平均影像該用的是 <span class="nb"><span class="math">\(S/(S+\sigma^2/n)\)</span>。</span>只要 <span class="math">\(w(k)\)</span> 不為零，除回去就能復原。</p>
+<p><strong>非線性。</strong> <span class="nb"><span class="math">\(\E f(x+\varepsilon)\ne f(\E y)\)</span>，</span>偏差隨影像內容而變。以軟閾值 <span class="math">\(\eta_\lambda(c)=\operatorname{sign}(c)(|c|-\lambda)_+\)</span> 為例，<span class="nb"><span class="math">\(c=\theta+\sigma z\)</span>、</span><span class="nb"><span class="math">\(z\sim N(0,1)\)</span>。</span>因為 <span class="nb"><span class="math">\(\eta_\lambda'(c)=\mathbf 1\{|c|&gt;\lambda\}\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\frac{d}{d\theta}\E\,\eta_\lambda(\theta+\sigma z)=\Pr(|\theta+\sigma z|&gt;\lambda),\]</div>
+<p>在 <span class="math">\(\theta=0\)</span> 附近的斜率是 <span class="nb"><span class="math">\(2\Phi(-\lambda/\sigma)\)</span>。</span><span class="math">\(\lambda=3\sigma\)</span> 時只剩 0.0027，小係數等於被刪掉；大係數則只少了 <span class="nb"><span class="math">\(\lambda\)</span>。</span>同一個頻率裡，強弱成分的縮放倍率不同，任何逐頻率的校正都補不回來。</p>
+<p><strong>有學來的先驗。</strong> <span class="math">\(f\)</span> 近似事後平均 <span class="nb"><span class="math">\(\E[x\mid y]\)</span>，</span>先驗來自訓練影像。訊號弱的方向會被先驗的內容取代。</p>
+<h3 id="fsc">分半相關為什麼會虛高</h3>
+<p>Fourier 殼層相關（Fourier shell correlation，FSC；二維時叫 Fourier 環相關，FRC）比較兩半資料的平均，見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。令 <span class="nb"><span class="math">\(T=\E f(y)\)</span>，</span>兩半的平均是 <span class="math">\(T+e_1\)</span> 與 <span class="nb"><span class="math">\(T+e_2\)</span>，</span><span class="math">\(e_1,e_2\)</span> 不相關。某一環的相關近似</p>
+<div class="math-block numbered" id="eq-frc" tabindex="0">\[\mathrm{FRC}_{\rm half}\approx\frac{|T|^2}{|T|^2+|e|^2},\qquad
+\mathrm{FRC}_{\rm true}\approx\frac{\langle T,x\rangle}{|T|\,|x|}\ \ (n\to\infty).\]<span class="eqno">(R12.3)</span></div>
+<p>分半相關只問兩半像不像，不問 <span class="math">\(T\)</span> 是不是 <span class="nb"><span class="math">\(x\)</span>。</span>同一個去雜訊器把相同的偏差放進兩半，<span class="math">\(|e|\)</span> 又被它壓小，分半相關就會接近 1。兩半資料互相獨立這個前提，在共用同一個去雜訊器時已經破了。</p>
+<p>下面讓四種做法站在相同的條件上：同一批影像（SNR 0.1、每個方向 2,000 張）、取向已知，最後都用真值算出最好的逐環倍率來修正振幅。</p>
+<figure id="fig-average"><img src="img/lab_denoise/average.webp" alt="左：兩半平均影像的 FRC。中：平均影像對真值的 FRC。右：修正前的振幅。藍線與灰線在前兩張圖完全重合。" loading="lazy"><figcaption><b>圖 R12.7</b>　左：兩半平均影像的 FRC。中：平均影像對真值的 FRC。右：修正前的振幅。藍線與灰線在前兩張圖完全重合。</figcaption></figure>
+<figure id="fig-average-img"><img src="img/lab_denoise/average-img.webp" alt="同一個方向，修正振幅之後的平均影像。" loading="lazy"><figcaption><b>圖 R12.8</b>　同一個方向，修正振幅之後的平均影像。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR = 0.1，每個方向 2000 張，8 個方向的平均
+                        未修正誤差  修正振幅後  
+直接平均                 0.0050     0.0021
+逐張 Wiener            0.1494     0.0021
+逐張小波軟閾值              0.1534     0.1354
+逐張事後平均（別的分子當先驗）      0.0509     0.0241
+直接平均             分半 FRC=0.143 在 0.417，對真值 FRC=0.5 在 0.417
+逐張 Wiener        分半 FRC=0.143 在 0.417，對真值 FRC=0.5 在 0.417
+逐張小波軟閾值          分半 FRC=0.143 在 0.479，對真值 FRC=0.5 在 0.146
+逐張事後平均（別的分子當先驗）  分半 FRC=0.143 在 0.479，對真值 FRC=0.5 在 0.292</pre></div>
+<ul>
+<li>逐張 Wiener 濾波後再平均，修正前誤差是 0.149，直接平均是 0.005。修正振幅後兩者相同，FRC 也完全相同，和前面的推導一致。</li>
+<li>小波軟閾值的誤差修正後仍有 0.135，是直接平均的數十倍。頻率 0.29 處，分半 FRC 是 0.98，對真值只有 0.13。</li>
+<li>以別的分子當先驗，影像看起來最像粒子。分半 FRC 在全部頻率都接近 1，對真值的 FRC 卻在 0.29 就掉到 0.5 以下，直接平均是 0.42。</li>
+</ul>
+<details class="fold codefold"><summary>程式：四種做法的比較</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;先去雜訊再平均，和直接平均比較：分半 FRC、對真值的 FRC、修正振幅之後的誤差。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">views</span><span class="p">,</span> <span class="n">atoms</span><span class="p">,</span> <span class="n">frc</span><span class="p">,</span> <span class="n">rings</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">wiener</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;逐頻率的 Wiener 濾波；S 是訊號功率譜（這裡直接給真值，對它最有利）。&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="k">lambda</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span> <span class="o">/</span> <span class="p">(</span><span class="n">S</span> <span class="o">+</span> <span class="n">s2</span><span class="p">))</span><span class="o">.</span><span class="n">real</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">posterior_mean</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;把一批模擬的乾淨影像當成常態先驗，去雜訊＝事後平均 μ + C(C+σ²I)⁻¹(y−μ)。&quot;&quot;&quot;</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">);</span> <span class="n">mu</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">l</span><span class="p">,</span> <span class="n">U</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">T</span><span class="p">));</span> <span class="n">U</span><span class="p">,</span> <span class="n">l</span> <span class="o">=</span> <span class="n">U</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">400</span><span class="p">:],</span> <span class="n">l</span><span class="p">[</span><span class="o">-</span><span class="mi">400</span><span class="p">:]</span>
+    <span class="k">return</span> <span class="k">lambda</span> <span class="n">y</span><span class="p">:</span> <span class="p">(</span><span class="n">mu</span> <span class="o">+</span> <span class="p">((</span><span class="n">y</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">@</span> <span class="n">U</span> <span class="o">*</span> <span class="p">(</span><span class="n">l</span> <span class="o">/</span> <span class="p">(</span><span class="n">l</span> <span class="o">+</span> <span class="n">s2</span><span class="p">)))</span> <span class="o">@</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rescale</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;逐環乘上最好的倍率（由真值決定）。這是任何振幅校正能做到的上限。&quot;&quot;&quot;</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">rings</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">ravel</span><span class="p">();</span> <span class="n">M</span><span class="p">,</span> <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="n">X</span> <span class="o">*</span> <span class="n">M</span><span class="o">.</span><span class="n">conj</span><span class="p">())</span><span class="o">.</span><span class="n">real</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">M</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">M</span> <span class="o">*</span> <span class="n">b</span><span class="p">[</span><span class="n">s</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span><span class="o">.</span><span class="n">real</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR = 0.1，每個方向 2000 張，8 個方向的平均
+                        未修正誤差  修正振幅後  
+直接平均                 0.0050     0.0021
+逐張 Wiener            0.1494     0.0021
+逐張小波軟閾值              0.1534     0.1354
+逐張事後平均（別的分子當先驗）      0.0509     0.0241
+直接平均             分半 FRC=0.143 在 0.417，對真值 FRC=0.5 在 0.417
+逐張 Wiener        分半 FRC=0.143 在 0.417，對真值 FRC=0.5 在 0.417
+逐張小波軟閾值          分半 FRC=0.143 在 0.479，對真值 FRC=0.5 在 0.146
+逐張事後平均（別的分子當先驗）  分半 FRC=0.143 在 0.479，對真值 FRC=0.5 在 0.292</pre></div></div></details>
+<p>三維的情形相同。下面把 1,600 張投影交給 RELION 5.1.0 的 <code>relion_reconstruct</code>，姿態都用真值，只換粒子影像。</p>
+<figure id="fig-recon3d"><img src="img/lab_denoise/recon3d.webp" alt="三維重建的中央切面（已修正振幅）與 FSC。" loading="lazy"><figcaption><b>圖 R12.9</b>　三維重建的中央切面（已修正振幅）與 FSC。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>原始粒子     分半 FSC=0.143 在 0.312，對真值 FSC=0.5 在 0.312（1／像素）；修正振幅後相對誤差 0.066
+小波去雜訊    分半 FSC=0.143 在 0.250，對真值 FSC=0.5 在 0.188（1／像素）；修正振幅後相對誤差 0.236
+別的分子當先驗  分半 FSC=0.143 在 0.479，對真值 FSC=0.5 在 0.312（1／像素）；修正振幅後相對誤差 0.083
+RELION 5.1.0</pre></div>
+<p>小波去雜訊的體積糊成一團。用別的分子當先驗時，分半 FSC 到頻率 0.48 才降到 0.143，原始粒子是 0.31；對真值的 FSC 卻沒有更好。二維裡最嚴重的偏差，在三維會減輕一些，因為不同方向的錯誤不完全一致。這裡沒有加 CTF，姿態也不必估計，實際流程的條件更嚴苛。</p>
+<details class="fold codefold"><summary>程式：用 RELION 重建三組粒子</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用 RELION 重建三維體積：原始粒子與去雜訊粒子，姿態相同。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">skimage.restoration</span><span class="w"> </span><span class="kn">import</span> <span class="n">denoise_wavelet</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span><span class="p">,</span> <span class="n">volume</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">atoms</span><span class="p">,</span> <span class="n">views</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_star</span><span class="w"> </span><span class="kn">import</span> <span class="n">half_maps</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">8</span><span class="p">);</span> <span class="n">L</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">s2</span> <span class="o">=</span> <span class="mi">48</span><span class="p">,</span> <span class="mi">1600</span><span class="p">,</span> <span class="mf">10.0</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">random_rotations</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">rng</span><span class="p">);</span> <span class="n">x</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="o">**</span><span class="n">atoms</span><span class="p">());</span> <span class="n">c</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">();</span> <span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">c</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">s2</span> <span class="o">**</span> <span class="mf">.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>                                   <span class="c1"># SNR = 0.1</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">wavelet</span><span class="p">(</span><span class="n">y</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">denoise_wavelet</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="n">s2</span> <span class="o">**</span> <span class="mf">.5</span><span class="p">,</span> <span class="n">wavelet</span><span class="o">=</span><span class="s2">&quot;sym4&quot;</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;BayesShrink&quot;</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;soft&quot;</span><span class="p">,</span> <span class="n">wavelet_levels</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">rescale_sigma</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">y</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">other_prior</span><span class="p">(</span><span class="n">y</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;事後平均；先驗的平均與共變異數來自三個別的分子的投影。&quot;&quot;&quot;</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">views</span><span class="p">(</span><span class="mi">700</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">mol</span><span class="o">=</span><span class="n">atoms</span><span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">q</span><span class="p">))</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">)])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">2100</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">);</span> <span class="n">mu</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">l</span><span class="p">,</span> <span class="n">U</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">T</span><span class="p">));</span> <span class="n">l</span><span class="p">,</span> <span class="n">U</span> <span class="o">=</span> <span class="n">l</span><span class="p">[</span><span class="o">-</span><span class="mi">400</span><span class="p">:],</span> <span class="n">U</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">400</span><span class="p">:]</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">mu</span> <span class="o">+</span> <span class="p">((</span><span class="n">y</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">@</span> <span class="n">U</span> <span class="o">*</span> <span class="p">(</span><span class="n">l</span> <span class="o">/</span> <span class="p">(</span><span class="n">l</span> <span class="o">+</span> <span class="n">s2</span><span class="p">)))</span> <span class="o">@</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">)</span>
+    <span class="n">stacks</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;原始粒子&quot;</span><span class="p">:</span> <span class="n">y</span><span class="p">,</span> <span class="s2">&quot;小波去雜訊&quot;</span><span class="p">:</span> <span class="n">wavelet</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="s2">&quot;別的分子當先驗&quot;</span><span class="p">:</span> <span class="n">other_prior</span><span class="p">(</span><span class="n">y</span><span class="p">)}</span>
+<span class="n">maps</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">half_maps</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">R</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">stacks</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>原始粒子     分半 FSC=0.143 在 0.312，對真值 FSC=0.5 在 0.312（1／像素）；修正振幅後相對誤差 0.066
+小波去雜訊    分半 FSC=0.143 在 0.250，對真值 FSC=0.5 在 0.188（1／像素）；修正振幅後相對誤差 0.236
+別的分子當先驗  分半 FSC=0.143 在 0.479，對真值 FSC=0.5 在 0.312（1／像素）；修正振幅後相對誤差 0.083
+RELION 5.1.0</pre></div></div></details>
+<details class="fold detail"><summary>CTF 逐張不同時，連線性濾波也不能白做</summary><div class="fold-body">
+<p>第 <span class="math">\(i\)</span> 張影像在某頻率是 <span class="nb"><span class="math">\(Y_i=H_iX+E_i\)</span>，</span><span class="nb"><span class="math">\(\Var E_i=\sigma^2\)</span>。</span>加權平均 <span class="math">\(\sum_iw_iY_i\)</span> 的訊雜比是</p>
+<div class="math-block" tabindex="0">\[\frac{(\sum_iw_iH_i)^2S}{\sigma^2\sum_iw_i^2}\ \le\ \frac S{\sigma^2}\sum_iH_i^2 ,\]</div>
+<p>由 Cauchy–Schwarz，等號在 <span class="math">\(w_i\propto H_i\)</span> 成立，這就是<a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a>的做法。逐張 Wiener 的權重是 <span class="nb"><span class="math">\(w_i=H_iS/(H_i^2S+\sigma^2)\)</span>。</span><span class="math">\(S\ll\sigma^2\)</span> 時分母近似常數，<span class="nb"><span class="math">\(w_i\propto H_i\)</span>，</span>幾乎不損失訊雜比，只損失振幅；<span class="math">\(S\gg\sigma^2\)</span> 時 <span class="nb"><span class="math">\(w_i\approx1/H_i\)</span>，</span>會放大 CTF 零點附近的影像。</p>
+<figure id="fig-ctf_weight"><img src="img/lab_denoise/ctf_weight.webp" alt="400 張不同離焦的影像，逐張 Wiener 後平均的效率與剩下的振幅。" loading="lazy"><figcaption><b>圖 R12.10</b>　400 張不同離焦的影像，逐張 Wiener 後平均的效率與剩下的振幅。</figcaption></figure>
+<p>單張訊雜比 0.1 時效率是 1.000，振幅只剩 0.03；訊雜比 10 時效率降到 0.83。粒子影像的高頻屬於前者。</p>
+</div></details>
+<h3 id="use">該用在決策，還是用在平均</h3>
+<p>分類、對齊與挑粒子是決策：每張影像單獨判斷一次，降低單張的誤差有直接好處。重建是平均，需要的是無偏。這提示一種分工：去雜訊影像用來決定類別與取向，原始影像用來平均。MScale 的作者（<a class="cite" href="#ref-mscale2023">Zhang et al., 2023</a>）就是把去雜訊粒子用在類別與取向估計，並校正去雜訊造成的振幅失真。</p>
+<figure id="fig-classify"><img src="img/lab_denoise/classify.webp" alt="六個類別、1,200 張影像，k-means 分類，四次重複的平均。左：正確率。右：類平均的誤差。" loading="lazy"><figcaption><b>圖 R12.11</b>　六個類別、1,200 張影像，<span class="math">\(k\)</span>-means 分類，四次重複的平均。左：正確率。右：類平均的誤差。</figcaption></figure>
+<p>SNR 為 0.045 時，正確率從 0.29 升到 0.38，用原始影像平均的誤差隨之從 0.50 降到 0.21。SNR 為 0.1 時，同樣的分類結果，改拿去雜訊影像來平均，誤差從 0.054 變成 0.157。SNR 低到 0.03 以下時，去雜訊影像的平均反而略好，因為這時每類的雜訊還很大，收縮有用；把收縮放在平均之後做，是更合適的時機。</p>
+<p>正確率的增幅不大。取向已對齊時，去雜訊能帶給分類的，主要是<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>說的那一件事：把距離裡的高頻雜訊拿掉。</p>
+<details class="fold codefold"><summary>程式：分類與平均分開比較</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;去雜訊影像拿來分類，原始影像拿來平均：兩件事分開比較。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">linear_sum_assignment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_den</span><span class="w"> </span><span class="kn">import</span> <span class="n">views</span><span class="p">,</span> <span class="n">rings</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">lowpass</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;逐張 Wiener 濾波：低中頻留下，高頻壓掉。&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span> <span class="o">/</span> <span class="p">(</span><span class="n">S</span> <span class="o">+</span> <span class="n">s2</span><span class="p">))</span><span class="o">.</span><span class="n">real</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">class_average</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">K</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">images</span><span class="p">[</span><span class="n">labels</span> <span class="o">==</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)])</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR   原始正確率  去雜訊正確率 | 誤差：原始/原始  去雜訊/原始  去雜訊/去雜訊  已知類別
+0.020      0.22        0.24   |       0.620       0.422         0.360      0.252
+0.030      0.24        0.25   |       0.499       0.319         0.300      0.168
+0.045      0.29        0.38   |       0.498       0.208         0.244      0.112
+0.070      0.65        0.68   |       0.163       0.098         0.189      0.072
+0.100      0.86        0.89   |       0.097       0.054         0.157      0.050</pre></div></div></details>
+</section>
+<section id="thesis"><div class="sec-num">R12.8</div><h2>三本論文的結果怎麼讀</h2>
+<h3>自監督方法能不能用</h3>
+<p><a class="cite" href="#ref-yang2023ssl">楊竣皓（2023）</a> 在 70S 核糖體的合成影像上，用峰值訊雜比（peak signal-to-noise ratio，PSNR）與結構相似度（structural similarity，SSIM）比較四種自監督方法，並逐一調整超參數。摘要的結論是：不需要知道雜訊水平、不需要乾淨影像，也不需要成對影像，就能完成去雜訊；結果與小波、總變差、BM3D 等傳統方法相近，甚至超越。論文把真實資料與下游任務列為未來工作。</p>
+<p>合成影像的雜訊若逐像素獨立，就符合<a href="#blind">第 R12.3 節</a>的條件。搬到真實影像時，第一個要檢查的是雜訊相關。Noise2Noise 能容許相關，但需要兩份觀測。</p>
+<h3>雜訊像真的，有沒有差</h3>
+<p><a class="cite" href="#ref-chiang2024denoise">江宇鴻（2024）</a> 以 NT2C 的流程為基礎，用 Wasserstein GAN 合成雜訊，再訓練卷積網路，並把 GAN 的有無與 MRC、JPEG 兩種格式交叉比較。摘要的結論有兩點：和以加性高斯雜訊為基礎的作法相比，去雜訊後影像的訊雜比提高；轉成 JPEG 大幅降低儲存量，去雜訊結果仍維持良好。</p>
+<p>第一點對應<a href="#noise">第 R12.6 節</a>的失配公式，第二點對應量化的推導。評估指標是訊雜比，它需要劃定訊號區與背景區，而且只量對比，看不出高頻結構對不對。這正是下一本論文接手的問題。</p>
+<h3>放進流程之後</h3>
+<p><a class="cite" href="#ref-zheng2025denoise">鄭巧盈（2025）</a> 用 NT2C 與 Topaz-Denoise 兩種去雜訊，加上 MScale 恢復高頻，在三條流程中評估：</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>流程</th>
+<th>主要依賴的頻段</th>
+<th>摘要報告的結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同質重建</td>
+<td>高頻</td>
+<td>傳統流程的密度圖嚴重破碎；改良流程較合理，但模型對密度圖的 FSC 仍不理想</td>
+</tr>
+<tr>
+<td>二維分類，篩選粒子後重建</td>
+<td>中頻</td>
+<td>去雜訊並校正後的粒子，重建解析度與原始粒子接近</td>
+</tr>
+<tr>
+<td>粒子挑選，之後重建</td>
+<td>低頻</td>
+<td>與在原始影像上挑選的結果相當</td>
+</tr>
+</tbody>
+</table></div>
+<p>三列的次序和<a href="#use">「該用在決策，還是用在平均」</a>的分工一致：越靠近決策的步驟，去雜訊越不吃虧；直接拿來平均則變差。後兩列的結果是「接近」與「相當」，不是「較好」。</p>
+<p>這本論文同時計算了兩半的 FSC 與模型對密度圖的 FSC。由式 <a class="eqref" href="#eq-frc">(R12.3)</a>，前者對共用的偏差沒有感覺，所以判斷好壞要看後者。Topaz-Denoise 的作者也提醒，去雜訊粒子不應該直接拿來重建，理由是重建軟體假設的雜訊分布和去雜訊後的影像不符，而且可能帶有模型憑空加上的內容（<a class="cite" href="#ref-topazdenoise">Bepler et al., 2020</a>）。</p>
+</section>
+<section id="limits"><div class="sec-num">R12.9</div><h2>限制</h2>
+<p>論文的部分只依公開摘要與目次，看不到資料張數、超參數與數值表。鄭巧盈的摘要說明實驗只用了一個資料集，結論能不能推廣還待確認。</p>
+<p>本頁的模擬用已知姿態、小影像與輕量模型。線性濾波器與小型網路足以檢查推導，但不能代表 U-Net 的表現。「別的分子當先驗」是刻意選的線性模型，用來顯示先驗會留下什麼痕跡；實際網路的偏差多大，要用保留在訓練之外的結構去量。</p>
+<div class="box key"><div class="box-label">這一頁的重點</div>
+<ul>
+<li>去雜訊的自監督方法都在處理同一項 <span class="nb"><span class="math">\(\E\langle f(y),\varepsilon\rangle\)</span>：</span>讓它為零、給上界，或直接算出來。</li>
+<li>Noise2Noise 只需要兩份雜訊獨立且零均值；blind-spot 還需要雜訊逐像素條件獨立，相關時會把雜訊學回來。</li>
+<li>雜訊模型寫錯，每個頻率多出的誤差是 <span class="nb"><span class="math">\((w'-w^*)^2(S+P)\)</span>。</span>要對的是有訊號那幾個頻段的雜訊功率，不只是總變異數。</li>
+<li>平均壓得掉變異數，壓不掉偏差。線性濾波的振幅可以校正，非線性或帶先驗的去雜訊不行。</li>
+<li>去雜訊後的分半 FSC 會虛高，要看對獨立參考的 FSC。</li>
+<li>去雜訊適合輔助分類、取向與挑粒子的決策；最後的平均用原始影像。</li>
+</ul>
+</div>
+<p>往主線走，雜訊的來源與顯微照片的處理在<a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>，粒子挑選在<a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a>，收縮與 SURE 在<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>，取向估計與重建的迴圈在<a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a>，FSC 的統計性質在<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。</p>
+</section>
+<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-wgan">Arjovsky, M., Chintala, S., Bottou, L. (2017). <a href="https://doi.org/10.48550/ARXIV.1701.07875">Wasserstein GAN</a>. <i>arXiv</i>.</li><li id="ref-noise2self">Batson, J., Royer, L. (2019). <a href="https://doi.org/10.48550/ARXIV.1901.11365">Noise2Self: Blind Denoising by Self-Supervision</a>. <i>arXiv</i>.</li><li id="ref-topazdenoise">Bepler, T., Kelley, K., Noble, A. J., Berger, B. (2020). <a href="https://doi.org/10.1038/s41467-020-18952-1">Topaz-Denoise: general deep denoising models for cryoEM and cryoET</a>. <i>Nature Communications</i>, 11(1), 5208.</li><li id="ref-eng2019">Eng, E. T., Kopylov, M., Negro, C. J., Dallaykan, S., Rice, W. J., Jordan, K. D., Kelley, K., …, Potter, C. S. (2019). <a href="https://doi.org/10.1016/j.jsb.2019.04.013">Reducing cryoEM file storage using lossy image formats</a>. <i>Journal of Structural Biology</i>, 207(1), 49–55.</li><li id="ref-nei2nei">Huang, T., Li, S., Jia, X., Lu, H., Liu, J. (2021). <a href="https://doi.org/10.1109/cvpr46437.2021.01454">Neighbor2Neighbor: Self-Supervised Denoising from Single Noisy Images</a>. <i>2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 14776–14785.</li><li id="ref-noise2void">Krull, A., Buchholz, T., Jug, F. (2019). <a href="https://doi.org/10.1109/cvpr.2019.00223">Noise2Void - Learning Denoising From Single Noisy Images</a>. <i>2019 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 2124–2132.</li><li id="ref-noise2noise">Lehtinen, J., Munkberg, J., Hasselgren, J., Laine, S., Karras, T., Aittala, M., Aila, T. (2018). <a href="https://doi.org/10.48550/ARXIV.1803.04189">Noise2Noise: Learning Image Restoration without Clean Data</a>. <i>arXiv</i>.</li><li id="ref-nt2c">Li, H., Zhang, H., Wan, X., Yang, Z., Li, C., Li, J., Han, R., …, Zhang, F. (2022). <a href="https://doi.org/10.1093/bioinformatics/btac052">Noise-Transfer2Clean: denoising cryo-EM images based on noise modeling and transfer</a>. <i>Bioinformatics</i>, 38(7), 2022–2029.</li><li id="ref-self2self">Quan, Y., Chen, M., Pang, T., Ji, H. (2020). <a href="https://doi.org/10.1109/cvpr42600.2020.00196">Self2Self With Dropout: Learning Self-Supervised Denoising From Single Image</a>. <i>2020 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 1887–1895.</li><li id="ref-noise2same">Xie, Y., Wang, Z., Ji, S. (2020). <a href="https://doi.org/10.48550/ARXIV.2010.11971">Noise2Same: Optimizing A Self-Supervised Bound for Image Denoising</a>. <i>arXiv</i>.</li><li id="ref-mscale2023">Zhang, H., Li, H., Zhang, F., Zhu, P. (2023). <a href="https://doi.org/10.1093/bib/bbad148">A strategy combining denoising and cryo-EM single particle analysis</a>. <i>Briefings in Bioinformatics</i>, 24(3), bbad148.</li><li id="ref-yang2023ssl">楊竣皓 (2023). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0610123-163029">探討自監督學習方法於 Cryo-EM 影像去噪的潛力</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-chiang2024denoise">江宇鴻 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0601124-111248">從雜訊到乾淨：利用生成模型和資料縮減增強 Cryo-EM 影像的去雜訊演算法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-zheng2025denoise">鄭巧盈 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0614125-192516">去雜訊對低溫電子顯微鏡影像處理流程之影響</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_picking.html"><small>上一章</small>挑粒子：分割、主動學習與偽標籤</a><a class="next" href="lab_modeling.html"><small>下一章</small>原子定位與建模：從密度圖到原子座標</a></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

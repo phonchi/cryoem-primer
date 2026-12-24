@@ -8,6 +8,7 @@ import fcntl
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,17 +37,28 @@ _ENVS = Path.home() / "miniconda3/envs"
 ENV["PATH"] = os.pathsep.join([ENV.get("PATH", ""), str(_ENVS / "primer-relion/bin"), str(ROOT / "local/bin")])   # 外部套件只寫指令名
 
 
-def slot(n=2):
-    """整台機器同時最多跑 n 支模擬，其餘排隊。"""
-    while True:
-        for i in range(n):
-            h = open(Path(tempfile.gettempdir()) / f"cryoem-primer-slot{i}.lock", "w")
-            try:
-                fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return h
-            except OSError:
-                h.close()
-        time.sleep(0.5)
+MEM = os.environ.get("PRIMER_MEM", "4G")       # 單支程式的記憶體上限，超過就由系統結束該程式
+
+
+def available():
+    """可用記憶體（GB）；不是 Linux 時回傳無限大。"""
+    f = Path("/proc/meminfo")
+    return int(re.search(r"MemAvailable:\s+(\d+)", f.read_text()).group(1)) / 2**20 if f.exists() else float("inf")
+
+
+def slot():
+    """整台機器同時只跑一支模擬，而且可用記憶體要有 6 GB。"""
+    h = open(Path(tempfile.gettempdir()) / "cryoem-primer-slot.lock", "w")
+    fcntl.flock(h, fcntl.LOCK_EX)
+    while available() < 6:
+        time.sleep(5)
+    return h
+
+
+def capped(cmd):
+    if shutil.which("systemd-run"):
+        return ["systemd-run", "--user", "--scope", "-q", "-p", f"MemoryMax={MEM}", "-p", "MemorySwapMax=0", "-p", "CPUQuota=250%", *cmd]
+    return cmd
 
 
 def run(f, out):
@@ -55,7 +67,7 @@ def run(f, out):
     py = sys.executable
     if "import rsup_em" in f.read_text() or "from rsup_em" in f.read_text():       # 實驗室套件裝在獨立環境
         py = os.environ.get("RE2DC_PYTHON", str(ROOT / "local/venv-re2dc/bin/python"))
-    r = subprocess.run(["nice", "-n", "10", py, str(f)], env={**ENV, "LAB_OUT": str(out)}, capture_output=True, text=True, timeout=600)
+    r = subprocess.run(capped(["nice", "-n", "15", py, str(f)]), env={**ENV, "LAB_OUT": str(out)}, capture_output=True, text=True, timeout=600)
     lock.close()
     if r.returncode:
         print(r.stdout[-2000:], r.stderr[-4000:])

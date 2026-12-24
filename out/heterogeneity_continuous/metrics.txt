@@ -1,0 +1,8 @@
+完美結構加雜訊：per-conformation FSC-AUC 整體 0.294，只看活動區 0.423
+6 類的平均：per-conformation FSC-AUC 整體 0.346，只看活動區 0.464
+只有平均結構：per-conformation FSC-AUC 整體 0.446，只看活動區 0.398
+運動方向相反：per-conformation FSC-AUC 整體 0.389，只看活動區 0.297
+潛座標準確：鄰居重疊 0.365，k-means 的 ARI 0.612
+潛座標換刻度：鄰居重疊 0.936，k-means 的 ARI 0.313
+潛座標拆成兩段：鄰居重疊 0.992，k-means 的 ARI 0.614
+潛座標雜訊大：鄰居重疊 0.059，k-means 的 ARI 0.123

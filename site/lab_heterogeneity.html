@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>連續異質性：高斯混合、圖拉普拉斯與傾斜系列｜Cryo-EM 計算與統計自學</title><meta name="description" content="三本碩士論文從三個方向處理會連續變形的分子：用高斯混合描述結構，用流形學習整理構形，再到冷凍電子斷層掃描做定量比較。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html" aria-current="page"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">我們的研究　R9</div><h1>連續異質性：高斯混合、圖拉普拉斯與傾斜系列</h1>
+<p class="sub">三本碩士論文從三個方向處理會連續變形的分子：用高斯混合描述結構，用流形學習整理構形，再到冷凍電子斷層掃描做定量比較。</p><div class="hero-f"><span class="math">\(V_i=\sum_{l&lt;r}\alpha_l\,\varphi_l(i),\qquad \alpha=\argmin\sum_i\|y_i-A_iV_i\|^2\)</span></div><div class="btns"><a class="btn" href="notebooks/lab_heterogeneity.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_heterogeneity.ipynb">在 Colab 開啟</a></div></header>
+<article><div class="intro"><p>分子若會連續變形，每張影像背後都是一個不同的體積 <span class="nb"><span class="math">\(V_i\)</span>。</span>未知數的個數和影像一樣多，不加假設就解不出來。常用的假設是：所有 <span class="math">\(V_i\)</span> 都由少數幾個潛變數決定。</p>
+<p><a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>與<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>介紹主要的模型與軟體。這一頁跟著三本碩士論文，看三個具體的問題：</p>
+<ul>
+<li><strong>蔡羽涵</strong> <a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 用自動編碼器加三維高斯混合，問超參數對分群結果影響多大。</li>
+<li><strong>黃聖勛</strong> <a class="cite" href="#ref-huang2024manifold">黃聖勛（2024）</a> 沿用 Laplacian spectral volumes 的兩階段流程，把第一階段的主成分分析（principal component analysis，PCA）換成機率主成分分析（probabilistic PCA，PPCA），並依密度重新定義圖的權重。</li>
+<li><strong>林暐庭</strong> <a class="cite" href="#ref-lin2024et">林暐庭（2024）</a> 把問題搬到冷凍電子斷層掃描（cryo-electron tomography，cryo-ET），比較 tomoDRGN 與 cryoDRGN-ET。</li>
+</ul>
+<p>論文的內容依公開摘要與目次整理，方法的推導來自原始文獻。頁中的模擬都是<strong>教學示範</strong>，用自己產生的小資料，和論文的實驗無關。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#model"><span>R9.1</span>共同的模型</a><a href="#gmm"><span>R9.2</span>用高斯混合寫體積</a><a href="#spectral"><span>R9.3</span>兩階段流程：先座標，再流形</a><a href="#density"><span>R9.4</span>圖的權重：密度的影響</a><a href="#et"><span>R9.5</span>冷凍電子斷層掃描：多張影像共用一個潛變數</a><a href="#metrics"><span>R9.6</span>評估指標各自量什麼</a><a href="#thesis"><span>R9.7</span>三本論文的結果怎麼讀</a><a href="#limits"><span>R9.8</span>限制</a></div></nav>
+<section id="model"><div class="sec-num">R9.1</div><h2>共同的模型</h2>
+<p>第 <span class="math">\(i\)</span> 張影像是</p>
+<div class="math-block numbered" id="eq-model" tabindex="0">\[y_i=A_iV(z_i)+\varepsilon_i,\qquad A_i=H_iT_{t_i}P_{R_i},\quad \varepsilon_i\sim N(0,\sigma^2I),\]<span class="eqno">(R9.1)</span></div>
+<p><span class="math">\(z_i\in\R^q\)</span> 是潛變數，<span class="math">\(V(\cdot)\)</span> 把潛變數變成體積。姿態先由同質重建估好，這裡當成已知。三本論文的差別在於怎麼寫 <span class="nb"><span class="math">\(V(\cdot)\)</span>，</span>以及怎麼由影像得到 <span class="nb"><span class="math">\(z_i\)</span>：</span></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th><span class="math">\(V(z)\)</span> 的形式</th>
+<th><span class="math">\(z_i\)</span> 怎麼來</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高斯混合</td>
+<td>高斯的位置、振幅、寬度是 <span class="math">\(z\)</span> 的神經網路函數</td>
+<td>編碼器一次算出</td>
+</tr>
+<tr>
+<td>spectral volumes</td>
+<td>圖拉普拉斯特徵向量的線性組合</td>
+<td>先求低維座標，再建圖</td>
+</tr>
+<tr>
+<td>tomoDRGN、cryoDRGN-ET</td>
+<td>座標神經網路</td>
+<td>編碼器合併同一粒子的多張傾斜影像</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="gmm"><div class="sec-num">R9.2</div><h2>用高斯混合寫體積</h2>
+<p><a class="cite" href="#ref-chen2021">Chen &amp; Ludtke（2021）</a> 把體積寫成 <span class="math">\(N\)</span> 顆高斯的和，</p>
+<div class="math-block numbered" id="eq-gmm" tabindex="0">\[V(r)=\sum_{j=1}^Na_j\exp\Big(-\frac{\|r-c_j\|^2}{2w_j^2}\Big),\]<span class="eqno">(R9.2)</span></div>
+<p>每顆有 5 個參數：三個座標、振幅、寬度。解碼器把 <span class="math">\(z\)</span> 映到這 <span class="math">\(5N\)</span> 個數字，編碼器把影像映到 <span class="nb"><span class="math">\(z\)</span>，</span>損失函數是投影和影像的 Fourier 環相關（Fourier ring correlation，FRC）。編碼器的輸入不是影像本身，而是這個損失對中性結構的高斯參數的梯度，寫在結構的座標系裡，所以不受粒子的旋轉與位移影響。</p>
+<p>和體素相比，這種寫法有兩個好處。結構移動時只要改座標，不必讓一整片體素此消彼長；投影有閉式，不需要內插。</p>
+<details class="fold proof"><summary>推導：高斯的投影仍是高斯</summary><div class="fold-body">
+<p>觀看方向是 <span class="nb"><span class="math">\(R\)</span>，</span>影像座標為 <span class="nb"><span class="math">\(u=(u_1,u_2)\)</span>，</span>投影是沿旋轉後的第三軸積分：</p>
+<div class="math-block" tabindex="0">\[(P_RV)(u)=\int V\big(R\T(u_1,u_2,s)\T\big)\,ds .\]</div>
+<p><span class="math">\(R\)</span> 是正交矩陣，<span class="nb"><span class="math">\(\|R\T(u,s)-c_j\|=\|(u,s)-Rc_j\|\)</span>。</span>令 <span class="nb"><span class="math">\(p_j=(Rc_j)_{1:2}\)</span>、</span><span class="nb"><span class="math">\(h_j=(Rc_j)_3\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\int\exp\Big(-\frac{\|u-p_j\|^2+(s-h_j)^2}{2w_j^2}\Big)ds
+&amp;=\exp\Big(-\frac{\|u-p_j\|^2}{2w_j^2}\Big)\int\exp\Big(-\frac{(s-h_j)^2}{2w_j^2}\Big)ds\\
+&amp;=\sqrt{2\pi}\,w_j\exp\Big(-\frac{\|u-p_j\|^2}{2w_j^2}\Big).
+\end{aligned}\]</div>
+<p>這就是常態分布的邊際化：指數裡的平方和可以拆成兩個因子，深度 <span class="math">\(h_j\)</span> 被積掉。</p>
+</div></details>
+<p>令 <span class="nb"><span class="math">\(g_j(u)=\sqrt{2\pi}\,w_ja_j\exp(-\|u-p_j\|^2/2w_j^2)\)</span>，</span>影像是 <span class="nb"><span class="math">\(\sum_jg_j\)</span>。</span>對參數的導數都是 <span class="math">\(g_j\)</span> 乘上簡單的多項式：</p>
+<div class="math-block numbered" id="eq-grad" tabindex="0">\[\begin{aligned}
+\frac{\partial g_j}{\partial a_j}&amp;=\frac{g_j}{a_j},\qquad
+\frac{\partial g_j}{\partial w_j}=g_j\Big(\frac1{w_j}+\frac{\|u-p_j\|^2}{w_j^3}\Big),\\
+\frac{\partial g_j}{\partial c_j}&amp;=R_{1:2}\T\,\frac{u-p_j}{w_j^2}\,g_j ,
+\end{aligned}\]<span class="eqno">(R9.3)</span></div>
+<p><span class="math">\(R_{1:2}\)</span> 是 <span class="math">\(R\)</span> 的前兩列。最後一式說明兩件事。單張影像對 <span class="math">\(c_j\)</span> 的梯度永遠落在影像平面內，深度方向的資訊要靠別的方向補。梯度大小正比於 <span class="nb"><span class="math">\(\frac{\|u-p_j\|}{w_j}g_j\)</span>，</span>在距離 <span class="math">\(w_j\)</span> 處最大，更遠就指數衰減。高斯離目標超過幾個 <span class="nb"><span class="math">\(w_j\)</span>，</span>幾乎不會被拉過去，所以寬度與初始位置都影響訓練。</p>
+<div class="steps" id="st-gmm-steps" role="group" aria-label="由投影學出運動方向與潛變數">
+<div class="st-title">由投影學出運動方向與潛變數</div>
+<div class="st-main"><div class="st-stage"><img src="img/lab_heterogeneity/gmm-steps-00.webp" alt="起點：每顆高斯的運動方向是很小的隨機向量（圖中只畫夠長的箭頭），潛變數全為 0。"></div><div class="pseudo" tabindex="0" id="st-gmm-steps-ps"><div class="ps-title">GMMFit(Y, R, 中心 c0)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">D ← 隨機；z ← 0</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch">畫出 c0 + z_i D 的投影，算殘差與導數</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">每張影像：用殘差更新 z_i（Gauss–Newton，先驗 N(0,1)）</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch">合併全部影像：解線性方程更新 D</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch"><span class="kw">until</span> 不再改變</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> D, z</span></div></div></div>
+<div class="st-text" aria-live="polite">起點：每顆高斯的運動方向是很小的隨機向量（圖中只畫夠長的箭頭），潛變數全為 0。</div>
+<div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
+<input type="range" min="0" max="4" value="0" aria-label="步驟"><span class="st-count">1 / 5</span></div>
+<script type="application/json">[{"img": "img/lab_heterogeneity/gmm-steps-00.webp", "text": "起點：每顆高斯的運動方向是很小的隨機向量（圖中只畫夠長的箭頭），潛變數全為 0。", "line": [1, 2]}, {"img": "img/lab_heterogeneity/gmm-steps-01.webp", "text": "第 1 輪：<span class=\"math\">\\(z\\)<\/span> 與真實轉角的相關 0.06，運動方向與真值的 <span class=\"math\">\\(\\cos\\)<\/span> 是 0.62。", "line": [4, 5, 6]}, {"img": "img/lab_heterogeneity/gmm-steps-02.webp", "text": "第 2 輪：<span class=\"math\">\\(z\\)<\/span> 與真實轉角的相關 0.16，運動方向與真值的 <span class=\"math\">\\(\\cos\\)<\/span> 是 0.77。", "line": [4, 5, 6]}, {"img": "img/lab_heterogeneity/gmm-steps-03.webp", "text": "第 4 輪：<span class=\"math\">\\(z\\)<\/span> 與真實轉角的相關 0.40，運動方向與真值的 <span class=\"math\">\\(\\cos\\)<\/span> 是 0.90。", "line": [4, 5, 6]}, {"img": "img/lab_heterogeneity/gmm-steps-04.webp", "text": "第 12 輪：<span class=\"math\">\\(z\\)<\/span> 與真實轉角的相關 0.60，運動方向與真值的 <span class=\"math\">\\(\\cos\\)<\/span> 是 0.98。", "line": [4, 5, 6]}]</script></div>
+<p>動畫用最簡單的線性解碼器 <span class="nb"><span class="math">\(c_j(z)=c_{j0}+zd_j\)</span>，</span>400 張 SNR 為 0.1 的投影，兩顆高斯繞著鉸鏈轉動。資料裡沒有告訴它誰在動。收斂後潛變數與真實轉角的相關是 0.60，學到的方向與真值的 <span class="math">\(\cos\)</span> 是 0.98。<span class="math">\(z\)</span> 與 <span class="math">\(D\)</span> 同時變號不改變影像，所以圖中先對齊了正負號。</p>
+<p>實際的程式用編碼器取代逐張更新：<span class="math">\(z_i=\mathrm{Enc}(\cdot)\)</span> 一次前向計算就得到。代價是所有影像共用同一組編碼器權重，<span class="math">\(z_i\)</span> 不再是每張影像各自的最佳解。</p>
+<h3 id="qgauss">換成 q-高斯</h3>
+<p><a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 後期的實驗把高斯換成 q-高斯。令</p>
+<div class="math-block numbered" id="eq-qg" tabindex="0">\[e_q(u)=\big[1+(1-q)u\big]_+^{1/(1-q)},\qquad G_q(r)=e_q\big(-\beta\|r-c\|^2\big),\]<span class="eqno">(R9.4)</span></div>
+<p><span class="math">\(q\to1\)</span> 時 <span class="nb"><span class="math">\(e_q(u)\to e^u\)</span>。</span>它來自 Tsallis 的廣義熵（<a class="cite" href="#ref-tsallis1988">Tsallis, 1988</a>），在<a title="γ-SUP：不必先給類別數的穩健分群" href="lab_gamma_sup.html">γ-SUP 分群</a>也會遇到。論文採用哪一種參數化，摘要沒有說明，這裡用最常見的寫法。</p>
+<ul>
+<li><span class="nb"><span class="math">\(q&lt;1\)</span>：</span><span class="math">\(\|r-c\|^2\ge\frac1{(1-q)\beta}\)</span> 時恰為零，稱為緊支撐。</li>
+<li><span class="nb"><span class="math">\(q&gt;1\)</span>：</span>遠處像 <span class="nb"><span class="math">\(\|r-c\|^{-2/(q-1)}\)</span>，</span>尾巴比高斯重。</li>
+</ul>
+<details class="fold proof"><summary>推導：q-高斯投影後仍是 q-高斯，但 q 變了</summary><div class="fold-body">
+<p>先看 <span class="nb"><span class="math">\(q&lt;1\)</span>，</span>令 <span class="nb"><span class="math">\(p=1/(1-q)\)</span>、</span><span class="nb"><span class="math">\(b=\beta/p\)</span>，</span><span class="math">\(G_q=(1-b\|r\|^2)_+^p\)</span>（取 <span class="nb"><span class="math">\(c=0\)</span>）</span>。固定 <span class="nb"><span class="math">\(\rho=\|u\|\)</span>，</span>令 <span class="nb"><span class="math">\(A=1-b\rho^2&gt;0\)</span>，</span>沿深度積分並代換 <span class="nb"><span class="math">\(s=\sqrt{A/b}\,t\)</span>：</span></p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\int(A-bs^2)_+^p\,ds
+&amp;=\sqrt{\frac Ab}\int_{-1}^1(A-At^2)^p\,dt\\
+&amp;=b^{-1/2}\,B\big(\tfrac12,p+1\big)\,A^{p+1/2} .
+\end{aligned}\]</div>
+<p><span class="math">\(B\)</span> 是 Beta 函數。結果是 <span class="nb"><span class="math">\((1-b\rho^2)^{p+1/2}\)</span>，</span>仍是 q-高斯，指數由 <span class="math">\(p\)</span> 變成 <span class="nb"><span class="math">\(p+\frac12\)</span>。</span></p>
+<p><span class="math">\(q&gt;1\)</span> 時令 <span class="nb"><span class="math">\(s_0=1/(q-1)\)</span>，</span><span class="nb"><span class="math">\(G_q=(1+b\|r\|^2)^{-s_0}\)</span>，</span>同樣的代換給出 <span class="nb"><span class="math">\(A^{-s_0+1/2}\)</span>，</span>條件是 <span class="nb"><span class="math">\(s_0&gt;\frac12\)</span>，</span>即 <span class="nb"><span class="math">\(q&lt;3\)</span>，</span>否則積分發散。兩種情形合寫成</p>
+<div class="math-block numbered" id="eq-qproj" tabindex="0">\[\frac1{1-q'}=\frac1{1-q}+\frac12 .\]<span class="eqno">(R9.5)</span></div>
+</div></details>
+<p>只有 <span class="math">\(q=1\)</span> 時 <span class="nb"><span class="math">\(q'=q\)</span>。</span>例如三維的 <span class="math">\(q=0.9\)</span> 投影後是 <span class="nb"><span class="math">\(q'=0.905\)</span>，</span><span class="math">\(q=1.5\)</span> 變成 <span class="nb"><span class="math">\(q'=1.67\)</span>。</span>因此，直接在二維影像上畫同一個 <span class="math">\(q\)</span> 的 q-高斯，等於假設了另一種三維剖面；要維持投影模型一致，就得用式 <a class="eqref" href="#eq-qproj">(R9.5)</a>。</p>
+<figure id="fig-qgauss"><img src="img/lab_heterogeneity/qgauss.webp" alt="左：三維剖面，beta=1/2。中：影像對中心位置的梯度大小隨距離的變化。右：投影之後的剖面，除以中心值。" loading="lazy"><figcaption><b>圖 R9.1</b>　左：三維剖面，<span class="math">\(\beta=1/2\)</span>。中：影像對中心位置的梯度大小隨距離的變化。右：投影之後的剖面，除以中心值。</figcaption></figure>
+<p>中圖是選擇 <span class="math">\(q\)</span> 的關鍵。因為 <span class="nb"><span class="math">\(e_q'(u)=e_q(u)^q\)</span>，</span><span class="math">\(q&lt;1\)</span> 的梯度在支撐外恰為零：計算可以只做局部，但離得太遠的高斯完全收不到訊號。<span class="math">\(q&gt;1\)</span> 的梯度傳得遠，代價是每顆高斯都會影響整張影像。</p>
+<details class="fold codefold"><summary>程式：閉式與數值積分的核對</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;高斯與 q-高斯：沿一個方向積分之後還是不是同一族？&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">beta</span> <span class="k">as</span> <span class="n">B</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.integrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">quad</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">e_q</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;q-指數函數；q→1 時就是 exp(u)。&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">)</span> <span class="o">*</span> <span class="n">u</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">projected</span><span class="p">(</span><span class="n">rho2</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;∫ e_q(−b(ρ²+z²)) dz 的閉式：仍是 q-高斯，但 1/(1−q′) = 1/(1−q) + 1/2。&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span> <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">b</span> <span class="o">*</span> <span class="n">rho2</span><span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">);</span> <span class="n">q2</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="mf">.5</span><span class="p">);</span> <span class="n">b2</span> <span class="o">=</span> <span class="n">b</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="mf">.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">p</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">B</span><span class="p">(</span><span class="mf">.5</span><span class="p">,</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="n">b</span><span class="p">)</span> <span class="k">if</span> <span class="n">q</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">B</span><span class="p">(</span><span class="mf">.5</span><span class="p">,</span> <span class="o">-</span><span class="n">p</span> <span class="o">-</span> <span class="mf">.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="o">-</span><span class="n">p</span> <span class="o">/</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">c</span> <span class="o">*</span> <span class="n">e_q</span><span class="p">(</span><span class="o">-</span><span class="n">b2</span> <span class="o">*</span> <span class="n">rho2</span><span class="p">,</span> <span class="n">q2</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>q = 0.5：投影後 q′ = 0.600，閉式與數值積分最大差 1.8e-10
+q = 0.9：投影後 q′ = 0.905，閉式與數值積分最大差 1.2e-09
+q = 1：投影後 q′ = 1.000，閉式與數值積分最大差 6.7e-16
+q = 1.5：投影後 q′ = 1.667，閉式與數值積分最大差 4.9e-05</pre></div></div></details>
+</section>
+<section id="spectral"><div class="sec-num">R9.3</div><h2>兩階段流程：先座標，再流形</h2>
+<p><a class="cite" href="#ref-moscovich2020">Moscovich et al.（2020）</a> 的想法是把「估計每個人在哪裡」和「估計體積」分開：</p>
+<div class="pseudo" tabindex="0"><div class="ps-title">SpectralVolumes(y[1..n], 姿態, r)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">估計平均體積 μ</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">由低解析度共變異數求 q 個主成分，得到每張影像的座標 β_i</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">用 β_i 建 k 近鄰圖，權重矩陣 W，度 D_ii = Σ_j W_ij</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">L ← I − D^(−1/2) W D^(−1/2)</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">φ_0, …, φ_(r−1) ← L 最小的 r 個特徵向量，長度 √n</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch">解最小平方：min Σ_i ‖ y_i − A_i Σ_l φ_l(i) α_l ‖²</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> V_i = Σ_l φ_l(i) α_l</span></div></div>
+<h3>為什麼是拉普拉斯的特徵向量</h3>
+<p>構形若沿著一條曲線或曲面變化，<span class="math">\(V\)</span> 的每個體素都是流形上的平滑函數。要用少數基底表示平滑函數，最自然的是變化最慢的那些。</p>
+<details class="fold proof"><summary>推導：特徵向量是最平滑的正交基底</summary><div class="fold-body">
+<p>對圖上的函數 <span class="nb"><span class="math">\(f\in\R^n\)</span>，</span>用相鄰點的差量平滑程度：</p>
+<div class="math-block" tabindex="0">\[\frac12\sum_{i,j}W_{ij}(f_i-f_j)^2=\sum_if_i^2D_{ii}-\sum_{i,j}W_{ij}f_if_j=f\T(D-W)f .\]</div>
+<p>令 <span class="nb"><span class="math">\(f=D^{-1/2}\varphi\)</span>，</span>右邊變成 <span class="nb"><span class="math">\(\varphi\T L\varphi\)</span>，</span><span class="nb"><span class="math">\(L=I-D^{-1/2}WD^{-1/2}\)</span>。</span>在 <span class="math">\(\varphi\)</span> 互相正交且長度固定的條件下，依<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的 Rayleigh 商推導，最小值由 <span class="math">\(L\)</span> 最小的特徵向量依序達到。第一個是 <span class="nb"><span class="math">\(\varphi_0\propto D^{1/2}\mathbf 1\)</span>，</span>對應常數函數。</p>
+</div></details>
+<p>這就是 Laplacian eigenmaps （<a class="cite" href="#ref-belkin2003">Belkin &amp; Niyogi, 2003</a>）。在一段區間上，特徵函數是餘弦波，所以 spectral volumes 可以看成把 Fourier 級數搬到構形空間。</p>
+<h3>解 spectral volumes</h3>
+<p>體積先寫成 <span class="nb"><span class="math">\(V_i=\sum_l\varphi_l(i)\alpha_l\)</span>，</span>每個 <span class="math">\(\alpha_l\)</span> 都是一個完整解析度的體積。</p>
+<details class="fold proof"><summary>推導：法方程式</summary><div class="fold-body">
+<p>目標函數是 <span class="nb"><span class="math">\(J=\sum_i\|y_i-\sum_m\varphi_m(i)A_i\alpha_m\|^2\)</span>。</span>對 <span class="math">\(\alpha_l\)</span> 微分並令其為零：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\frac{\partial J}{\partial\alpha_l}&amp;=-2\sum_i\varphi_l(i)A_i\T\Big(y_i-\sum_m\varphi_m(i)A_i\alpha_m\Big)=0\\
+\Rightarrow\quad\sum_m\underbrace{\Big[\sum_i\varphi_l(i)\varphi_m(i)A_i\T A_i\Big]}_{K_{lm}}\alpha_m&amp;=\underbrace{\sum_i\varphi_l(i)A_i\T y_i}_{b_l}.
+\end{aligned}\]</div>
+<p><span class="nb"><span class="math">\(r=1\)</span>、</span><span class="math">\(\varphi_0=1\)</span> 時就是一般的最小平方重建。若 <span class="math">\(A_i=I\)</span> 且 <span class="nb"><span class="math">\(\sum_i\varphi_l(i)\varphi_m(i)=n\,\mathbf1\{l=m\}\)</span>，</span>則 <span class="nb"><span class="math">\(\alpha_l=\frac1n\sum_i\varphi_l(i)y_i\)</span>，</span>也就是把影像依特徵向量加權平均。</p>
+</div></details>
+<p>計算量是一次重建的 <span class="math">\(r^2\)</span> 倍左右，因為有 <span class="math">\(r^2\)</span> 個區塊；每塊都是摺積，可以用<a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a>的方法處理。<span class="math">\(r\)</span> 的選擇是偏差與變異數的取捨：<span class="math">\(r\)</span> 太小，快速變化的構形會被抹平；<span class="math">\(r\)</span> 太大，每個 <span class="math">\(\alpha_l\)</span> 分到的影像不夠。</p>
+<h3 id="ppca">第一階段換成 PPCA</h3>
+<p>低解析度共變異數 <span class="math">\(\Sigma\)</span> 有 <span class="math">\(\check N^3\times\check N^3\)</span> 個元素（<span class="math">\(\check N\)</span> 是邊長）。<span class="math">\(\check N=32\)</span> 時約有 <span class="math">\(10^9\)</span> 個，所以只能把影像縮得很小。PPCA 直接估計 <span class="nb"><span class="math">\(W\in\R^{N^3\times q}\)</span>：</span></p>
+<div class="math-block" tabindex="0">\[y_i=A_i(\mu+Wz_i)+\varepsilon_i,\qquad z_i\sim N(0,I_q),\]</div>
+<p>元素只有 <span class="math">\(qN^3\)</span> 個。EM 的推導見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>，三維版本見<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>。和二維 PPCA 相比，加入投影後有兩處不同：</p>
+<div class="math-block numbered" id="eq-post" tabindex="0">\[\Cov(z_i\mid y_i)=\big(I+\sigma^{-2}W\T A_i\T A_iW\big)^{-1},\]<span class="eqno">(R9.6)</span></div>
+<div class="math-block" tabindex="0">\[\sum_m\Big[\sum_i\E[z_{il}z_{im}\mid y_i]\,A_i\T A_i\Big]W_m=\sum_i\E[z_{il}\mid y_i]\,A_i\T(y_i-A_i\mu).\]</div>
+<p>第一，每張影像的不確定性不同，從某些方向看不到運動，<span class="math">\(W\T A_i\T A_iW\)</span> 就很小。第二，M 步不能再逐像素解，而是和 spectral volumes 相同形式的線性系統，只是把 <span class="math">\(\varphi_l(i)\varphi_m(i)\)</span> 換成事後二階動差。</p>
+<p>在直接觀測、張數夠多時，兩種做法給同樣的子空間。有投影時它們是不同的估計量，差別主要在解析度與記憶體。</p>
+<figure id="fig-manifold"><img src="img/lab_heterogeneity/manifold.webp" alt="三維的小分子：主體固定，一支臂在 200 度範圍內轉動，2,000 張投影來自 120 個方向。左上：相對誤差，1 表示每個構形都猜平均。右上：第一階段的座標，顏色是真實轉角。下：SNR 0.3 時兩個構形的重建，沿一個方向投影。" loading="lazy"><figcaption><b>圖 R9.2</b>　三維的小分子：主體固定，一支臂在 200 度範圍內轉動，2,000 張投影來自 120 個方向。左上：相對誤差，1 表示每個構形都猜平均。右上：第一階段的座標，顏色是真實轉角。下：SNR 0.3 時兩個構形的重建，沿一個方向投影。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>相對誤差
+       ------- 直接重建 -------   ---- 接上圖拉普拉斯 ----
+SNR    低解析PCA  PPCA  同解析PCA   低解析PCA  PPCA  同解析PCA
+0.03     1.149    0.976    1.548    2.510    2.748    3.500
+ 0.1     0.924    0.649    0.825    0.886    0.958    1.202
+ 0.3     0.759    0.411    0.432    0.408    0.365    0.372
+   1     0.668    0.292    0.296    0.228    0.191    0.186
+   3     0.658    0.270    0.259    0.191    0.161    0.146
+線性子空間的下限：3 維 0.153，8 維 0.003；基底數：低解析度 33，高解析度 160</pre></div>
+<p>低解析度 PCA 用 33 個寬間距的高斯基底，PPCA 用 160 個。最後一欄讓 PCA 也用同樣細的基底，用來分開「估計方法」與「解析度」兩個因素。</p>
+<p>先看直接重建。SNR 0.3 時，PPCA 的誤差是 0.41，低解析度 PCA 是 0.76；PCA 換成細基底後是 0.43，和 PPCA 很接近。所以 PPCA 的好處幾乎都來自解析度：它不必存整個共變異數，才用得起細的基底。SNR 更低時，PPCA 才在同樣的基底下也比較穩，SNR 0.1 是 0.65 對 0.82。</p>
+<p>再看接上圖拉普拉斯。臂的轉動是彎的路徑，任何 3 維線性子空間的誤差都不會低於 0.15。同樣從三個座標出發，圖拉普拉斯用 8 個特徵函數描述這條路徑，SNR 1 時把 PPCA 的誤差從 0.29 降到 0.19，低解析度 PCA 從 0.67 降到 0.23。第一階段的座標即使粗略，只要鄰居關係大致正確，第二階段就能補回細節。</p>
+<p>SNR 0.1 以下情況反過來。座標的雜訊讓圖連錯鄰居，要估的體積又從 4 個增加到 8 個，結果比直接重建差；SNR 0.03 時誤差超過 1，比全部猜平均還糟。流形學習的好處需要第一階段先有足夠的訊號。</p>
+<details class="fold codefold"><summary>程式：兩階段流程</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;低解析度共變異數 PCA、PPCA，以及接上圖拉普拉斯之後的重建：不同 SNR 的比較。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_rotations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_het</span><span class="w"> </span><span class="kn">import</span> <span class="n">centers</span><span class="p">,</span> <span class="n">gauss_volume</span><span class="p">,</span> <span class="n">gauss_project</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">solve_expansion</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">cov_pca</span><span class="p">,</span> <span class="n">ppca</span><span class="p">,</span> <span class="n">knn_laplacian</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">first_stage</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;P：(方向, 像素, 基底數)。回傳平均、主成分 W 與每張影像的座標 z。&quot;&quot;&quot;</span>
+    <span class="n">mu</span> <span class="o">=</span> <span class="n">solve_expansion</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">lam</span><span class="p">)[</span><span class="mi">0</span><span class="p">];</span> <span class="n">R</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="p">(</span><span class="n">P</span> <span class="o">@</span> <span class="n">mu</span><span class="p">)[</span><span class="n">a</span><span class="p">]</span>
+    <span class="n">W</span> <span class="o">=</span> <span class="n">ppca</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span> <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">&quot;PPCA&quot;</span> <span class="k">else</span> <span class="n">cov_pca</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">mu</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">coords</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">s2</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">spectral_volumes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">lam</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;座標 z → k 近鄰圖 → 拉普拉斯特徵向量 φ → 最小平方。回傳每個構形的基底係數。&quot;&quot;&quot;</span>
+    <span class="n">phi</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">knn_laplacian</span><span class="p">(</span><span class="n">z</span> <span class="o">/</span> <span class="n">z</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">r</span><span class="p">);</span> <span class="k">return</span> <span class="n">phi</span> <span class="o">@</span> <span class="n">solve_expansion</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>相對誤差
+       ------- 直接重建 -------   ---- 接上圖拉普拉斯 ----
+SNR    低解析PCA  PPCA  同解析PCA   低解析PCA  PPCA  同解析PCA
+0.03     1.149    0.976    1.548    2.510    2.748    3.500
+ 0.1     0.924    0.649    0.825    0.886    0.958    1.202
+ 0.3     0.759    0.411    0.432    0.408    0.365    0.372
+   1     0.668    0.292    0.296    0.228    0.191    0.186
+   3     0.658    0.270    0.259    0.191    0.161    0.146
+線性子空間的下限：3 維 0.153，8 維 0.003；基底數：低解析度 33，高解析度 160</pre></div></div></details>
+</section>
+<section id="density"><div class="sec-num">R9.4</div><h2>圖的權重：密度的影響</h2>
+<p><a class="cite" href="#ref-huang2024manifold">黃聖勛（2024）</a> 的另一項修改，是依每個節點的密度定義權重。摘要沒有給出公式；目次中的方法名稱是 DensKNN。這裡不猜測它的形式，改用文獻裡有完整理論的一族權重，說明密度為什麼重要。</p>
+<p>假設座標 <span class="math">\(\beta_1,\dots,\beta_n\)</span> 由密度 <span class="math">\(p\)</span> 抽出。先用高斯核 <span class="nb"><span class="math">\(k_\epsilon\)</span>，</span>估計每點的密度 <span class="nb"><span class="math">\(\rho_i=\sum_jk_\epsilon(\beta_i,\beta_j)\)</span>，</span>再把權重改成</p>
+<div class="math-block numbered" id="eq-alpha" tabindex="0">\[W_{ij}^{(\alpha)}=\frac{k_\epsilon(\beta_i,\beta_j)}{(\rho_i\rho_j)^\alpha} .\]<span class="eqno">(R9.7)</span></div>
+<p>這是 diffusion maps 的 <span class="math">\(\alpha\)</span> 族（<a class="cite" href="#ref-coifman2006">Coifman &amp; Lafon, 2006</a>）。<span class="math">\(\alpha=0\)</span> 不修正，<span class="math">\(\alpha=1\)</span> 把密度完全除掉。令 <span class="math">\(M=D^{-1}W^{(\alpha)}\)</span> 是列和為 1 的矩陣，<span class="nb"><span class="math">\(\epsilon\to0\)</span>、</span><span class="math">\(n\to\infty\)</span> 時（<a class="cite" href="#ref-nadler2006">Nadler et al., 2006</a>）</p>
+<div class="math-block numbered" id="eq-limit" tabindex="0">\[\frac{M-I}{\epsilon}\psi\ \longrightarrow\ \text{常數}\times\Big[\Delta\psi+2(1-\alpha)\,\nabla\log p\cdot\nabla\psi\Big].\]<span class="eqno">(R9.8)</span></div>
+<details class="fold proof"><summary>推導：極限算子的推導</summary><div class="fold-body">
+<p>以一維、內部的點為例，取 <span class="nb"><span class="math">\(k_\epsilon(x,y)=\exp(-(x-y)^2/2\epsilon)\)</span>。</span>對平滑函數 <span class="math">\(g\)</span> 做 Taylor 展開，奇次項因對稱而消失：</p>
+<div class="math-block numbered" id="eq-taylor" tabindex="0">\[\int k_\epsilon(x,y)g(y)\,dy=\sqrt{2\pi\epsilon}\,\Big[g(x)+\frac\epsilon2g''(x)+O(\epsilon^2)\Big].\]<span class="eqno">(R9.9)</span></div>
+<p>取 <span class="nb"><span class="math">\(g=p\)</span>，</span><span class="nb"><span class="math">\(\rho(x)\propto p(x)+O(\epsilon)\)</span>。</span>所以 <span class="math">\(W^{(\alpha)}\)</span> 對資料加總，等於用 <span class="math">\(p\cdot\rho^{-\alpha}\approx p^{1-\alpha}\)</span> 加權積分。<span class="math">\(\rho\)</span> 的 <span class="math">\(O(\epsilon)\)</span> 修正只把下面的 <span class="math">\(m\)</span> 換成 <span class="nb"><span class="math">\(m(1+O(\epsilon))\)</span>，</span>影響在更高階。記 <span class="nb"><span class="math">\(m=p^{1-\alpha}\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+(M\psi)(x)&amp;=\frac{\int k_\epsilon(x,y)\psi(y)m(y)\,dy}{\int k_\epsilon(x,y)m(y)\,dy}
+=\frac{\psi m+\frac\epsilon2(\psi m)''}{m+\frac\epsilon2m''}+O(\epsilon^2)\\
+&amp;=\psi+\frac\epsilon2\Big[\frac{(\psi m)''}{m}-\psi\frac{m''}{m}\Big]+O(\epsilon^2)\\
+&amp;=\psi+\frac\epsilon2\Big[\psi''+2\frac{m'}{m}\psi'\Big]+O(\epsilon^2).
+\end{aligned}\]</div>
+<p><span class="nb"><span class="math">\(m'/m=(1-\alpha)(\log p)'\)</span>，</span>代入即得。流形有曲率時，曲率項同樣在分子分母抵消。</p>
+</div></details>
+<p><span class="math">\(\alpha=1\)</span> 時第二項消失，只剩流形本身的幾何；<span class="math">\(\alpha=0\)</span> 時多了一個朝高密度區的漂移，特徵函數在密集處幾乎不動，在稀疏處急速變化。<span class="math">\(M\)</span> 與 <span class="math">\(L\)</span> 的特徵向量只差一個因子：<span class="nb"><span class="math">\(\psi=D^{-1/2}\varphi\)</span>。</span></p>
+<figure id="fig-density"><img src="img/lab_heterogeneity/density.webp" alt="左：構形座標的密度，中間很稀疏。中：第一個非常數特徵向量，實線由 1,800 個點算出，圓點是極限算子的數值解。右：用前 6 個特徵向量回歸平滑函數的平方誤差。" loading="lazy"><figcaption><b>圖 R9.3</b>　左：構形座標的密度，中間很稀疏。中：第一個非常數特徵向量，實線由 1,800 個點算出，圓點是極限算子的數值解。右：用前 6 個特徵向量回歸平滑函數的平方誤差。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>α = 0：第一個非常數特徵向量與極限特徵函數的相關 0.9998；稀疏區誤差 0.0355，稠密區 0.0108
+sklearn SpectralEmbedding 與自己算的相關 1.000000
+α = 0.5：第一個非常數特徵向量與極限特徵函數的相關 1.0000；稀疏區誤差 0.0209，稠密區 0.0067
+α = 1：第一個非常數特徵向量與極限特徵函數的相關 1.0000；稀疏區誤差 0.0100，稠密區 0.0033</pre></div>
+<p>三種 <span class="math">\(\alpha\)</span> 的特徵向量都和極限算子吻合（相關 1.000、1.000、1.000）。差別在體積估計的下一步才顯現：每張影像給同樣大小的雜訊，用前 6 個特徵向量做回歸，稀疏區的平方誤差由 <span class="math">\(\alpha=0\)</span> 的 0.036 降到 <span class="math">\(\alpha=1\)</span> 的 0.010。<span class="math">\(\alpha=0\)</span> 的低階特徵函數在兩個密集區幾乎是常數，有限的 6 個自由度都花在分開兩群，描述不了群內與過渡區的變化。</p>
+<p>這個結果依賴目標函數。這裡要回歸的是沿構形座標平滑、和密度無關的函數；若關心的是分出兩個密集狀態，<span class="math">\(\alpha=0\)</span> 反而直接。</p>
+<p>另一類常見做法是讓核的寬度隨密度改變，例如自調尺度 <span class="nb"><span class="math">\(W_{ij}=\exp(-d_{ij}^2/\sigma_i\sigma_j)\)</span>，</span><span class="math">\(\sigma_i\)</span> 是到第 <span class="math">\(k\)</span> 個鄰居的距離（<a class="cite" href="#ref-zelnik2004">Zelnik-Manor &amp; Perona, 2004</a>）。二元的 <span class="math">\(k\)</span> 近鄰圖也有類似效果，因為稀疏處的鄰居自然比較遠。它們不屬於式 <a class="eqref" href="#eq-alpha">(R9.7)</a> 這一族，極限算子不同，但目的一致：不讓稀疏的過渡區和其他部分斷開。</p>
+<details class="fold codefold"><summary>程式：三種權重與極限算子</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;資料密度不均時，圖權重怎麼改變拉普拉斯的特徵向量與回歸結果。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.manifold</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpectralEmbedding</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">diffusion</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">r</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;高斯核 → 除以 (ρ_i ρ_j)^α → 列隨機矩陣的前 r 個右特徵向量。&quot;&quot;&quot;</span>
+    <span class="n">K</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="kc">None</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">eps</span> <span class="o">**</span> <span class="mi">2</span><span class="p">));</span> <span class="n">rho</span> <span class="o">=</span> <span class="n">K</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">K</span> <span class="o">=</span> <span class="n">K</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">rho</span><span class="p">,</span> <span class="n">rho</span><span class="p">)</span> <span class="o">**</span> <span class="n">alpha</span><span class="p">;</span> <span class="n">d</span> <span class="o">=</span> <span class="n">K</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">l</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">K</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">)))</span>           <span class="c1"># 先解對稱形式，再乘 d^(−1/2) 換回</span>
+    <span class="k">return</span> <span class="n">v</span><span class="p">[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">][:,</span> <span class="p">:</span><span class="n">r</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">d</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">K</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">limit</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">h</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;極限算子 ψ″ + 2(1−α)(log p)′ψ′ 的特徵函數（反射邊界，有限差分）。&quot;&quot;&quot;</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">p</span> <span class="o">**</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">));</span> <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">*</span> <span class="n">w</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]);</span> <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">);</span> <span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">));</span> <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">m</span><span class="p">;</span> <span class="n">A</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="n">m</span><span class="p">;</span> <span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">m</span><span class="p">;</span> <span class="n">A</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">-=</span> <span class="n">m</span>
+    <span class="n">l</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">A</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span> <span class="o">/</span> <span class="n">h</span> <span class="o">**</span> <span class="mi">2</span><span class="p">);</span> <span class="k">return</span> <span class="n">v</span><span class="p">[:,</span> <span class="p">:</span><span class="n">r</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">w</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>α = 0：第一個非常數特徵向量與極限特徵函數的相關 0.9998；稀疏區誤差 0.0355，稠密區 0.0108
+sklearn SpectralEmbedding 與自己算的相關 1.000000
+α = 0.5：第一個非常數特徵向量與極限特徵函數的相關 1.0000；稀疏區誤差 0.0209，稠密區 0.0067
+α = 1：第一個非常數特徵向量與極限特徵函數的相關 1.0000；稀疏區誤差 0.0100，稠密區 0.0033</pre></div></div></details>
+</section>
+<section id="et"><div class="sec-num">R9.5</div><h2>冷凍電子斷層掃描：多張影像共用一個潛變數</h2>
+<p>單粒子分析的每張影像來自不同分子。Cryo-ET 把樣品轉到一系列傾角各拍一張，同一顆粒子出現在 <span class="math">\(J\)</span> 張影像裡：</p>
+<div class="math-block numbered" id="eq-tilt" tabindex="0">\[y_{ij}=A_{ij}V(z_i)+\varepsilon_{ij},\qquad j=1,\dots,J,\qquad \varepsilon_{ij}\sim N(0,\sigma_j^2I).\]<span class="eqno">(R9.10)</span></div>
+<p>潛變數只有下標 <span class="nb"><span class="math">\(i\)</span>。</span>姿態 <span class="math">\(R_{ij}=R^{\rm tilt}_jR_i\)</span> 由傾角與粒子取向合成。<span class="math">\(\sigma_j^2\)</span> 隨傾角與累積劑量增加：傾斜後冰變厚，後拍的影像輻射損傷較重。</p>
+<details class="fold proof"><summary>推導：精度相加</summary><div class="fold-body">
+<p>取線性模型 <span class="nb"><span class="math">\(V(z)=\mu+Wz\)</span>，</span><span class="nb"><span class="math">\(z_i\sim N(0,I)\)</span>，</span>給定 <span class="math">\(z_i\)</span> 時各張影像的雜訊獨立，概似相乘。令 <span class="nb"><span class="math">\(\widetilde y_{ij}=y_{ij}-A_{ij}\mu\)</span>、</span><span class="nb"><span class="math">\(B_{ij}=A_{ij}W\)</span>：</span></p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\log p(z_i\mid y_{i1},\dots,y_{iJ})
+&amp;=-\frac12\|z_i\|^2-\sum_j\frac1{2\sigma_j^2}\|\widetilde y_{ij}-B_{ij}z_i\|^2+\text{常數}\\
+&amp;=-\frac12z_i\T\Big(I+\sum_j\frac{B_{ij}\T B_{ij}}{\sigma_j^2}\Big)z_i+z_i\T\sum_j\frac{B_{ij}\T\widetilde y_{ij}}{\sigma_j^2}+\text{常數}.
+\end{aligned}\]</div>
+<p>配方後，</p>
+<div class="math-block" tabindex="0">\[\Cov(z_i\mid y_i)^{-1}=I+\sum_{j=1}^J\frac{B_{ij}\T B_{ij}}{\sigma_j^2},\qquad
+\E[z_i\mid y_i]=\Cov(z_i\mid y_i)\sum_{j=1}^J\frac{B_{ij}\T\widetilde y_{ij}}{\sigma_j^2}.\]</div>
+<p>每張傾斜影像貢獻一個非負定的資訊矩陣，直接加總；雜訊大的影像自動得到小權重。</p>
+</div></details>
+<p>把每張傾斜影像當成不同粒子，就只用到一項，還會讓同一顆粒子得到 <span class="math">\(J\)</span> 個互相矛盾的 <span class="nb"><span class="math">\(z\)</span>。</span><a class="cite" href="#ref-tomodrgn2024">Powell &amp; Davis（2024）</a> 因此把編碼器分成兩段：A 段逐張處理傾斜影像，B 段把它們合併成一個 <span class="nb"><span class="math">\(z\)</span>。</span>cryoDRGN-ET （<a class="cite" href="#ref-cryodrgnet2024">Rangan et al., 2024</a>）用多視角編碼器做同一件事，並把劑量造成的高頻衰減寫進 CTF。兩者都由 cryoDRGN （<a class="cite" href="#ref-zhong2021">Zhong et al., 2021</a>）延伸而來。</p>
+<h3>劑量固定時，多拍幾張有用嗎</h3>
+<p>總劑量有上限，<span class="math">\(J\)</span> 張各分到 <span class="math">\(1/J\)</span> 的劑量，每張的 <span class="math">\(\sigma_j^2\)</span> 變成 <span class="math">\(J\)</span> 倍。取一維 <span class="nb"><span class="math">\(z\)</span>，</span>令 <span class="math">\(I_j\)</span> 是把全部劑量給第 <span class="math">\(j\)</span> 個方向時的資訊量，則</p>
+<div class="math-block" tabindex="0">\[\Var(z\mid y)=\frac1{1+\frac1J\sum_jI_j}\ \le\ \frac1J\sum_j\frac1{1+I_j},\]</div>
+<p>因為 <span class="math">\(t\mapsto1/(1+t)\)</span> 是凸函數（Jensen 不等式）。右邊是「隨機挑一個方向，把劑量全給它」的平均變異數。多傾角的好處在這裡：不增加總資訊，但避免剛好選到看不出運動的方向。</p>
+<figure id="fig-tilt"><img src="img/lab_heterogeneity/tilt.webp" alt="800 顆粒子、單軸傾斜 pm60^circ。左：點是模擬，線是公式。右：總劑量固定時，各粒子的事後標準差分布。" loading="lazy"><figcaption><b>圖 R9.4</b>　800 顆粒子、單軸傾斜 <span class="math">\(\pm60^\circ\)</span>。左：點是模擬，線是公式。右：總劑量固定時，各粒子的事後標準差分布。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>張數  每張固定：模擬／公式   總量固定：模擬／公式   總量固定時最差 5% 粒子的標準差
+  1      0.814   0.822          0.232   0.234          0.362
+  3      0.643   0.634          0.216   0.217          0.242
+  5      0.536   0.537          0.216   0.218          0.246
+ 11      0.396   0.396          0.218   0.218          0.255
+ 21      0.298   0.299          0.219   0.219          0.259
+ 41      0.219   0.219          0.219   0.219          0.260</pre></div>
+<p>每張劑量固定時，1 張的誤差是 0.81，41 張降到 0.22。總劑量固定時，平均誤差從 3 張以後就幾乎不變；差別在最差的那些粒子，標準差的第 95 百分位由 1 張的 0.36 降到 3 張的 0.24，再增加張數沒有更好。</p>
+<details class="fold codefold"><summary>程式：傾斜系列的事後分布</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;同一顆粒子的多張傾斜影像共用一個潛變數：精度相加。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">CENTERS</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tilts</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mi">60</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;繞 y 軸的傾斜角 −top…top。&quot;&quot;&quot;</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="n">top</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">J</span><span class="p">)</span> <span class="k">if</span> <span class="n">J</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]);</span> <span class="n">c</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">o</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">a</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">c</span><span class="p">,</span> <span class="n">o</span><span class="p">,</span> <span class="n">s</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">o</span><span class="p">,</span> <span class="n">o</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">o</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="o">-</span><span class="n">s</span><span class="p">,</span> <span class="n">o</span><span class="p">,</span> <span class="n">c</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)],</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">posterior</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;y_j = z h_j + 雜訊，z ~ N(0,1)。y、h：(粒子, 傾角, 像素)。精度與加權和都對傾角相加。&quot;&quot;&quot;</span>
+    <span class="n">prec</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="n">s2</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">y</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="n">s2</span> <span class="o">/</span> <span class="n">prec</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">prec</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>張數  每張固定：模擬／公式   總量固定：模擬／公式   總量固定時最差 5% 粒子的標準差
+  1      0.814   0.822          0.232   0.234          0.362
+  3      0.643   0.634          0.216   0.217          0.242
+  5      0.536   0.537          0.216   0.218          0.246
+ 11      0.396   0.396          0.218   0.218          0.255
+ 21      0.298   0.299          0.219   0.219          0.259
+ 41      0.219   0.219          0.219   0.219          0.260</pre></div></div></details>
+<p>這個計算把姿態當成已知，並忽略影像之間的對齊誤差。劑量太低時，傾斜影像本身對不準，張數多反而吃虧。<a class="cite" href="#ref-cryodrgnet2024">Rangan et al.（2024）</a> 的作法是只用每顆粒子前 10 張傾斜影像訓練，先拍的影像劑量累積較少，品質最好。</p>
+</section>
+<section id="metrics"><div class="sec-num">R9.6</div><h2>評估指標各自量什麼</h2>
+<p>連續異質性沒有現成的正確答案格式。三本論文各用一種指標，先弄清楚它們量的是什麼。</p>
+<p><strong>purity</strong> 把每一群的多數類別當成答案，算答對的比例。設群為 <span class="nb"><span class="math">\(C_k\)</span>、</span>真類別為 <span class="nb"><span class="math">\(L_c\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\mathrm{purity}=\frac1n\sum_k\max_c|C_k\cap L_c| .\]</div>
+<p>把一群再切開，purity 只會不變或上升；每群只有一張時恆為 1。因此只能在群數相同時比較，最好同時看調整蘭德指數（adjusted Rand index，ARI）（<a class="cite" href="#ref-hubert1985">Hubert &amp; Arabie, 1985</a>）。<a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 以 purity 與 impurity 的平均值作為指標，impurity 的定義摘要沒有寫。</p>
+<p><strong>加權 F1</strong> 先為每一類算精確率 <span class="math">\(P_c\)</span> 與召回率 <span class="math">\(R_c\)</span> 的調和平均，再依類別大小 <span class="math">\(n_c\)</span> 加權：</p>
+<div class="math-block" tabindex="0">\[F_1^{\rm w}=\sum_c\frac{n_c}n\,\frac{2P_cR_c}{P_c+R_c} .\]</div>
+<p>它需要類別，所以連續構形必須先切成有限個狀態。分到隔壁一格和分到最遠一格，扣分相同。</p>
+<details class="fold proof"><summary>推導：狀態切得越密，分數必然下降</summary><div class="fold-body">
+<p>設構形座標 <span class="math">\(u\)</span> 在 <span class="math">\([0,1]\)</span> 均勻，估計值 <span class="nb"><span class="math">\(\widehat u=u+s\,\xi\)</span>，</span><span class="nb"><span class="math">\(\xi\sim N(0,1)\)</span>，</span>切成 <span class="math">\(M\)</span> 個等寬的類別，每格寬 <span class="nb"><span class="math">\(1/M\)</span>，</span>且 <span class="nb"><span class="math">\(s\ll1/M\)</span>。</span>越過某一條內部邊界的機率是</p>
+<div class="math-block" tabindex="0">\[\int_0^\infty\Pr(s\,|\xi|&gt;t,\ \xi\text{ 朝向邊界})\,dt\times2=2s\int_0^\infty\Pr(\xi&gt;t)\,dt=2s\,\E[\xi_+]=s\sqrt{\frac2\pi} .\]</div>
+<p>第一個積分把點到邊界的距離 <span class="math">\(t\)</span> 積掉，乘 2 是因為邊界兩側都有點。內部邊界有 <span class="math">\(M-1\)</span> 條，所以</p>
+<div class="math-block" tabindex="0">\[\Pr(\text{分錯})\approx(M-1)\,s\sqrt{\frac2\pi} .\]</div>
+<p>各類大小相近時，加權 F1 約等於正確率，也就是 <span class="nb"><span class="math">\(1-(M-1)s\sqrt{2/\pi}\)</span>。</span>估計的準確度 <span class="math">\(s\)</span> 完全沒變，分數卻隨 <span class="math">\(M\)</span> 線性下降。</p>
+</div></details>
+<figure id="fig-metrics"><img src="img/lab_heterogeneity/metrics.webp" alt="左：四個真類別的資料切成不同群數。右：同一組連續座標估計，切成不同類別數後的加權 F1。" loading="lazy"><figcaption><b>圖 R9.5</b>　左：四個真類別的資料切成不同群數。右：同一組連續座標估計，切成不同類別數後的加權 F1。</figcaption></figure>
+<p>左圖中，把標籤隨機打亂、分成 512 群，purity 仍有 0.43，4 群時是 0.27。右圖的估計從頭到尾都一樣，排序相關是 0.999，加權 F1 卻從 4 類的 0.96 降到 64 類的 0.38。</p>
+<p><strong>逐構形的 Fourier 殼層相關</strong>（Fourier shell correlation，FSC）直接比較每個 <span class="math">\(\widehat V_i\)</span> 與真體積，見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。<a class="cite" href="#ref-huang2024manifold">黃聖勛（2024）</a> 取頻率 0.2 處的相關係數。它量的是重建品質，不管潛變數排得好不好；但主體不動、只有小部分移動時，整個體積的 FSC 會被主體主導，看不太出構形對不對。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>量什麼</th>
+<th>容易誤讀的地方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>purity</td>
+<td>每群是否單純</td>
+<td>群數增加就會升高</td>
+</tr>
+<tr>
+<td>加權 F1</td>
+<td>分到正確狀態的比例</td>
+<td>隨狀態切得多細而變；不分遠近</td>
+</tr>
+<tr>
+<td>排序相關</td>
+<td>連續座標的次序</td>
+<td>只適合一維；看不到體積</td>
+</tr>
+<tr>
+<td>逐構形 FSC</td>
+<td>體積的相似程度</td>
+<td>不動的部分占多數時不靈敏</td>
+</tr>
+</tbody>
+</table></div>
+<details class="fold codefold"><summary>程式：指標的模擬</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;purity、加權 F1 與排序相關：同一組潛變數估計，換指標就換結論。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">adjusted_rand_score</span><span class="p">,</span> <span class="n">f1_score</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">purity</span><span class="p">(</span><span class="n">cluster</span><span class="p">,</span> <span class="n">truth</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;每一群取最多的那個真類別，算答對比例。&quot;&quot;&quot;</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">cluster</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">truth</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">));</span> <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="p">(</span><span class="n">cluster</span><span class="p">,</span> <span class="n">truth</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">C</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>群數           2      4      8     16     32     64    128    256    512
+purity      0.45   0.87   0.80   0.82   0.82   0.83   0.84   0.85   0.86
+隨機標籤    0.26   0.27   0.28   0.28   0.30   0.32   0.34   0.38   0.43
+ARI         0.26   0.67   0.37   0.21   0.11   0.06   0.03   0.02   0.01
+類別數         4      8     16     32     64
+加權 F1     0.96   0.91   0.81   0.63   0.38
+公式        0.96   0.92   0.82   0.63   0.25
+排序相關 0.9987</pre></div></div></details>
+</section>
+<section id="thesis"><div class="sec-num">R9.7</div><h2>三本論文的結果怎麼讀</h2>
+<h3>高斯混合的超參數</h3>
+<p><a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 在三組資料上比較：70S 核糖體的合成資料、cryoDRGN 核糖體的合成資料，以及真實資料 EMPIAR-10076（大腸桿菌核糖體大次單元的組裝中間體（<a class="cite" href="#ref-davis2016ribosome">Davis et al., 2016</a>））。調整的項目包括高斯的位置、振幅與標準差，網路層數、學習率、是否用卷積、池化、激活函數與初始化，以及最後分群前是否用 UMAP （<a class="cite" href="#ref-umap2018">McInnes et al., 2018</a>）降維。後期再加入變分自動編碼器、學習率排程與 q-高斯。</p>
+<p>摘要的結論是，調整後的自動編碼器搭配三維 q-高斯與 One Cycle AdamW 排程，分群表現最好，合成與真實資料都能依類別分開。附錄的目次顯示作者另外試過 <span class="math">\(q=0.9\)</span> 與截斷高斯。</p>
+<p>讀這類比較要記得，指標評的是<strong>離散類別</strong>分得開不開。<a href="#qgauss">「換成 q-高斯」</a>說明了 <span class="math">\(q\)</span> 會改變梯度傳得多遠，但最佳的 <span class="math">\(q\)</span> 會和寬度、初始化、學習率互相影響，不能單獨解讀。</p>
+<h3>PPCA 與密度權重</h3>
+<p><a class="cite" href="#ref-huang2024manifold">黃聖勛（2024）</a> 建了包含 1,089 個構形的模擬資料，以頻率 0.2 處的 FSC 相關係數為指標。摘要報告三件事：</p>
+<ul>
+<li>把 PCA 換成 PPCA，指標提升 0.04，運算時間與記憶體用量也明顯減少。</li>
+<li>再加入密度權重，相關係數達 0.40，是所有估計方法中最好的。</li>
+<li>不使用流形學習，直接用 PCA 或 PPCA 重建，指標遠低於其他方法。</li>
+</ul>
+<p>第三點和<a href="#spectral">第 R9.3 節</a>的觀念一致：線性子空間要用很多維才裝得下彎曲的構形路徑。0.40 是固定頻率處的相關係數，不是解析度門檻；摘要沒有寫頻率的單位，也沒有列出每種方法的數值。</p>
+<h3>Cryo-ET 的敏感度</h3>
+<p><a class="cite" href="#ref-lin2024et">林暐庭（2024）</a> 先設計產生連續構形粒子的流程，再以加權 F1 比較 tomoDRGN 與 cryoDRGN-ET。摘要的結論是：</p>
+<ul>
+<li>影像乾淨、沒有雜訊時，兩者的異質性分析效果都良好，對傾角數量與投影角度數量不敏感。</li>
+<li>加入雜訊後，效果明顯下降。</li>
+<li>連續構形越多樣、彼此越接近，效果越差。</li>
+</ul>
+<p>前兩點可以用精度相加來理解。沒有雜訊時 <span class="nb"><span class="math">\(\sigma_j\to0\)</span>，</span>一張影像的資訊就已足夠，多幾張看不出差別；有雜訊時，資訊量才成為限制。第三點則混合了兩個來源：構形接近時，影像的差異確實變小；同時，由上一節的推導，狀態切得越密，即使座標估得一樣準，加權 F1 也會下降。兩者各占多少，要另外看不依賴切法的指標才能分開。</p>
+</section>
+<section id="limits"><div class="sec-num">R9.8</div><h2>限制</h2>
+<p>論文的部分只依公開摘要與目次。impurity 的定義、q-高斯的參數化、DensKNN 的公式、連續構形如何對應到 F1 的類別，摘要都沒有交代，本頁沒有推測。</p>
+<p>模擬都把姿態當成已知。實際上姿態是用同質模型估的，構形變化會被吸收成姿態誤差，這是連續異質性最難的部分，見<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>。流形的示範是 <span class="math">\(16^3\)</span> 體素的小分子，只有 120 個方向，也沒有 CTF，用來看清流程與誤差來源，數值不能推論到真實資料。</p>
+<div class="box key"><div class="box-label">這一頁的重點</div>
+<ul>
+<li>高斯混合的投影有閉式，梯度只在幾個寬度之內有效。q-高斯投影後 <span class="math">\(q\)</span> 會改變，<span class="math">\(q&lt;1\)</span> 的梯度在支撐外為零。</li>
+<li>Spectral volumes 把體積寫成圖拉普拉斯特徵向量的組合，解的是 <span class="math">\(r^2\)</span> 個區塊的最小平方。</li>
+<li>PPCA 只存 <span class="math">\(qN^3\)</span> 個數字，不必建共變異數，因此第一階段可以用較高的解析度。</li>
+<li>圖權重決定極限算子。<span class="math">\(\alpha=0\)</span> 的特徵函數受密度影響，<span class="math">\(\alpha=1\)</span> 只看幾何。</li>
+<li>傾斜系列共用潛變數，精度直接相加；總劑量固定時，好處來自避開看不到運動的方向。</li>
+<li>purity 隨群數上升，加權 F1 隨狀態數下降。比較方法前要先固定切法。</li>
+</ul>
+</div>
+<p>離散與連續異質性的完整介紹在<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>和<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>。</p>
+</section>
+<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-belkin2003">Belkin, M., Niyogi, P. (2003). <a href="https://doi.org/10.1162/089976603321780317">Laplacian Eigenmaps for Dimensionality Reduction and Data Representation</a>. <i>Neural Computation</i>, 15(6), 1373–1396.</li><li id="ref-chen2021">Chen, M., Ludtke, S. J. (2021). <a href="https://doi.org/10.1038/s41592-021-01220-5">Deep learning-based mixed-dimensional Gaussian mixture model for characterizing variability in cryo-EM</a>. <i>Nature Methods</i>, 18(8), 930–936.</li><li id="ref-coifman2006">Coifman, R. R., Lafon, S. (2006). <a href="https://doi.org/10.1016/j.acha.2006.04.006">Diffusion maps</a>. <i>Applied and Computational Harmonic Analysis</i>, 21(1), 5–30.</li><li id="ref-davis2016ribosome">Davis, J. H., Tan, Y. Z., Carragher, B., Potter, C. S., Lyumkis, D., Williamson, J. R. (2016). <a href="https://doi.org/10.1016/j.cell.2016.11.020">Modular Assembly of the Bacterial Large Ribosomal Subunit</a>. <i>Cell</i>, 167(6), 1610–1622.e15.</li><li id="ref-hubert1985">Hubert, L., Arabie, P. (1985). <a href="https://doi.org/10.1007/bf01908075">Comparing partitions</a>. <i>Journal of Classification</i>, 2(1), 193–218.</li><li id="ref-umap2018">McInnes, L., Healy, J., Melville, J. (2018). <a href="https://doi.org/10.48550/ARXIV.1802.03426">UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction</a>. <i>arXiv</i>.</li><li id="ref-moscovich2020">Moscovich, A., Halevi, A., Andén, J., Singer, A. (2020). <a href="https://doi.org/10.1088/1361-6420/ab4f55">Cryo-EM reconstruction of continuous heterogeneity by Laplacian spectral volumes</a>. <i>Inverse Problems</i>, 36(2), 024003.</li><li id="ref-nadler2006">Nadler, B., Lafon, S., Coifman, R. R., Kevrekidis, I. G. (2006). <a href="https://doi.org/10.1016/j.acha.2005.07.004">Diffusion maps, spectral clustering and reaction coordinates of dynamical systems</a>. <i>Applied and Computational Harmonic Analysis</i>, 21(1), 113–127.</li><li id="ref-tomodrgn2024">Powell, B. M., Davis, J. H. (2024). <a href="https://doi.org/10.1038/s41592-024-02210-z">Learning structural heterogeneity from cryo-electron sub-tomograms with tomoDRGN</a>. <i>Nature Methods</i>, 21(8), 1525–1536.</li><li id="ref-cryodrgnet2024">Rangan, R., Feathers, R., Khavnekar, S., Lerer, A., Johnston, J. D., Kelley, R., Obr, M., …, Zhong, E. D. (2024). <a href="https://doi.org/10.1038/s41592-024-02340-4">CryoDRGN-ET: deep reconstructing generative networks for visualizing dynamic biomolecules inside cells</a>. <i>Nature Methods</i>, 21(8), 1537–1545.</li><li id="ref-tsallis1988">Tsallis, C. (1988). <a href="https://doi.org/10.1007/bf01016429">Possible generalization of Boltzmann-Gibbs statistics</a>. <i>Journal of Statistical Physics</i>, 52(1-2), 479–487.</li><li id="ref-zelnik2004">Zelnik-Manor, L., Perona, P. (2004). <a href="https://papers.nips.cc/paper_files/paper/2004/hash/40173ea48d9567f1f393b20c855bb40b-Abstract.html">Self-Tuning Spectral Clustering</a>. <i>Advances in Neural Information Processing Systems 17</i>.</li><li id="ref-zhong2021">Zhong, E. D., Bepler, T., Berger, B., Davis, J. H. (2021). <a href="https://doi.org/10.1038/s41592-020-01049-4">CryoDRGN: reconstruction of heterogeneous cryo-EM structures using neural networks</a>. <i>Nature Methods</i>, 18(2), 176–185.</li><li id="ref-lin2024et">林暐庭 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0526124-105613">低溫電子斷層掃描中連續異質性重建方法的定量評估與比較研究</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-tsai2023gmm">蔡羽涵 (2023). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0610123-135358">基於自動編碼器和高斯混合模型比較不同深度學習超參數對 Cryo-EM 3D 構象分析中的效果</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-huang2024manifold">黃聖勛 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0619124-122138">透過流形學習增強 Cryo-EM 中連續異質性的重建</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_cryoforum.html"><small>上一章</small>Cryo-forum：用網路直接回歸取向，並附上不確定性</a><a class="next" href="lab_cleapa.html"><small>下一章</small>CLEAPA：在潛空間裡沿著低能量走</a></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

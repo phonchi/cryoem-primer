@@ -15,7 +15,7 @@ Markdown 之外可用的寫法：
   {{run 名稱 | 標題}}           收合的程式＋輸出
   {{fig 名稱 | 圖說}}           程式產生的圖
   {{steps 名稱 | 標題}}         逐步動畫
-  {{v 名稱.鍵:.2f}}             程式算出的數值，直接代入正文
+  {{v 名稱.鍵:.2f}}             程式算出的數值，直接代入正文；陣列寫 {{v 名稱.鍵.0:.2f}}
 """
 from __future__ import annotations
 
@@ -203,14 +203,14 @@ def out_file(stem, name, suffix):
 
 
 def value(stem, ref):
-    m = re.fullmatch(r"([\w-]+)\.([\w-]+)(?::(.+))?", ref)
+    m = re.fullmatch(r"([\w-]+)\.([\w-]+)(?:\.(\d+))?(?::(.+))?", ref)
     if not m:
         raise BuildError(f"{stem}: 數值寫法錯誤 {ref}")
-    name, key, fmt = m.groups()
+    name, key, idx, fmt = m.groups()
     vals = json.loads(out_file(stem, name, ".values.json").read_text(encoding="utf-8"))
     if key not in vals:
         raise BuildError(f"{stem}: {name} 沒有輸出數值 {key}")
-    v = vals[key]
+    v = vals[key][int(idx)] if idx else vals[key]
     return format(v, fmt) if fmt else str(v)
 
 
@@ -289,9 +289,12 @@ class Render:
         if stem and stem not in BY:
             raise BuildError(f"{self.p.stem}: 站內連結指向不存在的頁 {stem}")
         if not stem and not txt:
-            if frag not in self.secno:
+            if frag in self.subs:
+                txt = f"「{self.subs[frag]}」"
+            elif frag not in self.secno:
                 raise BuildError(f"{self.p.stem}: 沒有這一節 #{frag}")
-            txt = f"第 {self.secno[frag]} 節"
+            else:
+                txt = f"第 {self.secno[frag]} 節"
         text = txt or BY[stem].meta.get("short") or BY[stem].title
         if stem and not txt and BY[stem].num:
             text = f"第 {BY[stem].num} 章" if BY[stem].num.isdigit() else text
@@ -359,6 +362,7 @@ class Render:
                       lambda m: self.slot(code_html(m.group(2), m.group(1))), text, flags=re.S | re.M)
         ids = [m.group(1) for m in re.finditer(r"^## .+? \{#([\w-]+)\}\s*$|^## .+$", text, re.M)]
         self.secno = {x: f"{self.p.num}.{i}" for i, x in enumerate(ids, 1) if x}
+        self.subs = dict((b, a) for a, b in re.findall(r"^### (.+?) \{#([\w-]+)\}\s*$", text, re.M))
         n = 0
         for m in re.finditer(r"\$\$ *\((eq:[\w-]+)\)", text):
             n += 1

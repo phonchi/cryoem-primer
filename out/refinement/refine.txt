@@ -1,0 +1,10 @@
+輪　方式　　間隔　誤差（度）　FSC 0.143 的殼
+ 1　global　  15　　14.38　　　8
+ 2　global　  15　　12.92　　　8
+ 3　global　 7.5　　 7.48　　　9
+ 4　global　 7.5　　 7.10　　　9
+ 5　local 　   4　　 4.94　　　10
+ 6　local 　   4　　 4.52　　　10
+ 7　local 　   2　　 4.10　　　10
+ 8　local 　   2　　 4.08　　　10
+ 9　local 　   1　　 4.02　　　10

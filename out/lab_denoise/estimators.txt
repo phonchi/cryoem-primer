@@ -1,0 +1,2 @@
+白雜訊 各準則選到的寬度： {'真實誤差': 2.0, 'SURE': 2.0, 'Noise2Noise': 2.0, 'Noise2Same 上界': 2.0, 'blind-spot 真實誤差': 2.0, 'blind-spot': 2.0}
+相鄰像素相關的雜訊 各準則選到的寬度： {'真實誤差': 3.2, 'SURE': 1.0, 'Noise2Noise': 3.2, 'Noise2Same 上界': 0.8, 'blind-spot 真實誤差': 3.2, 'blind-spot': 0.4}

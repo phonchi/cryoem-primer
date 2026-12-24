@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLEAPA：在潛空間裡沿著低能量走｜Cryo-EM 計算與統計自學</title><meta name="description" content="異質性分析給每顆粒子一個潛座標。這一章把座標的疏密換成能量，再找一條從一個構形走到另一個構形的路。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html" aria-current="page"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">我們的研究　R10</div><h1>CLEAPA：在潛空間裡沿著低能量走</h1>
+<p class="sub">異質性分析給每顆粒子一個潛座標。這一章把座標的疏密換成能量，再找一條從一個構形走到另一個構形的路。</p><div class="hero-f"><span class="math">\(E_v=-k_BT\log\dfrac{n_v}{n_{\mathrm{ref}}},\qquad w_{uv}=\tfrac12(E_u+E_v)\)</span></div><div class="btns"><a class="btn" href="notebooks/lab_cleapa.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_cleapa.ipynb">在 Colab 開啟</a></div></header>
+<article><div class="intro"><p><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>說明 cryoDRGN 這類方法怎麼把每張粒子影像對應到一個潛座標 <span class="nb"><span class="math">\(z_i\)</span>。</span>有了座標，下一個問題是：分子從構形 A 變到構形 B，中間經過哪些形狀？</p>
+<p>在兩個點之間拉一條直線很容易，但直線可能穿過幾乎沒有粒子的區域，解碼出來的體積就沒有資料支持。我們在 CLEAPA （<a class="cite" href="#ref-cleapa2024">Lin &amp; Chung, 2024</a>）裡的做法是把粒子的疏密當成能量，沿著低能量的區域找路。前一個版本是林登右的碩士論文（<a class="cite" href="#ref-lin2023path">林登右, 2023</a>）。</p>
+<p>本章先把「能量」和「最低能量路徑」定義清楚，再推導演算法實際最小化的量。接著用一個知道答案的二維例子測試，最後拿 CLEAPA 公開的潛座標重算論文裡的數字。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#energy"><span>R10.1</span>從粒子的疏密到能量</a><a href="#mep"><span>R10.2</span>什麼叫最低能量路徑</a><a href="#algo"><span>R10.3</span>CLEAPA 的演算法</a><a href="#objective"><span>R10.4</span>演算法實際最小化什麼</a><a href="#demo"><span>R10.5</span>二維例子的結果</a><a href="#sampling"><span>R10.6</span>樣本數與估計誤差</a><a href="#warp"><span>R10.7</span>座標會變形，能量也跟著變</a><a href="#hsp90"><span>R10.8</span>用公開的潛座標重算</a><a href="#results"><span>R10.9</span>論文的實驗結果怎麼讀</a><a href="#compare-methods"><span>R10.10</span>和其他方法比較</a><a href="#limits"><span>R10.11</span>限制</a><a href="#links"><span>R10.12</span>接到主線</a></div></nav>
+<section id="energy"><div class="sec-num">R10.1</div><h2>從粒子的疏密到能量</h2>
+<p>熱平衡時，構形 <span class="math">\(x\)</span> 出現的機率密度服從 Boltzmann 分布：</p>
+<div class="math-block numbered" id="eq-boltz" tabindex="0">\[p(x)=\frac1Z e^{-F(x)/k_BT},\qquad F(x)=-k_BT\log p(x)-k_BT\log Z .\]<span class="eqno">(R10.1)</span></div>
+<p><span class="math">\(k_B\)</span> 是 Boltzmann 常數，<span class="math">\(T\)</span> 是溫度，<span class="math">\(Z\)</span> 讓總機率等於 1。第二項是常數，所以只有能量差有意義。密度差 10 倍，能量就差 <span class="math">\(\log 10\approx2.3\)</span> 個 <span class="nb"><span class="math">\(k_BT\)</span>。</span>以下的能量都以 <span class="math">\(k_BT\)</span> 為單位，寫成 kT。</p>
+<p>這個換算用了一個前提：冷凍瞬間的粒子保持平衡時的比例，挑選與分類也沒有偏好某些構形。前提不成立時，<span class="math">\(-\log p\)</span> 仍然可以計算，但它描述的是資料裡的疏密，不能直接當成熱力學的自由能。</p>
+<p>密度 <span class="math">\(p\)</span> 要從有限個潛座標估計。常用的有兩種做法。第一種是核密度估計（kernel density estimation，KDE），在每個樣本上放一個小高斯：</p>
+<div class="math-block numbered" id="eq-kde" tabindex="0">\[\hat p_h(z)=\frac1n\sum_{i=1}^n\frac{1}{(2\pi h^2)^{d/2}}\exp\Bigl(-\frac{\|z-z_i\|^2}{2h^2}\Bigr).\]<span class="eqno">(R10.2)</span></div>
+<p>第二種是數一數半徑 <span class="math">\(\theta\)</span> 以內有幾個鄰居。CLEAPA 用第二種，因為鄰居本來就要找。兩種做法的誤差結構相同。</p>
+<details class="fold proof"><summary>推導：計數估計的能量有多準</summary><div class="fold-body">
+<p>令 <span class="math">\(B_\theta(z)\)</span> 是以 <span class="math">\(z\)</span> 為中心、半徑 <span class="math">\(\theta\)</span> 的球，<span class="nb"><span class="math">\(P_\theta=\int_{B_\theta(z)}p\)</span>。</span>樣本獨立時，落在球內的個數 <span class="math">\(N_\theta\)</span> 服從二項分布，平均 <span class="nb"><span class="math">\(nP_\theta\)</span>，</span>變異數 <span class="nb"><span class="math">\(nP_\theta(1-P_\theta)\)</span>。</span></p>
+<p>先看變異數。對 <span class="math">\(-\log N_\theta\)</span> 在平均值附近做一階展開：</p>
+<div class="math-block" tabindex="0">\[-\log N_\theta\approx-\log(nP_\theta)-\frac{N_\theta-nP_\theta}{nP_\theta},
+\qquad
+\Var(-\log N_\theta)\approx\frac{1-P_\theta}{nP_\theta}\approx\frac1{\E N_\theta}.\]</div>
+<p>再看偏差。把 <span class="math">\(p\)</span> 在 <span class="math">\(z\)</span> 展開到二階，一階項在對稱的球上積分為 0。球內每個方向的平均平方是 <span class="nb"><span class="math">\(\theta^2/(d+2)\)</span>，</span>所以</p>
+<div class="math-block" tabindex="0">\[\frac{P_\theta}{|B_\theta|}=p(z)+\frac{\theta^2}{2(d+2)}\Delta p(z)+O(\theta^4).\]</div>
+<p>能量的偏差約為 <span class="nb"><span class="math">\(-\dfrac{\theta^2}{2(d+2)}\dfrac{\Delta p}{p}\)</span>。</span>在能量谷底，<span class="nb"><span class="math">\(\Delta p&lt;0\)</span>，</span>估計的能量偏高；在鞍點附近沿著路徑的方向曲率相反，能障會被抹低一些。</p>
+</div></details>
+<p>球裡平均有 25 個鄰居時，能量的標準差約是 <span class="math">\(1/\sqrt{25}=0.2\)</span> kT；只剩 1 個鄰居時，誤差約是 1 kT。能障正好在粒子最少的地方，所以最想知道的數字也最不準。<span class="math">\(\theta\)</span> 放大可以多數到一些鄰居，代價是把細節抹掉。</p>
+<p>下面的例子有兩個穩定態 A、B，和一個比較少見的過渡態 C。粒子主要沿著 A→C→B 的兩條窄谷分布，A 和 B 之間另有一片稀疏的背景。因為密度是我們寫下來的混合高斯，每一點的真實能量都能算出來。</p>
+<figure id="fig-surface"><img src="img/lab_cleapa/surface.webp" alt="左：抽出的 4,000 個潛座標。中：解析能量，紅線是最低能量路徑，白虛線是直線。右：用核密度估計得到的能量。" loading="lazy"><figcaption><b>圖 R10.1</b>　左：抽出的 4,000 個潛座標。中：解析能量，紅線是最低能量路徑，白虛線是直線。右：用核密度估計得到的能量。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>沿最低能量路徑的最高能量   1.80 kT
+沿直線的最高能量           3.14 kT
+格點上連通 A、B 的最低門檻 1.81 kT
+過渡態 C 的能量            0.64 kT
+自寫 KDE 與 scikit-learn 的最大差 4.2e-11
+
+用 KDE 能量做弦法   過渡態距離  平均距離  最大距離  真實能量最高點  KDE 自己估的能障
+帶寬 0.1	               0.164     0.078     0.259        1.80          1.77
+帶寬 0.2	               0.081     0.028     0.218        1.81          1.63
+帶寬 0.4	               0.134     0.046     0.253        1.83          1.28</pre></div>
+<p>直線路徑的最高點是 3.14 kT，沿窄谷走只有 1.80 kT。換成機率，後者在最稀疏處的密度是前者的 3.8 倍。自己寫的 <a class="eqref" href="#eq-kde">(R10.2)</a> 和 scikit-learn 的 <code>KernelDensity</code> 結果一致。</p>
+<details class="fold codefold"><summary>程式：能量面、核密度估計與弦法</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;已知密度、樣本與核密度估計出的能量，以及弦法求得的路徑。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">KernelDensity</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_land</span><span class="w"> </span><span class="kn">import</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">grad</span><span class="p">,</span> <span class="n">sample</span><span class="p">,</span> <span class="n">string_method</span><span class="p">,</span> <span class="n">metrics</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">kde_energy</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">h</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;二維高斯核密度，回傳 -log p。&quot;&quot;&quot;</span>
+    <span class="n">d2</span> <span class="o">=</span> <span class="p">((</span><span class="n">q</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="kc">None</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">d2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">))</span>
+
+<span class="c1"># 解析能量上的最低能量路徑：兩條不同的起始曲線</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">60</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="n">via</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">t</span> <span class="o">&lt;</span> <span class="mf">.5</span><span class="p">,</span> <span class="n">A</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">t</span> <span class="o">*</span> <span class="p">(</span><span class="n">C</span> <span class="o">-</span> <span class="n">A</span><span class="p">),</span> <span class="n">C</span> <span class="o">+</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">C</span><span class="p">))</span>
+<span class="n">low</span> <span class="o">=</span> <span class="n">string_method</span><span class="p">(</span><span class="n">via</span><span class="p">,</span> <span class="n">grad</span><span class="p">)</span>
+<span class="n">direct</span> <span class="o">=</span> <span class="n">A</span> <span class="o">+</span> <span class="n">t</span> <span class="o">*</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">A</span><span class="p">)</span>
+
+<span class="c1"># 同樣的弦法，改用樣本估計的能量；KDE 的梯度有封閉式</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">kde_grad</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="n">z</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]):</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="o">-</span><span class="p">((</span><span class="n">q</span> <span class="o">-</span> <span class="n">z</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">);</span> <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">w</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span> <span class="n">w</span> <span class="o">/=</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">z</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="o">/</span> <span class="n">h</span> <span class="o">**</span> <span class="mi">2</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="p">{</span><span class="n">h</span><span class="p">:</span> <span class="n">string_method</span><span class="p">(</span><span class="n">via</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">:</span> <span class="n">kde_grad</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="n">iters</span><span class="o">=</span><span class="mi">250</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">.1</span><span class="p">,</span> <span class="mf">.2</span><span class="p">,</span> <span class="mf">.4</span><span class="p">)}</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>沿最低能量路徑的最高能量   1.80 kT
+沿直線的最高能量           3.14 kT
+格點上連通 A、B 的最低門檻 1.81 kT
+過渡態 C 的能量            0.64 kT
+自寫 KDE 與 scikit-learn 的最大差 4.2e-11
+
+用 KDE 能量做弦法   過渡態距離  平均距離  最大距離  真實能量最高點  KDE 自己估的能障
+帶寬 0.1	               0.164     0.078     0.259        1.80          1.77
+帶寬 0.2	               0.081     0.028     0.218        1.81          1.63
+帶寬 0.4	               0.134     0.046     0.253        1.83          1.28</pre></div></div></details>
+</section>
+<section id="mep"><div class="sec-num">R10.2</div><h2>什麼叫最低能量路徑</h2>
+<p>最低能量路徑（minimum energy path，MEP）有明確的幾何定義：路徑上每一點的能量梯度，都和路徑的切線平行。</p>
+<div class="math-block numbered" id="eq-mep" tabindex="0">\[\nabla F(\gamma(s))-\bigl(\nabla F(\gamma(s))\cdot\hat\tau(s)\bigr)\hat\tau(s)=0 ,\]<span class="eqno">(R10.3)</span></div>
+<p><span class="math">\(\hat\tau\)</span> 是單位切向量。直觀上，路徑沿著谷底走，往兩側推都會上坡。它通過的最高點是鞍點，和起點的能量差就是能障。</p>
+<p>弦法（string method）（<a class="cite" href="#ref-ren2002string">E et al., 2002</a>；<a class="cite" href="#ref-ren2007string">E et al., 2007</a>）直接求 <a class="eqref" href="#eq-mep">(R10.3)</a> 的解。拿一條連接兩端的曲線，每一點沿 <span class="math">\(-\nabla F\)</span> 走一小步，再沿曲線重新排成等間距，反覆做到不動。</p>
+<details class="fold proof"><summary>推導：弦法停下來的地方滿足 MEP 的定義</summary><div class="fold-body">
+<p>重新排列只讓點沿著曲線滑動，不改變曲線的形狀。把一步的移動分成切向與法向：</p>
+<div class="math-block" tabindex="0">\[-\nabla F=-(\nabla F\cdot\hat\tau)\hat\tau-(\nabla F)^\perp .\]</div>
+<p>切向的部分也是沿著曲線滑動，會被重新排列蓋掉。所以曲線形狀的變化只由法向速度決定：</p>
+<div class="math-block" tabindex="0">\[v_n=-(\nabla F)^\perp .\]</div>
+<p>曲線不再改變，等價於每一點 <span class="nb"><span class="math">\((\nabla F)^\perp=0\)</span>，</span>也就是 <a class="eqref" href="#eq-mep">(R10.3)</a>。</p>
+</div></details>
+<p>推撐彈性帶（nudged elastic band，NEB）用一串影像點和彈簧求同樣的路徑：能量梯度只留法向，彈簧力只留切向。加上爬升點的版本能把其中一點推到鞍點（<a class="cite" href="#ref-henkelman2000">Henkelman et al., 2000</a>）。這兩種方法都需要處處可算的能量和梯度，在平滑的二維能量面上很方便，換成八維空間裡的散點就要先建一個平滑的密度模型。</p>
+<p>另一條路是把空間離散成圖，交給最短路徑演算法（<a class="cite" href="#ref-dijkstra1959">Dijkstra, 1959</a>）。圖上的最短路徑是「邊權重總和最小」的路，和 <a class="eqref" href="#eq-mep">(R10.3)</a> 是不同的條件。兩者何時接近，取決於權重怎麼訂，後面會算給你看。</p>
+<p>先看能量改由樣本估計時，弦法還找不找得到路。核密度估計的梯度有封閉式：</p>
+<div class="math-block" tabindex="0">\[-\nabla\log\hat p_h(z)=\frac1{h^2}\Bigl(z-\sum_i\omega_i(z)\,z_i\Bigr),\qquad
+\omega_i(z)\propto e^{-\|z-z_i\|^2/2h^2},\ \ \sum_i\omega_i=1 .\]</div>
+<p>也就是說，往下坡走等於往附近樣本的加權平均走。用前面 4,000 個樣本、同樣的起始曲線，換三種帶寬 <span class="math">\(h\)</span> 各做一次，再和解析能量上的 MEP 比較。結果列在<a href="#energy">第 R10.1 節</a>的輸出裡。</p>
+<p>帶寬 0.2 的路徑到參考路徑的平均距離只有 0.028。路徑的位置對帶寬不敏感，能障卻很敏感：真值是 1.80 kT，帶寬 0.1、0.2、0.4 估出的能障是 1.77、1.63、1.28 kT。帶寬越大，谷底被填高、鞍點被抹低，能障就越小。這和前面推導的偏差方向一致。</p>
+<p>這裡的起始曲線已經沿著兩條谷走。弦法只會收斂到附近的解，若從直線開始，不保證會走到 C。</p>
+</section>
+<section id="algo"><div class="sec-num">R10.3</div><h2>CLEAPA 的演算法</h2>
+<p>潛座標 <span class="math">\(z_1,\dots,z_n\in\R^d\)</span> 是圖的節點，每個節點連到最近的 <span class="math">\(N\)</span> 個點，論文固定 <span class="nb"><span class="math">\(N=50\)</span>。</span>給定門檻 <span class="nb"><span class="math">\(\theta\)</span>，</span>節點 <span class="math">\(v\)</span> 的局部計數與能量是</p>
+<div class="math-block numbered" id="eq-energy" tabindex="0">\[n_v=\sum_{v'\in\mathcal N(v)}\mathbf 1\{\|v-v'\|\le\theta\},
+\qquad
+E_v=-k_BT\log\frac{n_v}{n_{\mathrm{ref}}} .\]<span class="eqno">(R10.4)</span></div>
+<p>公開程式的 <span class="math">\(n_{\mathrm{ref}}\)</span> 取全圖最大的 <span class="nb"><span class="math">\(n_v\)</span>，</span>所以每個 <span class="nb"><span class="math">\(E_v\ge0\)</span>，</span>最密的點能量是 0。論文內文對參考節點的描述是密度估計最低的節點；照那個定義能量會是負的，與後面的非負權重不合，本頁依程式的定義。</p>
+<p>邊的權重是兩端能量的平均，</p>
+<div class="math-block numbered" id="eq-weight" tabindex="0">\[w_{uv}=\tfrac12(E_u+E_v),\]<span class="eqno">(R10.5)</span></div>
+<p>再用 Dijkstra 演算法找 A 到 B 的最短路徑。權重非負，Dijkstra 保證找到總成本最小的路。林登右碩論的公開摘要寫的是依兩端節點能量估計的「差異」決定權重，與期刊版的平均不同；我們只能取得公開摘要，細節以期刊版為準。</p>
+<p>剩下的問題是 <span class="nb"><span class="math">\(\theta\)</span>。</span>論文對一串 <span class="math">\(\theta\)</span> 各做一次搜尋，用兩個條件挑選。公開程式的具體做法如下，<span class="math">\(\theta\)</span> 取所有鄰居距離的 <span class="math">\(q\)</span> 分位數。</p>
+<div class="pseudo" tabindex="0"><div class="ps-title">CLEAPA(z, A, B, N=50)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">建 N 最近鄰圖，記下每個節點到鄰居的距離</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> q <span class="kw">in</span> 0.1, 0.2, …, 0.9</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch">θ ← 所有鄰居距離的 q 分位數</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">n[v] ← 節點 v 在 θ 以內的鄰居數</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch">E[v] ← −log(n[v] / max n)</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch">r0 ← E[v] = 0 的節點比例</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch"><span class="kw">if</span> r0 不在 [0.01, 0.1]: 換下一個 q</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:2ch">w[u,v] ← (E[u] + E[v]) / 2</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:2ch">路徑 ← Dijkstra(圖, w, A, B)</span></div><div class="ps-line" data-l="10"><span class="ps-no">10</span><span class="ps-txt" style="--ind:2ch">準則 ← 路徑上各節點到 θ 以內鄰居的平均距離，再對路徑取平均</span></div><div class="ps-line" data-l="11"><span class="ps-no">11</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> 準則最小的路徑</span></div></div>
+<p><span class="math">\(r_0\)</span> 是零能量節點的比例。<span class="math">\(\theta\)</span> 太小時，幾乎沒有節點數到最大值；<span class="math">\(\theta\)</span> 太大時，大半節點都有 50 個鄰居，能量全是 0，圖上到處是免費的邊。準則最小的意思是路徑經過的地方鄰居彼此最近，也就是最密。</p>
+<p>下面把 Dijkstra 拆開看。圖上只留 60 個點，方便看清每一步。</p>
+<div class="steps" id="st-dijkstra-steps" role="group" aria-label="能量權重的 Dijkstra：每次確定一個點">
+<div class="st-title">能量權重的 Dijkstra：每次確定一個點</div>
+<div class="st-main"><div class="st-stage"><img src="img/lab_cleapa/dijkstra-steps-00.webp" alt="起點 A 的成本是 0。取出 A，檢查它的鄰居，每條邊的權重是兩端能量的平均。綠圈是有暫定成本、還沒確定的點。"></div><div class="pseudo" tabindex="0" id="st-dijkstra-steps-ps"><div class="ps-title">Dijkstra(圖, E, A, B)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">cost[A] ← 0，其他點 ← 無限大</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">heap ← {A}</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">i ← heap 中 cost 最小的點，取出並確定</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch"><span class="kw">if</span> i = B: 跳到第 9 行</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch"><span class="kw">for</span> <span class="kw">each</span> 未確定的鄰居 j</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:4ch">c ← cost[i] + (E[i] + E[j]) / 2</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:4ch"><span class="kw">if</span> c &lt; cost[j]: cost[j] ← c，prev[j] ← i，放進 heap</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> 從 B 沿 prev 走回 A</span></div></div></div>
+<div class="st-text" aria-live="polite">起點 A 的成本是 0。取出 A，檢查它的鄰居，每條邊的權重是兩端能量的平均。綠圈是有暫定成本、還沒確定的點。</div>
+<div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
+<input type="range" min="0" max="7" value="0" aria-label="步驟"><span class="st-count">1 / 8</span></div>
+<script type="application/json">[{"img": "img/lab_cleapa/dijkstra-steps-00.webp", "text": "起點 A 的成本是 0。取出 A，檢查它的鄰居，每條邊的權重是兩端能量的平均。綠圈是有暫定成本、還沒確定的點。", "line": [1, 2]}, {"img": "img/lab_cleapa/dijkstra-steps-01.webp", "text": "第 2 次取出：暫定成本最小的點，成本 0.11。藍框的 2 個點已經確定，藍線是到這一點的最佳路徑，還有 9 個候選。", "line": [4, 5, 6, 7, 8]}, {"img": "img/lab_cleapa/dijkstra-steps-02.webp", "text": "第 9 次取出：暫定成本最小的點，成本 0.42。藍框的 9 個點已經確定，藍線是到這一點的最佳路徑，還有 12 個候選。", "line": [4, 5, 6, 7, 8]}, {"img": "img/lab_cleapa/dijkstra-steps-03.webp", "text": "第 17 次取出：暫定成本最小的點，成本 1.48。藍框的 17 個點已經確定，藍線是到這一點的最佳路徑，還有 5 個候選。", "line": [4, 5, 6, 7, 8]}, {"img": "img/lab_cleapa/dijkstra-steps-04.webp", "text": "第 25 次取出：暫定成本最小的點，成本 3.04。藍框的 25 個點已經確定，藍線是到這一點的最佳路徑，還有 1 個候選。", "line": [4, 5, 6, 7, 8]}, {"img": "img/lab_cleapa/dijkstra-steps-05.webp", "text": "第 37 次取出：暫定成本最小的點，成本 8.54。藍框的 37 個點已經確定，藍線是到這一點的最佳路徑，還有 8 個候選。", "line": [4, 5, 6, 7, 8]}, {"img": "img/lab_cleapa/dijkstra-steps-06.webp", "text": "第 47 次取出：暫定成本最小的點，成本 10.06。藍框的 47 個點已經確定，藍線是到這一點的最佳路徑，還有 13 個候選。", "line": [4, 5, 6, 7, 8]}, {"img": "img/lab_cleapa/dijkstra-steps-07.webp", "text": "取出 B，結束。沿前一點往回走得到紅色路徑，共 7 條邊，總成本 10.08。離過渡態 C 最近 1.54。", "line": [5, 9]}]</script></div>
+<p>這張小圖的最短路徑沒有經過 C，最近的距離是 1.54。強迫它經過 C，總成本會從 10.08 升到 12.64，所以 Dijkstra 沒有找錯，它給的就是總成本最小的路。60 個點太稀疏，谷裡沒有足夠的點可走。樣本多了以後走不走得到谷裡，還要看成本是怎麼定義的。</p>
+</section>
+<section id="objective"><div class="sec-num">R10.4</div><h2>演算法實際最小化什麼</h2>
+<details class="fold proof"><summary>推導：邊權重的總和等於節點能量的總和</summary><div class="fold-body">
+<p>路徑 <span class="math">\(v_0,v_1,\dots,v_m\)</span> 的總成本是</p>
+<div class="math-block" tabindex="0">\[\sum_{j=1}^m\frac{E_{v_{j-1}}+E_{v_j}}2
+=\sum_{j=0}^mE_{v_j}-\frac{E_{v_0}+E_{v_m}}2 .\]</div>
+<p>每個中間節點出現在兩條邊裡，各貢獻一半，合起來是完整的一份；兩個端點只出現一次。</p>
+</div></details>
+<p>端點固定，所以 CLEAPA 最小化的是路徑上所有中間節點的能量總和。這個量和走了多遠無關，只和踩了幾個點、每個點多高有關。它偏好能量低的點，也偏好踩得少。</p>
+<p>踩點的間距由圖決定。節點只能走到最近的 <span class="math">\(N\)</span> 個鄰居，密的地方鄰居近，每步很短；疏的地方鄰居遠，一步能跨很大。這件事可以寫成式子。</p>
+<details class="fold proof"><summary>推導：每走一單位長度的成本</summary><div class="fold-body">
+<p>設資料在局部是 <span class="math">\(m\)</span> 維，密度為 <span class="nb"><span class="math">\(p\)</span>。</span>到第 <span class="math">\(N\)</span> 個鄰居的距離 <span class="math">\(r\)</span> 滿足 <span class="nb"><span class="math">\(n\,p\,\omega_mr^m\approx N\)</span>，</span>其中 <span class="math">\(\omega_m\)</span> 是 <span class="math">\(m\)</span> 維單位球的體積，所以</p>
+<div class="math-block" tabindex="0">\[r\approx\Bigl(\frac{N}{n\,\omega_m\,p}\Bigr)^{1/m}\propto p^{-1/m}.\]</div>
+<p>最短路徑每步的長度與 <span class="math">\(r\)</span> 同階，走一單位長度約需 <span class="math">\(1/r\propto p^{1/m}\)</span> 步。每步的成本是該處的能量 <span class="nb"><span class="math">\(F\)</span>。</span>把 <span class="math">\(p=e^{-F}/Z\)</span> 代入（<span class="math">\(F\)</span> 以 kT 計），單位長度的成本是</p>
+<div class="math-block" tabindex="0">\[c(F)\ \propto\ F\,p^{1/m}\ \propto\ F\,e^{-F/m} .\]</div>
+<p>微分得 <span class="nb"><span class="math">\(c'(F)\propto e^{-F/m}(1-F/m)\)</span>，</span>所以 <span class="math">\(c\)</span> 在 <span class="math">\(F=m\)</span> 之前上升，之後下降。</p>
+</div></details>
+<div class="math-block numbered" id="eq-effective" tabindex="0">\[\text{總成本}\ \propto\ \int_\gamma F\,e^{-F/m}\,ds .\]<span class="eqno">(R10.6)</span></div>
+<p>這是粗略的連續極限，忽略了每步方向的選擇與計數誤差，但足以說明一件事：局部維度 <span class="math">\(m\)</span> 低的時候，高能量區反而便宜，因為幾步就能跨過去。<span class="math">\(m\)</span> 變大，<a class="eqref" href="#eq-effective">(R10.6)</a> 接近 <span class="nb"><span class="math">\(\int F\,ds\)</span>，</span>成本隨能量單調上升。</p>
+<figure id="fig-cost"><img src="img/lab_cleapa/cost.webp" alt="每走一單位長度的成本，隨能量變化。局部維度是 2 時，超過 2 kT 之後越高越便宜。" loading="lazy"><figcaption><b>圖 R10.2</b>　每走一單位長度的成本，隨能量變化。局部維度是 2 時，超過 2 kT 之後越高越便宜。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>局部維度   直線    經過 C   較便宜
+     2      2.43      3.57   直線
+     4      4.63      4.95   直線
+     8      6.48      5.85   經過 C
+   inf      9.12      6.93   經過 C</pre></div>
+<p>把二維例子的兩條路代進去：局部維度 2 或 4 時直線比較便宜，8 時換成經過 C 比較便宜。論文的潛空間都是 8 維，這對 CLEAPA 是比較有利的一側。資料的局部維度可能低於潛空間的維度，<a title="本徵維度：一群高維資料到底有幾個自由度" href="lab_intrinsic_dim.html">本徵維度</a>討論怎麼估計它。</p>
+<details class="fold codefold"><summary>程式：兩條路徑的有效成本</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;每走一單位長度要付多少成本：能量總和、能量線積分的差別。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_land</span><span class="w"> </span><span class="kn">import</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">energy</span>
+
+<span class="n">F</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">energy</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2000</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="n">direct</span> <span class="o">=</span> <span class="n">A</span> <span class="o">+</span> <span class="n">u</span> <span class="o">*</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">A</span><span class="p">)</span>
+<span class="n">bent</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">u</span> <span class="o">&lt;</span> <span class="mf">.5</span><span class="p">,</span> <span class="n">A</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">u</span> <span class="o">*</span> <span class="p">(</span><span class="n">C</span> <span class="o">-</span> <span class="n">A</span><span class="p">),</span> <span class="n">C</span> <span class="o">+</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">C</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;∫ F exp(-F/m) ds；m 是資料的局部維度，m = 無限大就是能量線積分。&quot;&quot;&quot;</span>
+    <span class="n">f</span><span class="p">,</span> <span class="n">ds</span> <span class="o">=</span> <span class="n">F</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">f</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">f</span> <span class="o">/</span> <span class="n">m</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">((</span><span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">+</span> <span class="n">c</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">ds</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="n">ms</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">]</span>
+<span class="n">T</span> <span class="o">=</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="p">(</span><span class="n">total</span><span class="p">(</span><span class="n">direct</span><span class="p">,</span> <span class="n">m</span><span class="p">),</span> <span class="n">total</span><span class="p">(</span><span class="n">bent</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">ms</span><span class="p">}</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>局部維度   直線    經過 C   較便宜
+     2      2.43      3.57   直線
+     4      4.63      4.95   直線
+     8      6.48      5.85   經過 C
+   inf      9.12      6.93   經過 C</pre></div></div></details>
+</section>
+<section id="demo"><div class="sec-num">R10.5</div><h2>二維例子的結果</h2>
+<p>把二維座標加上六個小雜訊方向，旋轉成八維，模擬潛空間的樣子。搜尋在八維進行，評分時換回二維。評分沿用論文的三個距離：到過渡態中心的最近距離、到參考路徑的平均距離，以及兩條路徑的 Hausdorff 距離（<a class="cite" href="#ref-cleapa2024">Lin &amp; Chung, 2024</a>）。參考路徑是弦法在解析能量上的結果。</p>
+<figure id="fig-compare"><img src="img/lab_cleapa/compare.webp" alt="同一批 5,000 個樣本。左：三條找出的路徑與弦法的參考路徑。右：沿路徑的真實能量。" loading="lazy"><figcaption><b>圖 R10.3</b>　同一批 5,000 個樣本。左：三條找出的路徑與弦法的參考路徑。右：沿路徑的真實能量。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>  q   零能量比例   結果
+0.1    0.0004    比例不合，略過
+0.2    0.0128    16 個點，準則 0.2138
+0.3    0.0670    27 個點，準則 0.2538
+0.4    0.1418    比例不合，略過
+0.5    0.2414    比例不合，略過
+0.6    0.3572    比例不合，略過
+0.7    0.4946    比例不合，略過
+0.8    0.6424    比例不合，略過
+0.9    0.8112    比例不合，略過
+
+選中 q = 0.2（歐氏距離法 q = 0.5）
+路徑            過渡態距離   平均距離   最大距離   最高能量
+歐氏距離         0.359      0.131      0.382       2.20
+q = 0.2          2.494      1.348      2.447       3.22
+q = 0.3          0.254      0.133      0.300       1.91
+
+總成本：自寫 20.2253，SciPy 20.2253，NetworkX 20.2253</pre></div>
+<p>自動選中的門檻是 <span class="nb"><span class="math">\(q=0.2\)</span>，</span>這條路徑切過中間的稀疏區，離 C 還有 2.49，最高點 3.22 kT。另一個合格的門檻 <span class="math">\(q=0.3\)</span> 則經過 C，最近距離 0.25，最高點 1.91 kT，已接近參考路徑的 1.80 kT。兩者的準則分別是 0.214 與 0.254。</p>
+<p><span class="math">\(\theta\)</span> 越小，準則裡「<span class="math">\(\theta\)</span> 以內鄰居的平均距離」本來就會越小，所以它傾向選小的 <span class="nb"><span class="math">\(\theta\)</span>。</span>在這個例子裡，這個傾向選到了比較差的路徑。歐氏距離的最短路徑反而經過 C，因為它只走短邊，而短邊集中在密的地方。</p>
+<p>自己寫的堆積（heap）版 Dijkstra、SciPy 與 NetworkX 得到相同的總成本，所以差別來自成本的定義，與程式無關。</p>
+<div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;CLEAPA 的核心：k 最近鄰圖、局部計數、能量權重、Dijkstra 與分位數搜尋。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">csr_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.csgraph</span><span class="w"> </span><span class="kn">import</span> <span class="n">dijkstra</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">NearestNeighbors</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">knn</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="mi">50</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;每點的 N 個最近鄰（含自己，與公開程式相同）。&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">NearestNeighbors</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="n">N</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">z</span><span class="p">)</span><span class="o">.</span><span class="n">kneighbors</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">node_energy</span><span class="p">(</span><span class="n">dist</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;門檻 θ 取全部鄰居距離的 q 分位數；能量是 -log(n/n_max)。&quot;&quot;&quot;</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">dist</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="p">(</span><span class="n">dist</span> <span class="o">&lt;=</span> <span class="n">theta</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span> <span class="o">/</span> <span class="n">n</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="n">theta</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">heap_dijkstra</span><span class="p">(</span><span class="n">nbr</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;nbr[i], w[i]：第 i 點的鄰居與邊權重。&quot;&quot;&quot;</span>
+    <span class="n">best</span><span class="p">,</span> <span class="n">prev</span><span class="p">,</span> <span class="n">done</span><span class="p">,</span> <span class="n">heap</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span><span class="p">:</span> <span class="mf">0.</span><span class="p">},</span> <span class="p">{},</span> <span class="nb">set</span><span class="p">(),</span> <span class="p">[(</span><span class="mf">0.</span><span class="p">,</span> <span class="n">s</span><span class="p">)]</span>
+    <span class="k">while</span> <span class="n">heap</span><span class="p">:</span>
+        <span class="n">c</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">done</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">done</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">t</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="p">]</span>
+            <span class="k">while</span> <span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">s</span><span class="p">:</span>
+                <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">prev</span><span class="p">[</span><span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">c</span>
+        <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">wij</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">nbr</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
+            <span class="k">if</span> <span class="n">c</span> <span class="o">+</span> <span class="n">wij</span> <span class="o">&lt;</span> <span class="n">best</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">):</span>
+                <span class="n">best</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">prev</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">c</span> <span class="o">+</span> <span class="n">wij</span><span class="p">,</span> <span class="n">i</span>
+                <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="p">(</span><span class="n">best</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">j</span><span class="p">))</span>
+    <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fast_path</span><span class="p">(</span><span class="n">nbr</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;同一個問題交給 SciPy；加上極小值，避免稀疏矩陣把 0 當成沒有邊。&quot;&quot;&quot;</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">nbr</span><span class="o">.</span><span class="n">shape</span>
+    <span class="n">G</span> <span class="o">=</span> <span class="n">csr_matrix</span><span class="p">(((</span><span class="n">w</span> <span class="o">+</span> <span class="mf">1e-12</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">nbr</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">)),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+    <span class="n">d</span><span class="p">,</span> <span class="n">prev</span> <span class="o">=</span> <span class="n">dijkstra</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">indices</span><span class="o">=</span><span class="n">s</span><span class="p">,</span> <span class="n">return_predecessors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">t</span><span class="p">]):</span>
+        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="p">]</span>
+    <span class="k">while</span> <span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">s</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">prev</span><span class="p">[</span><span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">path</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="n">d</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cleapa</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">qs</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">.1</span><span class="p">,</span> <span class="mf">.95</span><span class="p">,</span> <span class="mf">.1</span><span class="p">),</span> <span class="n">ratio</span><span class="o">=</span><span class="p">(</span><span class="mf">.01</span><span class="p">,</span> <span class="mf">.1</span><span class="p">),</span> <span class="n">solver</span><span class="o">=</span><span class="n">fast_path</span><span class="p">,</span> <span class="n">geo</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;回傳 [(q, 零能量比例, 路徑, 選擇準則)]，準則越小越好。&quot;&quot;&quot;</span>
+    <span class="n">dist</span><span class="p">,</span> <span class="n">nbr</span> <span class="o">=</span> <span class="n">geo</span> <span class="ow">or</span> <span class="n">knn</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">qs</span><span class="p">:</span>
+        <span class="n">E</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="n">node_energy</span><span class="p">(</span><span class="n">dist</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+        <span class="n">r0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">E</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">ratio</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">r0</span> <span class="o">&lt;=</span> <span class="n">ratio</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="n">r0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">));</span> <span class="k">continue</span>
+        <span class="n">path</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">solver</span><span class="p">(</span><span class="n">nbr</span><span class="p">,</span> <span class="p">(</span><span class="n">E</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">E</span><span class="p">[</span><span class="n">nbr</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="n">r0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">));</span> <span class="k">continue</span>
+        <span class="n">near</span> <span class="o">=</span> <span class="n">dist</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">theta</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="n">r0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="p">((</span><span class="n">dist</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">*</span> <span class="n">near</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">near</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">euclid_path</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">qs</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">.1</span><span class="p">,</span> <span class="mf">1.05</span><span class="p">,</span> <span class="mf">.1</span><span class="p">),</span> <span class="n">geo</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;對照（GT-q）：刪掉長度超過 q 分位數的邊，以歐氏距離為權重，用同一個準則選 q；q = 1 是不刪邊。&quot;&quot;&quot;</span>
+    <span class="n">dist</span><span class="p">,</span> <span class="n">nbr</span> <span class="o">=</span> <span class="n">geo</span> <span class="ow">or</span> <span class="n">knn</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">qs</span><span class="p">:</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="n">dist</span> <span class="o">&lt;=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">dist</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">i</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">csr_matrix</span><span class="p">((</span><span class="n">dist</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">nbr</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">])),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">z</span><span class="p">),)</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">d</span><span class="p">,</span> <span class="n">prev</span> <span class="o">=</span> <span class="n">dijkstra</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">indices</span><span class="o">=</span><span class="n">s</span><span class="p">,</span> <span class="n">return_predecessors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">t</span><span class="p">]):</span>
+            <span class="k">continue</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="p">]</span>
+        <span class="k">while</span> <span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">s</span><span class="p">:</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">prev</span><span class="p">[</span><span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">path</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="p">((</span><span class="n">dist</span> <span class="o">*</span> <span class="n">keep</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">keep</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">))[</span><span class="n">path</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">])[:</span><span class="mi">2</span><span class="p">]</span>
+</code></pre></div>
+<details class="fold codefold"><summary>程式：三種權重的比較</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;同一批樣本上的路徑：歐氏距離、兩個門檻的能量權重、已知的最低能量路徑。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_land</span><span class="w"> </span><span class="kn">import</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">grad</span><span class="p">,</span> <span class="n">sample</span><span class="p">,</span> <span class="n">string_method</span><span class="p">,</span> <span class="n">metrics</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_path</span><span class="w"> </span><span class="kn">import</span> <span class="n">knn</span><span class="p">,</span> <span class="n">cleapa</span><span class="p">,</span> <span class="n">euclid_path</span><span class="p">,</span> <span class="n">heap_dijkstra</span><span class="p">,</span> <span class="n">node_energy</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">z2</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>                                       <span class="c1"># 真正的二維座標</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">qr</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)))[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">z2</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">.12</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="mi">6</span><span class="p">))]</span> <span class="o">@</span> <span class="n">Q</span>      <span class="c1"># 放進八維潛空間</span>
+<span class="n">s</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(((</span><span class="n">z</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)]</span> <span class="o">@</span> <span class="n">Q</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">))</span>      <span class="c1"># 離兩個中心最近的樣本</span>
+
+<span class="n">geo</span> <span class="o">=</span> <span class="n">knn</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+<span class="n">runs</span> <span class="o">=</span> <span class="n">cleapa</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">geo</span><span class="o">=</span><span class="n">geo</span><span class="p">)</span>
+<span class="n">q</span><span class="p">,</span> <span class="n">r0</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>            <span class="c1"># 程式自動選的門檻</span>
+<span class="n">p3</span> <span class="o">=</span> <span class="n">runs</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>                                           <span class="c1"># 另一個合格的門檻 q = 0.3</span>
+<span class="n">q_e</span><span class="p">,</span> <span class="n">euc</span> <span class="o">=</span> <span class="n">euclid_path</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+
+<span class="c1"># 換兩個獨立的最短路徑程式核對總成本</span>
+<span class="n">dist</span><span class="p">,</span> <span class="n">nbr</span> <span class="o">=</span> <span class="n">geo</span>
+<span class="n">E</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">node_energy</span><span class="p">(</span><span class="n">dist</span><span class="p">,</span> <span class="n">q</span><span class="p">);</span> <span class="n">w</span> <span class="o">=</span> <span class="p">(</span><span class="n">E</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">E</span><span class="p">[</span><span class="n">nbr</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="n">cost</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="nb">sum</span><span class="p">((</span><span class="n">E</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">+</span> <span class="n">E</span><span class="p">[</span><span class="n">b</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">p</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+<span class="n">own</span><span class="p">,</span> <span class="n">c_own</span> <span class="o">=</span> <span class="n">heap_dijkstra</span><span class="p">(</span><span class="n">nbr</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+<span class="n">G</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">();</span> <span class="n">G</span><span class="o">.</span><span class="n">add_weighted_edges_from</span><span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">z</span><span class="p">))</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nbr</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+<span class="n">c_nx</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">dijkstra_path_length</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>  q   零能量比例   結果
+0.1    0.0004    比例不合，略過
+0.2    0.0128    16 個點，準則 0.2138
+0.3    0.0670    27 個點，準則 0.2538
+0.4    0.1418    比例不合，略過
+0.5    0.2414    比例不合，略過
+0.6    0.3572    比例不合，略過
+0.7    0.4946    比例不合，略過
+0.8    0.6424    比例不合，略過
+0.9    0.8112    比例不合，略過
+
+選中 q = 0.2（歐氏距離法 q = 0.5）
+路徑            過渡態距離   平均距離   最大距離   最高能量
+歐氏距離         0.359      0.131      0.382       2.20
+q = 0.2          2.494      1.348      2.447       3.22
+q = 0.3          0.254      0.133      0.300       1.91
+
+總成本：自寫 20.2253，SciPy 20.2253，NetworkX 20.2253</pre></div></div></details>
+</section>
+<section id="sampling"><div class="sec-num">R10.6</div><h2>樣本數與估計誤差</h2>
+<p>單一次抽樣可能碰巧。下面每個樣本數重複 12 次，並多加一種權重：能量乘上邊的長度，也就是 <span class="math">\(\int F\,ds\)</span> 的離散版本。它是本頁為了檢查 <a class="eqref" href="#eq-effective">(R10.6)</a> 加上的對照，不在論文的比較裡。</p>
+<figure id="fig-sampling"><img src="img/lab_cleapa/sampling.webp" alt="左：路徑經過 C 附近（距離小於 0.6）的比例。右：計數估計的能量與真實能量，紅線是 N=50 造成的上限。" loading="lazy"><figcaption><b>圖 R10.4</b>　左：路徑經過 C 附近（距離小於 0.6）的比例。右：計數估計的能量與真實能量，紅線是 <span class="math">\(N=50\)</span> 造成的上限。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>經過 C 附近（距離 &lt; 0.6）的比例，12 次重複
+    n    歐氏   自動q  q=0.3  能量×長度
+  1250   0.58   0.00   0.00   0.83
+  2500   1.00   0.67   0.67   0.92
+  5000   0.92   0.00   0.92   0.83
+ 10000   0.92   0.67   1.00   1.00
+自動選到 q = 0.2 的比例：n=1250 時 0%，n=2500 時 17%，n=5000 時 100%，n=10000 時 100%
+路徑上最高真實能量的平均（kT）
+  1250   2.53   3.10   3.10   2.19
+  2500   2.34   2.37   2.38   1.98
+  5000   2.24   3.09   2.03   2.07
+ 10000   2.24   2.33   1.88   1.88</pre></div>
+<p>三件事可以讀出來。</p>
+<ul>
+<li>只用能量當權重、固定 <span class="math">\(q=0.3\)</span> 時，樣本越多越可靠，1,250 個樣本全部失敗，10,000 個樣本的比例是 100%。</li>
+<li>自動選 <span class="math">\(q\)</span> 的結果不隨樣本數穩定變好。2,500 個樣本時，12 次裡只有 17% 選到 <span class="nb"><span class="math">\(q=0.2\)</span>，</span>其餘選 <span class="nb"><span class="math">\(q=0.3\)</span>；</span>5,000 與 10,000 個樣本時全部選 <span class="nb"><span class="math">\(q=0.2\)</span>。</span>前者的零能量比例常不到 1%，<span class="math">\(q=0.2\)</span> 被排除，反而選到比較好的門檻。同樣是 <span class="nb"><span class="math">\(q=0.2\)</span>，</span>5,000 個樣本全部沒經過 C，10,000 個樣本有 67% 經過。</li>
+<li>乘上邊長之後，1,250 個樣本就有 83% 的機會經過 C，和前一節的分析一致。</li>
+</ul>
+<p>右圖顯示另一個限制。每個節點最多 50 個鄰居，至少有自己 1 個，所以能量只能落在 0 到 <span class="math">\(\log50\approx3.91\)</span> kT 之間，而且是離散的值。這次有 15% 的節點頂到上限，超過這個高度的能障全都看起來一樣高。估計值與真實能量的關係也很散：每個計數很小，抽樣誤差大，而且這裡數的是八維空間的鄰居，另外六個雜訊方向也會影響計數。</p>
+<details class="fold codefold"><summary>程式：重複抽樣</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;重複抽樣：樣本數、邊的權重與路徑是否經過過渡態。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_land</span><span class="w"> </span><span class="kn">import</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">sample</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_path</span><span class="w"> </span><span class="kn">import</span> <span class="n">knn</span><span class="p">,</span> <span class="n">node_energy</span><span class="p">,</span> <span class="n">fast_path</span><span class="p">,</span> <span class="n">cleapa</span><span class="p">,</span> <span class="n">euclid_path</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">one</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">z2</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">z2</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">.12</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">6</span><span class="p">))]</span>              <span class="c1"># 旋轉不影響距離，這裡省略</span>
+    <span class="n">s</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(((</span><span class="n">z</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">))</span>
+    <span class="n">dist</span><span class="p">,</span> <span class="n">nbr</span> <span class="o">=</span> <span class="n">geo</span> <span class="o">=</span> <span class="n">knn</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+    <span class="n">q</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">cleapa</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">geo</span><span class="o">=</span><span class="n">geo</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>   <span class="c1"># 自動選的門檻</span>
+    <span class="n">E3</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">node_energy</span><span class="p">(</span><span class="n">dist</span><span class="p">,</span> <span class="mf">.3</span><span class="p">)</span>
+    <span class="n">p3</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">fast_path</span><span class="p">(</span><span class="n">nbr</span><span class="p">,</span> <span class="p">(</span><span class="n">E3</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">E3</span><span class="p">[</span><span class="n">nbr</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>          <span class="c1"># 固定 q = 0.3</span>
+    <span class="n">E</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">node_energy</span><span class="p">(</span><span class="n">dist</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="p">(</span><span class="n">E</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">E</span><span class="p">[</span><span class="n">nbr</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">p2</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">fast_path</span><span class="p">(</span><span class="n">nbr</span><span class="p">,</span> <span class="n">w</span> <span class="o">*</span> <span class="n">dist</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>                         <span class="c1"># 能量 × 邊長，近似線積分</span>
+    <span class="n">p0</span> <span class="o">=</span> <span class="n">euclid_path</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">geo</span><span class="o">=</span><span class="p">(</span><span class="n">dist</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">10</span><span class="p">],</span> <span class="n">nbr</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">10</span><span class="p">]))[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">z2</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">-</span> <span class="n">C</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">energy</span><span class="p">(</span><span class="n">z2</span><span class="p">[</span><span class="n">p</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">p0</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">p3</span><span class="p">,</span> <span class="n">p2</span><span class="p">)],</span> <span class="n">E</span><span class="p">,</span> <span class="n">z2</span><span class="p">,</span> <span class="n">q</span>
+
+<span class="n">ns</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1250</span><span class="p">,</span> <span class="mi">2500</span><span class="p">,</span> <span class="mi">5000</span><span class="p">,</span> <span class="mi">10000</span><span class="p">]</span>
+<span class="n">runs</span> <span class="o">=</span> <span class="p">[[</span><span class="n">one</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">10</span> <span class="o">+</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">)]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ns</span><span class="p">]</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">row</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">])</span>  <span class="c1"># (n, 重複, 方法, 2)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>經過 C 附近（距離 &lt; 0.6）的比例，12 次重複
+    n    歐氏   自動q  q=0.3  能量×長度
+  1250   0.58   0.00   0.00   0.83
+  2500   1.00   0.67   0.67   0.92
+  5000   0.92   0.00   0.92   0.83
+ 10000   0.92   0.67   1.00   1.00
+自動選到 q = 0.2 的比例：n=1250 時 0%，n=2500 時 17%，n=5000 時 100%，n=10000 時 100%
+路徑上最高真實能量的平均（kT）
+  1250   2.53   3.10   3.10   2.19
+  2500   2.34   2.37   2.38   1.98
+  5000   2.24   3.09   2.03   2.07
+ 10000   2.24   2.33   1.88   1.88</pre></div></div></details>
+</section>
+<section id="warp"><div class="sec-num">R10.7</div><h2>座標會變形，能量也跟著變</h2>
+<p>潛座標由神經網路學出來，沒有固定的尺度。把座標換成 <span class="nb"><span class="math">\(z=g(x)\)</span>，</span>密度要除以體積的伸縮倍率：</p>
+<div class="math-block numbered" id="eq-jac" tabindex="0">\[p_z(z)=\frac{p_x(x)}{|\det J_g(x)|},\qquad
+F_z(z)=F_x(x)+k_BT\log|\det J_g(x)| .\]<span class="eqno">(R10.7)</span></div>
+<p>兩個構形的能量差因此多出 <span class="nb"><span class="math">\(k_BT\log\bigl(|\det J_g(x_2)|/|\det J_g(x_1)|\bigr)\)</span>。</span>只有伸縮倍率處處相同，能量差才不變。</p>
+<details class="fold proof"><summary>推導：路徑也不是座標不變的</summary><div class="fold-body">
+<p>MEP 的條件是 <span class="math">\(\nabla F\)</span> 平行於切線。換座標後，梯度與切線的變換方式不同：</p>
+<div class="math-block" tabindex="0">\[\nabla_xF=J_g\T\,\nabla_zF,\qquad \dot\gamma_z=J_g\,\dot\gamma_x .\]</div>
+<p>先假設 <span class="math">\(F\)</span> 的數值不變，只換座標。在 <span class="math">\(x\)</span> 座標裡 <span class="nb"><span class="math">\(\nabla_xF=\lambda\dot\gamma_x\)</span>，</span>代入得 <span class="nb"><span class="math">\(\nabla_zF=\lambda J_g^{-\!\top}J_g^{-1}\dot\gamma_z\)</span>。</span>它和 <span class="math">\(\dot\gamma_z\)</span> 平行，需要 <span class="math">\(\dot\gamma_z\)</span> 是 <span class="math">\((J_gJ_g\T)^{-1}\)</span> 的特徵向量。</p>
+<p><span class="math">\(J_g\)</span> 是旋轉乘上常數時，這個矩陣是單位矩陣的倍數，條件自動成立；一般的 <span class="math">\(J_g\)</span> 不成立。能量再加上 <a class="eqref" href="#eq-jac">(R10.7)</a> 的行列式項，差別只會更多。</p>
+</div></details>
+<details class="fold detail"><summary>姿態誤差造成的模糊</summary><div class="fold-body">
+<p>潛座標帶有獨立誤差 <span class="math">\(e\sim N(0,\tau^2I)\)</span> 時，看到的密度是 <span class="nb"><span class="math">\(p*N(0,\tau^2I)\)</span>。</span>對變異數為 <span class="math">\(s^2\)</span> 的高斯谷，寬度變成 <span class="nb"><span class="math">\(\sqrt{s^2+\tau^2}\)</span>，</span>谷變淺，中間被填高，能障因此下降。</p>
+<p>姿態估計的偏差比較麻煩。姿態錯誤若隨構形改變，它對座標的影響不是獨立雜訊，會讓一群粒子系統性地移動，也可能產生看起來像構形變化的方向。</p>
+</div></details>
+<figure id="fig-warp"><img src="img/lab_cleapa/warp.webp" alt="左：變形後的座標與兩條路徑。中：同一串構形在兩種座標下的能量。右：座標加上獨立誤差 τ 之後，A 到 C 的能障。" loading="lazy"><figcaption><b>圖 R10.5</b>　左：變形後的座標與兩條路徑。中：同一串構形在兩種座標下的能量。右：座標加上獨立誤差 τ 之後，A 到 C 的能障。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>狀態       A       C       B    路徑最高點
+F_x     0.00    0.64    0.00        1.80
+F_z     0.00   -0.56   -1.20        1.15
+兩條路徑換回 x 座標後的最大距離：0.152
+A→C 的能障：τ=0.0 時 1.80，τ=0.2 時 1.59，τ=0.4 時 1.21，τ=0.6 時 0.86</pre></div>
+<p>原本 A 與 B 一樣穩定。換了座標，B 的能量變成 -1.20 kT，C 從比 A 高 0.64 kT 變成低 0.56 kT，粒子卻完全是同一批。這個例子的谷很窄，兩條路徑換回原座標後最多只差 0.15。所以路徑的大致走向可能還能用，能量高低就不能拿來解釋族群的穩定度。座標誤差 <span class="math">\(\tau=0.4\)</span> 時，能障從 1.80 降到 1.21 kT。</p>
+<p>比較兩個模型或兩次訓練得到的能障之前，要先處理這個問題。<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>有更完整的討論。</p>
+<details class="fold codefold"><summary>程式：座標變形與模糊</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;潛座標變形與座標誤差：同一批構形，能量高低與能障都會變。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_land</span><span class="w"> </span><span class="kn">import</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">grad</span><span class="p">,</span> <span class="n">sample</span><span class="p">,</span> <span class="n">string_method</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="mf">.4</span>
+<span class="n">fwd</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">x</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">x</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">1.5</span><span class="p">))],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>     <span class="c1"># z = g(x)</span>
+<span class="n">inv</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">z</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">z</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">1.5</span><span class="p">))],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">logdet</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="o">-</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">1.5</span><span class="p">)</span>                                                <span class="c1"># log|det J|</span>
+<span class="n">Fz</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="n">energy</span><span class="p">(</span><span class="n">inv</span><span class="p">(</span><span class="n">z</span><span class="p">))</span> <span class="o">+</span> <span class="n">logdet</span><span class="p">(</span><span class="n">inv</span><span class="p">(</span><span class="n">z</span><span class="p">))</span> <span class="o">-</span> <span class="n">logdet</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>                                <span class="c1"># z 座標的能量</span>
+<span class="n">gz</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">z</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([(</span><span class="n">Fz</span><span class="p">(</span><span class="n">z</span> <span class="o">+</span> <span class="n">h</span> <span class="o">*</span> <span class="n">e</span><span class="p">)</span> <span class="o">-</span> <span class="n">Fz</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">h</span> <span class="o">*</span> <span class="n">e</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">)],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">60</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">u</span> <span class="o">&lt;</span> <span class="mf">.5</span><span class="p">,</span> <span class="n">A</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">u</span> <span class="o">*</span> <span class="p">(</span><span class="n">C</span> <span class="o">-</span> <span class="n">A</span><span class="p">),</span> <span class="n">C</span> <span class="o">+</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">C</span><span class="p">))</span>
+<span class="n">px</span> <span class="o">=</span> <span class="n">string_method</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">grad</span><span class="p">)</span>                                <span class="c1"># 用 F_x 找的路徑</span>
+<span class="n">pz</span> <span class="o">=</span> <span class="n">inv</span><span class="p">(</span><span class="n">string_method</span><span class="p">(</span><span class="n">fwd</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="n">gz</span><span class="p">))</span>                        <span class="c1"># 用 F_z 找的路徑，換回 x</span>
+
+<span class="c1"># 潛座標帶有獨立誤差 τ：高斯成分的變異數變成 s² + τ²</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">blurred</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">tau</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">S</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">tau</span> <span class="o">**</span> <span class="mi">2</span><span class="p">);</span> <span class="n">d</span> <span class="o">=</span> <span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">M</span><span class="p">)</span> <span class="o">/</span> <span class="n">s</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">((</span><span class="n">W</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">s</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">d</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">taus</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.6</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span>
+<span class="n">seg</span> <span class="o">=</span> <span class="n">A</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">400</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">C</span> <span class="o">-</span> <span class="n">A</span><span class="p">)</span>
+<span class="n">bar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">blurred</span><span class="p">(</span><span class="n">seg</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="n">blurred</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">taus</span><span class="p">])</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>狀態       A       C       B    路徑最高點
+F_x     0.00    0.64    0.00        1.80
+F_z     0.00   -0.56   -1.20        1.15
+兩條路徑換回 x 座標後的最大距離：0.152
+A→C 的能障：τ=0.0 時 1.80，τ=0.2 時 1.59，τ=0.4 時 1.21，τ=0.6 時 0.86</pre></div></div></details>
+</section>
+<section id="hsp90"><div class="sec-num">R10.8</div><h2>用公開的潛座標重算</h2>
+<p>CLEAPA 公開了 Hsp90 實驗的潛座標、各方法的路徑與占比圖（<a class="cite" href="#ref-cleapa2024">Lin &amp; Chung, 2024</a>）。資料是 56000 張模擬影像，cryoDRGN 潛空間 8 維，模擬時有兩個自由度，各分 20 格。起點、終點與過渡態是占比圖上的三個峰。</p>
+<p>我們依公開程式的定義重算三個距離。讀取檔案時只允許還原 numpy 陣列，因為 <code>pickle</code> 檔可以夾帶任意程式碼。</p>
+<figure id="fig-hsp90"><img src="img/lab_cleapa/hsp90.webp" alt="左：各路徑在 densMAP 平面上的位置，灰點是粒子。右：八維潛空間裡的三個距離。資料與路徑來自 CLEAPA 的公開儲存庫，圖由本頁重畫。" loading="lazy"><figcaption><b>圖 R10.6</b>　左：各路徑在 densMAP 平面上的位置，灰點是粒子。右：八維潛空間裡的三個距離。資料與路徑來自 CLEAPA 的公開儲存庫，圖由本頁重畫。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>方法        過渡態距離   平均距離   最大距離   點數
+GT-o         3.851     2.478     3.851      19
+GT-q         2.907     1.789     2.907      32
+2D MEP       2.991     1.957     3.194      33
+能量權重         0.897     0.628     1.214      28
+重跑             1.030     0.625     1.138      21
+
+  q   零能量比例
+0.1   0.0008
+0.2   0.0208   準則 0.6595
+0.3   0.0658   準則 0.6879
+0.4   0.1360
+0.5   0.2315
+0.6   0.3515
+0.7   0.4863
+0.8   0.6405
+0.9   0.8088
+
+q = 0.2 時的總成本：公開路徑 1.546115，重跑 1.546115
+兩條路徑能量恰為 0 的點：20 與 13</pre></div>
+<p>四條公開路徑的 12 個距離都和論文表格相符。接著用本頁的程式重跑搜尋，選到同樣的 <span class="nb"><span class="math">\(q=0.2\)</span>，</span>總成本與公開路徑相同，走過的點卻不同：公開路徑 28 個點，重跑 21 個點。到過渡態的距離是 1.030，公開路徑是 0.897。</p>
+<p>原因是零能量節點。兩條路徑分別有 20 與 13 個能量恰為 0 的點，在這些點之間怎麼走都不花成本，最短路徑因此有很多條，回傳哪一條取決於程式的實作順序。論文也把大量零權重邊列為限制，並提出核函數版本來拉開差距（<a class="cite" href="#ref-cleapa2024">Lin &amp; Chung, 2024</a>）。使用時可以多跑幾種平手規則，看路徑的主要走向是否一致。</p>
+<p>程式裡的環境變數 <code>CLEAPA_REPO</code> 要指向自己下載的 <code>tengyulin/energy_aware_pathfinding</code> 儲存庫；沒有它，這支程式不能執行，其他程式不受影響。</p>
+<details class="fold codefold"><summary>程式：重算 Hsp90 的距離並重跑搜尋</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;CLEAPA 公開的 Hsp90 潛座標：重算距離指標，並重跑一次路徑搜尋。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">pickle</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_path</span><span class="w"> </span><span class="kn">import</span> <span class="n">knn</span><span class="p">,</span> <span class="n">cleapa</span><span class="p">,</span> <span class="n">node_energy</span>
+
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;CLEAPA_REPO&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="s2">&quot;hsp90&quot;</span>         <span class="c1"># github.com/tengyulin/energy_aware_pathfinding</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NumpyOnly</span><span class="p">(</span><span class="n">pickle</span><span class="o">.</span><span class="n">Unpickler</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;別人給的 pickle 只准還原 numpy 陣列。&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_class</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="ow">in</span> <span class="p">{(</span><span class="s2">&quot;numpy.core.multiarray&quot;</span><span class="p">,</span> <span class="s2">&quot;_reconstruct&quot;</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;numpy&quot;</span><span class="p">,</span> <span class="s2">&quot;ndarray&quot;</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;numpy&quot;</span><span class="p">,</span> <span class="s2">&quot;dtype&quot;</span><span class="p">)}:</span>
+            <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">np</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">if</span> <span class="n">module</span> <span class="o">==</span> <span class="s2">&quot;numpy&quot;</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">core</span><span class="o">.</span><span class="n">multiarray</span><span class="o">.</span><span class="n">_reconstruct</span>
+        <span class="k">raise</span> <span class="n">pickle</span><span class="o">.</span><span class="n">UnpicklingError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">module</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">z</span> <span class="o">=</span> <span class="n">NumpyOnly</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">&quot;z_8/z.49.pkl&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()))</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>      <span class="c1"># 56,000 × 8</span>
+<span class="n">occ</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">&quot;noise_occ_1120.npy&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>                       <span class="c1"># 20 × 20 的占比圖</span>
+<span class="n">label</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">401</span><span class="p">),</span> <span class="n">occ</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">ravel</span><span class="p">()),</span> <span class="mi">50</span><span class="p">)</span>           <span class="c1"># 每個體積 50 張投影</span>
+<span class="n">state</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="mi">20</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">y</span>
+<span class="n">near</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(((</span><span class="n">z</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">center</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">near</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">label</span> <span class="o">==</span> <span class="n">state</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+<span class="n">truth</span> <span class="o">=</span> <span class="p">[</span><span class="n">center</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">16</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span><span class="n">center</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">17</span><span class="p">)]</span>
+<span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">truth</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">truth</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">center</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">truth</span><span class="p">][:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="n">path</span><span class="p">][</span><span class="kc">None</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="n">g</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">d</span><span class="p">,</span> <span class="n">D</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span> <span class="o">-</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">D</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">D</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+
+<span class="n">names</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;default&quot;</span><span class="p">:</span> <span class="s2">&quot;GT-o&quot;</span><span class="p">,</span> <span class="s2">&quot;quantile&quot;</span><span class="p">:</span> <span class="s2">&quot;GT-q&quot;</span><span class="p">,</span> <span class="s2">&quot;polaris&quot;</span><span class="p">:</span> <span class="s2">&quot;2D MEP&quot;</span><span class="p">,</span> <span class="s2">&quot;eng&quot;</span><span class="p">:</span> <span class="s2">&quot;能量權重&quot;</span><span class="p">}</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;paths/</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">.txt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span>
+<span class="n">geo</span> <span class="o">=</span> <span class="n">knn</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+<span class="n">runs</span> <span class="o">=</span> <span class="n">cleapa</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">geo</span><span class="o">=</span><span class="n">geo</span><span class="p">)</span>
+<span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">E</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">node_energy</span><span class="p">(</span><span class="n">geo</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">cost</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">E</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">-</span> <span class="p">(</span><span class="n">E</span><span class="p">[</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="n">E</span><span class="p">[</span><span class="n">p</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span> <span class="o">/</span> <span class="mi">2</span>                      <span class="c1"># 沿路徑相加的邊權重</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>方法        過渡態距離   平均距離   最大距離   點數
+GT-o         3.851     2.478     3.851      19
+GT-q         2.907     1.789     2.907      32
+2D MEP       2.991     1.957     3.194      33
+能量權重         0.897     0.628     1.214      28
+重跑             1.030     0.625     1.138      21
+
+  q   零能量比例
+0.1   0.0008
+0.2   0.0208   準則 0.6595
+0.3   0.0658   準則 0.6879
+0.4   0.1360
+0.5   0.2315
+0.6   0.3515
+0.7   0.4863
+0.8   0.6405
+0.9   0.8088
+
+q = 0.2 時的總成本：公開路徑 1.546115，重跑 1.546115
+兩條路徑能量恰為 0 的點：20 與 13</pre></div></div></details>
+</section>
+<section id="results"><div class="sec-num">R10.9</div><h2>論文的實驗結果怎麼讀</h2>
+<p>論文比較四種做法，全部使用 cryoDRGN 的 8 維潛空間（<a class="cite" href="#ref-zhong2021">Zhong et al., 2021</a>）：</p>
+<ul>
+<li>GT-o：圖遍歷法，邊的權重是歐氏距離。</li>
+<li>GT-q：同樣用歐氏距離，但以分位數搜尋決定要刪掉哪些長邊。</li>
+<li>2D MEP：先用保留密度的 densMAP （<a class="cite" href="#ref-densmap2021">Narayan et al., 2021</a>）降到二維，做直方圖，再用 POLARIS （<a class="cite" href="#ref-polaris2020">Seitz &amp; Frank, 2020</a>）在二維能量面上找路。</li>
+<li>能量權重：前面的演算法。</li>
+</ul>
+<p>兩組合成資料是 Hsp90 與 NLRP3，訊雜比 0.1。模擬從原子模型開始，用 EMAN2 產生密度圖，依占比圖決定每個構形的份量，再用 RELION 投影。占比圖由高斯混合模型產生，所以穩定態是一群構形，不是單一點。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>指標</th>
+<th>GT-o</th>
+<th>GT-q</th>
+<th>2D MEP</th>
+<th>能量權重</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hsp90</td>
+<td>過渡態距離</td>
+<td>3.851</td>
+<td>2.907</td>
+<td>2.991</td>
+<td>0.897</td>
+</tr>
+<tr>
+<td>Hsp90</td>
+<td>平均距離</td>
+<td>2.478</td>
+<td>1.789</td>
+<td>1.957</td>
+<td>0.628</td>
+</tr>
+<tr>
+<td>Hsp90</td>
+<td>最大距離</td>
+<td>3.851</td>
+<td>2.907</td>
+<td>3.194</td>
+<td>1.214</td>
+</tr>
+<tr>
+<td>Hsp90</td>
+<td>5 Å 處的 FSC</td>
+<td>0.427</td>
+<td>0.480</td>
+<td>0.472</td>
+<td>0.578</td>
+</tr>
+<tr>
+<td>NLRP3</td>
+<td>過渡態距離</td>
+<td>3.689</td>
+<td>2.915</td>
+<td>3.265</td>
+<td>0.602</td>
+</tr>
+<tr>
+<td>NLRP3</td>
+<td>平均距離</td>
+<td>2.052</td>
+<td>1.477</td>
+<td>2.636</td>
+<td>0.587</td>
+</tr>
+<tr>
+<td>NLRP3</td>
+<td>最大距離</td>
+<td>3.689</td>
+<td>2.915</td>
+<td>6.696</td>
+<td>1.154</td>
+</tr>
+<tr>
+<td>NLRP3</td>
+<td>5 Å 處的 FSC</td>
+<td>0.254</td>
+<td>0.283</td>
+<td>0.403</td>
+<td>0.485</td>
+</tr>
+</tbody>
+</table></div>
+<p>FSC 比的是路徑上最靠近過渡態的點解碼出的體積，和模擬用的真實體積。過渡態中心本身解碼後的 FSC 在兩組資料是 0.582 與 0.497，這是同一個解碼器能達到的參考值。能量權重的 0.578 與 0.485 已經很接近它，剩下的差距主要來自重建模型。</p>
+<p>EMPIAR-10076 是核醣體大次單元組裝的真實資料（<a class="cite" href="#ref-davis2016">Davis et al., 2016</a>），沒有真正的路徑，論文以已發表的分類標籤當參考。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>狀態</th>
+<th>GT-o</th>
+<th>GT-q</th>
+<th>2D MEP</th>
+<th>能量權重</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>過渡態距離</td>
+<td>C2</td>
+<td>2.989</td>
+<td>1.473</td>
+<td>2.759</td>
+<td>1.915</td>
+</tr>
+<tr>
+<td>過渡態距離</td>
+<td>E2</td>
+<td>2.835</td>
+<td>2.967</td>
+<td>2.177</td>
+<td>0.769</td>
+</tr>
+<tr>
+<td>過渡態距離</td>
+<td>E4</td>
+<td>2.710</td>
+<td>2.661</td>
+<td>3.107</td>
+<td>1.107</td>
+</tr>
+<tr>
+<td>5 Å 處的 FSC</td>
+<td>C2</td>
+<td>0.887</td>
+<td>0.969</td>
+<td>0.919</td>
+<td>0.942</td>
+</tr>
+<tr>
+<td>5 Å 處的 FSC</td>
+<td>E2</td>
+<td>0.905</td>
+<td>0.907</td>
+<td>0.925</td>
+<td>0.993</td>
+</tr>
+<tr>
+<td>5 Å 處的 FSC</td>
+<td>E4</td>
+<td>0.923</td>
+<td>0.913</td>
+<td>0.807</td>
+<td>0.989</td>
+</tr>
+<tr>
+<td>平均距離</td>
+<td>全路徑</td>
+<td>2.936</td>
+<td>2.502</td>
+<td>3.922</td>
+<td>1.162</td>
+</tr>
+<tr>
+<td>最大距離</td>
+<td>全路徑</td>
+<td>3.706</td>
+<td>3.487</td>
+<td>8.217</td>
+<td>3.214</td>
+</tr>
+</tbody>
+</table></div>
+<p>能量權重在 E2、E4 最好，C2 則是 GT-q 比較好。平均與最大距離這兩列要小心讀：已發表的路徑有好幾條，論文讓每個方法和最接近的那一條比，GT-o 與 2D MEP 比第二條，另外兩個比第三條。它們回答的是「像不像某一條已知路徑」。</p>
+<p>這些距離都在潛空間裡計算，單位隨模型而定，不能跨資料集比較大小。</p>
+<p>碩論的公開摘要說，這個方法在合成資料中能找出正確的過渡態，對真實資料也有潛力；目次列出兩個自由度、三個自由度與 EMPIAR-10076 三組實驗（<a class="cite" href="#ref-lin2023path">林登右, 2023</a>）。</p>
+</section>
+<section id="compare-methods"><div class="sec-num">R10.10</div><h2>和其他方法比較</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>需要什麼</th>
+<th>最小化或求解什麼</th>
+<th>主要風險</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直線內插</td>
+<td>兩個端點</td>
+<td>歐氏長度</td>
+<td>穿過沒有資料的區域</td>
+</tr>
+<tr>
+<td>歐氏距離圖</td>
+<td>最近鄰圖</td>
+<td>邊長總和</td>
+<td>只間接反映密度，受刪邊門檻影響</td>
+</tr>
+<tr>
+<td>CLEAPA</td>
+<td>最近鄰圖與計數</td>
+<td>節點能量總和</td>
+<td>踩點數影響成本，零能量區有平手</td>
+</tr>
+<tr>
+<td>格點 Dijkstra</td>
+<td>每一格的能量</td>
+<td>能量線積分</td>
+<td>格數隨維度指數成長</td>
+</tr>
+<tr>
+<td>弦法、NEB</td>
+<td>能量與梯度</td>
+<td>法向梯度等於 0</td>
+<td>需要平滑模型，結果依賴起始曲線</td>
+</tr>
+<tr>
+<td>POLARIS</td>
+<td>二維能量面</td>
+<td>最小作用量路徑</td>
+<td>先降到二維，結果受嵌入影響</td>
+</tr>
+</tbody>
+</table></div>
+<p>最短路徑保證在給定的圖和權重下是全域最佳，弦法只保證收斂到起始曲線附近的解。反過來，弦法求出的是真正滿足 <a class="eqref" href="#eq-mep">(R10.3)</a> 的路，最短路徑沒有這個保證。</p>
+<details class="fold detail"><summary>計算量</summary><div class="fold-body">
+<p><span class="math">\(n\)</span> 是粒子數，<span class="math">\(d\)</span> 是潛空間維度，<span class="math">\(N\)</span> 是鄰居數。直接計算所有距離要 <span class="nb"><span class="math">\(O(n^2d)\)</span>，</span>可以分塊做，記憶體只留 <span class="nb"><span class="math">\(O(nN)\)</span>。</span>計數與能量是每個 <span class="math">\(\theta\)</span> 一次 <span class="nb"><span class="math">\(O(nN)\)</span>。</span></p>
+<p>圖有 <span class="math">\(nN\)</span> 條邊，用二元堆積的 Dijkstra 是 <span class="nb"><span class="math">\(O(nN\log n)\)</span>，</span>每個合格的 <span class="math">\(\theta\)</span> 做一次。粒子多時，瓶頸在找鄰居，搜尋本身很快。這裡的階數由本頁推得；論文的說法是搜尋可以在幾分鐘內完成。</p>
+</div></details>
+</section>
+<section id="limits"><div class="sec-num">R10.11</div><h2>限制</h2>
+<ul>
+<li>能量來自潛空間的疏密。潛空間漏掉的構形、挑選與分類造成的偏差、訓練造成的座標伸縮，都會留在能量裡。</li>
+<li>路徑是一串粒子的潛座標，沒有時間。它可以說「中間形狀可能是這些」，不能說走了多久，也不能單獨決定走的方向。</li>
+<li>節點能量總和不是能障，也不是 MEP 的定義。論文把最短路徑稱為 MEP，讀的時候要記得這層近似。</li>
+<li>鄰居數固定，能量有上限與下限。能障超過 <span class="math">\(\log N\)</span> 就量不出來。</li>
+<li>本頁的二維例子只有一種能量面，不能推論 CLEAPA 在真實資料上的成功率。論文補充資料裡關於門檻、核函數版本與執行時間的細節，本頁沒有取得，演算法細節以公開程式為準。</li>
+</ul>
+<p>實際使用時，可以用下面幾件事檢查一條路徑：換 <span class="nb"><span class="math">\(q\)</span>、</span>換鄰居數、只用一半粒子重做，看主要走向是否不變；把路徑附近的真實粒子拿出來獨立重建，看中間構形是否存在；把同一批粒子換一個潛空間模型再做一次。</p>
+</section>
+<section id="links"><div class="sec-num">R10.12</div><h2>接到主線</h2>
+<ul>
+<li><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>：潛座標從哪裡來，以及座標不唯一時哪些量可以解釋。</li>
+<li><a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>：把粒子分成幾類，路徑上的穩定態常由此驗證。</li>
+<li><a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>：FSC 的定義與限制。</li>
+<li><a title="連續異質性：高斯混合、圖拉普拉斯與傾斜系列" href="lab_heterogeneity.html">連續異質性</a>：異質性分析的另一篇專區文章。</li>
+<li><a title="本徵維度：一群高維資料到底有幾個自由度" href="lab_intrinsic_dim.html">本徵維度</a>：潛空間的局部維度怎麼估計。</li>
+</ul>
+<div class="box key"><div class="box-label">這一章的重點</div>
+<ul>
+<li><span class="math">\(F=-k_BT\log p\)</span> 把粒子的疏密換成能量；密度估計在能障處最不準，因為那裡粒子最少。</li>
+<li>MEP 的定義是能量梯度與路徑平行。最短路徑最小化邊權重總和，兩者是不同的條件。</li>
+<li>CLEAPA 在最近鄰圖上用計數估計能量，邊權重取兩端平均，等於最小化路徑上節點能量的總和。</li>
+<li>踩點的間距隨密度改變，局部維度低時，稀疏區可能反而便宜；門檻的選擇會改變路徑。</li>
+<li>公開的 Hsp90 資料可以重現論文的距離。零能量節點造成平手，重跑會得到成本相同、經過的點不同的路徑。</li>
+<li>換潛座標會改變能量差，所以能量高低要連同座標一起解釋。</li>
+</ul>
+<p>接著可以讀<a title="本徵維度：一群高維資料到底有幾個自由度" href="lab_intrinsic_dim.html">本徵維度</a>，看怎麼估計一群點真正的自由度。</p>
+</div>
+</section>
+<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-davis2016">Davis, J. H., Tan, Y. Z., Carragher, B., Potter, C. S., Lyumkis, D., Williamson, J. R. (2016). <a href="https://doi.org/10.1016/j.cell.2016.11.020">Modular Assembly of the Bacterial Large Ribosomal Subunit</a>. <i>Cell</i>, 167(6), 1610–1622.e15.</li><li id="ref-dijkstra1959">Dijkstra, E. W. (1959). <a href="https://doi.org/10.1007/bf01386390">A note on two problems in connexion with graphs</a>. <i>Numerische Mathematik</i>, 1(1), 269–271.</li><li id="ref-ren2002string">E, W., Ren, W., Vanden-Eijnden, E. (2002). <a href="https://doi.org/10.1103/physrevb.66.052301">String method for the study of rare events</a>. <i>Physical Review B</i>, 66(5), 052301.</li><li id="ref-ren2007string">E, W., Ren, W., Vanden-Eijnden, E. (2007). <a href="https://doi.org/10.1063/1.2720838">Simplified and improved string method for computing the minimum energy paths in barrier-crossing events</a>. <i>The Journal of Chemical Physics</i>, 126(16), 164103.</li><li id="ref-henkelman2000">Henkelman, G., Uberuaga, B. P., Jónsson, H. (2000). <a href="https://doi.org/10.1063/1.1329672">A climbing image nudged elastic band method for finding saddle points and minimum energy paths</a>. <i>The Journal of Chemical Physics</i>, 113(22), 9901–9904.</li><li id="ref-cleapa2024">Lin, T., Chung, S. (2024). <a href="https://doi.org/10.1093/bioinformatics/btae345">CLEAPA: a framework for exploring the conformational landscape of cryo-EM using energy-aware pathfinding algorithm</a>. <i>Bioinformatics</i>, 40(6).</li><li id="ref-densmap2021">Narayan, A., Berger, B., Cho, H. (2021). <a href="https://doi.org/10.1038/s41587-020-00801-7">Assessing single-cell transcriptomic variability through density-preserving data visualization</a>. <i>Nature Biotechnology</i>, 39(6), 765–774.</li><li id="ref-polaris2020">Seitz, E., Frank, J. (2020). <a href="https://doi.org/10.1021/acs.jcim.9b01108">POLARIS: Path of Least Action Analysis on Energy Landscapes</a>. <i>Journal of Chemical Information and Modeling</i>, 60(5), 2581–2590.</li><li id="ref-zhong2021">Zhong, E. D., Bepler, T., Berger, B., Davis, J. H. (2021). <a href="https://doi.org/10.1038/s41592-020-01049-4">CryoDRGN: reconstruction of heterogeneous cryo-EM structures using neural networks</a>. <i>Nature Methods</i>, 18(2), 176–185.</li><li id="ref-lin2023path">林登右 (2023). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0610123-154751">探索低溫電子顯微鏡中分子結構的動態過程：使用最低能量路徑演算法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_heterogeneity.html"><small>上一章</small>連續異質性：高斯混合、圖拉普拉斯與傾斜系列</a><a class="next" href="lab_picking.html"><small>下一章</small>挑粒子：分割、主動學習與偽標籤</a></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

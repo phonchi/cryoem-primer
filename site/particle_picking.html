@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挑粒子：從匹配濾波到偵測網路｜Cryo-EM 計算與統計自學</title><meta name="description" content="一張顯微照片有幾百萬個可能的位置，只有幾百個是粒子。這一章把挑粒子寫成大量檢定的問題，說明各種方法各自假設了什麼，以及它們會怎麼出錯。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html" aria-current="page"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">單粒子分析　5</div><h1>挑粒子：從匹配濾波到偵測網路</h1>
+<p class="sub">一張顯微照片有幾百萬個可能的位置，只有幾百個是粒子。這一章把挑粒子寫成大量檢定的問題，說明各種方法各自假設了什麼，以及它們會怎麼出錯。</p><div class="hero-f"><span class="math">\(S(r)=\max_{q}\ \mathrm{NCC}(y,\tau_q)(r),\qquad \widehat R_{\rm pu}=\pi\widehat R_p^++\max\{0,\widehat R_u^--\pi\widehat R_p^-\}\)</span></div><div class="btns"><a class="btn" href="notebooks/particle_picking.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/particle_picking.ipynb">在 Colab 開啟</a></div></header>
+<article><div class="intro"><p><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>把影片變成乾淨的顯微照片。下一步要找出粒子在哪裡，裁成一張張影像。後面的分類與重建都把這批影像當成模型 <span class="math">\(y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i\)</span> 的樣本，但挑進來的東西不一定符合這個模型：可能是冰塊、碳膜邊緣、碎片，或純粹的雜訊。</p>
+<p>挑錯有兩種代價。漏掉粒子，訊號變少，若漏掉的剛好都是某個方向，重建就會有缺角。挑進垃圾，會稀釋訊號，而且垃圾若是照著模板挑的，還會自己長成模板的樣子。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>5.1</span>把挑粒子寫成偵測問題</a><a href="#log"><span>5.2</span>不用模板：找對的大小</a><a href="#ncc"><span>5.3</span>用模板：正規化互相關與它的快速算法</a><a href="#steps"><span>5.4</span>一步一步挑出來</a><a href="#threshold"><span>5.5</span>門檻與多重檢定</a><a href="#bias"><span>5.6</span>模板偏差：雜訊裡的愛因斯坦</a><a href="#klt"><span>5.7</span>從資料學模板：KLT 與概似比</a><a href="#apple"><span>5.8</span>讓資料自己提供訓練樣本：APPLE</a><a href="#pu"><span>5.9</span>只有正例的標記：PU learning</a><a href="#nets"><span>5.10</span>偵測網路與分割網路</a><a href="#eval"><span>5.11</span>評估：分數怎麼算，能信多少</a><a href="#active"><span>5.12</span>標記的成本：主動學習與偽標籤</a><a href="#tools"><span>5.13</span>選哪一個工具</a></div></nav>
+<section id="problem"><div class="sec-num">5.1</div><h2>把挑粒子寫成偵測問題</h2>
+<p>令 <span class="math">\(y\)</span> 是整張顯微照片，<span class="math">\(r\)</span> 是候選的中心。每個位置問同一個問題：</p>
+<div class="math-block numbered" id="eq-detect" tabindex="0">\[\begin{aligned}
+H_0(r):&amp;\quad y(r+\cdot)=\varepsilon,\\
+H_1(r):&amp;\quad y(r+\cdot)=a\,\tau+\varepsilon,\quad \tau\in\mathcal T,
+\end{aligned}\]<span class="eqno">(5.1)</span></div>
+<p><span class="math">\(\tau\)</span> 是一顆粒子（乘上 CTF 之後）的樣子，<span class="math">\(a&gt;0\)</span> 是對比，<span class="math">\(\mathcal T\)</span> 是所有可能的投影。<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>已經推導：<span class="math">\(\tau\)</span> 已知、雜訊是白的，最好的統計量是匹配濾波 <span class="nb"><span class="math">\(\langle y,\tau\rangle/(\sigma\|\tau\|)\)</span>，</span>偵測力只由 <span class="math">\(a\|\tau\|/\sigma\)</span> 決定。這一章處理的是在這之上多出來的困難：</p>
+<ul>
+<li><strong><span class="math">\(\tau\)</span> 不知道。</strong> 要嘛猜一個形狀（LoG）、要嘛拿參考的投影（模板匹配）、要嘛從資料估計（KLT、神經網路）。</li>
+<li><strong>位置太多。</strong> 四千像素見方的影像有一千六百萬個位置，每個位置再試幾百個取向，極端值一定會出現。</li>
+<li><strong><span class="math">\(H_0\)</span> 不成立。</strong> 背景有明暗變化，還有不是粒子但也不是雜訊的東西。</li>
+<li><strong>沒有標準答案。</strong> 人的標記不完整，兩個專家也不會完全一致。</li>
+</ul>
+<p>所有方法都有同樣的三段：算一張分數圖 <span class="nb"><span class="math">\(S(r)\)</span>；</span>設門檻；把擠在一起的候選合併成一個。差別幾乎都在第一段。</p>
+</section>
+<section id="log"><div class="sec-num">5.2</div><h2>不用模板：找對的大小</h2>
+<p>最弱的假設是「粒子是一團比背景亮的東西，直徑大約知道」。對應的濾波器是高斯的拉普拉斯（Laplacian of Gaussian，LoG）。令 <span class="math">\(G_\sigma\)</span> 是標準差 <span class="math">\(\sigma\)</span> 的二維高斯，尺度正規化的分數（<a class="cite" href="#ref-lindeberg1998">Lindeberg, 1998</a>）為</p>
+<div class="math-block numbered" id="eq-log" tabindex="0">\[S_\sigma(r)=-\sigma^2\,(\nabla^2G_\sigma*y)(r).\]<span class="eqno">(5.2)</span></div>
+<details class="fold proof"><summary>推導：半徑 <span class="math">\(\rho\)</span> 的圓盤，最佳尺度是 <span class="math">\(\sigma=\rho/\sqrt2\)</span></summary><div class="fold-body">
+<p>設 <span class="math">\(y\)</span> 是半徑 <span class="nb"><span class="math">\(\rho\)</span>、</span>高度 1 的圓盤，看圓心的分數。摺積在圓心等於把核在圓盤內積分，再用散度定理換成邊界積分：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+S_\sigma(0)&amp;=-\sigma^2\int_{\lvert u\rvert&lt;\rho}\nabla^2G_\sigma(u)\,du
+=-\sigma^2\cdot2\pi\rho\,\frac{\partial G_\sigma}{\partial\lvert u\rvert}\bigg\rvert_{\lvert u\rvert=\rho}.
+\end{aligned}\]</div>
+<p><span class="math">\(G_\sigma(u)=\frac1{2\pi\sigma^2}e^{-\lvert u\rvert^2/2\sigma^2}\)</span>，徑向導數是 <span class="nb"><span class="math">\(-\frac{\lvert u\rvert}{\sigma^2}G_\sigma\)</span>，</span>所以</p>
+<div class="math-block" tabindex="0">\[S_\sigma(0)=2\pi\rho^2G_\sigma(\rho)=\frac{\rho^2}{\sigma^2}e^{-\rho^2/2\sigma^2}=2ue^{-u},\qquad u=\frac{\rho^2}{2\sigma^2}.\]</div>
+<p>對 <span class="math">\(u\)</span> 微分得 <span class="nb"><span class="math">\(2(1-u)e^{-u}=0\)</span>，</span><span class="nb"><span class="math">\(u=1\)</span>，</span>即 <span class="nb"><span class="math">\(\sigma=\rho/\sqrt2\)</span>。</span>最大值 <span class="math">\(2/e\)</span> 和 <span class="math">\(\rho\)</span> 無關，所以不同大小的圓盤可以公平比較。這是前面要乘 <span class="math">\(\sigma^2\)</span> 的原因。</p>
+</div></details>
+<p>LoG 的積分是 0，均勻的背景不會產生分數，緩慢的斜坡也不會。粒子直徑只知道範圍時，取幾個尺度的最大值。</p>
+<p>高斯差（difference of Gaussians，DoG）是它的近似。由 <span class="nb"><span class="math">\(\partial G_\sigma/\partial\sigma=\sigma\nabla^2G_\sigma\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[G_{\kappa\sigma}-G_\sigma\approx(\kappa-1)\sigma\,\frac{\partial G_\sigma}{\partial\sigma}=(\kappa-1)\sigma^2\nabla^2G_\sigma .\]</div>
+<p>兩次高斯濾波相減就夠了。DoG Picker （<a class="cite" href="#ref-voss2009">Voss et al., 2009</a>）用的就是這個方法。它不需要參考結構，所以常拿來挑第一批粒子，做出二維類平均，再當作下一輪的模板。</p>
+<p>下面的顯微照片有 180 顆粒子與 12 塊污染，自寫的 LoG 和 RELION 的 <code>relion_autopick --LoG</code> 用同樣的直徑範圍。</p>
+<figure id="fig-blob"><img src="img/particle_picking/blob.webp" alt="綠圈是正確、紅圈是錯誤。左：低通後的影像。中：LoG 分數與自寫版的結果。右：RELION 依分數取同樣個數的結果。" loading="lazy"><figcaption><b>圖 5.1</b>　綠圈是正確、紅圈是錯誤。左：低通後的影像。中：LoG 分數與自寫版的結果。右：RELION 依分數取同樣個數的結果。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>RELION 5.1.0；真實粒子 180 顆，污染 12 塊，對位容差 8 像素（32 Å）
+                      挑出   precision   recall      F1
+自寫 LoG               206      0.85      0.98      0.91
+RELION，門檻 +0         915      0.17      0.86      0.28
+RELION，門檻 +1         170      0.86      0.81      0.83
+RELION，門檻 +2          75      0.89      0.37      0.53
+RELION，門檻 +3           7      0.57      0.02      0.04
+RELION，前 206 名       206      0.74      0.84      0.79</pre></div>
+<p>自寫版的門檻是「分數的中位數加 3 倍穩健標準差」，在這張影像得到 precision 0.85、recall 0.98。RELION 用預設門檻挑了 915 個，precision 只有 0.17；把 <code>--LoG_adjust_threshold</code> 調成 1，precision 升到 0.86、recall 是 0.81。這個參數調到 2，就漏掉一大半。兩邊用同一組直徑時，對結果影響最大的是門檻，所以換一批資料就要先在幾張影像上重調。</p>
+<p>LoG 分不清粒子和大小相近的冰塊，因為它只看大小。圖中的紅圈有一部分就是污染。</p>
+<details class="fold codefold"><summary>程式：多尺度 LoG 與 RELION</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;LoG 挑粒子：自寫版與 RELION 的 relion_autopick --LoG。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mrcfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BOX</span><span class="p">,</span> <span class="n">PX</span><span class="p">,</span> <span class="n">RAD</span><span class="p">,</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">prf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_blob</span><span class="w"> </span><span class="kn">import</span> <span class="n">log_score</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_relion</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_star</span><span class="p">,</span> <span class="n">relion</span><span class="p">,</span> <span class="n">version</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>RELION 5.1.0；真實粒子 180 顆，污染 12 塊，對位容差 8 像素（32 Å）
+                      挑出   precision   recall      F1
+自寫 LoG               206      0.85      0.98      0.91
+RELION，門檻 +0         915      0.17      0.86      0.28
+RELION，門檻 +1         170      0.86      0.81      0.83
+RELION，門檻 +2          75      0.89      0.37      0.53
+RELION，門檻 +3           7      0.57      0.02      0.04
+RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></details>
+</section>
+<section id="ncc"><div class="sec-num">5.3</div><h2>用模板：正規化互相關與它的快速算法</h2>
+<p>有參考結構時，把它投影到一組方向、轉一組平面角、乘上 CTF，得到模板 <span class="nb"><span class="math">\(\tau_1,\dots,\tau_Q\)</span>。</span>直接用互相關 <span class="math">\(\langle y,\tau_q\rangle\)</span> 會遇到一個問題：背景亮的地方分數一律偏高。局部正規化互相關（normalized cross-correlation，NCC）（<a class="cite" href="#ref-roseman2003">Roseman, 2003</a>）在每個位置先扣掉視窗內的平均，再除以視窗內的標準差。</p>
+<p>令 <span class="math">\(m(u)\in\{0,1\}\)</span> 是圓形遮罩，<span class="nb"><span class="math">\(M=\sum_um(u)\)</span>，</span><span class="nb"><span class="math">\(y_r(u)=y(r+u)\)</span>，</span></p>
+<div class="math-block numbered" id="eq-ncc" tabindex="0">\[\mathrm{NCC}(r)=\frac{\sum_um(u)\,[y_r(u)-\bar y_r]\,[\tau(u)-\bar\tau]}{\sqrt{\sum_um\,[y_r-\bar y_r]^2}\ \sqrt{\sum_um\,[\tau-\bar\tau]^2}},\qquad
+\bar y_r=\frac1M\sum_um(u)y_r(u).\]<span class="eqno">(5.3)</span></div>
+<p>它就是遮罩內的樣本相關係數，介於 <span class="math">\(-1\)</span> 與 1 之間。照定義算，<span class="math">\(N\)</span> 個位置、每個 <span class="math">\(M\)</span> 次運算，一共 <span class="nb"><span class="math">\(NMQ\)</span>。</span></p>
+<details class="fold proof"><summary>推導：NCC 可以全部用 FFT 計算</summary><div class="fold-body">
+<p>先把模板處理好：<span class="math">\(\widetilde\tau(u)=m(u)(\tau(u)-\bar\tau)\big/\sqrt{\sum_um(\tau-\bar\tau)^2}\)</span>，它在遮罩外是 0，總和為 0，長度為 1。</p>
+<p>分子。因為 <span class="nb"><span class="math">\(\sum_u\widetilde\tau(u)=0\)</span>，</span>減去 <span class="math">\(\bar y_r\)</span> 不影響結果：</p>
+<div class="math-block" tabindex="0">\[\sum_u[y_r(u)-\bar y_r]\,\widetilde\tau(u)=\sum_uy(r+u)\widetilde\tau(u)-\bar y_r\cdot0=(y\star\widetilde\tau)(r),\]</div>
+<p><span class="math">\(\star\)</span> 是互相關，一次 FFT 乘法。</p>
+<p>分母。把平方展開：</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+\sum_um\,[y_r-\bar y_r]^2&amp;=\sum_um\,y_r^2-2\bar y_r\sum_um\,y_r+M\bar y_r^2\\
+&amp;=(y^2\star m)(r)-\frac1M\big[(y\star m)(r)\big]^2 .
+\end{aligned}\]</div>
+<p><span class="math">\(y^2\star m\)</span> 與 <span class="math">\(y\star m\)</span> 只和遮罩有關，和模板無關，整張影像只要各算一次。</p>
+</div></details>
+<div class="math-block numbered" id="eq-fast" tabindex="0">\[\mathrm{NCC}(r)=\frac{(y\star\widetilde\tau)(r)}{\sqrt{(y^2\star m)(r)-\frac1M[(y\star m)(r)]^2}} .\]<span class="eqno">(5.4)</span></div>
+<p>成本降到 <span class="nb"><span class="math">\(O((Q+2)N\log N)\)</span>。</span>平面內旋轉改變 <span class="nb"><span class="math">\(\widetilde\tau\)</span>，</span>圓形遮罩不變，所以分母可以共用。這是遮罩取圓形的實際理由。</p>
+<div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;以 FFT 計算的局部正規化互相關。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BOX</span>
+
+<span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">BOX</span><span class="p">)</span> <span class="o">-</span> <span class="n">BOX</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="n">MASK</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">g</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">g</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">16</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>      <span class="c1"># 半徑 16 像素的圓形遮罩</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">conv</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">L</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;h 以盒子中心為原點，計算 Σ_u h(u) y(r+u)。F 是 y 的 FFT。&quot;&quot;&quot;</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">);</span> <span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">));</span> <span class="n">H</span><span class="p">[:</span><span class="n">b</span><span class="p">,</span> <span class="p">:</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="n">h</span><span class="p">;</span> <span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">b</span> <span class="o">//</span> <span class="mi">2</span><span class="p">),</span> <span class="o">-</span><span class="p">(</span><span class="n">b</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">F</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">H</span><span class="p">)</span><span class="o">.</span><span class="n">conj</span><span class="p">()))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fast_ncc</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">temps</span><span class="p">,</span> <span class="n">mask</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;回傳每個位置對所有模板的最大 NCC，以及是哪個模板。&quot;&quot;&quot;</span>
+    <span class="n">L</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">();</span> <span class="n">F</span><span class="p">,</span> <span class="n">F2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">y</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">conv</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span> <span class="o">/</span> <span class="n">m</span>                          <span class="c1"># 局部平均</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">conv</span><span class="p">(</span><span class="n">F2</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span> <span class="o">/</span> <span class="n">m</span> <span class="o">-</span> <span class="n">mean</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">1e-12</span><span class="p">))</span>       <span class="c1"># 局部標準差</span>
+    <span class="n">best</span><span class="p">,</span> <span class="n">arg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">),</span> <span class="nb">int</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">temps</span><span class="p">):</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">t</span><span class="p">[</span><span class="n">mask</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">*</span> <span class="n">mask</span><span class="p">;</span> <span class="n">t</span> <span class="o">=</span> <span class="n">t</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">t</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>   <span class="c1"># 遮罩內平均 0、長度 1</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">conv</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="o">*</span> <span class="n">sd</span><span class="p">)</span>            <span class="c1"># 模板平均是 0，不必再減局部平均</span>
+        <span class="n">best</span><span class="p">,</span> <span class="n">arg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">c</span> <span class="o">&gt;</span> <span class="n">best</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">arg</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span><span class="p">,</span> <span class="n">arg</span>
+</code></pre></div>
+<figure id="fig-ncc"><img src="img/particle_picking/ncc.webp" alt="背景由左到右變亮，右側有一塊起伏特別大的碳膜。圈出分數最高的 60 個位置，綠色正確、紅色錯誤。" loading="lazy"><figcaption><b>圖 5.2</b>　背景由左到右變亮，右側有一塊起伏特別大的碳膜。圈出分數最高的 60 個位置，綠色正確、紅色錯誤。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>快速算法與定義式在 300 個位置的最大差距：4.7e-16
+120 個模板；取分數最高的 60 個，正確的個數
+                      只有亮度梯度   再加上碳膜
+互相關                   15             8
+互相關，模板去平均             53             6
+局部正規化互相關              53             8</pre></div>
+<p>快速算法和定義式的差距在 <span class="math">\(10^{-15}\)</span> 的量級。只有亮度梯度時，直接互相關對了 15 個，全部擠在亮的那一側；模板先扣掉平均，就對了 53 個，和局部正規化的 53 個一樣。所以對付亮度，去平均就夠了。</p>
+<p>加上碳膜之後，三種分數都失敗：去平均的互相關剩 6 個，局部正規化也只有 8 個。除以局部標準差，可以消掉起伏的<strong>強度</strong>，由圖中看得出碳膜與冰的分數已經在同一個量級。它消不掉起伏的<strong>形狀</strong>：碳膜的雜訊在相鄰像素之間相關，成團的明暗和模板的低頻部分很像，遮罩裡獨立的像素變少，相關係數的波動就比 <span class="math">\(1/\sqrt M\)</span> 大得多。要處理它，得先依局部的功率譜白化，或直接把碳膜區域遮掉。局部正規化還有一個反向的代價：很平的區域標準差小，一點點起伏也會得到偏高的分數。</p>
+<details class="fold codefold"><summary>程式：快速 NCC 與定義式核對</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;局部正規化互相關：核對快速算法，並和未正規化的互相關比較。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">gaussian_filter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BOX</span><span class="p">,</span> <span class="n">RAD</span><span class="p">,</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">prf</span><span class="p">,</span> <span class="n">templates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_ncc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MASK</span><span class="p">,</span> <span class="n">conv</span><span class="p">,</span> <span class="n">fast_ncc</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">slow_ncc</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;定義式：在 (r, c) 裁出視窗，遮罩內去平均再算相關係數。&quot;&quot;&quot;</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">r</span> <span class="o">-</span> <span class="n">BOX</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:</span><span class="n">r</span> <span class="o">+</span> <span class="n">BOX</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">c</span> <span class="o">-</span> <span class="n">BOX</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:</span><span class="n">c</span> <span class="o">+</span> <span class="n">BOX</span> <span class="o">//</span> <span class="mi">2</span><span class="p">][</span><span class="n">mask</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">];</span> <span class="n">t</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="n">mask</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>快速算法與定義式在 300 個位置的最大差距：4.7e-16
+120 個模板；取分數最高的 60 個，正確的個數
+                      只有亮度梯度   再加上碳膜
+互相關                   15             8
+互相關，模板去平均             53             6
+局部正規化互相關              53             8</pre></div></div></details>
+<h3>用機率比取代相關係數</h3>
+<p>RELION 的模板匹配（<a class="cite" href="#ref-scheres2015">Scheres, 2015</a>）換了一個分數。設背景的平均與標準差是 <span class="nb"><span class="math">\(\mu,\sigma\)</span>，</span>對每個位置計算「有粒子」與「沒有粒子」兩個模型的概似比，對取向積分：</p>
+<div class="math-block" tabindex="0">\[R(r)=\sum_{q}w_q\,\frac{p(y_r\mid\tau_q)}{p(y_r\mid0)},\qquad
+\frac{p(y_r\mid\tau)}{p(y_r\mid0)}=\exp\Big(\langle z_r,\tau\rangle-\frac{\|\tau\|^2}2\Big),\quad z_r=\frac{y_r-\mu}\sigma ,\]</div>
+<p><span class="math">\(\tau\)</span> 以雜訊標準差為單位，<span class="math">\(w_q\)</span> 是各取向的先驗權重。這是<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>的邊際化。概似比的尺度隨粒子大小劇烈變化，門檻不好設，所以再除以「真的有粒子時的期望值」，得到 0 附近是雜訊、1 附近是理想粒子的分數。論文建議先用小部分影像調這個 0 到 1 的門檻，再套用到全部。</p>
+</section>
+<section id="steps"><div class="sec-num">5.4</div><h2>一步一步挑出來</h2>
+<div class="steps" id="st-picksteps" role="group" aria-label="模板匹配到非極大值抑制">
+<div class="st-title">模板匹配到非極大值抑制</div>
+<div class="st-main"><div class="st-stage"><img src="img/particle_picking/picksteps-00.webp" alt="輸入是一張顯微照片與一組模板。模板有 10 個投影方向，每個再轉 12 個平面角，共 120 張。"></div><div class="pseudo" tabindex="0" id="st-picksteps-ps"><div class="ps-title">PickByTemplate(影像 y, 模板 τ₁…τ_Q, 門檻 c, 半徑 R)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> q = 1 … Q</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:2ch">S_q ← NCC(y, τ_q)                    <span class="com">// FFT，式 (fast)</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">S ← max_q S_q</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">M ← {r : S(r) ≥ c}</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">C ← M 中的局部極大值，依 S 由大到小</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> r <span class="kw">in</span> C</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch"><span class="kw">if</span> r 與已選的點距離都 ≥ R</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:4ch">選 r</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> 選到的點</span></div></div></div>
+<div class="st-text" aria-live="polite">輸入是一張顯微照片與一組模板。模板有 10 個投影方向，每個再轉 12 個平面角，共 120 張。</div>
+<div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
+<input type="range" min="0" max="6" value="0" aria-label="步驟"><span class="st-count">1 / 7</span></div>
+<script type="application/json">[{"img": "img/particle_picking/picksteps-00.webp", "text": "輸入是一張顯微照片與一組模板。模板有 10 個投影方向，每個再轉 12 個平面角，共 120 張。", "line": [1]}, {"img": "img/particle_picking/picksteps-01.webp", "text": "每張模板掃過整張影像，得到一張分數圖。取向不合的粒子分數不高。", "line": [2, 3]}, {"img": "img/particle_picking/picksteps-02.webp", "text": "對所有模板取最大值。粒子變亮了，但雜訊的最大值也跟著升高。", "line": [4]}, {"img": "img/particle_picking/picksteps-03.webp", "text": "設門檻。留下的不是一個個點，而是一團團的像素，共 241 個。", "line": [5]}, {"img": "img/particle_picking/picksteps-04.webp", "text": "每一團裡找局部極大值。同一顆粒子可能有好幾個。", "line": [6]}, {"img": "img/particle_picking/picksteps-05.webp", "text": "非極大值抑制：從最高分開始選，把 22 像素內的其他候選刪掉，再選下一個。", "line": [7, 8, 9]}, {"img": "img/particle_picking/picksteps-06.webp", "text": "和真實位置（左）比較：precision 0.75，recall 0.35。", "line": [10]}]</script></div>
+<p>非極大值抑制（non-maximum suppression，NMS）是一個貪婪演算法：依分數由高到低，只要和已選的點夠遠就收下。半徑 <span class="math">\(R\)</span> 設得比粒子直徑略小。太小，一顆粒子會被挑兩次，兩份影像共用同樣的雜訊，後面的分半驗證就不再獨立；太大，密集處的真粒子會被刪掉。</p>
+<details class="fold detail"><summary>挑到的中心偏了一點，要緊嗎</summary><div class="fold-body">
+<p>分數圖的峰值有誤差，粒子不會剛好置中。這個偏移就是模型裡的 <span class="nb"><span class="math">\(t_i\)</span>，</span>後面的對齊會估計它，所以偏幾個像素沒有關係。要注意的是上限：偏移大過對齊的搜尋範圍，這顆粒子就永遠對不好。常見的補救是二維分類之後，用估到的位移重新置中、重新裁切。</p>
+</div></details>
+</section>
+<section id="threshold"><div class="sec-num">5.5</div><h2>門檻與多重檢定</h2>
+<p>NCC 在純雜訊中服從什麼分布？遮罩內 <span class="math">\(M\)</span> 個獨立同分布的常態像素和一個固定模板的樣本相關係數，平均為 0，標準差約 <span class="nb"><span class="math">\(1/\sqrt M\)</span>。</span>這裡的遮罩有 804 個像素，標準差是 0.035。單看一個位置、一個模板，門檻 0.2 的偽陽性機率只有 8.2e-09。</p>
+<details class="fold proof"><summary>推導：最大值的上界，以及它為什麼太保守</summary><div class="fold-body">
+<p>令 <span class="nb"><span class="math">\(S(r)=\max_{q\le Q}\mathrm{NCC}_q(r)\)</span>。</span>由聯集上界，</p>
+<div class="math-block" tabindex="0">\[P\big(S(r)\ge c\big)\le\sum_{q=1}^QP(\mathrm{NCC}_q(r)\ge c)\approx Q\,\overline\Phi(c\sqrt M),\]</div>
+<p><span class="math">\(\overline\Phi\)</span> 是標準常態的右尾機率。每張影像有 <span class="math">\(N\)</span> 個位置，偽陽性位置數的期望值</p>
+<div class="math-block" tabindex="0">\[\E\,\#\{r:S(r)\ge c\}\le NQ\,\overline\Phi(c\sqrt M).\]</div>
+<p>期望值的線性不需要獨立，所以這個上界永遠成立。它太保守，因為相鄰位置、相近取向的模板高度相關，真正獨立的檢定少得多；而且一團過門檻的像素經過 NMS 只算一個。</p>
+</div></details>
+<p>實務上更好的做法是直接校準：產生（或從影像的空白區取得）沒有粒子的資料，跑同一套流程，數每張影像出現幾個峰。</p>
+<figure id="fig-threshold"><img src="img/particle_picking/threshold.webp" alt="左：純雜訊中一個位置過門檻的機率。中：純雜訊影像與真實粒子的峰值分布。右：BH 程序設定的比例與實際結果，12 張影像的平均。" loading="lazy"><figcaption><b>圖 5.3</b>　左：純雜訊中一個位置過門檻的機率。中：純雜訊影像與真實粒子的峰值分布。右：BH 程序設定的比例與實際結果，12 張影像的平均。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>純雜訊影像：每張平均 294 個峰；單一模板、單一位置的標準差 1/√m = 0.035
+門檻 0.15：單一檢定的機率 1.1e-05；每張影像的假陽性  26.12 個
+門檻 0.20：單一檢定的機率 8.2e-09；每張影像的假陽性   0.19 個
+門檻 0.25：單一檢定的機率 8.5e-13；每張影像的假陽性   0.00 個
+設定的 q  實際錯誤比例  recall
+   0.05        0.051      0.77
+   0.10        0.092      0.83
+   0.20        0.169      0.87
+   0.40        0.324      0.92</pre></div>
+<p>門檻 0.2 時，每張影像平均出現 0.2 個假峰；0.25 時是 0.00 個。左圖中，藍線夾在灰線與 Bonferroni 上界之間，120 個模板並不等於 120 個獨立的檢定。</p>
+<h3>控制錯誤的比例</h3>
+<p>挑粒子可以容忍一些錯誤，後面的二維分類會再篩一次。所以要控制的不是「一個錯都沒有」的機率，而是錯誤占的比例，也就是錯誤發現率（false discovery rate，FDR）。Benjamini–Hochberg 程序（<a class="cite" href="#ref-benjamini1995">Benjamini &amp; Hochberg, 1995</a>）的作法是：把 <span class="math">\(m\)</span> 個候選的 p 值由小到大排成 <span class="nb"><span class="math">\(p_{(1)}\le\dots\le p_{(m)}\)</span>，</span>找最大的 <span class="math">\(k\)</span> 使</p>
+<div class="math-block numbered" id="eq-bh" tabindex="0">\[p_{(k)}\le\frac{q\,k}{m},\]<span class="eqno">(5.5)</span></div>
+<p>接受前 <span class="math">\(k\)</span> 個。檢定獨立時，期望的錯誤比例不超過 <span class="nb"><span class="math">\(q\,m_0/m\)</span>，</span><span class="math">\(m_0\)</span> 是真正沒有粒子的候選數。</p>
+<p>這裡的候選是 NMS 之後的峰，p 值用純雜訊影像的峰值分布計算。設 <span class="nb"><span class="math">\(q=0.1\)</span>，</span>實際的錯誤比例是 0.09，recall 是 0.83；<span class="math">\(q=0.2\)</span> 時是 0.17 與 0.87。</p>
+<details class="fold codefold"><summary>程式：校準與 Benjamini–Hochberg</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;門檻：純雜訊會給多少假陽性，以及用 Benjamini–Hochberg 控制錯誤比例。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">templates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_ncc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MASK</span><span class="p">,</span> <span class="n">fast_ncc</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">bh</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;m 個檢定中，p 值由小到大比較 q·i/m；回傳要拒絕的個數（p 已排序）。&quot;&quot;&quot;</span>
+    <span class="n">ok</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">p</span> <span class="o">&lt;=</span> <span class="n">q</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">m</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ok</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ok</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>純雜訊影像：每張平均 294 個峰；單一模板、單一位置的標準差 1/√m = 0.035
+門檻 0.15：單一檢定的機率 1.1e-05；每張影像的假陽性  26.12 個
+門檻 0.20：單一檢定的機率 8.2e-09；每張影像的假陽性   0.19 個
+門檻 0.25：單一檢定的機率 8.5e-13；每張影像的假陽性   0.00 個
+設定的 q  實際錯誤比例  recall
+   0.05        0.051      0.77
+   0.10        0.092      0.83
+   0.20        0.169      0.87
+   0.40        0.324      0.92</pre></div></div></details>
+<p>這個保證只對「雜訊」有效。冰塊不是從 <span class="math">\(H_0\)</span> 抽出來的，它的 p 值會非常小，程序會把它當成發現。FDR 回答的是「有沒有東西」，不是「是不是粒子」。</p>
+</section>
+<section id="bias"><div class="sec-num">5.6</div><h2>模板偏差：雜訊裡的愛因斯坦</h2>
+<p>照著模板去找，一定會找到像模板的東西。在完全沒有粒子的影像上也一樣。</p>
+<details class="fold proof"><summary>推導：挑出來的雜訊，平均是模板的倍數</summary><div class="fold-body">
+<p>設視窗 <span class="math">\(w\sim N(0,I_d)\)</span> 是純雜訊，<span class="math">\(\tau\)</span> 是長度為 1 的模板，分數 <span class="nb"><span class="math">\(z=\langle w,\tau\rangle\)</span>，</span>挑選規則是 <span class="nb"><span class="math">\(z\ge c\)</span>。</span>把 <span class="math">\(w\)</span> 拆成沿 <span class="math">\(\tau\)</span> 與垂直 <span class="math">\(\tau\)</span> 的兩部分：</p>
+<div class="math-block" tabindex="0">\[w=z\tau+w_\perp,\qquad w_\perp=(I-\tau\tau\T)w .\]</div>
+<p><span class="nb"><span class="math">\(\Cov(z,w_\perp)=\tau\T(I-\tau\tau\T)=0\)</span>，</span>兩者聯合常態，所以獨立。挑選只看 <span class="nb"><span class="math">\(z\)</span>，</span><span class="nb"><span class="math">\(\E[w_\perp\mid z\ge c]=\E w_\perp=0\)</span>。</span>於是</p>
+<div class="math-block" tabindex="0">\[\E[w\mid z\ge c]=\E[z\mid z\ge c]\,\tau .\]</div>
+<p>截尾常態的平均：<span class="math">\(\int_cz\varphi(z)dz=\varphi(c)\)</span>（因為 <span class="nb"><span class="math">\(\varphi'(z)=-z\varphi(z)\)</span>）</span>，除以 <span class="nb"><span class="math">\(\overline\Phi(c)\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\E[w\mid z\ge c]=\frac{\varphi(c)}{\overline\Phi(c)}\,\tau .\]</div>
+<p>平均 <span class="math">\(n\)</span> 個視窗，雜訊每個像素的標準差降到 <span class="nb"><span class="math">\(1/\sqrt n\)</span>，</span>但沿 <span class="math">\(\tau\)</span> 的分量不變。</p>
+</div></details>
+<div class="math-block numbered" id="eq-efn" tabindex="0">\[\E[\text{平均影像}]=\frac{\varphi(c)}{\overline\Phi(c)}\,\tau\ &gt;\ c\,\tau .\]<span class="eqno">(5.6)</span></div>
+<p>門檻越嚴格，每個假粒子越像模板。這和直覺相反：提高門檻會減少假粒子的數量，卻不會減輕剩下那些的偏差。<a class="cite" href="#ref-balanov2026">Balanov et al.（2026）</a> 分析了先對齊再平均的版本，證明平均影像的 Fourier 相位會收斂到模板的相位。</p>
+<figure id="fig-einstein"><img src="img/particle_picking/einstein.webp" alt="全部是純雜訊。同一批雜訊用模板 A 挑，平均起來是 A；用模板 B 挑，平均起來是 B。最右：把模板先低通到虛線處，更高頻率就不再出現模板的特徵。" loading="lazy"><figcaption><b>圖 5.4</b>　全部是純雜訊。同一批雜訊用模板 A 挑，平均起來是 A；用模板 B 挑，平均起來是 B。最右：把模板先低通到虛線處，更高頻率就不再出現模板的特徵。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>門檻 3σ；挑到的視窗數：A 2998，B 1170，低通後的 A 1195
+模板 A：平均影像與模板的相關 0.965，與另一個模板 0.426；沿模板方向的分量 3.35σ，分數平均 3.35σ
+模板 B：平均影像與模板的相關 0.948，與另一個模板 0.443；沿模板方向的分量 3.33σ，分數平均 3.33σ
+模板 低通後的 A：平均影像與模板的相關 0.952，與另一個模板 0.757；沿模板方向的分量 3.33σ，分數平均 3.33σ
+只看門檻的理論值 φ(c)/Φ̄(c) = 3.28σ</pre></div>
+<p>用模板 A 挑到 2998 個視窗，平均影像和 A 的相關係數是 0.97。單一視窗裡什麼都看不出來。只看門檻的理論值是 3.28σ，模擬得到 3.35σ。模擬略高，因為我們還取了局部極大值，等於在附近的位置裡再挑一次最大的。</p>
+<details class="fold codefold"><summary>程式：純雜訊中的模板偏差</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;模板偏差：在純雜訊裡挑粒子，平均起來就是模板。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BOX</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">templates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_ncc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MASK</span><span class="p">,</span> <span class="n">conv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span> <span class="n">L</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="mi">1024</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="n">BOX</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">unit</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">t</span><span class="p">[</span><span class="n">MASK</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">*</span> <span class="n">MASK</span><span class="p">;</span> <span class="k">return</span> <span class="n">t</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">lowpass</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">cut</span><span class="p">):</span>                                     <span class="c1"># cut：像素為單位的截止週期</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftfreq</span><span class="p">(</span><span class="n">BOX</span><span class="p">);</span> <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">f</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">cut</span><span class="p">)))</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">random_rotations</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span> <span class="n">BOX</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">pick</span><span class="p">(</span><span class="n">noise</span><span class="p">,</span> <span class="n">tau</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;回傳挑到的視窗與分數。雜訊的變異數是 1，所以分數就是 z 值。&quot;&quot;&quot;</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">nms</span><span class="p">(</span><span class="n">conv</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">noise</span><span class="p">),</span> <span class="n">tau</span><span class="p">,</span> <span class="n">L</span><span class="p">),</span> <span class="n">c</span><span class="p">,</span> <span class="mi">16</span><span class="p">);</span> <span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">((</span><span class="n">p</span> <span class="o">&gt;=</span> <span class="n">h</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span> <span class="o">&lt;</span> <span class="n">L</span> <span class="o">-</span> <span class="n">h</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">noise</span><span class="p">[</span><span class="n">y</span> <span class="o">-</span> <span class="n">h</span><span class="p">:</span><span class="n">y</span> <span class="o">+</span> <span class="n">h</span><span class="p">,</span> <span class="n">x</span> <span class="o">-</span> <span class="n">h</span><span class="p">:</span><span class="n">x</span> <span class="o">+</span> <span class="n">h</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="n">k</span><span class="p">]],</span> <span class="n">s</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>門檻 3σ；挑到的視窗數：A 2998，B 1170，低通後的 A 1195
+模板 A：平均影像與模板的相關 0.965，與另一個模板 0.426；沿模板方向的分量 3.35σ，分數平均 3.35σ
+模板 B：平均影像與模板的相關 0.948，與另一個模板 0.443；沿模板方向的分量 3.33σ，分數平均 3.33σ
+模板 低通後的 A：平均影像與模板的相關 0.952，與另一個模板 0.757；沿模板方向的分量 3.33σ，分數平均 3.33σ
+只看門檻的理論值 φ(c)/Φ̄(c) = 3.28σ</pre></div></div></details>
+<p>最麻煩的是一般的檢查抓不到它。把挑到的假粒子隨機分兩半各自平均，兩個平均影像的相關仍有 0.95，因為兩半的偏差來自同一個模板。<a class="cite" href="#ref-henderson2013">Henderson（2013）</a> 就是在討論這類錯誤。有效的防範是：</p>
+<ul>
+<li><strong>模板低通。</strong> 模板裡沒有的頻率，偏差也不會有。上圖把模板低通之後，高頻的相關從 0.96 掉到 0.10。最後的結構若在模板沒有的頻率上出現清楚、合理的細節，那些細節就不是模板給的。RELION 的說明文字也把模板的低通標為避免這種偏差的手段。</li>
+<li><strong>換一個方法再挑。</strong> 用不需要參考的方法（LoG、二維類平均）挑同一批資料，看結論是否相同。</li>
+<li><strong>在空白處跑一次。</strong> 同樣的門檻在沒有粒子的影像挑到多少，就是假粒子的底線。</li>
+</ul>
+</section>
+<section id="klt"><div class="sec-num">5.7</div><h2>從資料學模板：KLT 與概似比</h2>
+<p>不給模板，也可以不用猜形狀。KLT picker （<a class="cite" href="#ref-eldar2020">Eldar et al., 2020</a>）假設粒子的投影是一個隨機場，從顯微照片估計它的共變異數，再對每個位置做概似比檢定。</p>
+<p><span class="math">\(H_0\)</span> 是 <span class="nb"><span class="math">\(y\sim N(0,\sigma^2I)\)</span>，</span><span class="math">\(H_1\)</span> 是 <span class="nb"><span class="math">\(y\sim N(0,\Sigma)\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\Sigma=\Psi\Lambda\Psi\T+\sigma^2I ,\]</div>
+<p><span class="math">\(\Psi=(\psi_1,\dots,\psi_J)\)</span> 是訊號共變異數的特徵向量，<span class="nb"><span class="math">\(\Lambda=\diag(\lambda_j)\)</span>。</span>影像用它自己的共變異數特徵基底展開，叫 Karhunen–Loève 轉換（KLT），和主成分分析是同一件事，只是這裡的共變異數來自模型。</p>
+<details class="fold proof"><summary>推導：概似比是加權的能量</summary><div class="fold-body">
+<p>兩個零均值常態的對數概似比：</p>
+<div class="math-block" tabindex="0">\[\ell(y)=\log\frac{p_1(y)}{p_0(y)}=\frac12y\T(\sigma^{-2}I-\Sigma^{-1})y-\frac12\log\frac{\det\Sigma}{\sigma^{2d}} .\]</div>
+<p><span class="math">\(\Sigma\)</span> 的特徵向量是 <span class="math">\(\psi_j\)</span>（特徵值 <span class="nb"><span class="math">\(\lambda_j+\sigma^2\)</span>）</span>以及和它們垂直的方向（特徵值 <span class="nb"><span class="math">\(\sigma^2\)</span>）</span>。垂直方向上 <span class="nb"><span class="math">\(\sigma^{-2}-\sigma^{-2}=0\)</span>，</span>不貢獻。沿 <span class="nb"><span class="math">\(\psi_j\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\frac1{\sigma^2}-\frac1{\lambda_j+\sigma^2}=\frac{\lambda_j}{\sigma^2(\lambda_j+\sigma^2)},\qquad
+\frac{\det\Sigma}{\sigma^{2d}}=\prod_j\Big(1+\frac{\lambda_j}{\sigma^2}\Big).\]</div>
+<p>代入即得下式。</p>
+</div></details>
+<div class="math-block numbered" id="eq-lrt" tabindex="0">\[\ell(y)=\frac12\sum_{j=1}^J\left[\frac{\lambda_j}{\sigma^2(\lambda_j+\sigma^2)}\langle\psi_j,y\rangle^2-\log\Big(1+\frac{\lambda_j}{\sigma^2}\Big)\right].\]<span class="eqno">(5.7)</span></div>
+<p>每個 <span class="math">\(\langle\psi_j,y\rangle\)</span> 都是一張互相關圖，所以整張分數圖只要 <span class="math">\(J\)</span> 次 FFT。和模板匹配相比，它測的是「在粒子常見的那幾個方向上，能量夠不夠大」，不需要知道取向。概似比大於 1（<span class="nb"><span class="math">\(\ell&gt;0\)</span>）</span>就是自然的門檻，沒有需要手調的分數。</p>
+<p>剩下的問題是 <span class="math">\(\Lambda,\Psi\)</span> 從哪裡來。投影方向與平面角均勻分布時，共變異數在旋轉下不變；再假設粒子內部是平穩的，它就由一條徑向功率譜 <span class="math">\(G(\rho)\)</span> 決定。這時特徵函數可以分離變數：</p>
+<div class="math-block" tabindex="0">\[\psi_{m,k}(r,\theta)=\frac1{\sqrt{2\pi}}R_{m,k}(r)\,e^{im\theta},\]</div>
+<p><span class="math">\(R_{m,k}\)</span> 是一維積分方程的解，核函數由 <span class="math">\(G\)</span> 與 Bessel 函數組成。原論文把每個小塊的功率譜寫成 <span class="nb"><span class="math">\(S_i\approx\nu+\alpha_i\gamma\)</span>：</span>共同的雜訊譜 <span class="nb"><span class="math">\(\nu\)</span>，</span>加上這一塊含有多少粒子 <span class="math">\(\alpha_i\)</span> 乘粒子的譜 <span class="nb"><span class="math">\(\gamma\)</span>，</span>用非負矩陣分解求解。<span class="math">\(\alpha_i\)</span> 接近 0 的塊是背景。</p>
+<figure id="fig-klt"><img src="img/particle_picking/klt.webp" alt="從 6 張顯微照片估計。左：訊號譜與雜訊譜的比。中：前 12 個特徵函數與一張分數圖。右：三種方法的 precision–recall。" loading="lazy"><figcaption><b>圖 5.5</b>　從 6 張顯微照片估計。左：訊號譜與雜訊譜的比。中：前 12 個特徵函數與一張分數圖。右：三種方法的 precision–recall。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>估計的雜訊變異數 0.987（真值 1）；保留 173 個特徵函數
+平均 precision：KLT 概似比 0.45，模板 NCC 0.92，LoG 0.89
+KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div>
+<p>這是簡化版：把低頻變異最小的一半小塊當背景、最大的 5% 當粒子，沒有做矩陣分解，特徵函數用數值方法求。平均 precision（AP）分別是 KLT 0.45、模板 NCC 0.92、LoG 0.89。模板來自真正的結構，KLT 則完全沒看過它。這個差距有兩個來源。模板只比對粒子的形狀；KLT 的 173 個特徵函數張開的空間大得多，任何能量偏高的區域都會得分，雜訊的起伏也算在內。另外，共變異數只從 6 張影像估計，粒子的小塊裡還混著背景。</p>
+<p>用理論門檻 <span class="nb"><span class="math">\(\ell&gt;0\)</span>，</span>precision 是 0.23，recall 是 0.62。理論門檻的前提是兩個模型都正確；共變異數估得不準時，分數整體偏移，門檻仍要用空白影像校準。原論文用了更多資料與更仔細的估計，這裡的數字只反映簡化版。</p>
+<details class="fold codefold"><summary>程式：共變異數估計、KLT 與概似比</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;不用模板：從顯微照片估共變異數，用特徵函數做概似比檢定。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">templates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_ncc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MASK</span><span class="p">,</span> <span class="n">conv</span><span class="p">,</span> <span class="n">fast_ncc</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">noise_and_signal_spectra</span><span class="p">(</span><span class="n">ys</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">16</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;低變異的小塊當雜訊，高變異的小塊扣掉雜訊當粒子。回傳雜訊變異數與徑向訊號功率譜。&quot;&quot;&quot;</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hanning</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">hanning</span><span class="p">(</span><span class="n">b</span><span class="p">));</span> <span class="n">w</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">w</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+    <span class="n">P</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="n">q</span><span class="o">.</span><span class="n">mean</span><span class="p">())))</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">b</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">ys</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">-</span> <span class="n">b</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">-</span> <span class="n">b</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="p">[</span><span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">b</span><span class="p">,</span> <span class="n">j</span><span class="p">:</span><span class="n">j</span> <span class="o">+</span> <span class="n">b</span><span class="p">]]]</span>
+    <span class="n">P</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">P</span><span class="p">);</span> <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftfreq</span><span class="p">(</span><span class="n">b</span><span class="p">);</span> <span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">f</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]);</span> <span class="n">low</span> <span class="o">=</span> <span class="p">(</span><span class="n">R</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">R</span> <span class="o">&lt;</span> <span class="mf">.12</span><span class="p">)</span>
+    <span class="n">o</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">P</span><span class="p">[:,</span> <span class="n">low</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">1</span><span class="p">));</span> <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">P</span><span class="p">);</span> <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">R</span> <span class="o">*</span> <span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">rad</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">A</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">A</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+    <span class="n">noise</span> <span class="o">=</span> <span class="n">rad</span><span class="p">(</span><span class="n">P</span><span class="p">[</span><span class="n">o</span><span class="p">[:</span><span class="n">n</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span> <span class="k">return</span> <span class="n">noise</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">16</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">rad</span><span class="p">(</span><span class="n">P</span><span class="p">[</span><span class="n">o</span><span class="p">[</span><span class="o">-</span><span class="n">n</span> <span class="o">//</span> <span class="mi">20</span><span class="p">:]]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="o">-</span> <span class="n">noise</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">b</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">klt_basis</span><span class="p">(</span><span class="n">gamma</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">radius</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;圓盤內的平穩共變異數 G(x-x&#39;) 與它的特徵分解。&quot;&quot;&quot;</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftfreq</span><span class="p">(</span><span class="mi">64</span><span class="p">);</span> <span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">f</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">*</span> <span class="n">b</span>
+    <span class="n">G</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">gamma</span><span class="p">)),</span> <span class="n">gamma</span><span class="p">)))</span>                   <span class="c1"># 自共變異數</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="n">radius</span><span class="p">,</span> <span class="n">radius</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span> <span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">);</span> <span class="n">m</span> <span class="o">=</span> <span class="n">X</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">Y</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">&lt;=</span> <span class="n">radius</span> <span class="o">**</span> <span class="mi">2</span><span class="p">;</span> <span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">Y</span><span class="p">[</span><span class="n">m</span><span class="p">]</span>
+    <span class="n">lam</span><span class="p">,</span> <span class="n">psi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">G</span><span class="p">[(</span><span class="n">Y</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">Y</span><span class="p">[</span><span class="kc">None</span><span class="p">])</span> <span class="o">%</span> <span class="mi">64</span><span class="p">,</span> <span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">X</span><span class="p">[</span><span class="kc">None</span><span class="p">])</span> <span class="o">%</span> <span class="mi">64</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">lam</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">psi</span><span class="p">[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">m</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">lrt</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">rank</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;½ Σ_j [ λ_j/(σ²(λ_j+σ²)) &lt;ψ_j,y&gt;² − log(1+λ_j/σ²) ]，每個位置一個分數。&quot;&quot;&quot;</span>
+    <span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">y</span><span class="p">);</span> <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">y</span><span class="p">);</span> <span class="n">r</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="k">for</span> <span class="n">l</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lam</span><span class="p">[:</span><span class="n">rank</span><span class="p">],</span> <span class="n">psi</span><span class="o">.</span><span class="n">T</span><span class="p">[:</span><span class="n">rank</span><span class="p">]):</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span> <span class="o">*</span> <span class="n">r</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,)</span> <span class="o">*</span> <span class="mi">2</span><span class="p">);</span> <span class="n">h</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span>
+        <span class="n">out</span> <span class="o">+=</span> <span class="mf">.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">l</span> <span class="o">/</span> <span class="p">(</span><span class="n">s2</span> <span class="o">*</span> <span class="p">(</span><span class="n">l</span> <span class="o">+</span> <span class="n">s2</span><span class="p">))</span> <span class="o">*</span> <span class="n">conv</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">l</span> <span class="o">/</span> <span class="n">s2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>估計的雜訊變異數 0.987（真值 1）；保留 173 個特徵函數
+平均 precision：KLT 概似比 0.45，模板 NCC 0.92，LoG 0.89
+KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div></div></details>
+</section>
+<section id="apple"><div class="sec-num">5.8</div><h2>讓資料自己提供訓練樣本：APPLE</h2>
+<p>APPLE picker （<a class="cite" href="#ref-heimowitz2018">Heimowitz et al., 2018</a>）的想法是：不知道哪裡有粒子，但可以找出<strong>很可能</strong>有粒子和<strong>很可能</strong>沒有的地方，拿這兩群訓練分類器，再判斷中間地帶。</p>
+<ol>
+<li>把影像分成許多小區（container），每區各找幾個代表視窗：平均最亮、最暗的，變異最大、最小的。這些參考視窗裡有粒子也有雜訊。</li>
+<li>每個候選視窗和所有參考視窗做 NCC。數一數有幾個反應高於門檻 <span class="nb"><span class="math">\(t\)</span>，</span>這個計數 <span class="math">\(k\)</span> 就是分數。粒子之間彼此相似，所以會和很多參考視窗有高反應；雜訊和誰都不像。</li>
+<li><span class="math">\(k\)</span> 最高的 <span class="math">\(\tau_1\)</span> 部分當作粒子，<span class="math">\(\tau_2\)</span> 之外的當作雜訊，用視窗的平均與標準差兩個特徵訓練支援向量機（support vector machine，SVM）。</li>
+<li>用 SVM 判斷每個視窗，得到分割圖，依大小去掉過大過小的連通區。</li>
+</ol>
+<p>ASPIRE 內建這個方法。預設參數針對約四千像素見方的影像，小影像要自己指定區塊大小與訓練比例。</p>
+<figure id="fig-apple_pick"><img src="img/particle_picking/apple_pick.webp" alt="左：低通後的顯微照片。右：APPLE 的結果，綠圈正確、紅圈錯誤。" loading="lazy"><figcaption><b>圖 5.6</b>　左：低通後的顯微照片。右：APPLE 的結果，綠圈正確、紅圈錯誤。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>當作粒子／雜訊的比例　挑選數　precision　recall
+  前 3%，後 70%　　　　 142　　0.94　　　0.89
+  前 8%，後 50%　　　　 158　　0.92　　　0.97</pre></div>
+<p>把 3% 的視窗當粒子、30% 當雜訊來訓練，precision 0.94、recall 0.89；改成 8% 與 50%，recall 升到 0.97，precision 是 0.92。這張影像的對比特別高（粒子振幅是前面例子的 4 倍），所以沒有模板也能做得很好。</p>
+<p>第 3 步其實是偽標籤（pseudo-label）：用一個粗糙的規則產生標記，再訓練一個分類器。它能不能成功，看第 2 步的極端值夠不夠純。</p>
+<details class="fold codefold"><summary>程式：用 ASPIRE 執行 APPLE</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ASPIRE 的 APPLE picker：不給模板，也不給標記。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">logging</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mrcfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">RAD</span><span class="p">,</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">prf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">gaussian_filter</span>
+
+<span class="n">logging</span><span class="o">.</span><span class="n">disable</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">CRITICAL</span><span class="p">);</span> <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">apple</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">container</span><span class="p">,</span> <span class="n">tau1</span><span class="p">,</span> <span class="n">tau2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;把影像寫成 MRC，交給 aspire.apple。tau1、tau2 是當作粒子與雜訊的訓練視窗數。</span>
+<span class="sd">    APPLE 內部會把尺寸除以 2（預設影像已縮小一半），這裡不縮小，所以傳入兩倍的值。&quot;&quot;&quot;</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">aspire.apple.apple</span><span class="w"> </span><span class="kn">import</span> <span class="n">Apple</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">,</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()),</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stderr</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()):</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;m.mrc&quot;</span><span class="p">;</span> <span class="n">mrcfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">Apple</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">query_image_size</span><span class="o">=</span><span class="n">query</span><span class="p">,</span> <span class="n">container_size</span><span class="o">=</span><span class="n">container</span><span class="p">,</span> <span class="n">tau1</span><span class="o">=</span><span class="n">tau1</span><span class="p">,</span> <span class="n">tau2</span><span class="o">=</span><span class="n">tau2</span><span class="p">,</span> <span class="n">mrc_shrink_factor</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mrc_gauss_filter_size</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">mrc_gauss_filter_sigma</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span>
+                  <span class="n">mrc_margin_left</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">mrc_margin_right</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">mrc_margin_top</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">mrc_margin_bottom</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">conv_map_nthreads</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">minimum_overlap_amount</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">process_micrograph_centers</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">)),</span> <span class="nb">float</span><span class="p">)</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">23</span><span class="p">);</span> <span class="n">L</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">150</span><span class="p">;</span> <span class="n">q</span> <span class="o">=</span> <span class="p">(</span><span class="n">L</span> <span class="o">//</span> <span class="mi">12</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">;</span> <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">y</span><span class="p">,</span> <span class="n">xy</span> <span class="o">=</span> <span class="n">micrograph</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">amp</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">junk</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">ramp</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">((</span><span class="mf">.03</span><span class="p">,</span> <span class="mf">.3</span><span class="p">),</span> <span class="p">(</span><span class="mf">.08</span><span class="p">,</span> <span class="mf">.5</span><span class="p">)):</span> <span class="n">out</span><span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="n">apple</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">q</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">q</span><span class="p">))</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>當作粒子／雜訊的比例　挑選數　precision　recall
+  前 3%，後 70%　　　　 142　　0.94　　　0.89
+  前 8%，後 50%　　　　 158　　0.92　　　0.97</pre></div></div></details>
+</section>
+<section id="pu"><div class="sec-num">5.9</div><h2>只有正例的標記：PU learning</h2>
+<p>人工標記有個特徵：圈起來的多半是粒子，沒圈的卻不代表不是。圈滿一張影像很花時間，所以常常只圈幾十顆。這種資料叫正例與未標記資料（positive–unlabeled，PU）。</p>
+<p>把沒圈的都當負例，會發生什麼事？</p>
+<details class="fold proof"><summary>推導：未標記當負例，學到的機率差一個常數</summary><div class="fold-body">
+<p>令 <span class="math">\(o\in\{0,1\}\)</span> 表示有沒有被標記。假設只有正例會被標記，而且標記的機率 <span class="math">\(c=P(o=1\mid y=1)\)</span> 和外觀 <span class="math">\(x\)</span> 無關（完全隨機選取）。則</p>
+<div class="math-block" tabindex="0">\[\begin{aligned}
+P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
+&amp;=c\,P(y=1\mid x).
+\end{aligned}\]</div>
+<p>用 <span class="math">\(o\)</span> 當答案訓練，再好的分類器也只會學到 <span class="math">\(c\,P(y=1\mid x)\)</span> （<a class="cite" href="#ref-elkan2008">Elkan &amp; Noto, 2008</a>）。</p>
+</div></details>
+<p>所以排序是對的，機率被壓低 <span class="math">\(c\)</span> 倍。門檻還放在 0.5，就會漏掉大量粒子。這是理論上的說法，前提是模型能學好機率。實際訓練時，未標記的粒子被當成「很有把握的負例」，網路夠大就會把它們背下來。</p>
+<h3>無偏的風險</h3>
+<p>令 <span class="math">\(g(x)\)</span> 是分類器的分數，<span class="math">\(\ell(z)\)</span> 是損失，<span class="math">\(\pi=P(y=1)\)</span> 是粒子的比例。想最小化的風險是</p>
+<div class="math-block numbered" id="eq-pn" tabindex="0">\[R(g)=\pi\,\E_p[\ell(g(x))]+(1-\pi)\,\E_n[\ell(-g(x))] .\]<span class="eqno">(5.8)</span></div>
+<p>第二項需要負例的分布 <span class="nb"><span class="math">\(p_n\)</span>，</span>手上沒有。</p>
+<details class="fold proof"><summary>推導：用未標記資料改寫負例的風險</summary><div class="fold-body">
+<p>未標記資料來自混合分布 <span class="nb"><span class="math">\(p_u(x)=\pi p_p(x)+(1-\pi)p_n(x)\)</span>，</span>移項得</p>
+<div class="math-block" tabindex="0">\[(1-\pi)p_n(x)=p_u(x)-\pi p_p(x).\]</div>
+<p>兩邊乘 <span class="math">\(\ell(-g(x))\)</span> 再積分：</p>
+<div class="math-block" tabindex="0">\[(1-\pi)\,\E_n[\ell(-g)]=\E_u[\ell(-g)]-\pi\,\E_p[\ell(-g)] .\]</div>
+<p>代入式 <a class="eqref" href="#eq-pn">(5.8)</a>，每一項都能用手上的資料估計：</p>
+<div class="math-block" tabindex="0">\[R(g)=\pi\,\E_p[\ell(g)]+\E_u[\ell(-g)]-\pi\,\E_p[\ell(-g)] .\]</div>
+<p>把期望值換成樣本平均，對任何固定的 <span class="math">\(g\)</span> 都是無偏的。</p>
+</div></details>
+<div class="math-block numbered" id="eq-upu" tabindex="0">\[\widehat R_{\rm uPU}(g)=\pi\widehat R_p^+(g)+\widehat R_u^-(g)-\pi\widehat R_p^-(g),\]<span class="eqno">(5.9)</span></div>
+<p><span class="math">\(\widehat R_p^\pm\)</span> 是標記正例上 <span class="math">\(\ell(\pm g)\)</span> 的平均，<span class="math">\(\widehat R_u^-\)</span> 是未標記資料上 <span class="math">\(\ell(-g)\)</span> 的平均。</p>
+<p>「無偏」只對固定的 <span class="math">\(g\)</span> 成立。<span class="math">\(g\)</span> 是由同一批資料選出來的，就會鑽漏洞：後兩項的差在理論上是 <span class="nb"><span class="math">\((1-\pi)\E_n[\ell(-g)]\ge0\)</span>，</span>但樣本版可以是負的。模型夠大時，只要把那幾十個標記正例的分數推到很高，<span class="math">\(-\pi\widehat R_p^-\)</span> 就會越來越負，訓練風險一路下降，測試表現卻變差。非負版本（<a class="cite" href="#ref-kiryo2017">Kiryo et al., 2017</a>）直接把這個不可能發生的情況擋掉：</p>
+<div class="math-block numbered" id="eq-nnpu" tabindex="0">\[\widehat R_{\rm nnPU}(g)=\pi\widehat R_p^+(g)+\max\big\{0,\ \widehat R_u^-(g)-\pi\widehat R_p^-(g)\big\} .\]<span class="eqno">(5.10)</span></div>
+<details class="fold proof"><summary>推導：非負版本有偏，但偏差只往上，而且會消失</summary><div class="fold-body">
+<p>令 <span class="nb"><span class="math">\(X=\widehat R_u^--\pi\widehat R_p^-\)</span>，</span><span class="nb"><span class="math">\(\mu=\E X=(1-\pi)\E_n[\ell(-g)]\ge0\)</span>。</span>因為 <span class="nb"><span class="math">\(\max\{0,X\}\ge X\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\E\widehat R_{\rm nnPU}\ge\E\widehat R_{\rm uPU}=R(g).\]</div>
+<p>偏差是 <span class="nb"><span class="math">\(\E[\max\{0,X\}-X]=\E[(-X)\mathbf 1_{X&lt;0}]\)</span>，</span>只有 <span class="math">\(X&lt;0\)</span> 時才有。設 <span class="nb"><span class="math">\(0\le\ell\le C\)</span>，</span>則 <span class="nb"><span class="math">\(\lvert X\rvert\le C\)</span>，</span>偏差不超過 <span class="nb"><span class="math">\(C\cdot P(X&lt;0)\)</span>。</span><span class="math">\(X\)</span> 是兩個獨立平均的組合，換掉一筆未標記資料最多改變 <span class="nb"><span class="math">\(C/n_u\)</span>，</span>換掉一筆正例最多改變 <span class="nb"><span class="math">\(\pi C/n_p\)</span>。</span><span class="math">\(\mu&gt;0\)</span> 時，由 McDiarmid 不等式，</p>
+<div class="math-block" tabindex="0">\[P(X&lt;0)=P(X-\mu&lt;-\mu)\le\exp\Big(-\frac{2\mu^2}{C^2(1/n_u+\pi^2/n_p)}\Big).\]</div>
+<p>樣本增加時，偏差以指數速度消失。</p>
+</div></details>
+<p>訓練時的細節也重要。<span class="math">\(X&lt;0\)</span> 時 <span class="math">\(\max\)</span> 的那一項梯度是 0，等於不處理；Kiryo 等人的演算法改成朝 <span class="math">\(-X\)</span> 的梯度更新，也就是主動退回去，把過度配適解開。</p>
+<h3>Topaz 的作法：對粒子的數量加約束</h3>
+<p>Topaz （<a class="cite" href="#ref-bepler2019">Bepler et al., 2019</a>）走另一條路。它不改寫風險，而是要求「一個批次裡，分類器認為的正例數，分布要像 <span class="nb"><span class="math">\(\operatorname{Binomial}(N,\pi)\)</span>」</span>。</p>
+<details class="fold proof"><summary>推導：GE-binomial 罰則與它的近似閉式</summary><div class="fold-body">
+<p>批次有 <span class="math">\(N\)</span> 個未標記視窗，分類器給每個的機率是 <span class="nb"><span class="math">\(s_i=\sigma(g(x_i))\)</span>。</span>若各自獨立地決定標記，正例數 <span class="math">\(k\)</span> 服從 Poisson–binomial 分布，論文用常態近似</p>
+<div class="math-block" tabindex="0">\[q(k)\approx N(\mu,v),\qquad \mu=\sum_is_i,\quad v=\sum_is_i(1-s_i) .\]</div>
+<p>目標分布 <span class="nb"><span class="math">\(p(k)=\operatorname{Binom}(k;N,\pi)\)</span>。</span>罰則是交叉熵 <span class="nb"><span class="math">\(-\sum_kq(k)\log p(k)\)</span>，</span>整體目標</p>
+<div class="math-block" tabindex="0">\[\min_g\ \E_p[\ell(g)]-\lambda\sum_{k=0}^Nq(k)\log p(k).\]</div>
+<p>把 <span class="math">\(p\)</span> 也用常態近似，令 <span class="nb"><span class="math">\(V=N\pi(1-\pi)\)</span>，</span><span class="nb"><span class="math">\(-\log p(k)\approx\frac{(k-N\pi)^2}{2V}+\text{常數}\)</span>。</span>對 <span class="math">\(k\sim q\)</span> 取期望，</p>
+<div class="math-block" tabindex="0">\[-\sum_kq(k)\log p(k)\approx\frac{\E_q(k-N\pi)^2}{2V}+\text{常數}
+=\frac{(\mu-N\pi)^2+v}{2V}+\text{常數}.\]</div>
+</div></details>
+<div class="math-block numbered" id="eq-ge" tabindex="0">\[\text{罰則}\approx\frac{(\mu-N\pi)^2+v}{2N\pi(1-\pi)} .\]<span class="eqno">(5.11)</span></div>
+<p>第一項要求平均的正例數等於 <span class="nb"><span class="math">\(N\pi\)</span>。</span>第二項懲罰 <span class="nb"><span class="math">\(\sum s_i(1-s_i)\)</span>，</span>要求每個視窗的機率靠近 0 或 1。「哪些視窗是正例」由標記正例上的損失決定，「總共多少」由罰則決定。</p>
+<p>不管哪一種作法，<span class="math">\(\pi\)</span> 都要由使用者給。它是未標記視窗中心落在粒子上的比例，大約等於「每張的粒子數乘上每顆算作正例的視窗數，除以總視窗數」。</p>
+<h3>小模擬</h3>
+<p>模擬資料是 10 維特徵，粒子有兩類外觀，背景有 5% 的污染；標記正例 60 個、未標記 2,000 個、<span class="nb"><span class="math">\(\pi=0.1\)</span>，</span>分類器是 400 個隨機特徵上的線性模型。</p>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>固定分類器：真實風險 0.4388；uPU 平均 0.4388（標準誤 0.0002）；nnPU 平均 0.4388；未標記當負例 0.4485
+標記正例 60，未標記 2000，π = 0.1；8 次重複的平均（標準差）
+                    AP            F1（門檻 0）   判為粒子的比例
+全部標記（對照）      0.70（0.01）    0.60（0.02）    0.07（0.01）
+未標記當負例        0.37（0.05）    0.08（0.04）    0.01（0.00）
+無偏 uPU        0.49（0.04）    0.28（0.06）    0.02（0.01）
+非負 nnPU       0.62（0.04）    0.53（0.04）    0.07（0.02）
+GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div>
+<p>先看第一行：固定分類器時，uPU 的平均是 0.4388，真實風險 0.4388，差距在標準誤 0.0002 的範圍內；未標記當負例則偏到 0.4485。</p>
+<figure id="fig-pu"><img src="img/particle_picking/pu.webp" alt="左：訓練時的風險估計（實線）與測試風險（虛線）。中、右：8 次重複，橫線是平均。" loading="lazy"><figcaption><b>圖 5.7</b>　左：訓練時的風險估計（實線）與測試風險（虛線）。中、右：8 次重複，橫線是平均。</figcaption></figure>
+<p>左圖說明「無偏」的漏洞。uPU 的訓練風險一路降到 0，測試風險卻停在 0.09 左右，訓練風險已經不能反映真實表現。nnPU 的訓練風險在 0.03 到 0.05 之間就不再下降，測試風險也略低。</p>
+<p>右邊兩張圖比較結果。全部標記時平均 precision 是 0.70，這是上限。未標記當負例只有 0.37，而且門檻 0 之下只把 0.6% 的視窗判為粒子，遠低於真實的 10%，F1 只剩 0.08。前面證明了理想情況下排序不受影響，這裡排序也變差，因為模型把未標記的粒子當成負例背了下來。uPU 提高到 0.49，nnPU 與 GE-binomial 則是 0.62 與 0.63，兩者的差距在重複之間的波動以內。</p>
+<p>只用 60 個標記，就能追回大部分的差距。前提是 <span class="math">\(\pi\)</span> 給得對，而且標記的粒子要能代表全部。若人工只圈最明顯的那幾顆，「完全隨機選取」不成立，三種修正都會偏向容易的粒子。</p>
+<details class="fold codefold"><summary>程式：四種目標函數</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;PU learning：只有少量正例標記時的四種訓練目標。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">average_precision_score</span>
+
+<span class="n">sig</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">)))</span>
+<span class="c1"># sigmoid 損失 l(z) = σ(-z)，導數 l&#39;(z) = -σ(z)σ(-z)；logistic 損失 log(1+e^{-z})，導數 -σ(-z)</span>
+<span class="n">l</span><span class="p">,</span> <span class="n">dl</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="n">sig</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="o">-</span><span class="n">sig</span><span class="p">(</span><span class="n">z</span><span class="p">)</span> <span class="o">*</span> <span class="n">sig</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gradient</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">gp</span><span class="p">,</span> <span class="n">gu</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">yu</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;回傳（風險估計值, 對 gp 的導數, 對 gu 的導數）。gp、gu 是標記正例與未標記資料的分數。&quot;&quot;&quot;</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">gp</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">gu</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;PN&quot;</span><span class="p">:</span>                                     <span class="c1"># 對照：未標記資料的答案全給</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">yu</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">);</span> <span class="k">return</span> <span class="n">l</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">gu</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">gp</span><span class="p">,</span> <span class="n">s</span> <span class="o">*</span> <span class="n">dl</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">gu</span><span class="p">)</span> <span class="o">/</span> <span class="n">N</span>
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;naive&quot;</span><span class="p">:</span>                                  <span class="c1"># 未標記全當負例，兩組各自平均後依 π 加權</span>
+        <span class="k">return</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">l</span><span class="p">(</span><span class="n">gp</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">pi</span><span class="p">)</span> <span class="o">*</span> <span class="n">l</span><span class="p">(</span><span class="o">-</span><span class="n">gu</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">dl</span><span class="p">(</span><span class="n">gp</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">pi</span><span class="p">)</span> <span class="o">*</span> <span class="n">dl</span><span class="p">(</span><span class="o">-</span><span class="n">gu</span><span class="p">)</span> <span class="o">/</span> <span class="n">N</span>
+    <span class="n">pos</span><span class="p">,</span> <span class="n">neg</span> <span class="o">=</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">l</span><span class="p">(</span><span class="n">gp</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">l</span><span class="p">(</span><span class="o">-</span><span class="n">gu</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">l</span><span class="p">(</span><span class="o">-</span><span class="n">gp</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;uPU&quot;</span> <span class="ow">or</span> <span class="n">neg</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span> <span class="k">return</span> <span class="n">pos</span> <span class="o">+</span> <span class="n">neg</span><span class="p">,</span> <span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">dl</span><span class="p">(</span><span class="n">gp</span><span class="p">)</span> <span class="o">+</span> <span class="n">dl</span><span class="p">(</span><span class="o">-</span><span class="n">gp</span><span class="p">))</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="n">dl</span><span class="p">(</span><span class="o">-</span><span class="n">gu</span><span class="p">)</span> <span class="o">/</span> <span class="n">N</span>
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;nnPU&quot;</span><span class="p">:</span> <span class="k">return</span> <span class="n">pos</span><span class="p">,</span> <span class="o">-</span><span class="n">pi</span> <span class="o">*</span> <span class="n">dl</span><span class="p">(</span><span class="o">-</span><span class="n">gp</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="n">dl</span><span class="p">(</span><span class="o">-</span><span class="n">gu</span><span class="p">)</span> <span class="o">/</span> <span class="n">N</span>       <span class="c1"># 負例風險為負：只對它做反方向更新</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ge_binomial</span><span class="p">(</span><span class="n">gp</span><span class="p">,</span> <span class="n">gu</span><span class="p">,</span> <span class="n">pi</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Topaz 的目標：正例 logistic 損失 + 批次中正例數的分布與 Binomial(N, π) 的交叉熵（常態近似）。&quot;&quot;&quot;</span>
+    <span class="n">s</span><span class="p">,</span> <span class="n">N</span> <span class="o">=</span> <span class="n">sig</span><span class="p">(</span><span class="n">gu</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">gu</span><span class="p">);</span> <span class="n">mu</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">s</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">();</span> <span class="n">V</span> <span class="o">=</span> <span class="n">N</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">pi</span><span class="p">)</span>
+    <span class="n">dmu</span> <span class="o">=</span> <span class="p">(</span><span class="n">mu</span> <span class="o">-</span> <span class="n">N</span> <span class="o">*</span> <span class="n">pi</span><span class="p">)</span> <span class="o">/</span> <span class="n">V</span><span class="p">;</span> <span class="n">loss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">gp</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">+</span> <span class="p">((</span><span class="n">mu</span> <span class="o">-</span> <span class="n">N</span> <span class="o">*</span> <span class="n">pi</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">v</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">V</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">loss</span><span class="p">,</span> <span class="o">-</span><span class="n">sig</span><span class="p">(</span><span class="o">-</span><span class="n">gp</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">gp</span><span class="p">),</span> <span class="p">(</span><span class="n">dmu</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">V</span><span class="p">))</span> <span class="o">*</span> <span class="n">s</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">s</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>固定分類器：真實風險 0.4388；uPU 平均 0.4388（標準誤 0.0002）；nnPU 平均 0.4388；未標記當負例 0.4485
+標記正例 60，未標記 2000，π = 0.1；8 次重複的平均（標準差）
+                    AP            F1（門檻 0）   判為粒子的比例
+全部標記（對照）      0.70（0.01）    0.60（0.02）    0.07（0.01）
+未標記當負例        0.37（0.05）    0.08（0.04）    0.01（0.00）
+無偏 uPU        0.49（0.04）    0.28（0.06）    0.02（0.01）
+非負 nnPU       0.62（0.04）    0.53（0.04）    0.07（0.02）
+GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div></div></details>
+</section>
+<section id="nets"><div class="sec-num">5.10</div><h2>偵測網路與分割網路</h2>
+<p>標記夠多時，可以直接訓練深度網路。輸出有兩種形式，對應兩種損失。</p>
+<p><strong>偵測</strong>：把影像分成格子，每格預測「有沒有物體、中心在哪、框多大」。crYOLO （<a class="cite" href="#ref-wagner2019">Wagner et al., 2019</a>）用的是 YOLO （<a class="cite" href="#ref-yolo2016">Redmon et al., 2016</a>）架構，整張影像一次算完，背景與污染的上下文都看得到。論文移除 80% 的訓練標記（1,100 個減到 205 個），precision–recall 曲線下面積從 0.95 降到 0.88。</p>
+<p>Warp 內建的 BoxNet （<a class="cite" href="#ref-tegunov2019">Tegunov &amp; Cramer, 2019</a>）則是 72 層的全卷積網路，除了粒子也學著遮掉高對比的污染。</p>
+<p><strong>分割</strong>：每個像素預測屬於粒子的機率，再由連通區或圓形偵測得到中心。常用 U-Net （<a class="cite" href="#ref-unet2015">Ronneberger et al., 2015</a>）：編碼器縮小影像取得大範圍的資訊，解碼器放大回原尺寸，中間用跳接把細節帶過去。</p>
+<h3>類別不平衡與損失函數</h3>
+<p>粒子像素可能只占影像的幾個百分點，視窗分類時更少。令 <span class="math">\(s_i\in(0,1)\)</span> 是預測機率，<span class="math">\(y_i\in\{0,1\}\)</span> 是標記，<span class="math">\(z_i\)</span> 是 sigmoid 之前的分數。</p>
+<p>交叉熵對 <span class="math">\(z_i\)</span> 的導數是 <span class="nb"><span class="math">\(s_i-y_i\)</span>。</span>每個像素各算各的，大量簡單的背景像素每個只貢獻一點點，加起來仍然壓過前景。focal loss （<a class="cite" href="#ref-focal2017">Lin et al., 2017</a>）把已經分得很好的像素降權，<span class="math">\(p_t\)</span> 是正確類別的機率：</p>
+<div class="math-block" tabindex="0">\[\mathrm{FL}=-(1-p_t)^\gamma\log p_t .\]</div>
+<p>Dice loss （<a class="cite" href="#ref-vnet2016">Milletari et al., 2016</a>）直接最佳化重疊的比例：</p>
+<div class="math-block numbered" id="eq-dice" tabindex="0">\[D=\frac{2\sum_is_iy_i}{\sum_is_i+\sum_iy_i},\qquad
+\frac{\partial D}{\partial s_i}=\frac{2y_i-D}{\sum_js_j+\sum_jy_j} .\]<span class="eqno">(5.12)</span></div>
+<details class="fold proof"><summary>推導：Dice 的導數，以及最佳門檻是 <span class="math">\(D^*/2\)</span></summary><div class="fold-body">
+<p>令 <span class="nb"><span class="math">\(I=\sum_is_iy_i\)</span>、</span><span class="nb"><span class="math">\(W=\sum_is_i+\sum_iy_i\)</span>，</span><span class="nb"><span class="math">\(D=2I/W\)</span>。</span>由商的微分，</p>
+<div class="math-block" tabindex="0">\[\frac{\partial D}{\partial s_i}=\frac{2y_iW-2I}{W^2}=\frac{2y_i-D}{W}.\]</div>
+<p>前景像素的導數正比於 <span class="nb"><span class="math">\(2-D\)</span>，</span>背景像素是 <span class="nb"><span class="math">\(-D\)</span>。</span>模型還很差（<span class="nb"><span class="math">\(D\approx0\)</span>）</span>時，更新幾乎只由前景像素決定，不管背景有多少。</p>
+<p>再看怎麼把機率變成硬分割。設 <span class="math">\(p_i\)</span> 是像素 <span class="math">\(i\)</span> 為前景的真實機率，選集合 <span class="math">\(A\)</span> 當作前景。像素很多時，分子分母都接近期望值，</p>
+<div class="math-block" tabindex="0">\[D(A)\approx\frac{2\sum_{i\in A}p_i}{\lvert A\rvert+\sum_ip_i}=\frac{a}{b} .\]</div>
+<p>把一個像素 <span class="math">\(j\)</span> 加進 <span class="nb"><span class="math">\(A\)</span>，</span>比值變成 <span class="nb"><span class="math">\(\frac{a+2p_j}{b+1}\)</span>。</span>它大於 <span class="math">\(\frac ab\)</span> 若且唯若 <span class="nb"><span class="math">\(2p_j&gt;\frac ab=D\)</span>。</span>所以最佳的 <span class="math">\(A\)</span> 恰好包含所有 <span class="math">\(p_j&gt;D^*/2\)</span> 的像素。</p>
+</div></details>
+<p><span class="nb"><span class="math">\(D^*\le1\)</span>，</span>所以最佳門檻永遠不超過 0.5。訓練完把門檻固定在 0.5，通常會漏掉邊界與較暗的粒子。門檻應該在驗證資料上選。</p>
+<figure id="fig-losses"><img src="img/particle_picking/losses.webp" alt="左：梯度大小隨 p_t 的變化。中：門檻對 Dice 與像素正確率的影響，模擬 40 萬個校準過的像素。右：所有像素都輸出 0.1 時，前景像素占全部梯度的比例。" loading="lazy"><figcaption><b>圖 5.8</b>　左：梯度大小隨 <span class="math">\(p_t\)</span> 的變化。中：門檻對 Dice 與像素正確率的影響，模擬 40 萬個校準過的像素。右：所有像素都輸出 0.1 時，前景像素占全部梯度的比例。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>Dice 導數與數值微分的最大差距：2.5e-11
+粒子像素占 10.4%；Dice 最大 0.619，門檻 0.315，D*/2 = 0.310；門檻 0.5 的 Dice 0.581</pre></div>
+<p>右圖是訓練初期的情況。前景占 1% 時，前景像素在交叉熵中只有 8% 的梯度，在 Dice 中有 52%。中圖的最佳門檻在 0.32，和 <span class="math">\(D^*/2=0.619/2\)</span> 一致；同一批機率用 0.5 當門檻，Dice 只有 0.58。</p>
+<details class="fold codefold"><summary>程式：三種損失與最佳門檻</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;分割損失：難易樣本的梯度，以及 Dice 的最佳門檻。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dice</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">y</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">y</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">d_dice</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;軟 Dice 對每個像素機率 s 的導數。&quot;&quot;&quot;</span>
+    <span class="n">D</span><span class="p">,</span> <span class="n">W</span> <span class="o">=</span> <span class="n">dice</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">y</span> <span class="o">-</span> <span class="n">D</span><span class="p">)</span> <span class="o">/</span> <span class="n">W</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>Dice 導數與數值微分的最大差距：2.5e-11
+粒子像素占 10.4%；Dice 最大 0.619，門檻 0.315，D*/2 = 0.310；門檻 0.5 的 Dice 0.581</pre></div></div></details>
+<h3>用條件隨機場整理分割結果</h3>
+<p>逐像素的預測常有零星的破洞與雜點。條件隨機場（conditional random field，CRF）加上「鄰近像素應該同類」的偏好。令 <span class="math">\(x_i\)</span> 是像素 <span class="math">\(i\)</span> 的標記，</p>
+<div class="math-block numbered" id="eq-crf" tabindex="0">\[p(x)=\frac1Z\exp\{-E(x)\},\qquad
+E(x)=\sum_iU_i(x_i)+\sum_{i&lt;j}w_{ij}\mathbf 1[x_i\ne x_j] .\]<span class="eqno">(5.13)</span></div>
+<p><span class="math">\(U_i(l)=-\log s_i(l)\)</span> 來自網路，<span class="math">\(w_{ij}\ge0\)</span> 隨距離（以及灰階差）遞減。要對 <span class="math">\(2^n\)</span> 種標記加總才能得到邊際機率，算不出來。平均場（mean field）用互相獨立的分布 <span class="math">\(q(x)=\prod_iq_i(x_i)\)</span> 去逼近。</p>
+<details class="fold proof"><summary>推導：平均場的更新式</summary><div class="fold-body">
+<p>最小化 <span class="nb"><span class="math">\(\mathrm{KL}(q\Vert p)=\sum_xq(x)\log\frac{q(x)}{p(x)}\)</span>。</span>代入 <span class="nb"><span class="math">\(\log p(x)=-E(x)-\log Z\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\mathrm{KL}(q\Vert p)=\underbrace{\sum_i\sum_lq_i(l)\log q_i(l)+\E_q[E(x)]}_{F(q)}+\log Z .\]</div>
+<p><span class="math">\(\log Z\)</span> 和 <span class="math">\(q\)</span> 無關，所以最小化 <span class="nb"><span class="math">\(F\)</span>。</span>在 <span class="math">\(q\)</span> 之下不同像素獨立，</p>
+<div class="math-block" tabindex="0">\[\E_q[E]=\sum_i\sum_lq_i(l)U_i(l)+\sum_{i&lt;j}w_{ij}\Big(1-\sum_lq_i(l)q_j(l)\Big).\]</div>
+<p>固定其他像素，只看 <span class="nb"><span class="math">\(q_i\)</span>。</span>利用 <span class="nb"><span class="math">\(\sum_lq_i(l)=1\)</span>，</span>把 <span class="math">\(1-\sum_lq_i(l)q_j(l)\)</span> 寫成 <span class="nb"><span class="math">\(\sum_lq_i(l)(1-q_j(l))\)</span>，</span>和 <span class="math">\(q_i\)</span> 有關的部分是</p>
+<div class="math-block" tabindex="0">\[F_i=\sum_lq_i(l)\big[\log q_i(l)+e_i(l)\big],\qquad
+e_i(l)=U_i(l)+\sum_{j\ne i}w_{ij}\,(1-q_j(l)).\]</div>
+<p>加上限制 <span class="math">\(\sum_lq_i(l)=1\)</span> 的乘子 <span class="nb"><span class="math">\(\eta\)</span>，</span>對 <span class="math">\(q_i(l)\)</span> 微分：</p>
+<div class="math-block" tabindex="0">\[\log q_i(l)+1+e_i(l)+\eta=0\ \Rightarrow\ q_i(l)\propto e^{-e_i(l)} .\]</div>
+<p><span class="math">\(F_i\)</span> 對 <span class="math">\(q_i\)</span> 是嚴格凸的，所以這是唯一的最小值。逐點更新，<span class="math">\(F\)</span> 每一步都不會上升。</p>
+</div></details>
+<div class="math-block numbered" id="eq-mf" tabindex="0">\[q_i(l)=\frac{\exp\{-U_i(l)-\sum_{j\ne i}w_{ij}(1-q_j(l))\}}{\sum_{l'}\exp\{-U_i(l')-\sum_{j\ne i}w_{ij}(1-q_j(l'))\}} .\]<span class="eqno">(5.14)</span></div>
+<p>讀法是：鄰居越不像標記 <span class="nb"><span class="math">\(l\)</span>，</span>選 <span class="math">\(l\)</span> 的代價越高。<span class="math">\(w_{ij}\)</span> 是高斯核時，對 <span class="math">\(j\)</span> 的加總就是一次高斯濾波，所有像素可以平行更新，這是全連接 CRF 能算得動的原因（<a class="cite" href="#ref-densecrf2011">Krähenbühl &amp; Koltun, 2012</a>）。平行更新不保證 <span class="math">\(F\)</span> 下降，但實務上多半收斂。把固定次數的更新展開成網路的層，就能和 U-Net 一起訓練（<a class="cite" href="#ref-crfrnn2015">Zheng et al., 2015</a>）。</p>
+<figure id="fig-crf"><img src="img/particle_picking/crf.webp" alt="每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件保留比例隨耦合強度的變化。" loading="lazy"><figcaption><b>圖 5.9</b>　每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件保留比例隨耦合強度的變化。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>3×3 格子，和 512 種標記的窮舉結果比較
+ 耦合 w   邊際機率誤差（平均）  （最大）   KL(q‖p)
+  0.05           0.000         0.000      0.0009
+  0.10           0.001         0.001      0.0039
+  0.20           0.002         0.004      0.0143
+  0.40           0.012         0.019      0.0640
+  0.80           0.077         0.152      0.2412
+合成分割：逐點判斷 Dice 0.54；w = 0.20 時最高 0.79；w = 0.8 時 0.59，小物件的像素只留下 0%</pre></div>
+<p>小格子可以窮舉，拿來檢查近似的品質：耦合弱（<span class="nb"><span class="math">\(w=0.1\)</span>）</span>時，邊際機率的誤差平均 0.001；<span class="math">\(w=0.8\)</span> 時平均 0.08、最大 0.15。平均場忽略像素之間的相關，耦合越強，錯得越多，而且通常過度自信。</p>
+<p>大影像上，CRF 把 Dice 從 0.54 提高到 0.79。耦合太強時，小物件先消失。粒子的側面投影若比較小，CRF 就會系統性地刪掉某些方向，這是要特別檢查的地方。</p>
+<details class="fold codefold"><summary>程式：平均場更新、窮舉核對與分割</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;條件隨機場的平均場更新：小格子和窮舉比，大影像看效果。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">gaussian_filter</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mean_field</span><span class="p">(</span><span class="n">U</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">200</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;U: (n, 2) 單點能量；W: (n, n) 兩點標籤不同時的懲罰。逐點更新 q。&quot;&quot;&quot;</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">U</span><span class="p">);</span> <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">U</span><span class="p">);</span> <span class="n">q</span> <span class="o">/=</span> <span class="n">q</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="n">F</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="n">e</span> <span class="o">=</span> <span class="n">U</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">W</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">@</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">)</span>                    <span class="c1"># 標籤 l 的期望能量：Σ_j w_ij (1 - q_j(l))</span>
+            <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">e</span> <span class="o">-</span> <span class="n">e</span><span class="o">.</span><span class="n">min</span><span class="p">()));</span> <span class="n">q</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">z</span> <span class="o">/</span> <span class="n">z</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">F</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">q</span> <span class="o">*</span> <span class="n">U</span><span class="p">)</span> <span class="o">+</span> <span class="mf">.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">W</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span> <span class="o">@</span> <span class="n">q</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">q</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">q</span><span class="p">)))</span>       <span class="c1"># 自由能，= KL − log Z</span>
+    <span class="k">return</span> <span class="n">q</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">F</span><span class="p">)</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>3×3 格子，和 512 種標記的窮舉結果比較
+ 耦合 w   邊際機率誤差（平均）  （最大）   KL(q‖p)
+  0.05           0.000         0.000      0.0009
+  0.10           0.001         0.001      0.0039
+  0.20           0.002         0.004      0.0143
+  0.40           0.012         0.019      0.0640
+  0.80           0.077         0.152      0.2412
+合成分割：逐點判斷 Dice 0.54；w = 0.20 時最高 0.79；w = 0.8 時 0.59，小物件的像素只留下 0%</pre></div></div></details>
+<h3>以大型分割模型為底</h3>
+<p>Segment Anything（SAM）（<a class="cite" href="#ref-sam2023">Kirillov et al., 2023</a>）是用大量自然影像訓練的分割模型，給它提示就能切出物件。直接用在顯微照片上，雜訊太強，效果不好。CryoSegNet （<a class="cite" href="#ref-gyawali2024">Gyawali et al., 2024</a>）的作法是串接：先用在 CryoPPP 上訓練的 U-Net（帶注意力閘）把顯微照片變成乾淨的分割圖，再交給 SAM 的自動遮罩產生器切出一個個物件，最後依大小過濾。論文在 7 種測試蛋白上的平均如下，三種方法都用同一批資料。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>precision</th>
+<th>recall</th>
+<th>F1</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CryoSegNet</td>
+<td>0.792</td>
+<td>0.747</td>
+<td>0.761</td>
+<td>0.719</td>
+</tr>
+<tr>
+<td>crYOLO</td>
+<td>0.744</td>
+<td>0.768</td>
+<td>0.751</td>
+<td>0.698</td>
+</tr>
+<tr>
+<td>Topaz</td>
+<td>0.704</td>
+<td>0.802</td>
+<td>0.729</td>
+<td>0.683</td>
+</tr>
+</tbody>
+</table></div>
+<p>三者的差距不大。下一節會說明這種表格該怎麼讀。</p>
+</section>
+<section id="eval"><div class="sec-num">5.11</div><h2>評估：分數怎麼算，能信多少</h2>
+<h3>指標</h3>
+<p>把挑到的點和標記做一對一配對，距離小於容差才算對（一對一很重要，否則一顆粒子挑兩次會算兩次對）。令 <span class="math">\(\mathrm{TP}\)</span> 是配對成功的數目：</p>
+<div class="math-block" tabindex="0">\[\text{precision}=\frac{\mathrm{TP}}{\text{挑出的數目}},\qquad
+\text{recall}=\frac{\mathrm{TP}}{\text{標記的數目}},\qquad
+F_1=\frac{2PR}{P+R} .\]</div>
+<p><span class="math">\(F_1\)</span> 是 <span class="math">\(P\)</span> 與 <span class="math">\(R\)</span> 的調和平均，也等於 <span class="nb"><span class="math">\(2\mathrm{TP}/(\text{挑出}+\text{標記})\)</span>，</span>和二元遮罩的 Dice 是同一條公式。它綁定一個門檻。平均 precision（average precision，AP）掃過所有門檻，是 precision–recall 曲線下的面積，只看排序好不好。</p>
+<p>用框的方法以交聯比（intersection over union，IoU）判定對錯。兩個邊長 <span class="math">\(b\)</span> 的方框錯開 <span class="nb"><span class="math">\((\Delta_x,\Delta_y)\)</span>，</span></p>
+<div class="math-block" tabindex="0">\[\mathrm{IoU}=\frac{J}{2b^2-J},\qquad J=(b-\lvert\Delta_x\rvert)(b-\lvert\Delta_y\rvert).\]</div>
+<p><span class="math">\(\mathrm{IoU}&gt;0.6\)</span> 等價於 <span class="nb"><span class="math">\(J&gt;0.75b^2\)</span>：</span>只往一個方向偏時，容許偏 <span class="nb"><span class="math">\(0.25b\)</span>。</span>所以門檻的鬆緊和框的大小有關，不同論文的 precision 不能直接並排比較。</p>
+<h3>標記不完整時，分數偏向哪裡</h3>
+<details class="fold proof"><summary>推導：隨機漏標只壓低 precision</summary><div class="fold-body">
+<p>設真粒子中只有比例 <span class="math">\(\rho\)</span> 有標記，而且有沒有標記和會不會被挑到無關。挑出 <span class="math">\(m\)</span> 個，其中 <span class="math">\(t\)</span> 個是真粒子，真粒子共 <span class="math">\(n\)</span> 顆。挑中的真粒子各以機率 <span class="math">\(\rho\)</span> 有標記，所以</p>
+<div class="math-block" tabindex="0">\[\E[\mathrm{TP}_{\rm obs}]=\rho t .\]</div>
+<div class="math-block" tabindex="0">\[P_{\rm obs}\approx\frac{\rho t}m=\rho P,\qquad
+R_{\rm obs}\approx\frac{\rho t}{\rho n}=R .\]</div>
+<p><span class="math">\(F_1\)</span> 介於中間：<span class="nb"><span class="math">\(F_{1,\rm obs}=2\rho PR/(\rho P+R)\)</span>。</span></p>
+</div></details>
+<p>漏標若和外觀有關，情況就不同。人眼容易漏掉暗的粒子，演算法也是。</p>
+<figure id="fig-labels"><img src="img/particle_picking/labels.webp" alt="固定一組挑選結果，只改變標記。左：隨機漏標。中：只漏掉較暗的粒子。右：完整標記下，分數隨容差改變。" loading="lazy"><figcaption><b>圖 5.10</b>　固定一組挑選結果，只改變標記。左：隨機漏標。中：只漏掉較暗的粒子。右：完整標記下，分數隨容差改變。</figcaption></figure>
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>標記比例   隨機漏標 P / R / F1        只漏掉較暗的粒子 P / R / F1
+   1.0      0.85  0.56  0.67             0.85  0.56  0.67
+   0.9      0.76  0.56  0.65             0.83  0.61  0.70
+   0.8      0.66  0.54  0.60             0.80  0.66  0.72
+   0.7      0.57  0.56  0.56             0.77  0.72  0.74
+   0.6      0.48  0.54  0.51             0.71  0.78  0.74
+   0.5      0.40  0.57  0.47             0.64  0.84  0.72</pre></div>
+<p>標記只剩七成時，precision 從 0.85 掉到 0.57（隨機漏標），挑選結果完全沒變。若漏掉的都是較暗的粒子，recall 反而從 0.56 升到 0.72，因為難的粒子從分母消失了。結論是：一個方法找到標記者漏掉的真粒子，會被扣分；和標記者有同樣盲點的方法，會被加分。</p>
+<details class="fold codefold"><summary>程式：標記不完整的影響</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;標記不完整時，precision、recall 與 F1 會偏到哪裡。&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">prf</span><span class="p">,</span> <span class="n">templates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_ncc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MASK</span><span class="p">,</span> <span class="n">fast_ncc</span>
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>標記比例   隨機漏標 P / R / F1        只漏掉較暗的粒子 P / R / F1
+   1.0      0.85  0.56  0.67             0.85  0.56  0.67
+   0.9      0.76  0.56  0.65             0.83  0.61  0.70
+   0.8      0.66  0.54  0.60             0.80  0.66  0.72
+   0.7      0.57  0.56  0.56             0.77  0.72  0.74
+   0.6      0.48  0.54  0.51             0.71  0.78  0.74
+   0.5      0.40  0.57  0.47             0.64  0.84  0.72</pre></div></div></details>
+<p>CryoPPP （<a class="cite" href="#ref-dhakal2023">Dhakal et al., 2023</a>）是目前常用的公開標記資料，有 34 種蛋白質、9,893 張顯微照片，由專家標記，並用二維與三維的結果檢查。即使如此，標記也經過某套挑選流程，不是無偏的真值。比較方法時還要注意：訓練與測試要按<strong>蛋白質</strong>分開，同一種蛋白質的不同照片太相似，混在一起會高估泛化能力。</p>
+<h3>最後要看的是下游</h3>
+<p>挑粒子的目的不是和標記一致，而是得到好的重建。兩者可能分歧。CryoSegNet 的論文用各方法挑的粒子重建，粒子數最多的方法不一定得到最好的解析度。crYOLO 在 NOMPC 資料上挑的粒子比原作者少（226,289 對 337,716）（<a class="cite" href="#ref-wagner2019">Wagner et al., 2019</a>）。</p>
+<p>原因可以從<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>的角度理解。後面的重建會對取向與類別做加權，少量垃圾會在二維分類中被分到獨立的類別刪掉，所以 <strong>recall 通常比 precision 值錢</strong>。但有兩種錯誤下游救不回來：系統性漏掉某個方向（重建缺角），以及照著模板挑出來的雜訊（看起來就像好粒子）。</p>
+<p>合理的評估順序是：</p>
+<ol>
+<li>有標記時，看 precision–recall 曲線，並註明容差與標記來源。</li>
+<li>看二維類平均：有沒有不同方向，垃圾類占多少。</li>
+<li>用同樣的後續流程做重建，比較解析度與取向分布，見<a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a>與<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。</li>
+</ol>
+</section>
+<section id="active"><div class="sec-num">5.12</div><h2>標記的成本：主動學習與偽標籤</h2>
+<p>標記是這個問題的瓶頸。除了 PU learning，還有兩個一般的方向。</p>
+<p><strong>主動學習</strong>（active learning）（<a class="cite" href="#ref-settles2012">Settles, 2012</a>）：讓模型選下一批要標什麼。最簡單的選法是標最不確定的，例如機率最接近 0.5、或熵最大的影像。問題是「不確定」有兩種來源：影像本身就模糊，標了也沒用；模型沒看過這種影像，標了很有用。令 <span class="math">\(\omega\)</span> 是模型參數，兩者可以分開：</p>
+<div class="math-block numbered" id="eq-bald" tabindex="0">\[\underbrace{\mathcal H\big[\E_\omega p(y\mid x,\omega)\big]}_{\text{總不確定性}}
+=\underbrace{\E_\omega\mathcal H\big[p(y\mid x,\omega)\big]}_{\text{影像本身}}
++\underbrace{I(y;\omega\mid x)}_{\text{模型不知道}} .\]<span class="eqno">(5.15)</span></div>
+<p><span class="math">\(\mathcal H\)</span> 是熵，<span class="math">\(I\)</span> 是互資訊。這是互資訊的定義 <span class="math">\(I(y;\omega\mid x)=\mathcal H(y\mid x)-\E_\omega\mathcal H(y\mid x,\omega)\)</span> 移項的結果。實作上用多個模型或 dropout 抽樣來近似 <span class="math">\(\E_\omega\)</span> （<a class="cite" href="#ref-gal2017">Gal et al., 2017</a>）：幾個模型各自很有把握、但彼此意見不同的地方，最值得標。</p>
+<p><strong>偽標籤</strong>：用目前的模型替未標記影像產生標記，再拿來訓練。只收有把握的預測，並要求影像做過擾動後答案不變（<a class="cite" href="#ref-fixmatch2020">Sohn et al., 2020</a>）。它的風險和模板偏差相同：模型在自己的輸出上訓練，錯誤會自我強化。需要一小批人工標記當作外部的檢查。</p>
+<p>實驗室的碩士論文在這兩個方向都做過，見<a title="挑粒子：分割、主動學習與偽標籤" href="lab_picking.html">挑粒子的方法</a>：U-Net 加 CRF 的流程（<a class="cite" href="#ref-chou2024seg">周柏呈, 2024</a>）、不確定性度量的比較（<a class="cite" href="#ref-li2025active">李祐瑄, 2025</a>）、基於位置不確定性的主動學習（<a class="cite" href="#ref-ruan2026active">阮柏誠, 2026</a>），以及兩階段的偽標籤（<a class="cite" href="#ref-liao2026pseudo">廖廣筑, 2026</a>）。</p>
+</section>
+<section id="tools"><div class="sec-num">5.13</div><h2>選哪一個工具</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>情況</th>
+<th>可以先試</th>
+<th>要注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新樣品，沒有任何結構</td>
+<td>LoG（RELION）、DoG Picker、crYOLO 或 Topaz 的通用模型</td>
+<td>大小相近的污染會進來</td>
+</tr>
+<tr>
+<td>沒有結構，也不想標記</td>
+<td>APPLE（ASPIRE）、KLT picker</td>
+<td>粒子要夠明顯，參數依影像大小調整</td>
+</tr>
+<tr>
+<td>有低解析度結構或類平均</td>
+<td>模板匹配（RELION）</td>
+<td>模板要低通；在空白處檢查假陽性</td>
+</tr>
+<tr>
+<td>可以標幾十到幾百顆</td>
+<td>Topaz（PU learning）</td>
+<td><span class="math">\(\pi\)</span> 要給對，用保留的標記選</td>
+</tr>
+<tr>
+<td>可以標完整的幾張影像</td>
+<td>crYOLO、U-Net 類</td>
+<td>漏標會被當成負例</td>
+</tr>
+<tr>
+<td>想用現成的分割模型</td>
+<td>CryoSegNet</td>
+<td>確認訓練資料沒有包含同一種蛋白質</td>
+</tr>
+</tbody>
+</table></div>
+<p>這一章實際執行的是自寫程式、RELION 與 ASPIRE；Topaz、crYOLO、CryoSegNet 與 DoG Picker 沒有執行，內容來自論文。</p>
+<p>實際的流程很少一次到位。典型的作法是：先用不需要參考的方法挑幾千顆，做二維分類，留下好的類平均當模板或訓練標記，再對整批資料挑第二次。每繞一圈，前一圈的偏好就會傳下去，所以第一輪漏掉的方向要特別留意。</p>
+<div class="box key"><div class="box-label">這一章的重點</div>
+<ul>
+<li>所有方法都是「分數圖、門檻、非極大值抑制」，差別在分數用了多少關於粒子形狀的知識。</li>
+<li>NCC 的分子分母都能寫成互相關，成本是每個模板一次 FFT。去平均與局部正規化能對付亮度與強度的變化，對付不了和模板形狀相近的背景。</li>
+<li>門檻要用沒有粒子的資料校準。FDR 控制的是雜訊造成的錯誤，管不到冰塊。</li>
+<li>用模板在雜訊裡挑，平均會得到模板，分半驗證看不出來。模板低通是最簡單的防範。</li>
+<li>標記不完整時，未標記不等於負例。無偏的 PU 風險要加上非負限制，才能配合大模型使用。</li>
+<li>precision 會被漏標壓低，recall 會被「漏掉難的」抬高。最後的依據是取向分布與重建。</li>
+</ul>
+</div>
+<p>挑好、裁好的粒子影像，每一張的取向、位移與類別都還是未知數。<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>處理怎麼在這些未知數之下估計結構。</p>
+</section>
+<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-balanov2026">Balanov, A., Huleihel, W., Bendory, T. (2026). <a href="https://doi.org/10.1109/tsp.2026.3685712">Einstein From Noise: Statistical Analysis</a>. <i>IEEE Transactions on Signal Processing</i>, 74, 1751–1766.</li><li id="ref-benjamini1995">Benjamini, Y., Hochberg, Y. (1995). <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing</a>. <i>Journal of the Royal Statistical Society Series B: Statistical Methodology</i>, 57(1), 289–300.</li><li id="ref-bepler2019">Bepler, T., Morin, A., Rapp, M., Brasch, J., Shapiro, L., Noble, A. J., Berger, B. (2019). <a href="https://doi.org/10.1038/s41592-019-0575-8">Positive-unlabeled convolutional neural networks for particle picking in cryo-electron micrographs</a>. <i>Nature Methods</i>, 16(11), 1153–1160.</li><li id="ref-dhakal2023">Dhakal, A., Gyawali, R., Wang, L., Cheng, J. (2023). <a href="https://doi.org/10.1038/s41597-023-02280-2">A large expert-curated cryo-EM image dataset for machine learning protein particle picking</a>. <i>Scientific Data</i>, 10(1).</li><li id="ref-eldar2020">Eldar, A., Landa, B., Shkolnisky, Y. (2020). <a href="https://doi.org/10.1016/j.jsb.2020.107473">KLT picker: Particle picking using data-driven optimal templates</a>. <i>Journal of Structural Biology</i>, 210(2), 107473.</li><li id="ref-elkan2008">Elkan, C., Noto, K. (2008). <a href="https://doi.org/10.1145/1401890.1401920">Learning classifiers from only positive and unlabeled data</a>. <i>Proceedings of the 14th ACM SIGKDD international conference on Knowledge discovery and data mining</i>, 213–220.</li><li id="ref-gal2017">Gal, Y., Islam, R., Ghahramani, Z. (2017). <a href="https://doi.org/10.48550/ARXIV.1703.02910">Deep Bayesian Active Learning with Image Data</a>. <i>arXiv</i>.</li><li id="ref-gyawali2024">Gyawali, R., Dhakal, A., Wang, L., Cheng, J. (2024). <a href="https://doi.org/10.1093/bib/bbae282">CryoSegNet: accurate cryo-EM protein particle picking by integrating the foundational AI image segmentation model and attention-gated U-Net</a>. <i>Briefings in Bioinformatics</i>, 25(4).</li><li id="ref-heimowitz2018">Heimowitz, A., Andén, J., Singer, A. (2018). <a href="https://doi.org/10.1016/j.jsb.2018.08.012">APPLE picker: Automatic particle picking, a low-effort cryo-EM framework</a>. <i>Journal of Structural Biology</i>, 204(2), 215–227.</li><li id="ref-henderson2013">Henderson, R. (2013). <a href="https://doi.org/10.1073/pnas.1314449110">Avoiding the pitfalls of single particle cryo-electron microscopy: Einstein from noise</a>. <i>Proceedings of the National Academy of Sciences</i>, 110(45), 18037–18041.</li><li id="ref-sam2023">Kirillov, A., Mintun, E., Ravi, N., Mao, H., Rolland, C., Gustafson, L., Xiao, T., …, Girshick, R. (2023). <a href="https://doi.org/10.1109/iccv51070.2023.00371">Segment Anything</a>. <i>2023 IEEE/CVF International Conference on Computer Vision (ICCV)</i>, 3992–4003.</li><li id="ref-kiryo2017">Kiryo, R., Niu, G., Plessis, M. C. d., Sugiyama, M. (2017). <a href="https://doi.org/10.48550/ARXIV.1703.00593">Positive-Unlabeled Learning with Non-Negative Risk Estimator</a>. <i>arXiv</i>.</li><li id="ref-densecrf2011">Krähenbühl, P., Koltun, V. (2012). <a href="https://doi.org/10.48550/ARXIV.1210.5644">Efficient Inference in Fully Connected CRFs with Gaussian Edge Potentials</a>. <i>arXiv</i>.</li><li id="ref-focal2017">Lin, T., Goyal, P., Girshick, R., He, K., Dollar, P. (2017). <a href="https://doi.org/10.1109/iccv.2017.324">Focal Loss for Dense Object Detection</a>. <i>2017 IEEE International Conference on Computer Vision (ICCV)</i>, 2999–3007.</li><li id="ref-lindeberg1998">Lindeberg, T. (1998). <a href="https://doi.org/10.1023/a:1008045108935">Feature Detection with Automatic Scale Selection</a>. <i>International Journal of Computer Vision</i>, 30(2), 79–116.</li><li id="ref-vnet2016">Milletari, F., Navab, N., Ahmadi, S. (2016). <a href="https://doi.org/10.1109/3dv.2016.79">V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation</a>. <i>2016 Fourth International Conference on 3D Vision (3DV)</i>, 565–571.</li><li id="ref-yolo2016">Redmon, J., Divvala, S., Girshick, R., Farhadi, A. (2016). <a href="https://doi.org/10.1109/cvpr.2016.91">You Only Look Once: Unified, Real-Time Object Detection</a>. <i>2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 779–788.</li><li id="ref-unet2015">Ronneberger, O., Fischer, P., Brox, T. (2015). <a href="https://doi.org/10.1007/978-3-319-24574-4_28">U-Net: Convolutional Networks for Biomedical Image Segmentation</a>. <i>Lecture Notes in Computer Science</i>, 234–241.</li><li id="ref-roseman2003">Roseman, A. M. (2003). <a href="https://doi.org/10.1016/s0304-3991(02)00333-9">Particle finding in electron micrographs using a fast local correlation algorithm</a>. <i>Ultramicroscopy</i>, 94(3-4), 225–236.</li><li id="ref-scheres2015">Scheres, S. H. (2015). <a href="https://doi.org/10.1016/j.jsb.2014.11.010">Semi-automated selection of cryo-EM particles in RELION-1.3</a>. <i>Journal of Structural Biology</i>, 189(2), 114–122.</li><li id="ref-settles2012">Settles, B. (2012). <a href="https://doi.org/10.1007/978-3-031-01560-1">Active Learning</a>. <i>Synthesis Lectures on Artificial Intelligence and Machine Learning</i>.</li><li id="ref-fixmatch2020">Sohn, K., Berthelot, D., Li, C., Zhang, Z., Carlini, N., Cubuk, E. D., Kurakin, A., …, Raffel, C. (2020). <a href="https://doi.org/10.48550/ARXIV.2001.07685">FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence</a>. <i>arXiv</i>.</li><li id="ref-tegunov2019">Tegunov, D., Cramer, P. (2019). <a href="https://doi.org/10.1038/s41592-019-0580-y">Real-time cryo-electron microscopy data preprocessing with Warp</a>. <i>Nature Methods</i>, 16(11), 1146–1152.</li><li id="ref-voss2009">Voss, N., Yoshioka, C., Radermacher, M., Potter, C., Carragher, B. (2009). <a href="https://doi.org/10.1016/j.jsb.2009.01.004">DoG Picker and TiltPicker: Software tools to facilitate particle selection in single particle electron microscopy</a>. <i>Journal of Structural Biology</i>, 166(2), 205–213.</li><li id="ref-wagner2019">Wagner, T., Merino, F., Stabrin, M., Moriya, T., Antoni, C., Apelbaum, A., Hagel, P., …, Raunser, S. (2019). <a href="https://doi.org/10.1038/s42003-019-0437-z">SPHIRE-crYOLO is a fast and accurate fully automated particle picker for cryo-EM</a>. <i>Communications Biology</i>, 2(1).</li><li id="ref-crfrnn2015">Zheng, S., Jayasumana, S., Romera-Paredes, B., Vineet, V., Su, Z., Du, D., Huang, C., Torr, P. H. S. (2015). <a href="https://doi.org/10.1109/iccv.2015.179">Conditional Random Fields as Recurrent Neural Networks</a>. <i>2015 IEEE International Conference on Computer Vision (ICCV)</i>, 1529–1537.</li><li id="ref-chou2024seg">周柏呈 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0329124-152841">語義分割與條件隨機場於低溫電子顯微鏡粒子挑選之流程設計與實現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-liao2026pseudo">廖廣筑 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0615126-164645">有限標註條件下低溫電子顯微鏡粒子分割之兩階段迭代偽標籤學習框架</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-li2025active">李祐瑄 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0025125-151053">比較不同不確定性度量方法於基於資料池的主動學習框架下對低溫電子顯微鏡粒子挑選的表現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-ruan2026active">阮柏誠 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0628126-165309">基於位置不確定性之低溫電子顯微鏡粒子挑選主動學習方法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="preprocessing.html"><small>上一章</small>前處理：動作校正、劑量加權與 CTF 估計</a><a class="next" href="em_inference.html"><small>下一章</small>隱藏變數、EM 與 MAP</a></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>
