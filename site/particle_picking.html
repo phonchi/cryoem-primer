@@ -332,7 +332,7 @@ KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div></div></details>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>當作粒子／雜訊的比例　挑選數　precision　recall
   前 3%，後 70%　　　　 142　　0.94　　　0.89
   前 8%，後 50%　　　　 158　　0.92　　　0.97</pre></div>
-<p>把 3% 的視窗當粒子、30% 當雜訊來訓練，precision 0.94、recall 0.89；改成 8% 與 50%，recall 升到 0.97，precision 是 0.92。這張影像的對比特別高（粒子振幅是前面例子的 4 倍），所以沒有模板也能做得很好。</p>
+<p>把 <span class="math">\(k\)</span> 最高的 3% 視窗當粒子、最低的 70% 當雜訊來訓練，precision 0.94、recall 0.89；改成 8% 與 50%，recall 升到 0.97，precision 是 0.92。這張影像的對比偏高（粒子振幅 4.0，KLT 的例子是 2.6），所以沒有模板也能做得很好。</p>
 <p>第 3 步其實是偽標籤（pseudo-label）：用一個粗糙的規則產生標記，再訓練一個分類器。它能不能成功，看第 2 步的極端值夠不夠純。</p>
 <details class="fold codefold"><summary>程式：用 ASPIRE 執行 APPLE</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ASPIRE 的 APPLE picker：不給模板，也不給標記。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">logging</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
@@ -345,7 +345,7 @@ KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div></div></details>
 <span class="n">logging</span><span class="o">.</span><span class="n">disable</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">CRITICAL</span><span class="p">);</span> <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">apple</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">container</span><span class="p">,</span> <span class="n">tau1</span><span class="p">,</span> <span class="n">tau2</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;把影像寫成 MRC，交給 aspire.apple。tau1、tau2 是當作粒子與雜訊的訓練視窗數。</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;把影像寫成 MRC，交給 aspire.apple。分數最高的 tau1 個視窗當粒子，tau2 名之後的當雜訊。</span>
 <span class="sd">    APPLE 內部會把尺寸除以 2（預設影像已縮小一半），這裡不縮小，所以傳入兩倍的值。&quot;&quot;&quot;</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">aspire.apple.apple</span><span class="w"> </span><span class="kn">import</span> <span class="n">Apple</span>
     <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">,</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()),</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stderr</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()):</span>
@@ -425,7 +425,7 @@ GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div>
 <p>先看第一行：固定分類器時，uPU 的平均是 0.4388，真實風險 0.4388，差距在標準誤 0.0002 的範圍內；未標記當負例則偏到 0.4485。</p>
 <figure id="fig-pu"><img src="img/particle_picking/pu.webp" alt="左：訓練時的風險估計（實線）與測試風險（虛線）。中、右：8 次重複，橫線是平均。" loading="lazy"><figcaption><b>圖 5.7</b>　左：訓練時的風險估計（實線）與測試風險（虛線）。中、右：8 次重複，橫線是平均。</figcaption></figure>
 <p>左圖說明「無偏」的漏洞。uPU 的訓練風險一路降到 0，測試風險卻停在 0.09 左右，訓練風險已經不能反映真實表現。nnPU 的訓練風險在 0.03 到 0.05 之間就不再下降，測試風險也略低。</p>
-<p>右邊兩張圖比較結果。全部標記時平均 precision 是 0.70，這是上限。未標記當負例只有 0.37，而且門檻 0 之下只把 0.6% 的視窗判為粒子，遠低於真實的 10%，F1 只剩 0.08。前面證明了理想情況下排序不受影響，這裡排序也變差，因為模型把未標記的粒子當成負例背了下來。uPU 提高到 0.49，nnPU 與 GE-binomial 則是 0.62 與 0.63，兩者的差距在重複之間的波動以內。</p>
+<p>右邊兩張圖比較結果。全部標記時平均 precision 是 0.70，這是上限。未標記當負例只有 0.37，而且門檻 0 之下只把 0.6% 的視窗判為粒子，遠低於真實的 10%，F1 只剩 0.08。前面證明了理想情況下排序不受影響，這裡排序也變差，因為這裡用的 sigmoid 損失並不估計機率：最佳決策邊界落在 <span class="math">\(P(y=1\mid x)&gt;0.9\)</span> 的地方，邊界以外的視窗幾乎沒有梯度，彼此的順序也就不容易學好。uPU 提高到 0.49，nnPU 與 GE-binomial 則是 0.62 與 0.63，兩者的差距在重複之間的波動以內。</p>
 <p>只用 60 個標記，就能追回大部分的差距。前提是 <span class="math">\(\pi\)</span> 給得對，而且標記的粒子要能代表全部。若人工只圈最明顯的那幾顆，「完全隨機選取」不成立，三種修正都會偏向容易的粒子。</p>
 <details class="fold codefold"><summary>程式：四種目標函數</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;PU learning：只有少量正例標記時的四種訓練目標。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

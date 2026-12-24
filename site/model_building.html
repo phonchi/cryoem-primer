@@ -229,7 +229,7 @@
 <li><strong>核加權</strong>：靠近次單元中心的體素權重大，邊緣小，因為邊緣最容易混進鄰居的密度（<a class="cite" href="#ref-wu2003core">Wu et al., 2003</a>）。PowerFit 的作法是把遮罩一層一層侵蝕再相加（<a class="cite" href="#ref-zundert2015">C.P.van Zundert &amp; M.J.J. Bonvin, 2015</a>）。</li>
 <li><strong>拉普拉斯前處理</strong>：先對兩張圖取拉普拉斯，強調輪廓。2026 年的 PowerFit 更新版用拉普拉斯加核加權作為評分（<a class="cite" href="#ref-engel2026">Engel et al., 2026</a>），並提供圖形處理器版本。</li>
 </ul>
-<figure id="fig-rigidfit"><img src="img/model_building/rigidfit.webp" alt="前三格：15 Å 的複合體投影、找到的探針、平移分數。後兩格：三種分數在不同解析度下找對姿態的比例，每點 10 個不同的複合體。" loading="lazy"><figcaption><b>圖 16.5</b>　前三格：15 Å 的複合體投影、找到的探針、平移分數。後兩格：三種分數在不同解析度下找對姿態的比例，每點 10 個不同的複合體。</figcaption></figure>
+<figure id="fig-rigidfit"><img src="img/model_building/rigidfit.webp" alt="前三格：15 Å、SNR 1 的複合體投影，核加權分數最高的探針取向，以及它的平移分數（這個條件下只有一成找對）。後兩格：三種分數在不同解析度下找對姿態的比例，每點 10 個不同的複合體。" loading="lazy"><figcaption><b>圖 16.5</b>　前三格：15 Å、SNR 1 的複合體投影，核加權分數最高的探針取向，以及它的平移分數（這個條件下只有一成找對）。後兩格：三種分數在不同解析度下找對姿態的比例，每點 10 個不同的複合體。</figcaption></figure>
 <details class="fold codefold"><summary>程式：旋轉格點加 FFT 平移的六維搜尋</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;六維剛體擬合：平移用 FFT，旋轉用格點，比較三種分數。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.fft</span><span class="w"> </span><span class="kn">import</span> <span class="n">rfftn</span><span class="p">,</span> <span class="n">irfftn</span>

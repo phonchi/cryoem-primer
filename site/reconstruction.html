@@ -640,6 +640,8 @@ ADMM 最後的 |∇V - p|/|p| = 0.003</pre></div></div></details>
 <p>ASPIRE-Python 是以數學方法為主的公開套件。它的 <code>MeanEstimator</code> 解的正是式 <a class="eqref" href="#eq-linear">(10.12)</a>：用 NUFFT 算 Toeplitz 核，再做帶循環預條件的 CG。</p>
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;同一批模擬影像：ASPIRE 的 MeanEstimator 與本章的 CG。&quot;&quot;&quot;</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_asp</span><span class="w"> </span><span class="kn">import</span> <span class="n">VERSION</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">aspire.noise</span><span class="w"> </span><span class="kn">import</span> <span class="n">WhiteNoiseAdder</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">aspire.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">RadialCTFFilter</span>
@@ -656,7 +658,7 @@ ADMM 最後的 |∇V - p|/|p| = 0.003</pre></div></div></details>
 
 <span class="c1"># 套件：Toeplitz 核、循環預條件、CG 都包在裡面</span>
 <span class="n">lam</span> <span class="o">=</span> <span class="mf">3e-5</span>
-<span class="n">est</span> <span class="o">=</span> <span class="n">MeanEstimator</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">&quot;circulant&quot;</span><span class="p">,</span> <span class="n">checkpoint_iterations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+<span class="n">est</span> <span class="o">=</span> <span class="n">MeanEstimator</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">&quot;circulant&quot;</span><span class="p">,</span> <span class="n">checkpoint_iterations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">checkpoint_prefix</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">&quot;aspire_mean&quot;</span><span class="p">),</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
 <span class="n">U1</span> <span class="o">=</span> <span class="n">est</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span> <span class="n">regularizer</span><span class="o">=</span><span class="n">lam</span><span class="p">)</span><span class="o">.</span><span class="n">asnumpy</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
 
 <span class="c1"># 自己寫的版本：讀出影像、取向與離焦，換成本章的慣例</span>

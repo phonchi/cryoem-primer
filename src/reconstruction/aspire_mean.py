@@ -1,5 +1,7 @@
 """同一批模擬影像：ASPIRE 的 MeanEstimator 與本章的 CG。"""
 from _asp import VERSION
+import os
+import tempfile
 import numpy as np
 from aspire.noise import WhiteNoiseAdder
 from aspire.operators import RadialCTFFilter
@@ -17,7 +19,7 @@ src = Simulation(L=L, n=n, vols=Volume(V, pixel_size=3.0), unique_filters=ctfs, 
 
 # 套件：Toeplitz 核、循環預條件、CG 都包在裡面
 lam = 3e-5
-est = MeanEstimator(src, preconditioner="circulant", checkpoint_iterations=None, maxiter=60)
+est = MeanEstimator(src, preconditioner="circulant", checkpoint_iterations=None, checkpoint_prefix=os.path.join(tempfile.gettempdir(), "aspire_mean"), maxiter=60)
 U1 = est.estimate(tol=1e-8, regularizer=lam).asnumpy()[0]
 
 # 自己寫的版本：讀出影像、取向與離焦，換成本章的慣例

@@ -10,7 +10,7 @@ from scipy.ndimage import gaussian_filter
 logging.disable(logging.CRITICAL); warnings.filterwarnings("ignore")
 
 def apple(y, size, query, container, tau1, tau2):
-    """把影像寫成 MRC，交給 aspire.apple。tau1、tau2 是當作粒子與雜訊的訓練視窗數。
+    """把影像寫成 MRC，交給 aspire.apple。分數最高的 tau1 個視窗當粒子，tau2 名之後的當雜訊。
     APPLE 內部會把尺寸除以 2（預設影像已縮小一半），這裡不縮小，所以傳入兩倍的值。"""
     from aspire.apple.apple import Apple
     with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
