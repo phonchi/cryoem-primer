@@ -140,7 +140,7 @@ P_R(aV+bW)(x,y)&amp;=\int\big[aV(R\T(x,y,z)\T)+bW(R\T(x,y,z)\T)\big]dz\\
     50          450        1.125         0.0121
   1000         9000       22.500         0.2412</pre></div>
 <p>20 個電子/Å<span class="math">\(^2\)</span> 時，連最濃的那個像素，訊號功率也只有雜訊的 0.45 倍；把粒子外面的空白算進來，整張影像的 SNR 是 0.0048。文獻常說粒子影像的 SNR 可以低到 0.01（<span class="math">\(-20\)</span> dB）（<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>），和這個粗估是同一個數量級。</p>
-<p>這個計算也說明比較 SNR 前要先問定義。方框加大一倍，空白變多，<span class="math">\(\Var_j(c)\)</span> 就變小，資料沒變、數字卻變了。像素合併成兩倍大時 <span class="math">\(a^2\)</span> 變四倍，SNR 跟著上升，因為高頻的雜訊被丟掉了。</p>
+<p>這個計算也說明比較 SNR 前要先問定義。方框加大一倍，空白變多，<span class="math">\(\Var_j(c)\)</span> 就變小，資料沒變、數字卻變了。像素合併成兩倍大時 <span class="math">\(a^2\)</span> 變四倍，SNR 通常跟著上升，因為丟掉的高頻大多是雜訊。</p>
 <details class="fold codefold"><summary>程式：Poisson 計數的模擬</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;電子計數有多少？Poisson 雜訊下的單張影像。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span>
@@ -181,9 +181,9 @@ J(V)&amp;=\sum_i\big(y_i\T y_i-2V\T A_i\T y_i+V\T A_i\T A_iV\big),\\
 <div class="math-block" tabindex="0">\[\Var(\widehat V)=M^{-1}\Big(\sum_iA_i\T\sigma^2A_i\Big)M^{-1}=\sigma^2M^{-1} .\]</div>
 <p><span class="math">\(M\)</span> 是 <span class="math">\(n\)</span> 項的和。各張影像的取向與離焦從同一個分布抽出時，<span class="nb"><span class="math">\(M\approx n\,\E[A\T A]\)</span>，</span>所以變異數以 <span class="math">\(1/n\)</span> 下降。</p>
 </div></details>
-<p><span class="math">\(A_i\T\)</span> 是反投影：把影像沿光束方向抹回三維。右邊是「所有影像抹回去相加」，左邊的 <span class="math">\(M\)</span> 記錄每個地方被看過幾次。</p>
+<p><span class="math">\(A_i\T\)</span> 先乘上 CTF、把位移移回來，再做反投影：把影像沿光束方向抹回三維。右邊是「所有影像抹回去相加」，左邊的 <span class="math">\(M\)</span> 記錄每個頻率累積了多少資訊，看過的次數越多、CTF 越大，累積越多。</p>
 <h3 id="illposed">看得少的地方，雜訊會被放大</h3>
-<p><span class="math">\(M\)</span> 可逆不代表問題好解。若有某個方向幾乎沒有影像看過，<span class="math">\(M\)</span> 在那個方向的特徵值就很小，<span class="math">\(\sigma^2M^{-1}\)</span> 很大。這種反問題稱為<strong>病態</strong>（ill-conditioned）。單粒子分析有兩個主要來源：CTF 在某些頻率等於 0，那些頻率在這張影像裡完全沒有訊號；取向分布不均時，三維 Fourier 空間會有一塊區域沒有切片經過。</p>
+<p><span class="math">\(M\)</span> 可逆不代表問題好解。若有某個方向幾乎沒有影像看過，<span class="math">\(M\)</span> 在那個方向的特徵值就很小，<span class="math">\(\sigma^2M^{-1}\)</span> 很大。這種反問題稱為<strong>病態</strong>（ill-conditioned）。單粒子分析有兩個主要來源：CTF 在某些頻率等於 0，那些頻率在這張影像裡完全沒有訊號；取向分布不均時，三維 Fourier 空間有些區域的切片很少，嚴重時完全沒有切片經過。</p>
 <p>常用的補救是加進先驗。用一個頻率上的純量問題就能看清楚它做了什麼。</p>
 <details class="fold proof"><summary>推導：加入先驗之後，估計值會往 0 縮</summary><div class="fold-body">
 <p>只看一個頻率上的係數 <span class="math">\(v\)</span>（當成實數，複數的實部與虛部各做一次）。有 <span class="math">\(n\)</span> 張影像看到它，<span class="nb"><span class="math">\(y_i=h_iv+\varepsilon_i\)</span>，</span><span class="nb"><span class="math">\(\varepsilon_i\sim N(0,\sigma^2)\)</span>，</span><span class="math">\(h_i\)</span> 是 CTF 的值。令 <span class="nb"><span class="math">\(m=\sum_ih_i^2\)</span>。</span>最小平方估計是</p>
@@ -200,7 +200,7 @@ J(V)&amp;=\sum_i\big(y_i\T y_i-2V\T A_i\T y_i+V\T A_i\T A_iV\big),\\
 </div></details>
 <p>這就是訊號處理的 Wiener 濾波，也是 RELION 重建公式的骨架，差別在 <span class="math">\(\tau^2\)</span> 與 <span class="math">\(\sigma^2\)</span> 都是從資料估出來、隨頻率改變的（<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012a</a>）。估計 <span class="math">\(\tau^2\)</span> 若被雜訊騙了，縮得不夠，雜訊就會留在結構裡；<a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a>會談怎麼避免。</p>
 <h3>在 Fourier 域重建</h3>
-<p>換到 Fourier 域，計算會簡單很多。Fourier 切片定理說，投影 <span class="math">\(P_RV\)</span> 的二維 Fourier 轉換，等於 <span class="math">\(V\)</span> 的三維 Fourier 轉換在一個通過原點的平面上的值（證明見<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>）。所以每張影像提供一個平面的資料，重建就是把平面放回三維格點，落在同一格的取平均。下面的動畫逐張加入影像，為了單純，影像沒有位移也沒有 CTF。</p>
+<p>換到 Fourier 域，計算會簡單很多。Fourier 切片定理說，投影 <span class="math">\(P_RV\)</span> 的二維 Fourier 轉換，等於 <span class="math">\(V\)</span> 的三維 Fourier 轉換在一個通過原點的平面上的值（證明見<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>）。所以每張影像提供一個平面的資料，重建就是把平面放回三維格點，落在同一格的取平均。下面的動畫逐張加入影像，為了單純，影像沒有位移也沒有 CTF；分母多加 2，讓資料很少的格點不會被放大，而且只留低頻。</p>
 <div class="steps" id="st-slice-steps" role="group" aria-label="姿態已知的重建：把一張張投影的頻譜放回三維">
 <div class="st-title">姿態已知的重建：把一張張投影的頻譜放回三維</div>
 <div class="st-main"><div class="st-stage"><img src="img/spa_overview/slice-steps-00.webp" alt="一張影像只填滿一個通過原點的平面。剖面上看到的是這個平面和 k_y=0 平面的交線，反轉換後結構還看不出來。"></div><div class="pseudo" tabindex="0" id="st-slice-steps-ps"><div class="ps-title">姿態已知的重建(y, R)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">num, den = 0, 0</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> <span class="kw">each</span> image i:</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:4ch">Y = FFT(y_i)</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:4ch"><span class="kw">for</span> <span class="kw">each</span> frequency k <span class="kw">in</span> Y:</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:8ch">q = R_i^T (kx, ky, 0)</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:8ch">num[q] += Y[k]; den[q] += 1</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> IFFT(num / (den + lam))</span></div></div></div>
@@ -297,8 +297,8 @@ J(V)&amp;=\sum_i\big(y_i\T y_i-2V\T A_i\T y_i+V\T A_i\T A_iV\big),\\
 <p>Cramér–Rao 不等式給出任何無偏估計的下界</p>
 <div class="math-block" tabindex="0">\[\Var(\widehat\theta)\ge\frac{\sigma^2}{\|\partial x/\partial\theta\|^2} .\]</div>
 </div></details>
-<p>式子裡沒有 <span class="nb"><span class="math">\(n\)</span>。</span>再收十萬張別的影像，也不會讓這一張的角度估得更準（<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>）。粒子越大、細節越多，<span class="math">\(\|\partial x/\partial\theta\|\)</span> 越大，所以大分子好對，小分子難對。</p>
-<p>角度要多準才夠？離中心 <span class="math">\(r\)</span> 的地方，角度誤差 <span class="math">\(\delta\)</span> 造成 <span class="math">\(r\delta\)</span> 的位移。<span class="math">\(r=50\)</span> Å、<span class="math">\(\delta=1°\)</span>（0.0175 弧度）時是 0.87 Å。若每張影像的位移誤差是標準差 <span class="math">\(\sigma_t\)</span> 的常態分布，平均之後相當於多了 <span class="math">\(B=8\pi^2\sigma_t^2\)</span> 的衰減（推導見<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>），0.87 Å 對應約 60 Å<span class="nb"><span class="math">\(^2\)</span>，</span>和影像本身的 <span class="math">\(B\)</span> 一樣大。所以姿態差一度，外圍的高頻就會明顯變弱，中心則不受影響。這也是局部解析度常由內往外變差的原因之一。</p>
+<p>式子裡沒有 <span class="nb"><span class="math">\(n\)</span>。</span>再收十萬張別的影像，也不會讓這一張的角度估得更準（<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>）。粒子越大、不對稱的細節越多，<span class="math">\(\|\partial x/\partial\theta\|\)</span> 通常越大，所以大分子好對，小分子難對。完全對稱的方向是例外：轉了影像也不變，導數是 0，粒子再大也估不出來。</p>
+<p>角度要多準才夠？離旋轉軸 <span class="math">\(r\)</span> 的地方，角度誤差 <span class="math">\(\delta\)</span> 造成約 <span class="math">\(r\delta\)</span> 的位移。<span class="math">\(r=50\)</span> Å、<span class="math">\(\delta=1°\)</span>（0.0175 弧度）時是 0.87 Å。若每張影像的位移誤差是標準差 <span class="math">\(\sigma_t\)</span> 的常態分布，平均之後相當於多了 <span class="math">\(B=8\pi^2\sigma_t^2\)</span> 的衰減（推導見<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>），若把 0.87 Å 當成這個標準差，<span class="math">\(B\)</span> 約 60 Å<span class="nb"><span class="math">\(^2\)</span>，</span>和影像本身的 <span class="math">\(B\)</span> 一樣大。所以姿態差一度，外圍的高頻就會明顯變弱，中心則不受影響。這也是局部解析度常由內往外變差的原因之一。</p>
 <h3>參數跟著資料一起長</h3>
 <p>一般的最大概似理論假設參數個數固定、資料無限增加。這裡每張影像都帶來新的參數，理論就不適用。Neyman 與 Scott 用一個很短的例子說明後果（<a class="cite" href="#ref-neyman1948">Neyman &amp; Scott, 1948</a>）。</p>
 <details class="fold proof"><summary>推導：干擾參數太多時，最大概似會收斂到錯的地方</summary><div class="fold-body">
@@ -322,7 +322,7 @@ J(V)&amp;=\sum_i\big(y_i\T y_i-2V\T A_i\T y_i+V\T A_i\T A_iV\big),\\
   1,000      0.075    0.425      0.195
  10,000      0.018    0.357      0.079
 100,000      0.007    0.352      0.030</pre></div>
-<p>影像從 1,000 張加到 100,000 張，「選一個」的誤差從 0.43 只降到 0.35，加權則從 0.20 降到 0.030。位移已知時是 0.007，加權和它的差距是「不知道姿態」必須付的代價，可以用更多影像補回來；「選一個」的差距補不回來。SNR 提高時，每張影像的位移都選得對，兩種做法就會一致，所以大粒子用投影匹配也能得到好結果。</p>
+<p>影像從 1,000 張加到 100,000 張，「選一個」的誤差從 0.43 只降到 0.35，加權則從 0.20 降到 0.030。位移已知時是 0.007，加權和它的差距是「不知道姿態」必須付的代價，可以用更多影像補回來；「選一個」的差距補不回來。SNR 夠高時，選錯位移的機率趨近 0，兩種做法的結果就很接近，所以大粒子用投影匹配也能得到好結果。</p>
 <details class="fold codefold"><summary>程式：選一個位移，或依機率加權</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;位移未知時：選一個最像的，還是全部加權？誤差怎麼隨張數改變。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -476,7 +476,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 </section>
 <section id="samples"><div class="sec-num">1.7</div><h2>需要多少影像</h2>
 <h3>對齊之後的平均</h3>
-<p>姿態已知、看同一個方向的 <span class="math">\(n\)</span> 張影像平均後，訊號不變，雜訊變異從 <span class="math">\(\sigma^2\)</span> 變成 <span class="nb"><span class="math">\(\sigma^2/n\)</span>，</span>SNR 乘上 <span class="nb"><span class="math">\(n\)</span>。</span>單張 SNR 是 0.01，平均 1,000 張就到 10。這是單粒子分析可行的根本原因。</p>
+<p>把 <span class="math">\(n\)</span> 張乾淨訊號相同（同方向、已對齊、CTF 已處理）的影像平均，訊號不變，雜訊變異從 <span class="math">\(\sigma^2\)</span> 變成 <span class="nb"><span class="math">\(\sigma^2/n\)</span>，</span>SNR 乘上 <span class="nb"><span class="math">\(n\)</span>。</span>單張 SNR 是 0.01，平均 1,000 張就到 10。這是單粒子分析可行的根本原因。</p>
 <p>但不同頻率的處境不同。影像中的細節會因為殘留的移動、輻射損傷、電子束不完全同調而衰減，通常用高斯函數 <span class="math">\(e^{-B|k|^2/4}\)</span> 描述振幅，<span class="math">\(B\)</span> 的單位是 Å<span class="nb"><span class="math">\(^2\)</span>，</span>稱為 B 因子。品質好的影像約在 60–100 Å<span class="math">\(^2\)</span> （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>）。</p>
 <details class="fold proof"><summary>推導：張數與解析度的指數關係</summary><div class="fold-body">
 <p>在空間頻率 <span class="nb"><span class="math">\(|k|=1/d\)</span>，</span>訊號振幅衰減為 <span class="nb"><span class="math">\(e^{-B/(4d^2)}\)</span>，</span>功率衰減為 <span class="nb"><span class="math">\(e^{-B/(2d^2)}\)</span>。</span>設沒有衰減時單張影像每個頻率的訊號雜訊功率比是 <span class="nb"><span class="math">\(\rho_0\)</span>，</span><span class="math">\(n\)</span> 張平均後</p>
@@ -488,7 +488,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 <p><span class="math">\(\ln n\)</span> 對 <span class="math">\(1/d^2\)</span> 是一條直線，斜率 <span class="nb"><span class="math">\(B/2\)</span>。</span></p>
 <p>三維重建要再考慮切片的疏密。直徑 <span class="math">\(D\)</span> 的粒子，頻率相距 <span class="math">\(1/D\)</span> 以上的點可視為獨立。一張影像在半徑 <span class="math">\(|k|\)</span> 處覆蓋面積 <span class="nb"><span class="math">\(2\pi|k|\,d|k|\)</span>、</span>厚度 <span class="nb"><span class="math">\(1/D\)</span>，</span>球殼體積是 <span class="nb"><span class="math">\(4\pi|k|^2d|k|\)</span>，</span>所以 <span class="math">\(n\)</span> 張均勻分布的影像讓球殼上每一點平均被看到</p>
 <div class="math-block" tabindex="0">\[\frac{n\cdot2\pi|k|\cdot(1/D)}{4\pi|k|^2}=\frac{n}{2|k|D}=\frac{nd}{2D}\]</div>
-<p>次。把上面的 <span class="math">\(n\)</span> 換成 <span class="nb"><span class="math">\(nd/(2D)\)</span>，</span>得到 <span class="nb"><span class="math">\(n=\dfrac{2D}{d}\cdot\dfrac\tau{\rho_0}\,e^{B/(2d^2)}\)</span>。</span>多了一個溫和的 <span class="nb"><span class="math">\(1/d\)</span>，</span>指數項仍然主導。</p>
+<p>次。把上面的 <span class="math">\(n\)</span> 換成 <span class="nb"><span class="math">\(nd/(2D)\)</span>，</span>得到 <span class="nb"><span class="math">\(n=\dfrac{2D}{d}\cdot\dfrac\tau{\rho_0}\,e^{B/(2d^2)}\)</span>。</span>多了一個溫和的 <span class="nb"><span class="math">\(1/d\)</span>，</span>指數項仍然主導；嚴格說，這時 <span class="math">\(\ln n\)</span> 對 <span class="math">\(1/d^2\)</span> 不再是完全的直線，斜率比 <span class="math">\(B/2\)</span> 略大。</p>
 </div></details>
 <p>這個關係由 Rosenthal 與 Henderson 拿來估計資料的 B 因子（<a class="cite" href="#ref-rosenthal2003">Rosenthal &amp; Henderson, 2003</a>）。下圖用頻譜平坦的測試影像模擬：把 <span class="math">\(n\)</span> 張已對齊的影像分成兩半各自平均，算兩個平均在每個頻率的相關，以低於 0.143 的位置當作解析度（這個門檻的來由見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>）。</p>
 <figure id="fig-bfactor"><img src="img/spa_overview/bfactor.webp" alt="左：影像越多，兩個半組一致的範圍越往高頻延伸。右：張數取對數後，對 1/d^2 是直線。" loading="lazy"><figcaption><b>圖 1.5</b>　左：影像越多，兩個半組一致的範圍越往高頻延伸。右：張數取對數後，對 <span class="math">\(1/d^2\)</span> 是直線。</figcaption></figure>
@@ -725,7 +725,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 </tr>
 <tr>
 <td>影像加倍，解析度不動</td>
-<td>受限的可能是 <span class="nb"><span class="math">\(B\)</span>、</span>像素大小或異質性，與張數無關</td>
+<td>受限的可能是很大的 <span class="nb"><span class="math">\(B\)</span>、</span>像素大小或異質性，再加張數的效益已經很小</td>
 </tr>
 </tbody>
 </table></div>
@@ -1022,7 +1022,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 <li>雜訊大是電子劑量受限的直接結果。SNR 約等於劑量乘上像素面積、再乘上對比的變異數，常在 0.01 上下。</li>
 <li>一張影像的姿態誤差有下界，和影像總數無關。替每張影像選一個最佳姿態會帶來偏差，把姿態積分掉可以避免參數隨資料增加。</li>
 <li>整體旋轉、鏡像、平移、尺度、類別編號與潛座標的刻度都無法從影像決定。比較結果前要先固定它們。</li>
-<li>姿態已知時，張數的對數和 <span class="math">\(1/d^2\)</span> 成線性關係，斜率 <span class="nb"><span class="math">\(B/2\)</span>；</span>姿態看不出來時，需要的張數以 <span class="math">\(1/\mathrm{SNR}^2\)</span> 或更快的速度增加。</li>
+<li>姿態已知時，張數的對數和 <span class="math">\(1/d^2\)</span> 大致成線性關係，斜率約 <span class="nb"><span class="math">\(B/2\)</span>；</span>姿態看不出來時，需要的張數以 <span class="math">\(1/\mathrm{SNR}^2\)</span> 或更快的速度增加。</li>
 <li>直接搜尋所有姿態的成本約和 <span class="math">\(d^{-7}\)</span> 成正比，後面許多演算法都在設法繞過它。</li>
 </ul>
 </div>

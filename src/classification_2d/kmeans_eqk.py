@@ -12,7 +12,7 @@ def assign_equal(D):
 def kmeans(X, K, rng, equal=False, iters=30):
     A = X[rng.choice(len(X), K, replace=False)]; z = None
     for _ in range(iters):
-        D = (A ** 2).sum(1) - 2 * X @ A.T                               # ‖x‖² 對所有類別相同，省略
+        D = (X ** 2).sum(1, keepdims=True) + (A ** 2).sum(1) - 2 * X @ A.T   # 等大小分群會跨影像比較，‖x‖² 不能省
         new = assign_equal(D) if equal else D.argmin(1)
         if z is not None and np.all(new == z): break
         z = new; A = np.stack([X[z == k].mean(0) if np.any(z == k) else X[rng.integers(len(X))] for k in range(K)])

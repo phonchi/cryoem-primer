@@ -128,7 +128,7 @@ vec(A M Bᵀ) 與 (B ⊗ A) vec(M) 的最大差 5.6e-16</pre></div></div></detai
 <p>算一次大小就知道它有什麼用。<span class="math">\(64\times64\)</span> 的影像拉直後有 4,096 維，對稱的共變異數有約 839 萬個自由參數。若假設 <span class="nb"><span class="math">\(\Sigma=\Sigma_2\otimes\Sigma_1\)</span>，</span>兩個 <span class="math">\(64\times64\)</span> 的矩陣總共只有 4,160 個。<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>與<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>用這個結構節省參數，代價是假設列方向與行方向的變動可以分離。</p>
 </section>
 <section id="normal"><div class="sec-num">P5.2</div><h2>多變量常態分布</h2>
-<p><span class="math">\(y\sim N(\mu,\Sigma)\)</span> 的密度是</p>
+<p><span class="math">\(\Sigma\)</span> 正定時，<span class="math">\(y\sim N(\mu,\Sigma)\)</span> 的密度是</p>
 <div class="math-block numbered" id="eq-mvn" tabindex="0">\[p(y)=(2\pi)^{-d/2}|\Sigma|^{-1/2}\exp\Big\{-\tfrac12(y-\mu)\T\Sigma^{-1}(y-\mu)\Big\} .\]<span class="eqno">(P5.4)</span></div>
 <p>線性變換後仍是常態：<span class="nb"><span class="math">\(Ay+b\sim N(A\mu+b,A\Sigma A\T)\)</span>。</span>因此任何一部分座標的<strong>邊際</strong>分布，只要取出對應的平均與共變異數區塊。不相關的聯合常態變數也互相獨立，因為共變異數為 0 時密度會分解成乘積。</p>
 <p><strong>條件</strong>分布需要多算一步。把向量分成兩段，</p>
@@ -145,7 +145,7 @@ vec(A M Bᵀ) 與 (B ⊗ A) vec(M) 的最大差 5.6e-16</pre></div></div></detai
 \end{aligned}\]</div>
 <p>後三項大小相同，兩負一正。最後 <span class="nb"><span class="math">\(x=e+By\)</span>，</span><span class="math">\(y\)</span> 已知時 <span class="math">\(By\)</span> 是常數，加回平均即得。</p>
 </div></details>
-<p>條件平均是 <span class="math">\(y\)</span> 的線性函數，條件共變異數與 <span class="math">\(y\)</span> 的值無關。套用到 <span class="nb"><span class="math">\(y=x+\varepsilon\)</span>，</span><span class="nb"><span class="math">\(x\sim N(0,\tau^2)\)</span>、</span><span class="nb"><span class="math">\(\varepsilon\sim N(0,\sigma^2)\)</span>：</span><span class="nb"><span class="math">\(\Sigma_{xy}=\tau^2\)</span>、</span><span class="nb"><span class="math">\(\Sigma_{yy}=\tau^2+\sigma^2\)</span>，</span></p>
+<p>公式假設 <span class="math">\(\Sigma_{yy}\)</span> 可逆。條件平均是 <span class="math">\(y\)</span> 的一次函數，條件共變異數與 <span class="math">\(y\)</span> 的值無關。套用到 <span class="nb"><span class="math">\(y=x+\varepsilon\)</span>，</span><span class="math">\(x\sim N(0,\tau^2)\)</span> 與 <span class="math">\(\varepsilon\sim N(0,\sigma^2)\)</span> 互相獨立：<span class="nb"><span class="math">\(\Sigma_{xy}=\tau^2\)</span>、</span><span class="nb"><span class="math">\(\Sigma_{yy}=\tau^2+\sigma^2\)</span>，</span></p>
 <div class="math-block numbered" id="eq-shrink" tabindex="0">\[\E[x\mid y]=\frac{\tau^2}{\tau^2+\sigma^2}\,y,\qquad\Var(x\mid y)=\frac{\tau^2\sigma^2}{\tau^2+\sigma^2} .\]<span class="eqno">(P5.6)</span></div>
 <p>這就是一個頻率上的 Wiener 濾波。觀測值要往 0 縮，縮多少由訊號與雜訊的比例決定。</p>
 <figure id="fig-condnorm"><img src="img/prereq_stats/condnorm.webp" alt="左：(x,y) 的樣本，橫線是觀測到 y=1.5，虛線是條件平均。右：看到 y 之前與之後的分布，直方圖是 y 接近 1.5 的樣本。" loading="lazy"><figcaption><b>圖 P5.2</b>　左：<span class="math">\((x,y)\)</span> 的樣本，橫線是觀測到 <span class="math">\(y=1.5\)</span>，虛線是條件平均。右：看到 <span class="math">\(y\)</span> 之前與之後的分布，直方圖是 <span class="math">\(y\)</span> 接近 1.5 的樣本。</figcaption></figure>
@@ -186,11 +186,11 @@ vec(A M Bᵀ) 與 (B ⊗ A) vec(M) 的最大差 5.6e-16</pre></div></div></detai
 <p>Cauchy–Schwarz 給出 <span class="math">\(1=\Cov(\widehat\theta,U)^2\le\Var(\widehat\theta)\cdot nI\)</span>。</p>
 <p>多維時，對任意向量 <span class="nb"><span class="math">\(a\)</span>，</span>用 <span class="math">\(a\T\widehat\theta\)</span> 與 <span class="math">\(b\T U\)</span> 重做一次，<span class="nb"><span class="math">\(\Cov(a\T\widehat\theta,b\T U)=a\T b\)</span>，</span>因此 <span class="nb"><span class="math">\((a\T b)^2\le a\T\Cov(\widehat\theta)a\cdot b\T(nI)b\)</span>。</span>取 <span class="nb"><span class="math">\(b=(nI)^{-1}a\)</span>，</span>得到 <span class="nb"><span class="math">\(a\T\Cov(\widehat\theta)a\ge a\T(nI)^{-1}a\)</span>。</span></p>
 </div></details>
-<p>樣本數大而且模型正確時，MLE 的共變異數趨近這個下界。下面拿兩種資料比較三個位置估計。</p>
+<p>模型正確、參數可識別、Fisher information 可逆，而且概似夠平滑時，MLE 在大樣本下達到這個下界：共變異數約為 <span class="nb"><span class="math">\(I(\theta)^{-1}/n\)</span>。</span>下面拿兩種資料比較三個位置估計。</p>
 <figure id="fig-fisher"><img src="img/prereq_stats/fisher.webp" alt="左：常態資料的對數概似，樣本多四倍，曲率也大四倍。右：40 筆資料時，三種估計的變異數乘上 n，虛線是下界。" loading="lazy"><figcaption><b>圖 P5.3</b>　左：常態資料的對數概似，樣本多四倍，曲率也大四倍。右：40 筆資料時，三種估計的變異數乘上 <span class="math">\(n\)</span>，虛線是下界。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>常態  ：下界 n·CRB = 1.00；平均數 0.96，中位數 1.44，最大概似 0.96
 t(3)：下界 n·CRB = 1.50；平均數 2.90，中位數 1.83，最大概似 1.54</pre></div>
-<p>常態資料的平均數恰好達到下界。中位數的變異數大約多一半，樣本很大時的理論值是 <span class="math">\(\pi/2\)</span> 倍。換成厚尾的 <span class="math">\(t(3)\)</span> 分布，平均數的變異數是 2.90，中位數反而只有 1.83。沒有哪個統計量永遠最好，要看雜訊的分布。</p>
+<p>常態資料的平均數恰好達到下界。中位數的變異數大約多一半，樣本很大時的理論值是 <span class="math">\(\pi/2\)</span> 倍。換成厚尾的 <span class="math">\(t(3)\)</span> 分布，乘上張數 <span class="math">\(n\)</span> 之後的變異數，平均數是 2.90，中位數反而只有 1.83。沒有哪個統計量永遠最好，要看雜訊的分布。</p>
 <details class="fold codefold"><summary>程式：三種估計量與下界</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;平均數、中位數與 Cramér–Rao 下界。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
@@ -206,7 +206,7 @@ t(3)：下界 n·CRB = 1.50；平均數 2.90，中位數 1.83，最大概似 1.5
 t(3)：下界 n·CRB = 1.50；平均數 2.90，中位數 1.83，最大概似 1.54</pre></div></div></details>
 <p><a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>用 Fisher 資訊計算角度與位移的精度極限，<a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>用它說明離焦能估得多準。</p>
 <h3>可識別性</h3>
-<p>有時候下界是無限大：不同的參數產生完全相同的資料分布，再多資料也分不出來。這叫<strong>不可識別</strong>（non-identifiable）。冷凍電鏡有兩個無法避免的例子。</p>
+<p>有時候問題更根本：不同的參數產生完全相同的資料分布，再多資料也分不出來。這叫<strong>不可識別</strong>（non-identifiable）。若參數可以連續地移動而分布不變，Fisher information 會是奇異的，下界無限大；若只有幾個分開的參數值互相混淆，例如鏡像，每一點附近的 Fisher information 仍然正常，從下界看不出問題。冷凍電鏡有兩個無法避免的例子。</p>
 <details class="fold proof"><summary>推導：整體旋轉與鏡像無法識別</summary><div class="fold-body">
 <p>投影定義為 <span class="nb"><span class="math">\((P_RV)(x,y)=\int V(R\T(x,y,z)\T)\,dz\)</span>。</span></p>
 <p><strong>整體旋轉。</strong> 取任意旋轉 <span class="nb"><span class="math">\(Q\)</span>，</span>令 <span class="nb"><span class="math">\(V'(r)=V(Q\T r)\)</span>，</span><span class="nb"><span class="math">\(R'=RQ\T\)</span>。</span>則</p>
@@ -310,7 +310,7 @@ m_n=v_n\Big(\frac{n\bar y}{\sigma^2}+\frac{m_0}{\tau^2}\Big) .\]</div>
 </div></details>
 <p>三個常用的事實：</p>
 <ul>
-<li><strong>最大概似就是最小化 KL。</strong> <span class="math">\(\frac1n\ell(\theta)\to\E_p\log q_\theta=-\mathrm{KL}(p\|q_\theta)+\text{常數}\)</span>。模型錯誤時，MLE 會收斂到 KL 意義下最近的模型。</li>
+<li><strong>最大概似就是最小化 KL。</strong> <span class="math">\(\frac1n\ell(\theta)\to\E_p\log q_\theta=-\mathrm{KL}(p\|q_\theta)+\text{常數}\)</span>。模型錯誤時，只要最近的模型存在而且唯一、上面的收斂對 <span class="math">\(\theta\)</span> 是均勻的，MLE 就會收斂到 KL 意義下最近的模型。</li>
 <li><strong>共變異數相同的兩個常態</strong>，<span class="math">\(\mathrm{KL}=\frac12(\mu_1-\mu_2)\T\Sigma^{-1}(\mu_1-\mu_2)\)</span>。兩個結構能不能由影像分辨，看的就是白化後的距離平方，另外再乘上影像張數。</li>
 <li><strong>它不對稱。</strong> <span class="math">\(\mathrm{KL}(p\|q)\)</span> 在 <span class="math">\(p\)</span> 有質量而 <span class="math">\(q\)</span> 沒有的地方代價極大，所以 <span class="math">\(q\)</span> 會攤開蓋住整個 <span class="nb"><span class="math">\(p\)</span>；</span>反過來 <span class="math">\(\mathrm{KL}(q\|p)\)</span> 讓 <span class="math">\(q\)</span> 縮進某一個峰。</li>
 </ul>
@@ -344,7 +344,7 @@ m_n=v_n\Big(\frac{n\bar y}{\sigma^2}+\frac{m_0}{\tau^2}\Big) .\]</div>
 <div class="math-block" tabindex="0">\[w_k(y)=\frac{\pi_ke^{-\|y-\mu_k\|^2/2\sigma^2}}{\sum_j\pi_je^{-\|y-\mu_j\|^2/2\sigma^2}} .\]</div>
 <p>設 <span class="math">\(k^*\)</span> 是最近的中心，而且只有一個。分子分母同除以第 <span class="math">\(k^*\)</span> 項，其餘各項是 <span class="math">\(\frac{\pi_j}{\pi_{k^*}}\exp\{-(\|y-\mu_j\|^2-\|y-\mu_{k^*}\|^2)/2\sigma^2\}\)</span>，<span class="math">\(\sigma\to0\)</span> 時趨近 0。所以 <span class="nb"><span class="math">\(w_{k^*}\to1\)</span>，</span>占比也不再有影響。</p>
 </div></details>
-<p>由此看出 <span class="math">\(k\)</span>-means 隱含的假設：各群大小相近、形狀是球形、變異數相同。</p>
+<p>由此看出 <span class="math">\(k\)</span>-means 隱含的假設：各群是球形、變異數相同，而且分派時不管各群的占比。所以群的大小懸殊時，它常把大群切開、把小群併掉。</p>
 <figure id="fig-mixture"><img src="img/prereq_stats/mixture.webp" alt="同一批資料分成兩群。標題的數字是與真實類別的調整蘭德指標（adjusted Rand index，ARI），1 是完全一致，隨機約為 0。" loading="lazy"><figcaption><b>圖 P5.6</b>　同一批資料分成兩群。標題的數字是與真實類別的調整蘭德指標（adjusted Rand index，ARI），1 是完全一致，隨機約為 0。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>大小相同、球形：k-means 一致度 0.89，高斯混合 0.89
 一大一小：k-means 一致度 0.32，高斯混合 0.94
@@ -500,7 +500,7 @@ BH        ：偽發現比例的平均 0.089，找到的訊號 79.4%，至少一�
 <p>所以</p>
 <div class="math-block" tabindex="0">\[w_i=\{\exp_q(u_i)\}^{\gamma-(1-q)} .\]</div>
 </div></details>
-<p>有兩個參數：<span class="math">\(q\)</span> 決定影響範圍的半徑，<span class="math">\(\gamma\)</span> 決定範圍內權重下降的速度。<span class="math">\(\gamma=1-q\)</span> 時指數為 0，範圍內的權重全相同。</p>
+<p>有兩個參數：<span class="math">\(q\)</span> 決定影響範圍的半徑，<span class="math">\(\gamma\)</span> 決定範圍內權重下降的速度；範圍以外權重定為 0。這裡取 <span class="nb"><span class="math">\(q&lt;1\)</span>、</span><span class="nb"><span class="math">\(\gamma\ge1-q\)</span>。</span><span class="math">\(\gamma=1-q\)</span> 時指數為 0，範圍內的權重全相同；<span class="math">\(\gamma\)</span> 更大時，權重隨距離下降。若 <span class="nb"><span class="math">\(\gamma&lt;1-q\)</span>，</span>指數變成負的，越遠的點反而權重越大，不能使用。</p>
 <figure id="fig-robust"><img src="img/prereq_stats/robust.webp" alt="左：三種設定的權重。右：200 筆資料，部分平移 6 個標準差，位置估計的誤差。" loading="lazy"><figcaption><b>圖 P5.9</b>　左：三種設定的權重。右：200 筆資料，部分平移 6 個標準差，位置估計的誤差。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>離群值   0%：平均數 0.070，中位數 0.088，γ = 0.5 0.077，γ = 0.5 且 q = 0.8 0.076
 離群值   5%：平均數 0.310，中位數 0.113，γ = 0.5 0.081，γ = 0.5 且 q = 0.8 0.081
@@ -574,7 +574,7 @@ BH        ：偽發現比例的平均 0.089，找到的訊號 79.4%，至少一�
 <div class="math-block" tabindex="0">\[|1-\eta\lambda|\le\frac{\kappa-1}{\kappa+1},\qquad\kappa=\frac{\lambda_{\max}}{\lambda_{\min}} .\]</div>
 </div></details>
 <p><span class="math">\(\kappa\)</span> 是條件數。<span class="math">\(\kappa=100\)</span> 時每步只縮小 2%。條件數大表示等高線是細長的橢圓，梯度方向在谷底兩側來回。</p>
-<p>共軛梯度法（conjugate gradient，CG）（<a class="cite" href="#ref-hestenes1952">Hestenes &amp; Stiefel, 1952</a>）不只看當下的梯度，還讓新方向與所有舊方向 <span class="math">\(A\)</span>-正交：<span class="nb"><span class="math">\(p_i\T Ap_j=0\)</span>。</span>沿每個方向走到最低點之後，後面的步驟不會破壞已經完成的部分，所以 <span class="math">\(p\)</span> 維問題在理論上最多 <span class="math">\(p\)</span> 步到達解。誤差的上界是每步縮小 <span class="math">\((\sqrt\kappa-1)/(\sqrt\kappa+1)\)</span> 倍；<span class="math">\(\kappa=100\)</span> 時約 0.82。它只需要計算 <span class="math">\(A\)</span> 乘向量，不必把 <span class="math">\(A\)</span> 存下來，這對體積有百萬個體素的問題是必要的。</p>
+<p>共軛梯度法（conjugate gradient，CG）（<a class="cite" href="#ref-hestenes1952">Hestenes &amp; Stiefel, 1952</a>）不只看當下的梯度，還讓新方向與所有舊方向 <span class="math">\(A\)</span>-正交：<span class="nb"><span class="math">\(p_i\T Ap_j=0\)</span>。</span>沿每個方向走到最低點之後，後面的步驟不會破壞已經完成的部分，所以 <span class="math">\(p\)</span> 維問題在理論上最多 <span class="math">\(p\)</span> 步到達解。令 <span class="nb"><span class="math">\(\rho=(\sqrt\kappa-1)/(\sqrt\kappa+1)\)</span>，</span>第 <span class="math">\(t\)</span> 步的誤差（用 <span class="math">\(A\)</span>-範數量）至多是起始誤差的 <span class="math">\(2\rho^t\)</span> 倍；<span class="math">\(\kappa=100\)</span> 時 <span class="nb"><span class="math">\(\rho\approx0.82\)</span>。</span>這是整段路程的上界，個別一步可能縮得比較少。它只需要計算 <span class="math">\(A\)</span> 乘向量，不必把 <span class="math">\(A\)</span> 存下來，這對體積有百萬個體素的問題是必要的。</p>
 <div class="steps" id="st-cg-steps" role="group" aria-label="條件數為 9 的二維問題">
 <div class="st-title">條件數為 9 的二維問題</div>
 <div class="st-main"><div class="st-stage"><img src="img/prereq_stats/cg-steps-00.webp" alt="兩種方法從同一點出發。橢圓是等高線，星號是最小值。條件數是 9。"></div><div class="pseudo" tabindex="0" id="st-cg-steps-ps"><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">共軛梯度(A, b, x)</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">r = b - A x；p = r</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">重複：</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:4ch">a = (r·r) / (p·A p)          沿 p 的精確步長</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:4ch">x = x + a p</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:4ch">r_new = r - a A p</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:4ch">β = (r_new·r_new) / (r·r)</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:4ch">p = r_new + β p              新方向與舊方向 A-正交</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch">直到 r 夠小</span></div></div></div>
@@ -583,9 +583,9 @@ BH        ：偽發現比例的平均 0.089，找到的訊號 79.4%，至少一�
 <input type="range" min="0" max="3" value="0" aria-label="步驟"><span class="st-count">1 / 4</span></div>
 <script type="application/json">[{"img": "img/prereq_stats/cg-steps-00.webp", "text": "兩種方法從同一點出發。橢圓是等高線，星號是最小值。條件數是 9。", "line": [1, 2]}, {"img": "img/prereq_stats/cg-steps-01.webp", "text": "第一步都沿著負梯度。共軛梯度用精確的步長，停在這條線上的最低點。", "line": [4, 5, 6]}, {"img": "img/prereq_stats/cg-steps-02.webp", "text": "第二步，共軛梯度修正了方向，直接到達最小值。二維問題最多兩步。梯度下降則越過谷底，來回擺動。", "line": [7, 8, 4, 5]}, {"img": "img/prereq_stats/cg-steps-03.webp", "text": "梯度下降走了 12 步，仍在谷底兩側來回，每步的誤差縮小為 0.8 倍。", "line": [9]}]</script></div>
 <h3>資料很多時：隨機梯度</h3>
-<p>目標是 <span class="nb"><span class="math">\(F(x)=\frac1n\sum_iF_i(x)\)</span>，</span>每次算完整梯度要讀過全部影像。隨機梯度下降（stochastic gradient descent，SGD）（<a class="cite" href="#ref-robbins1951">Robbins &amp; Monro, 1951</a>）每次抽一小批 <span class="math">\(B\)</span> 張，用它們的平均梯度代替。這個估計不偏，計算量只有 <span class="nb"><span class="math">\(B/n\)</span>。</span></p>
+<p>目標是 <span class="nb"><span class="math">\(F(x)=\frac1n\sum_iF_i(x)\)</span>，</span>每次算完整梯度要讀過全部影像。隨機梯度下降（stochastic gradient descent，SGD）（<a class="cite" href="#ref-robbins1951">Robbins &amp; Monro, 1951</a>）每次抽一小批 <span class="math">\(B\)</span> 張，用它們的平均梯度代替。每一步都獨立、均勻地抽，這個估計就不偏，計算量只有 <span class="nb"><span class="math">\(B/n\)</span>。</span>實際程式多半是每輪把資料洗牌一次再依序分批，本頁的例子也是。</p>
 <details class="fold proof"><summary>推導：固定步長會停在一個雜訊球裡</summary><div class="fold-body">
-<p>看一維 <span class="nb"><span class="math">\(F(x)=\frac h2x^2\)</span>，</span>隨機梯度是 <span class="nb"><span class="math">\(hx_t+\xi_t\)</span>，</span><span class="nb"><span class="math">\(\E\xi_t=0\)</span>、</span><span class="nb"><span class="math">\(\Var\xi_t=s^2/B\)</span>。</span></p>
+<p>看一維 <span class="nb"><span class="math">\(F(x)=\frac h2x^2\)</span>，</span>隨機梯度是 <span class="nb"><span class="math">\(hx_t+\xi_t\)</span>，</span><span class="nb"><span class="math">\(\E\xi_t=0\)</span>、</span><span class="nb"><span class="math">\(\Var\xi_t=s^2/B\)</span>，</span><span class="math">\(\xi_t\)</span> 與 <span class="math">\(x_t\)</span> 不相關，步長滿足 <span class="nb"><span class="math">\(0&lt;\eta h&lt;2\)</span>。</span></p>
 <div class="math-block" tabindex="0">\[x_{t+1}=(1-\eta h)x_t-\eta\xi_t .\]</div>
 <p>穩定後變異數 <span class="math">\(v\)</span> 不再改變，</p>
 <div class="math-block" tabindex="0">\[v=(1-\eta h)^2v+\eta^2\frac{s^2}B
@@ -598,7 +598,7 @@ BH        ：偽發現比例的平均 0.089，找到的訊號 79.4%，至少一�
 讀完一遍資料後的差距：梯度下降 0.772，共軛梯度 0.767，SGD 0.0678；40 遍後 SGD 固定步長 2.5e-02，遞減步長 2.2e-04
 scipy 的 cg：52 次矩陣乘法，與直接求解的最大差 1.9e-07</pre></div>
 <p>SGD 讀完第一遍資料就遠遠領先，因為它已經更新了 100 次，其他方法只更新一次。之後固定步長停在 0.02 附近。共軛梯度起步較慢，但 20 次之後已經低於 <span class="nb"><span class="math">\(10^{-4}\)</span>，</span>再往後遠勝其他方法。</p>
-<p>這解釋了軟體的分工。從頭建立初始模型時，準確度要求低、起點差，用 SGD；最後的重建是二次問題，用共軛梯度或直接解。神經網路的訓練幾乎都用 SGD 的變形，例如 Adam。結構與姿態一起估計時，目標函數不是凸的，以上的收斂保證都不適用，只能說會走到梯度接近 0 的地方。</p>
+<p>這解釋了軟體的分工。從頭建立初始模型時，準確度要求低、起點差，用 SGD；最後的重建是二次問題，用共軛梯度或直接解。神經網路的訓練幾乎都用 SGD 的變形，例如 Adam。結構與姿態一起估計時，目標函數不是凸的，以上的收斂保證都不適用。目標夠平滑、步長夠小時，可以保證走到梯度接近 0 的地方，但不保證是最低點。</p>
 <details class="fold codefold"><summary>程式：三種最佳化方法</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;梯度下降、共軛梯度與隨機梯度。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearOperator</span><span class="p">,</span> <span class="n">cg</span>

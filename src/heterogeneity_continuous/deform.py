@@ -5,11 +5,11 @@ from _lab import plt, save, show, value, BLUE, ORANGE, GREEN, GRAY
 
 L = 96; x = np.arange(L) - L / 2; X, Y = np.meshgrid(x, x)
 g = lambda cx, cy, w, a: a * np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / (2 * w * w))
-V0 = g(-14, 0, 7, 1.) + g(8, 0, 6, .8) + g(22, 0, 4, 1.)
+V0 = g(-14, 0, 7, 1.) + g(8, 0, 6, .8) + g(27, 0, 4, 1.2)
 
 def flow(px, py, t):
-    """右半邊的物質沿弧線彎曲，同時向外伸展。"""
-    s = np.maximum(px, 0); th = .03 * t * s; r = s * (1 + .25 * t)
+    """右半邊的物質沿弧線彎曲，同時向外伸展。彎曲夠緩，行列式處處為正，變形可逆。"""
+    s = np.maximum(px, 0); th = .0175 * t * s; r = s * (1 + .25 * t)
     return np.where(px > 0, r * np.cos(th), px), np.where(px > 0, py * 1. + r * np.sin(th), py)
 
 def pull(V, t, it=30):
@@ -19,9 +19,10 @@ def pull(V, t, it=30):
     jac = np.abs(np.gradient(qx, axis=1) * np.gradient(qy, axis=0) - np.gradient(qx, axis=0) * np.gradient(qy, axis=1))
     return map_coordinates(V, [qy + L / 2, qx + L / 2], order=1), jac
 
-def push(V, t):
-    """正向搬運：每個格點的質量送到 g(r)，用雙線性權重分給四個鄰居。"""
-    gx, gy = flow(X, Y, t); gx, gy = gx + L / 2, gy + L / 2; i, j = np.floor(gy).astype(int), np.floor(gx).astype(int); fy, fx = gy - i, gx - j; out = np.zeros_like(V)
+def push(V, t, m=4):
+    """正向搬運：每個像素切成 m×m 份，各自送到 g(r)，用雙線性權重分給四個鄰居。"""
+    u = (np.arange(m * L) + .5) / m - .5 - L / 2; px, py = np.meshgrid(u, u); V = map_coordinates(V, [py + L / 2, px + L / 2], order=1, mode="nearest") / m ** 2
+    gx, gy = flow(px, py, t); gx, gy = gx + L / 2, gy + L / 2; i, j = np.floor(gy).astype(int), np.floor(gx).astype(int); fy, fx = gy - i, gx - j; out = np.zeros((L, L))
     for di, wy in ((0, 1 - fy), (1, fy)):
         for dj, wx in ((0, 1 - fx), (1, fx)): ok = (i + di >= 0) & (i + di < L) & (j + dj >= 0) & (j + dj < L); np.add.at(out, ((i + di)[ok], (j + dj)[ok]), (V * wy * wx)[ok])
     return out

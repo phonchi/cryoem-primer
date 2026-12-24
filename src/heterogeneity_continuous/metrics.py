@@ -24,10 +24,10 @@ def neighbor(E, t, k=10):
 # hide
 nz = lambda s, r: np.random.default_rng(r).normal(scale=s, size=V.shape).astype(np.float32); s0 = V.std() * .7; grp = np.arange(M) * 6 // M; six = np.stack([V[grp == k].mean(0) for k in range(6)])[grp]
 wrong = V[::-1]
-meth = [("完美結構加雜訊", V + nz(s0, 1)), ("6 類的平均", six + nz(s0 / 3, 2)), ("只有平均結構", np.repeat(V.mean(0, keepdims=True), M, 0)), ("運動方向相反", wrong)]
+meth = [("完美結構加雜訊", V + nz(s0, 1)), ("6 類的平均", six), ("只有平均結構", np.repeat(V.mean(0, keepdims=True), M, 0)), ("運動方向相反", wrong)]
 mask = ((X ** 2 + Yg ** 2 + Z ** 2 < 14 ** 2) * ((np.hypot(X, Yg) > 4.5) & (X > 2) & (abs(Z) < 6))).astype(np.float32); res = []
 for nm, Q in meth: a, b = fsc_auc(Q, V).mean(), fsc_auc(Q * mask, V * mask).mean(); res.append((a, b)); print(f"{nm}：per-conformation FSC-AUC 整體 {a:.3f}，只看活動區 {b:.3f}")
-n = 1500; t = rng.uniform(-1, 1, n); lab = np.digitize(t, np.linspace(-1, 1, 7)[1:-1]); em = [("準確", t[:, None] + rng.normal(scale=.05, size=(n, 1))), ("換刻度", np.sign(t)[:, None] * np.abs(t[:, None]) ** 3 + 0), ("拆成兩段", np.stack([t + 5 * (t > .1), 0 * t], 1)), ("雜訊大", t[:, None] + rng.normal(scale=.5, size=(n, 1)))]; r2 = []
+n = 1500; t = rng.uniform(-1, 1, n); lab = np.digitize(t, np.linspace(-1, 1, 7)[1:-1]); em = [("準確", t[:, None] + rng.normal(scale=.05, size=(n, 1))), ("換刻度", None), ("拆成兩段", np.stack([t + 5 * (t > .1), 0 * t], 1)), ("雜訊大", t[:, None] + rng.normal(scale=.5, size=(n, 1)))]; em[1] = ("換刻度", em[0][1] ** 3); r2 = []
 for nm, E in em: k = KMeans(6, n_init=5, random_state=0).fit_predict(E); r2.append((neighbor(E, t[:, None], 50), adjusted_rand_score(lab, k))); print(f"潛座標{nm}：鄰居重疊 {r2[-1][0]:.3f}，k-means 的 ARI {r2[-1][1]:.3f}")
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.2))
 for a, R, nm, lb in ((ax[0], res, [m[0] for m in meth], ("整體 FSC-AUC", "只看活動區")), (ax[1], r2, [e[0] for e in em], ("鄰居重疊", "k-means ARI"))):

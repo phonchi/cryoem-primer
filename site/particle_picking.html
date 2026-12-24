@@ -79,7 +79,7 @@ RELION，門檻 +3           7      0.57      0.02      0.04
 RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></details>
 </section>
 <section id="ncc"><div class="sec-num">5.3</div><h2>用模板：正規化互相關與它的快速算法</h2>
-<p>有參考結構時，把它投影到一組方向、轉一組平面角、乘上 CTF，得到模板 <span class="nb"><span class="math">\(\tau_1,\dots,\tau_Q\)</span>。</span>直接用互相關 <span class="math">\(\langle y,\tau_q\rangle\)</span> 會遇到一個問題：背景亮的地方分數一律偏高。局部正規化互相關（normalized cross-correlation，NCC）（<a class="cite" href="#ref-roseman2003">Roseman, 2003</a>）在每個位置先扣掉視窗內的平均，再除以視窗內的標準差。</p>
+<p>有參考結構時，把它投影到一組方向、轉一組平面角、乘上 CTF，得到模板 <span class="nb"><span class="math">\(\tau_1,\dots,\tau_Q\)</span>。</span>直接用互相關 <span class="math">\(\langle y,\tau_q\rangle\)</span> 會遇到一個問題：模板的總和若是正的，背景亮的地方分數一律偏高。局部正規化互相關（normalized cross-correlation，NCC）（<a class="cite" href="#ref-roseman2003">Roseman, 2003</a>）在每個位置先扣掉視窗內的平均，再除以視窗內的標準差。</p>
 <p>令 <span class="math">\(m(u)\in\{0,1\}\)</span> 是圓形遮罩，<span class="nb"><span class="math">\(M=\sum_um(u)\)</span>，</span><span class="nb"><span class="math">\(y_r(u)=y(r+u)\)</span>，</span></p>
 <div class="math-block numbered" id="eq-ncc" tabindex="0">\[\mathrm{NCC}(r)=\frac{\sum_um(u)\,[y_r(u)-\bar y_r]\,[\tau(u)-\bar\tau]}{\sqrt{\sum_um\,[y_r-\bar y_r]^2}\ \sqrt{\sum_um\,[\tau-\bar\tau]^2}},\qquad
 \bar y_r=\frac1M\sum_um(u)y_r(u).\]<span class="eqno">(5.3)</span></div>
@@ -129,7 +129,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 互相關                   15             8
 互相關，模板去平均             53             6
 局部正規化互相關              53             8</pre></div>
-<p>快速算法和定義式的差距在 <span class="math">\(10^{-15}\)</span> 的量級。只有亮度梯度時，直接互相關對了 15 個，全部擠在亮的那一側；模板先扣掉平均，就對了 53 個，和局部正規化的 53 個一樣。所以對付亮度，去平均就夠了。</p>
+<p>快速算法和定義式的差距在 <span class="math">\(10^{-15}\)</span> 的量級。有亮度梯度和幾塊冰、還沒有碳膜時，直接互相關對了 15 個，全部擠在亮的那一側；模板先扣掉平均，就對了 53 個，和局部正規化的 53 個一樣。所以對付亮度，去平均就夠了。</p>
 <p>加上碳膜之後，三種分數都失敗：去平均的互相關剩 6 個，局部正規化也只有 8 個。除以局部標準差，可以消掉起伏的<strong>強度</strong>，由圖中看得出碳膜與冰的分數已經在同一個量級。它消不掉起伏的<strong>形狀</strong>：碳膜的雜訊在相鄰像素之間相關，成團的明暗和模板的低頻部分很像，遮罩裡獨立的像素變少，相關係數的波動就比 <span class="math">\(1/\sqrt M\)</span> 大得多。要處理它，得先依局部的功率譜白化，或直接把碳膜區域遮掉。局部正規化還有一個反向的代價：很平的區域標準差小，一點點起伏也會得到偏高的分數。</p>
 <details class="fold codefold"><summary>程式：快速 NCC 與定義式核對</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;局部正規化互相關：核對快速算法，並和未正規化的互相關比較。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -151,7 +151,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <p>RELION 的模板匹配（<a class="cite" href="#ref-scheres2015">Scheres, 2015</a>）換了一個分數。設背景的平均與標準差是 <span class="nb"><span class="math">\(\mu,\sigma\)</span>，</span>對每個位置計算「有粒子」與「沒有粒子」兩個模型的概似比，對取向積分：</p>
 <div class="math-block" tabindex="0">\[R(r)=\sum_{q}w_q\,\frac{p(y_r\mid\tau_q)}{p(y_r\mid0)},\qquad
 \frac{p(y_r\mid\tau)}{p(y_r\mid0)}=\exp\Big(\langle z_r,\tau\rangle-\frac{\|\tau\|^2}2\Big),\quad z_r=\frac{y_r-\mu}\sigma ,\]</div>
-<p><span class="math">\(\tau\)</span> 以雜訊標準差為單位，<span class="math">\(w_q\)</span> 是各取向的先驗權重。這是<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>的邊際化。概似比的尺度隨粒子大小劇烈變化，門檻不好設，所以再除以「真的有粒子時的期望值」，得到 0 附近是雜訊、1 附近是理想粒子的分數。論文建議先用小部分影像調這個 0 到 1 的門檻，再套用到全部。</p>
+<p><span class="math">\(\tau\)</span> 以雜訊標準差為單位，<span class="math">\(w_q\)</span> 是各取向的先驗權重。這是<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>的邊際化。概似比的尺度隨粒子大小劇烈變化，門檻不好設，所以再除以「真的有粒子時的期望值」，讓粒子的分數平均為 1。這個分布很偏，多數粒子的分數其實遠小於 1，所以論文建議先用小部分影像調門檻，再套用到全部。</p>
 </section>
 <section id="steps"><div class="sec-num">5.4</div><h2>一步一步挑出來</h2>
 <div class="steps" id="st-picksteps" role="group" aria-label="模板匹配到非極大值抑制">
@@ -167,13 +167,13 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 </div></details>
 </section>
 <section id="threshold"><div class="sec-num">5.5</div><h2>門檻與多重檢定</h2>
-<p>NCC 在純雜訊中服從什麼分布？遮罩內 <span class="math">\(M\)</span> 個獨立同分布的常態像素和一個固定模板的樣本相關係數，平均為 0，標準差約 <span class="nb"><span class="math">\(1/\sqrt M\)</span>。</span>這裡的遮罩有 804 個像素，標準差是 0.035。單看一個位置、一個模板，門檻 0.2 的偽陽性機率只有 8.2e-09。</p>
+<p>NCC 在純雜訊中服從什麼分布？遮罩內 <span class="math">\(M\)</span> 個獨立同分布的常態像素和一個固定模板的樣本相關係數，平均為 0，標準差約 <span class="nb"><span class="math">\(1/\sqrt M\)</span>。</span>這裡的遮罩有 797 個像素，標準差是 0.035。單看一個位置、一個模板，門檻 0.2 的偽陽性機率只有 8.2e-09。</p>
 <details class="fold proof"><summary>推導：最大值的上界，以及它為什麼太保守</summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(S(r)=\max_{q\le Q}\mathrm{NCC}_q(r)\)</span>。</span>由聯集上界，</p>
 <div class="math-block" tabindex="0">\[P\big(S(r)\ge c\big)\le\sum_{q=1}^QP(\mathrm{NCC}_q(r)\ge c)\approx Q\,\overline\Phi(c\sqrt M),\]</div>
 <p><span class="math">\(\overline\Phi\)</span> 是標準常態的右尾機率。每張影像有 <span class="math">\(N\)</span> 個位置，偽陽性位置數的期望值</p>
 <div class="math-block" tabindex="0">\[\E\,\#\{r:S(r)\ge c\}\le NQ\,\overline\Phi(c\sqrt M).\]</div>
-<p>期望值的線性不需要獨立，所以這個上界永遠成立。它太保守，因為相鄰位置、相近取向的模板高度相關，真正獨立的檢定少得多；而且一團過門檻的像素經過 NMS 只算一個。</p>
+<p>期望值的線性不需要獨立，所以位置之間相關也沒有影響；唯一的近似是用 <span class="math">\(\overline\Phi\)</span> 代替精確的尾機率。這個上界太保守，有兩個原因：相近取向的模板高度相關，把 <span class="math">\(Q\)</span> 個機率直接相加會高估；一團過門檻的像素經過 NMS 只算一個。</p>
 </div></details>
 <p>實務上更好的做法是直接校準：產生（或從影像的空白區取得）沒有粒子的資料，跑同一套流程，數每張影像出現幾個峰。</p>
 <figure id="fig-threshold"><img src="img/particle_picking/threshold.webp" alt="左：純雜訊中一個位置過門檻的機率。中：純雜訊影像與真實粒子的峰值分布。右：BH 程序設定的比例與實際結果，12 張影像的平均。" loading="lazy"><figcaption><b>圖 5.3</b>　左：純雜訊中一個位置過門檻的機率。中：純雜訊影像與真實粒子的峰值分布。右：BH 程序設定的比例與實際結果，12 張影像的平均。</figcaption></figure>
@@ -211,7 +211,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
    0.10        0.092      0.83
    0.20        0.169      0.87
    0.40        0.324      0.92</pre></div></div></details>
-<p>這個保證只對「雜訊」有效。冰塊不是從 <span class="math">\(H_0\)</span> 抽出來的，它的 p 值會非常小，程序會把它當成發現。FDR 回答的是「有沒有東西」，不是「是不是粒子」。</p>
+<p>這組模擬的錯誤比例都低於設定值。理論上的保證還需要 p 值有效、彼此的相關符合條件，NMS 選出來的峰並沒有證明滿足。就算滿足，保證也只對「雜訊」有效。冰塊不是從 <span class="math">\(H_0\)</span> 抽出來的，它的 p 值會非常小，程序會把它當成發現。FDR 回答的是「有沒有東西」，不是「是不是粒子」。</p>
 </section>
 <section id="bias"><div class="sec-num">5.6</div><h2>模板偏差：雜訊裡的愛因斯坦</h2>
 <p>照著模板去找，一定會找到像模板的東西。在完全沒有粒子的影像上也一樣。</p>
@@ -222,9 +222,9 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <div class="math-block" tabindex="0">\[\E[w\mid z\ge c]=\E[z\mid z\ge c]\,\tau .\]</div>
 <p>截尾常態的平均：<span class="math">\(\int_cz\varphi(z)dz=\varphi(c)\)</span>（因為 <span class="nb"><span class="math">\(\varphi'(z)=-z\varphi(z)\)</span>）</span>，除以 <span class="nb"><span class="math">\(\overline\Phi(c)\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\E[w\mid z\ge c]=\frac{\varphi(c)}{\overline\Phi(c)}\,\tau .\]</div>
-<p>平均 <span class="math">\(n\)</span> 個視窗，雜訊每個像素的標準差降到 <span class="nb"><span class="math">\(1/\sqrt n\)</span>，</span>但沿 <span class="math">\(\tau\)</span> 的分量不變。</p>
+<p>平均 <span class="math">\(n\)</span> 個獨立的視窗，隨機起伏以 <span class="math">\(1/\sqrt n\)</span> 縮小，但沿 <span class="math">\(\tau\)</span> 的平均分量不變。</p>
 </div></details>
-<div class="math-block numbered" id="eq-efn" tabindex="0">\[\E[\text{平均影像}]=\frac{\varphi(c)}{\overline\Phi(c)}\,\tau\ &gt;\ c\,\tau .\]<span class="eqno">(5.6)</span></div>
+<div class="math-block numbered" id="eq-efn" tabindex="0">\[\E[\text{平均影像}]=\frac{\varphi(c)}{\overline\Phi(c)}\,\tau,\qquad \frac{\varphi(c)}{\overline\Phi(c)}&gt;c .\]<span class="eqno">(5.6)</span></div>
 <p>門檻越嚴格，每個假粒子越像模板。這和直覺相反：提高門檻會減少假粒子的數量，卻不會減輕剩下那些的偏差。<a class="cite" href="#ref-balanov2026">Balanov et al.（2026）</a> 分析了先對齊再平均的版本，證明平均影像的 Fourier 相位會收斂到模板的相位。</p>
 <figure id="fig-einstein"><img src="img/particle_picking/einstein.webp" alt="全部是純雜訊。同一批雜訊用模板 A 挑，平均起來是 A；用模板 B 挑，平均起來是 B。最右：把模板先低通到虛線處，更高頻率就不再出現模板的特徵。" loading="lazy"><figcaption><b>圖 5.4</b>　全部是純雜訊。同一批雜訊用模板 A 挑，平均起來是 A；用模板 B 挑，平均起來是 B。最右：把模板先低通到虛線處，更高頻率就不再出現模板的特徵。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>門檻 3σ；挑到的視窗數：A 2998，B 1170，低通後的 A 1195
@@ -255,9 +255,9 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 模板 B：平均影像與模板的相關 0.948，與另一個模板 0.443；沿模板方向的分量 3.33σ，分數平均 3.33σ
 模板 低通後的 A：平均影像與模板的相關 0.952，與另一個模板 0.757；沿模板方向的分量 3.33σ，分數平均 3.33σ
 只看門檻的理論值 φ(c)/Φ̄(c) = 3.28σ</pre></div></div></details>
-<p>最麻煩的是一般的檢查抓不到它。把挑到的假粒子隨機分兩半各自平均，兩個平均影像的相關仍有 0.95，因為兩半的偏差來自同一個模板。<a class="cite" href="#ref-henderson2013">Henderson（2013）</a> 就是在討論這類錯誤。有效的防範是：</p>
+<p>最麻煩的是一般的檢查抓不到它。把挑到的假粒子交錯分成兩半各自平均，兩個平均影像的相關仍有 0.95，因為兩半的偏差來自同一個模板。<a class="cite" href="#ref-henderson2013">Henderson（2013）</a> 就是在討論這類錯誤。有效的防範是：</p>
 <ul>
-<li><strong>模板低通。</strong> 模板裡沒有的頻率，偏差也不會有。上圖把模板低通之後，高頻的相關從 0.96 掉到 0.10。最後的結構若在模板沒有的頻率上出現清楚、合理的細節，那些細節就不是模板給的。RELION 的說明文字也把模板的低通標為避免這種偏差的手段。</li>
+<li><strong>模板低通。</strong> 模板裡沒有的頻率，偏差會小很多。上圖把模板低通之後，高頻的相關從 0.96 掉到 0.10。沒有降到 0，因為低通之後又乘了遮罩，邊緣會帶回一些高頻。最後的結構若在模板沒有的頻率上出現清楚、合理的細節，它們就不太可能是模板給的。RELION 的說明文字也把模板的低通標為避免這種偏差的手段。</li>
 <li><strong>換一個方法再挑。</strong> 用不需要參考的方法（LoG、二維類平均）挑同一批資料，看結論是否相同。</li>
 <li><strong>在空白處跑一次。</strong> 同樣的門檻在沒有粒子的影像挑到多少，就是假粒子的底線。</li>
 </ul>
@@ -276,7 +276,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <p>代入即得下式。</p>
 </div></details>
 <div class="math-block numbered" id="eq-lrt" tabindex="0">\[\ell(y)=\frac12\sum_{j=1}^J\left[\frac{\lambda_j}{\sigma^2(\lambda_j+\sigma^2)}\langle\psi_j,y\rangle^2-\log\Big(1+\frac{\lambda_j}{\sigma^2}\Big)\right].\]<span class="eqno">(5.7)</span></div>
-<p>每個 <span class="math">\(\langle\psi_j,y\rangle\)</span> 都是一張互相關圖，所以整張分數圖只要 <span class="math">\(J\)</span> 次 FFT。和模板匹配相比，它測的是「在粒子常見的那幾個方向上，能量夠不夠大」，不需要知道取向。概似比大於 1（<span class="nb"><span class="math">\(\ell&gt;0\)</span>）</span>就是自然的門檻，沒有需要手調的分數。</p>
+<p>每個 <span class="math">\(\langle\psi_j,y\rangle\)</span> 都是一張互相關圖，所以整張分數圖只要 <span class="math">\(J\)</span> 次 FFT。和模板匹配相比，它測的是「在粒子常見的那幾個方向上，能量夠不夠大」，不需要知道取向。若兩種假設的先驗機率與誤判代價都相同，門檻就是概似比 1（<span class="nb"><span class="math">\(\ell&gt;0\)</span>）</span>。粒子通常比背景少，把先驗比與代價乘進去，門檻會提高。</p>
 <p>剩下的問題是 <span class="math">\(\Lambda,\Psi\)</span> 從哪裡來。投影方向與平面角均勻分布時，共變異數在旋轉下不變；再假設粒子內部是平穩的，它就由一條徑向功率譜 <span class="math">\(G(\rho)\)</span> 決定。這時特徵函數可以分離變數：</p>
 <div class="math-block" tabindex="0">\[\psi_{m,k}(r,\theta)=\frac1{\sqrt{2\pi}}R_{m,k}(r)\,e^{im\theta},\]</div>
 <p><span class="math">\(R_{m,k}\)</span> 是一維積分方程的解，核函數由 <span class="math">\(G\)</span> 與 Bessel 函數組成。原論文把每個小塊的功率譜寫成 <span class="nb"><span class="math">\(S_i\approx\nu+\alpha_i\gamma\)</span>：</span>共同的雜訊譜 <span class="nb"><span class="math">\(\nu\)</span>，</span>加上這一塊含有多少粒子 <span class="math">\(\alpha_i\)</span> 乘粒子的譜 <span class="nb"><span class="math">\(\gamma\)</span>，</span>用非負矩陣分解求解。<span class="math">\(\alpha_i\)</span> 接近 0 的塊是背景。</p>
@@ -284,7 +284,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>估計的雜訊變異數 0.987（真值 1）；保留 173 個特徵函數
 平均 precision：KLT 概似比 0.45，模板 NCC 0.92，LoG 0.89
 KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div>
-<p>這是簡化版：把低頻變異最小的一半小塊當背景、最大的 5% 當粒子，沒有做矩陣分解，特徵函數用數值方法求。平均 precision（AP）分別是 KLT 0.45、模板 NCC 0.92、LoG 0.89。模板來自真正的結構，KLT 則完全沒看過它。這個差距有兩個來源。模板只比對粒子的形狀；KLT 的 173 個特徵函數張開的空間大得多，任何能量偏高的區域都會得分，雜訊的起伏也算在內。另外，共變異數只從 6 張影像估計，粒子的小塊裡還混著背景。</p>
+<p>這是簡化版：把低頻變異最小的一半小塊當背景、最大的 5% 當粒子，沒有做矩陣分解，特徵函數用數值方法求。平均 precision（AP）分別是 KLT 0.45、模板 NCC 0.92、LoG 0.89。模板來自真正的結構，KLT 則完全沒看過它。這個差距可能有兩個來源。模板只比對粒子的形狀；KLT 的 173 個特徵函數張開的空間大得多，任何能量偏高的區域都會得分，雜訊的起伏也算在內。另外，共變異數只從 6 張影像估計，粒子的小塊裡還混著背景。</p>
 <p>用理論門檻 <span class="nb"><span class="math">\(\ell&gt;0\)</span>，</span>precision 是 0.23，recall 是 0.62。理論門檻的前提是兩個模型都正確；共變異數估得不準時，分數整體偏移，門檻仍要用空白影像校準。原論文用了更多資料與更仔細的估計，這裡的數字只反映簡化版。</p>
 <details class="fold codefold"><summary>程式：共變異數估計、KLT 與概似比</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;不用模板：從顯微照片估共變異數，用特徵函數做概似比檢定。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -332,7 +332,7 @@ KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div></div></details>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>當作粒子／雜訊的比例　挑選數　precision　recall
   前 3%，後 70%　　　　 142　　0.94　　　0.89
   前 8%，後 50%　　　　 158　　0.92　　　0.97</pre></div>
-<p>把 <span class="math">\(k\)</span> 最高的 3% 視窗當粒子、最低的 70% 當雜訊來訓練，precision 0.94、recall 0.89；改成 8% 與 50%，recall 升到 0.97，precision 是 0.92。這張影像的對比偏高（粒子振幅 4.0，KLT 的例子是 2.6），所以沒有模板也能做得很好。</p>
+<p>把 <span class="math">\(k\)</span> 最高的 3% 視窗當粒子、最低的 70% 當雜訊來訓練，precision 0.94、recall 0.89；改成 8% 與 50%，recall 升到 0.97，precision 是 0.92。這張影像的對比偏高（粒子振幅 4.0，KLT 的例子是 2.6），兩個例子的數字不能直接比較方法的好壞。</p>
 <p>第 3 步其實是偽標籤（pseudo-label）：用一個粗糙的規則產生標記，再訓練一個分類器。它能不能成功，看第 2 步的極端值夠不夠純。</p>
 <details class="fold codefold"><summary>程式：用 ASPIRE 執行 APPLE</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ASPIRE 的 APPLE picker：不給模板，也不給標記。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">logging</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
@@ -378,7 +378,7 @@ P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
 <div class="math-block numbered" id="eq-pn" tabindex="0">\[R(g)=\pi\,\E_p[\ell(g(x))]+(1-\pi)\,\E_n[\ell(-g(x))] .\]<span class="eqno">(5.8)</span></div>
 <p>第二項需要負例的分布 <span class="nb"><span class="math">\(p_n\)</span>，</span>手上沒有。</p>
 <details class="fold proof"><summary>推導：用未標記資料改寫負例的風險</summary><div class="fold-body">
-<p>未標記資料來自混合分布 <span class="nb"><span class="math">\(p_u(x)=\pi p_p(x)+(1-\pi)p_n(x)\)</span>，</span>移項得</p>
+<p>以下改用另一種抽樣設計：標記的正例獨立抽自 <span class="nb"><span class="math">\(p_p\)</span>，</span>未標記的資料直接抽自母體的混合分布 <span class="nb"><span class="math">\(p_u(x)=\pi p_p(x)+(1-\pi)p_n(x)\)</span>，</span>移項得</p>
 <div class="math-block" tabindex="0">\[(1-\pi)p_n(x)=p_u(x)-\pi p_p(x).\]</div>
 <p>兩邊乘 <span class="math">\(\ell(-g(x))\)</span> 再積分：</p>
 <div class="math-block" tabindex="0">\[(1-\pi)\,\E_n[\ell(-g)]=\E_u[\ell(-g)]-\pi\,\E_p[\ell(-g)] .\]</div>
@@ -399,7 +399,7 @@ P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
 </div></details>
 <p>訓練時的細節也重要。<span class="math">\(X&lt;0\)</span> 時 <span class="math">\(\max\)</span> 的那一項梯度是 0，等於不處理；Kiryo 等人的演算法改成朝 <span class="math">\(-X\)</span> 的梯度更新，也就是主動退回去，把過度配適解開。</p>
 <h3>Topaz 的作法：對粒子的數量加約束</h3>
-<p>Topaz （<a class="cite" href="#ref-bepler2019">Bepler et al., 2019</a>）走另一條路。它不改寫風險，而是要求「一個批次裡，分類器認為的正例數，分布要像 <span class="nb"><span class="math">\(\operatorname{Binomial}(N,\pi)\)</span>」</span>。</p>
+<p>Topaz （<a class="cite" href="#ref-bepler2019">Bepler et al., 2019</a>）走另一條路。它不改寫風險，而是用 <span class="math">\(\operatorname{Binomial}(N,\pi)\)</span> 的對數機率，懲罰一個批次裡不合理的正例數，讓總數靠近 <span class="nb"><span class="math">\(N\pi\)</span>，</span>也讓每個預測更確定。</p>
 <details class="fold proof"><summary>推導：GE-binomial 罰則與它的近似閉式</summary><div class="fold-body">
 <p>批次有 <span class="math">\(N\)</span> 個未標記視窗，分類器給每個的機率是 <span class="nb"><span class="math">\(s_i=\sigma(g(x_i))\)</span>。</span>若各自獨立地決定標記，正例數 <span class="math">\(k\)</span> 服從 Poisson–binomial 分布，論文用常態近似</p>
 <div class="math-block" tabindex="0">\[q(k)\approx N(\mu,v),\qquad \mu=\sum_is_i,\quad v=\sum_is_i(1-s_i) .\]</div>
@@ -422,10 +422,10 @@ P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
 無偏 uPU        0.49（0.04）    0.28（0.06）    0.02（0.01）
 非負 nnPU       0.62（0.04）    0.53（0.04）    0.07（0.02）
 GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div>
-<p>先看第一行：固定分類器時，uPU 的平均是 0.4388，真實風險 0.4388，差距在標準誤 0.0002 的範圍內；未標記當負例則偏到 0.4485。</p>
-<figure id="fig-pu"><img src="img/particle_picking/pu.webp" alt="左：訓練時的風險估計（實線）與測試風險（虛線）。中、右：8 次重複，橫線是平均。" loading="lazy"><figcaption><b>圖 5.7</b>　左：訓練時的風險估計（實線）與測試風險（虛線）。中、右：8 次重複，橫線是平均。</figcaption></figure>
+<p>先看第一行，它是另外一個檢查：分類器固定，每次重抽 60 個正例與 400 個未標記，uPU 的平均是 0.4388，真實風險 0.4388，差距在標準誤 0.0002 的範圍內；未標記當負例則偏到 0.4485。</p>
+<figure id="fig-pu"><img src="img/particle_picking/pu.webp" alt="左：訓練時的風險估計（實線，都用沒有截斷的 uPU 公式計算）與測試風險（虛線）。中、右：8 次重複，橫線是平均。" loading="lazy"><figcaption><b>圖 5.7</b>　左：訓練時的風險估計（實線，都用沒有截斷的 uPU 公式計算）與測試風險（虛線）。中、右：8 次重複，橫線是平均。</figcaption></figure>
 <p>左圖說明「無偏」的漏洞。uPU 的訓練風險一路降到 0，測試風險卻停在 0.09 左右，訓練風險已經不能反映真實表現。nnPU 的訓練風險在 0.03 到 0.05 之間就不再下降，測試風險也略低。</p>
-<p>右邊兩張圖比較結果。全部標記時平均 precision 是 0.70，這是上限。未標記當負例只有 0.37，而且門檻 0 之下只把 0.6% 的視窗判為粒子，遠低於真實的 10%，F1 只剩 0.08。前面證明了理想情況下排序不受影響，這裡排序也變差，因為這裡用的 sigmoid 損失並不估計機率：最佳決策邊界落在 <span class="math">\(P(y=1\mid x)&gt;0.9\)</span> 的地方，邊界以外的視窗幾乎沒有梯度，彼此的順序也就不容易學好。uPU 提高到 0.49，nnPU 與 GE-binomial 則是 0.62 與 0.63，兩者的差距在重複之間的波動以內。</p>
+<p>右邊兩張圖比較結果。全部標記時平均 precision 是 0.70，拿來當比較的基準。未標記當負例只有 0.37，而且門檻 0 之下只把 0.6% 的視窗判為粒子，遠低於真實的 10%，F1 只剩 0.08。前面證明了理想情況下排序不受影響，這裡排序也變差。一個可能的原因是這裡用的 sigmoid 損失並不估計機率：它只在乎決策邊界，而最佳邊界落在 <span class="math">\(P(y=1\mid x)&gt;0.9\)</span> 的地方，邊界以外的順序沒有直接受到約束。uPU 提高到 0.49，nnPU 與 GE-binomial 則是 0.62 與 0.63，兩者的差距在重複之間的波動以內。</p>
 <p>只用 60 個標記，就能追回大部分的差距。前提是 <span class="math">\(\pi\)</span> 給得對，而且標記的粒子要能代表全部。若人工只圈最明顯的那幾顆，「完全隨機選取」不成立，三種修正都會偏向容易的粒子。</p>
 <details class="fold codefold"><summary>程式：四種目標函數</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;PU learning：只有少量正例標記時的四種訓練目標。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -476,7 +476,7 @@ GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div></di
 <details class="fold proof"><summary>推導：Dice 的導數，以及最佳門檻是 <span class="math">\(D^*/2\)</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(I=\sum_is_iy_i\)</span>、</span><span class="nb"><span class="math">\(W=\sum_is_i+\sum_iy_i\)</span>，</span><span class="nb"><span class="math">\(D=2I/W\)</span>。</span>由商的微分，</p>
 <div class="math-block" tabindex="0">\[\frac{\partial D}{\partial s_i}=\frac{2y_iW-2I}{W^2}=\frac{2y_i-D}{W}.\]</div>
-<p>前景像素的導數正比於 <span class="nb"><span class="math">\(2-D\)</span>，</span>背景像素是 <span class="nb"><span class="math">\(-D\)</span>。</span>模型還很差（<span class="nb"><span class="math">\(D\approx0\)</span>）</span>時，更新幾乎只由前景像素決定，不管背景有多少。</p>
+<p>前景像素的導數正比於 <span class="nb"><span class="math">\(2-D\)</span>，</span>背景像素是 <span class="nb"><span class="math">\(-D\)</span>。</span>模型還很差（<span class="nb"><span class="math">\(D\approx0\)</span>）</span>時，單一前景像素的導數遠大於單一背景像素。整體的更新還要看兩者的像素數，但類別不平衡的影響已經小得多。</p>
 <p>再看怎麼把機率變成硬分割。設 <span class="math">\(p_i\)</span> 是像素 <span class="math">\(i\)</span> 為前景的真實機率，選集合 <span class="math">\(A\)</span> 當作前景。像素很多時，分子分母都接近期望值，</p>
 <div class="math-block" tabindex="0">\[D(A)\approx\frac{2\sum_{i\in A}p_i}{\lvert A\rvert+\sum_ip_i}=\frac{a}{b} .\]</div>
 <p>把一個像素 <span class="math">\(j\)</span> 加進 <span class="nb"><span class="math">\(A\)</span>，</span>比值變成 <span class="nb"><span class="math">\(\frac{a+2p_j}{b+1}\)</span>。</span>它大於 <span class="math">\(\frac ab\)</span> 若且唯若 <span class="nb"><span class="math">\(2p_j&gt;\frac ab=D\)</span>。</span>所以最佳的 <span class="math">\(A\)</span> 恰好包含所有 <span class="math">\(p_j&gt;D^*/2\)</span> 的像素。</p>
@@ -517,7 +517,7 @@ e_i(l)=U_i(l)+\sum_{j\ne i}w_{ij}\,(1-q_j(l)).\]</div>
 </div></details>
 <div class="math-block numbered" id="eq-mf" tabindex="0">\[q_i(l)=\frac{\exp\{-U_i(l)-\sum_{j\ne i}w_{ij}(1-q_j(l))\}}{\sum_{l'}\exp\{-U_i(l')-\sum_{j\ne i}w_{ij}(1-q_j(l'))\}} .\]<span class="eqno">(5.14)</span></div>
 <p>讀法是：鄰居越不像標記 <span class="nb"><span class="math">\(l\)</span>，</span>選 <span class="math">\(l\)</span> 的代價越高。<span class="math">\(w_{ij}\)</span> 是高斯核時，對 <span class="math">\(j\)</span> 的加總就是一次高斯濾波，所有像素可以平行更新，這是全連接 CRF 能算得動的原因（<a class="cite" href="#ref-densecrf2011">Krähenbühl &amp; Koltun, 2012</a>）。平行更新不保證 <span class="math">\(F\)</span> 下降，但實務上多半收斂。把固定次數的更新展開成網路的層，就能和 U-Net 一起訓練（<a class="cite" href="#ref-crfrnn2015">Zheng et al., 2015</a>）。</p>
-<figure id="fig-crf"><img src="img/particle_picking/crf.webp" alt="每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件保留比例隨耦合強度的變化。" loading="lazy"><figcaption><b>圖 5.9</b>　每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件保留比例隨耦合強度的變化。</figcaption></figure>
+<figure id="fig-crf"><img src="img/particle_picking/crf.webp" alt="每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件的像素召回率隨耦合強度的變化。" loading="lazy"><figcaption><b>圖 5.9</b>　每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件的像素召回率隨耦合強度的變化。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>3×3 格子，和 512 種標記的窮舉結果比較
  耦合 w   邊際機率誤差（平均）  （最大）   KL(q‖p)
   0.05           0.000         0.000      0.0009
@@ -526,7 +526,7 @@ e_i(l)=U_i(l)+\sum_{j\ne i}w_{ij}\,(1-q_j(l)).\]</div>
   0.40           0.012         0.019      0.0640
   0.80           0.077         0.152      0.2412
 合成分割：逐點判斷 Dice 0.54；w = 0.20 時最高 0.79；w = 0.8 時 0.59，小物件的像素只留下 0%</pre></div>
-<p>小格子可以窮舉，拿來檢查近似的品質：耦合弱（<span class="nb"><span class="math">\(w=0.1\)</span>）</span>時，邊際機率的誤差平均 0.001；<span class="math">\(w=0.8\)</span> 時平均 0.08、最大 0.15。平均場忽略像素之間的相關，耦合越強，錯得越多，而且通常過度自信。</p>
+<p>小格子可以窮舉，拿來檢查近似的品質：每個小格子取九個像素中最大的邊際機率誤差，再對 40 個格子平均。耦合弱（<span class="nb"><span class="math">\(w=0.1\)</span>）</span>時平均 0.001；<span class="math">\(w=0.8\)</span> 時平均 0.08、最大 0.15。平均場忽略像素之間的相關，耦合越強，錯得越多，而且通常過度自信。</p>
 <p>大影像上，CRF 把 Dice 從 0.54 提高到 0.79。耦合太強時，小物件先消失。粒子的側面投影若比較小，CRF 就會系統性地刪掉某些方向，這是要特別檢查的地方。</p>
 <details class="fold codefold"><summary>程式：平均場更新、窮舉核對與分割</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;條件隨機場的平均場更新：小格子和窮舉比，大影像看效果。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
@@ -590,14 +590,14 @@ e_i(l)=U_i(l)+\sum_{j\ne i}w_{ij}\,(1-q_j(l)).\]</div>
 </section>
 <section id="eval"><div class="sec-num">5.11</div><h2>評估：分數怎麼算，能信多少</h2>
 <h3>指標</h3>
-<p>把挑到的點和標記做一對一配對，距離小於容差才算對（一對一很重要，否則一顆粒子挑兩次會算兩次對）。令 <span class="math">\(\mathrm{TP}\)</span> 是配對成功的數目：</p>
+<p>把挑到的點和標記做一對一配對，距離不超過容差才算對（一對一很重要，否則一顆粒子挑兩次會算兩次對）。令 <span class="math">\(\mathrm{TP}\)</span> 是配對成功的數目：</p>
 <div class="math-block" tabindex="0">\[\text{precision}=\frac{\mathrm{TP}}{\text{挑出的數目}},\qquad
 \text{recall}=\frac{\mathrm{TP}}{\text{標記的數目}},\qquad
 F_1=\frac{2PR}{P+R} .\]</div>
 <p><span class="math">\(F_1\)</span> 是 <span class="math">\(P\)</span> 與 <span class="math">\(R\)</span> 的調和平均，也等於 <span class="nb"><span class="math">\(2\mathrm{TP}/(\text{挑出}+\text{標記})\)</span>，</span>和二元遮罩的 Dice 是同一條公式。它綁定一個門檻。平均 precision（average precision，AP）掃過所有門檻，是 precision–recall 曲線下的面積，只看排序好不好。</p>
 <p>用框的方法以交聯比（intersection over union，IoU）判定對錯。兩個邊長 <span class="math">\(b\)</span> 的方框錯開 <span class="nb"><span class="math">\((\Delta_x,\Delta_y)\)</span>，</span></p>
-<div class="math-block" tabindex="0">\[\mathrm{IoU}=\frac{J}{2b^2-J},\qquad J=(b-\lvert\Delta_x\rvert)(b-\lvert\Delta_y\rvert).\]</div>
-<p><span class="math">\(\mathrm{IoU}&gt;0.6\)</span> 等價於 <span class="nb"><span class="math">\(J&gt;0.75b^2\)</span>：</span>只往一個方向偏時，容許偏 <span class="nb"><span class="math">\(0.25b\)</span>。</span>所以門檻的鬆緊和框的大小有關，不同論文的 precision 不能直接並排比較。</p>
+<div class="math-block" tabindex="0">\[\mathrm{IoU}=\frac{J}{2b^2-J},\qquad J=(b-\lvert\Delta_x\rvert)_+\,(b-\lvert\Delta_y\rvert)_+ .\]</div>
+<p><span class="math">\(\mathrm{IoU}&gt;0.6\)</span> 等價於 <span class="nb"><span class="math">\(J&gt;0.75b^2\)</span>：</span>只往一個方向偏時，偏移要小於 <span class="nb"><span class="math">\(0.25b\)</span>。</span>所以門檻的鬆緊和框的大小有關，不同論文的 precision 不能直接並排比較。</p>
 <h3>標記不完整時，分數偏向哪裡</h3>
 <details class="fold proof"><summary>推導：隨機漏標只壓低 precision</summary><div class="fold-body">
 <p>設真粒子中只有比例 <span class="math">\(\rho\)</span> 有標記，而且有沒有標記和會不會被挑到無關。挑出 <span class="math">\(m\)</span> 個，其中 <span class="math">\(t\)</span> 個是真粒子，真粒子共 <span class="math">\(n\)</span> 顆。挑中的真粒子各以機率 <span class="math">\(\rho\)</span> 有標記，所以</p>

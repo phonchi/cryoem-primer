@@ -240,7 +240,7 @@ tilt = 180°：還原角度 [  0.   180.    22.92]，矩陣差 6e-17</pre></div>
 <details class="fold proof"><summary>推導：兩個取向相差幾度</summary><div class="fold-body">
 <p>相對旋轉是 <span class="nb"><span class="math">\(R_1\T R_2\)</span>，</span>它的轉角 <span class="math">\(\theta\)</span> 可以從跡求出：任何繞單位軸轉 <span class="math">\(\theta\)</span> 的矩陣，跡都是 <span class="nb"><span class="math">\(1+2\cos\theta\)</span>，</span>因為跡在換座標軸後不變，換到以轉軸為 <span class="math">\(z\)</span> 的座標就是 <span class="nb"><span class="math">\(R_z(\theta)\)</span>。</span>所以</p>
 <div class="math-block" tabindex="0">\[\cos\theta=\frac{\tr(R_1\T R_2)-1}2 .\]</div>
-<p>用四元數，<span class="math">\(q_1^{-1}q_2\)</span> 的實部是 <span class="math">\(q_1\cdot q_2\)</span>（四維內積），等於 <span class="nb"><span class="math">\(\cos(\theta/2)\)</span>。</span>因為 <span class="math">\(\pm q\)</span> 相同，取絕對值：</p>
+<p>用四元數，<span class="math">\(q_1^{-1}q_2\)</span> 的實部是 <span class="math">\(q_1\cdot q_2\)</span>（四維內積），等於 <span class="nb"><span class="math">\(\pm\cos(\theta/2)\)</span>。</span>因為 <span class="math">\(\pm q\)</span> 代表同一個旋轉，取絕對值：</p>
 <div class="math-block" tabindex="0">\[\theta=2\arccos|q_1\cdot q_2| .\]</div>
 </div></details>
 <p>旋轉向量（rotation vector，也叫軸角）把軸與角合成一個三維向量 <span class="nb"><span class="math">\(v=\theta n\)</span>。</span>換成矩陣用 Rodrigues 公式</p>
@@ -307,7 +307,7 @@ Rodrigues 公式：6e-16</pre></div></div></details>
 <p>這個關係讓姿態搜尋只需要涵蓋半個球面，另一半用翻轉得到。二維分類時，也要決定鏡像影像算不算同一類。它和「結構本身的手性」是兩回事：這裡的結構沒有變，只是換了方向看；整個結構換成鏡像的證明在<a title="單粒子分析總覽：把整條流程寫成一個反問題" href="spa_overview.html">第 1 章</a>。</p>
 </section>
 <section id="software"><div class="sec-num">A2.7</div><h2>各軟體怎麼換算</h2>
-<details class="fold codefold"><summary>程式：用同一組角度與位移實跑三個套件</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;把同一組角度與位移交給 RELION、EMAN2、ASPIRE，看它們各自怎麼解讀。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary>程式：用同一組角度實跑三個套件，RELION 與 ASPIRE 另外比較位移</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;把同一組角度與位移交給 RELION、EMAN2、ASPIRE，看它們各自怎麼解讀。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="n">logging</span><span class="o">.</span><span class="n">disable</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
@@ -468,10 +468,10 @@ ASPIRE：矩陣與 Aᵀ 最大差 0e+00；shift(offset) 之後取 -offset，相�
 <p>挑粒子得到的是粒子在顯微照片上的位置，搬動前先確認三件事：</p>
 <ul>
 <li><strong>指中心還是角落。</strong> RELION 的 <code>rlnCoordinateX/Y</code> 是粒子中心。EMAN 的 <code>.box</code> 檔記錄方框的一個角落與邊長，要加上半個方框；EMAN2 的 <code>.json</code> 記錄中心。</li>
-<li><strong>原點在哪一邊。</strong> RELION 以檔案裡第一個像素為原點，顯示在左上角。有些程式把同一個檔案的第一列顯示在下方，座標的 <span class="math">\(y\)</span> 要換成 <span class="nb"><span class="math">\(N_y-1-y\)</span>。</span></li>
+<li><strong>原點在哪一邊。</strong> RELION 以檔案裡第一個像素為原點，顯示在左上角。有些程式以另一端為原點，<span class="math">\(y\)</span> 往上增加，座標就要換成 <span class="nb"><span class="math">\(N_y-1-y\)</span>。</span>只是顯示時上下相反、索引仍從檔案的第一列算起，則不必換。</li>
 <li><strong>用哪一種像素。</strong> 座標可能以原始照片、超解析影片或縮小過的照片為單位。照片縮小成四分之一時，座標也要除以 4；回到原始照片裁切時再乘回來。</li>
 </ul>
-<p>最快的檢查是裁出前一百顆粒子平均一下。座標正確時中央會出現一團暗的訊號；弄錯時是平的。</p>
+<p>最快的檢查是裁出前一百顆粒子平均一下。座標正確時中央會出現一團暗的訊號；上下顛倒這類錯誤會讓平均變成平的，每顆都偏同樣的距離則會看到訊號不在中央。</p>
 <p>TIFF 與 MRC 的列順序可能相反。影片、gain 參考圖與照片若來自不同格式，要確認它們的上下方向一致。</p>
 </section>
 <section id="mrc"><div class="sec-num">A2.9</div><h2>MRC 檔</h2>

@@ -38,14 +38,14 @@
 \Var\|y_i-y_j\|^2=8d\sigma^4+8\sigma^2\|\delta\|^2 .\]<span class="eqno">(8.2)</span></div>
 <p>平均值多了 <span class="math">\(2d\sigma^2\)</span> 不要緊，因為每一對影像都多出一樣的量。麻煩的是標準差。訊號差距 <span class="math">\(\|\delta\|^2\)</span> 固定時，標準差以 <span class="math">\(\sqrt{8d}\,\sigma^2\)</span> 的速度隨像素數增加，「同一類」和「不同類」的分布就會疊在一起。用兩個分布的平均差除以標準差來量可分性：</p>
 <div class="math-block" tabindex="0">\[d'=\frac{\|\delta\|^2}{\sqrt{8d\sigma^4+4\sigma^2\|\delta\|^2}} ,\]</div>
-<p>分母取的是兩類變異數的平均。下圖固定 <span class="nb"><span class="math">\(\|\delta\|^2=60\)</span>、</span><span class="nb"><span class="math">\(\sigma=1\)</span>，</span>只改像素數。</p>
+<p>分母是兩類變異數平均之後再開根號。下圖固定 <span class="nb"><span class="math">\(\|\delta\|^2=60\)</span>、</span><span class="nb"><span class="math">\(\sigma=1\)</span>，</span>只改像素數。</p>
 <figure id="fig-distance"><img src="img/dimension_reduction/distance.webp" alt="訊號差距相同，像素數從 100 增加到 16,900。兩個分布的中心一直相差 60，寬度卻越來越大。" loading="lazy"><figcaption><b>圖 8.1</b>　訊號差距相同，像素數從 100 增加到 16,900。兩個分布的中心一直相差 60，寬度卻越來越大。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>像素數 d   同類平均   異類平均   可分性 d'
      100      200.6      260.6       1.88
     1024     2046.8     2106.7       0.65
    16900    33800.5    33860.6       0.16</pre></div>
 <p>模擬得到的 <span class="math">\(d'\)</span> 是 1.88、0.65、0.16，公式給的是 1.86、0.65、0.16。<span class="math">\(130\times130\)</span> 的影像正好是 16,900 個像素，這時單看一對影像的距離，幾乎猜不出它們是不是同一類。</p>
-<p>假設已經知道訊號差 <span class="math">\(\delta\)</span> 落在某個 <span class="math">\(r\)</span> 維子空間，把影像投影過去，<span class="math">\(\|\delta\|^2\)</span> 不變，式 <a class="eqref" href="#eq-dist">(8.2)</a> 裡的 <span class="math">\(d\)</span> 換成 <span class="nb"><span class="math">\(r\)</span>。</span>從 16,900 維降到 50 維，雜訊造成的標準差縮小約 <span class="math">\(\sqrt{16900/50}\approx18\)</span> 倍。降維能幫上分類，原因就在這裡。接下來的問題是：子空間不是已知的，得從同一批含雜訊的影像估計。</p>
+<p>假設已經知道訊號差 <span class="math">\(\delta\)</span> 落在某個 <span class="math">\(r\)</span> 維子空間，把影像投影過去，<span class="math">\(\|\delta\|^2\)</span> 不變，式 <a class="eqref" href="#eq-dist">(8.2)</a> 裡的 <span class="math">\(d\)</span> 換成 <span class="nb"><span class="math">\(r\)</span>。</span>從 16,900 維降到 50 維，同類影像的距離平方，標準差縮小約 <span class="math">\(\sqrt{16900/50}\approx18\)</span> 倍；式 <a class="eqref" href="#eq-dist">(8.2)</a> 的分母還有 <span class="math">\(\|\delta\|^2\)</span> 那一項，所以可分性提高約 14.5 倍。降維能幫上分類，原因就在這裡。接下來的問題是：子空間不是已知的，得從同一批含雜訊的影像估計。</p>
 <details class="fold codefold"><summary>程式：產生上圖的模擬</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;高維距離：同一個訊號差距，在不同像素數下還看得出來嗎？&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -87,7 +87,7 @@
 <p>兩個像素的例子可以手算。設</p>
 <div class="math-block" tabindex="0">\[S=\begin{pmatrix}5&amp;4\\4&amp;5\end{pmatrix},\qquad
 \det(S-\lambda I)=(5-\lambda)^2-16=0\ \Rightarrow\ \lambda=9,\ 1 .\]</div>
-<p><span class="math">\(\lambda=9\)</span> 對應 <span class="nb"><span class="math">\((1,1)/\sqrt2\)</span>，</span>兩個像素一起變亮或變暗；<span class="math">\(\lambda=1\)</span> 對應 <span class="nb"><span class="math">\((1,-1)/\sqrt2\)</span>，</span>一個變亮時另一個變暗。第一個方向占總變異的 <span class="nb"><span class="math">\(9/(9+1)=90\%\)</span>。</span>若這兩個像素的雜訊變異 <span class="math">\(\sigma^2\)</span> 正好是 1，第二個方向就完全是雜訊，第一個方向的 9 裡面也有 1 來自雜訊，訊號變異是 8。</p>
+<p><span class="math">\(\lambda=9\)</span> 對應 <span class="nb"><span class="math">\((1,1)/\sqrt2\)</span>，</span>兩個像素一起變亮或變暗；<span class="math">\(\lambda=1\)</span> 對應 <span class="nb"><span class="math">\((1,-1)/\sqrt2\)</span>，</span>一個變亮時另一個變暗。第一個方向占總變異的 <span class="nb"><span class="math">\(9/(9+1)=90\%\)</span>。</span>若這是母體的共變異數，而兩個像素的雜訊獨立、變異 <span class="math">\(\sigma^2\)</span> 正好是 1，第二個方向就完全是雜訊，第一個方向的 9 裡面也有 1 來自雜訊，訊號變異是 8。</p>
 <h3>二、重建誤差最小</h3>
 <p>找 <span class="math">\(r\)</span> 維子空間，讓投影之後損失最少：</p>
 <div class="math-block" tabindex="0">\[\min_{U\T U=I_r}\ \frac1n\sum_i\big\|(y_i-\bar y)-UU\T(y_i-\bar y)\big\|^2 .\]</div>
@@ -108,7 +108,7 @@
 <h3>三、機率模型的最大概似</h3>
 <p>前兩種推導只談資料的幾何，沒有說雜訊是什麼。機率主成分分析（probabilistic PCA，PPCA）（<a class="cite" href="#ref-tipping1999">Tipping &amp; Bishop, 1999</a>）直接寫下生成模型：</p>
 <div class="math-block" tabindex="0">\[y_i=\mu+Wa_i+\varepsilon_i,\qquad a_i\sim N(0,I_r),\qquad \varepsilon_i\sim N(0,\sigma^2I_d),\]</div>
-<p>把 <span class="math">\(a_i\)</span> 積分掉，<span class="nb"><span class="math">\(y_i\sim N(\mu,\,C)\)</span>，</span><span class="nb"><span class="math">\(C=WW\T+\sigma^2I_d\)</span>。</span>最大概似的解是</p>
+<p>把 <span class="math">\(a_i\)</span> 積分掉，<span class="nb"><span class="math">\(y_i\sim N(\mu,\,C)\)</span>，</span><span class="nb"><span class="math">\(C=WW\T+\sigma^2I_d\)</span>。</span>只要剩下的特徵值不全為 0，最大概似的解是</p>
 <div class="math-block numbered" id="eq-ppca" tabindex="0">\[\widehat W=U_r(\Lambda_r-\widehat\sigma^2I_r)^{1/2}Q,\qquad
 \widehat\sigma^2=\frac1{d-r}\sum_{j&gt;r}\lambda_j ,\]<span class="eqno">(8.3)</span></div>
 <p><span class="math">\(Q\)</span> 是任意 <span class="math">\(r\times r\)</span> 正交矩陣。</p>
@@ -125,7 +125,7 @@
 </div></details>
 <p>這個模型多給了兩樣東西。第一，<span class="math">\(a_i\)</span> 的事後平均不是單純的投影，而是</p>
 <div class="math-block" tabindex="0">\[\E[a_i\mid y_i]=(W\T W+\sigma^2I_r)^{-1}W\T(y_i-\mu) .\]</div>
-<p>代入式 <a class="eqref" href="#eq-ppca">(8.3)</a>，每個座標會乘上 <span class="nb"><span class="math">\(\dfrac{\lambda_j-\widehat\sigma^2}{\lambda_j}\)</span>，</span>也就是估計的訊號變異占總變異的比例。變異越接近雜訊水準，就收縮越多。第二，<span class="math">\(Q\)</span> 告訴我們個別的 <span class="math">\(a_i\)</span> 座標沒有唯一意義，有意義的是整個子空間。<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>的三維變異分析用的正是同一個模型，只是多了投影和 CTF。</p>
+<p>代入式 <a class="eqref" href="#eq-ppca">(8.3)</a>，再乘回 <span class="math">\(W\)</span> 得到去雜訊的影像 <span class="nb"><span class="math">\(W\,\E[a_i\mid y_i]\)</span>，</span>第 <span class="math">\(j\)</span> 個主成分上的投影會乘上 <span class="nb"><span class="math">\(\dfrac{\lambda_j-\widehat\sigma^2}{\lambda_j}\)</span>，</span>也就是估計的訊號變異占總變異的比例（<span class="math">\(a_i\)</span> 本身的係數則是 <span class="nb"><span class="math">\(\sqrt{\lambda_j-\widehat\sigma^2}/\lambda_j\)</span>）</span>。變異越接近雜訊水準，就收縮越多。第二，<span class="math">\(Q\)</span> 告訴我們個別的 <span class="math">\(a_i\)</span> 座標沒有唯一意義，有意義的是整個子空間。<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>的三維變異分析用的正是同一個模型，只是多了投影和 CTF。</p>
 <h3>用 EM 求 PPCA</h3>
 <p>式 <a class="eqref" href="#eq-ppca">(8.3)</a> 是閉式解，為什麼還需要迭代？因為只要觀測模型稍微複雜，閉式解就沒了。例如每張影像有一部分像素被遮住，或者每張影像乘上不同的 CTF。這時把 <span class="math">\(a_i\)</span> 當成隱藏變數，用期望值最大化（expectation–maximization，EM，見<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>）反而簡單。</p>
 <p>令 <span class="math">\(\Omega_i\)</span> 是第 <span class="math">\(i\)</span> 張影像觀測到的像素，<span class="math">\(W_{\Omega_i}\)</span> 是 <span class="math">\(W\)</span> 對應的列，<span class="nb"><span class="math">\(\widetilde y_i=y_i-\mu\)</span>。</span></p>
@@ -147,7 +147,7 @@ C_i=\E[a_ia_i\T\mid y_i]=\sigma^2G_i^{-1}+\bar a_i\bar a_i\T .\]</div>
 \end{aligned}\]</div>
 <p>這是以 <span class="math">\(\bar a_i\)</span> 為解釋變數的迴歸，只是把 <span class="math">\(\bar a_i\bar a_i\T\)</span> 換成 <span class="nb"><span class="math">\(C_i\)</span>，</span>把 <span class="math">\(a_i\)</span> 的不確定性算進去。<span class="math">\(\sigma^2\)</span> 則是所有觀測像素的期望殘差平方平均。</p>
 </div></details>
-<p>每輪只需要解 <span class="math">\(n\)</span> 個和 <span class="math">\(d\)</span> 個 <span class="math">\(r\times r\)</span> 的線性系統，計算量約 <span class="nb"><span class="math">\(O(ndr^2)\)</span>，</span>從頭到尾不必建 <span class="math">\(d\times d\)</span> 的矩陣。把遮罩 <span class="math">\(m_{ij}\)</span> 換成 CTF 的值、把影像換成三維體積的投影，就是<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>的 3DVA。</p>
+<p>每輪只需要解 <span class="math">\(n\)</span> 個和 <span class="math">\(d\)</span> 個 <span class="math">\(r\times r\)</span> 的線性系統，計算量約 <span class="nb"><span class="math">\(O(ndr^2)\)</span>，</span>從頭到尾不必建 <span class="math">\(d\times d\)</span> 的矩陣。把「遮罩後的 <span class="nb"><span class="math">\(W\)</span>」</span>換成「投影、再乘上 CTF 的 <span class="nb"><span class="math">\(W\)</span>」</span>，同樣交替解兩組最小平方，就是<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>的 3DVA。遮罩只有 0 與 1，平方不變；CTF 不是，所以左邊的矩陣要用 CTF 的平方，右邊用一次方。</p>
 <figure id="fig-ppca_em"><img src="img/dimension_reduction/ppca_em.webp" alt="觀測資料的對數概似離最終值的差距。資料完整與隨機遮住一半像素，EM 都穩定上升。" loading="lazy"><figcaption><b>圖 8.2</b>　觀測資料的對數概似離最終值的差距。資料完整與隨機遮住一半像素，EM 都穩定上升。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>缺 0%：子空間一致 0.986，σ² = 0.996，概似單調上升 True，特徵值 [31.71 14.8   8.95]
 缺 50%：子空間一致 0.968，σ² = 0.984，概似單調上升 True，特徵值 [32.63 14.88  8.91]
@@ -287,7 +287,7 @@ C_i=\E[a_ia_i\T\mid y_i]=\sigma^2G_i^{-1}+\bar a_i\bar a_i\T .\]</div>
 <div class="math-block" tabindex="0">\[\lambda=\frac1h+\frac{\gamma}{1-h} .\]</div>
 <p>代入 <span class="nb"><span class="math">\(h=1/(1+\ell)\)</span>，</span><span class="nb"><span class="math">\(1-h=\ell/(1+\ell)\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\lambda=(1+\ell)+\frac{\gamma(1+\ell)}{\ell}=(1+\ell)\Big(1+\frac\gamma\ell\Big).\]</div>
-<p>這個解要落在雜訊範圍之外。對 <span class="math">\(\ell\)</span> 微分，<span class="nb"><span class="math">\(\lambda'(\ell)=1-\gamma/\ell^2\)</span>，</span>在 <span class="math">\(\ell=\sqrt\gamma\)</span> 時 <span class="math">\(\lambda\)</span> 降到最低點 <span class="nb"><span class="math">\((1+\sqrt\gamma)^2\)</span>，</span>剛好是雜訊上緣。只有 <span class="math">\(\ell&gt;\sqrt\gamma\)</span> 的那一支對應到真正離開上緣的特徵值。</p>
+<p>這個解要落在雜訊範圍之外。對 <span class="math">\(\ell\)</span> 微分，<span class="nb"><span class="math">\(\lambda'(\ell)=1-\gamma/\ell^2\)</span>，</span>在 <span class="math">\(\ell=\sqrt\gamma\)</span> 時 <span class="math">\(\lambda\)</span> 降到最低點 <span class="nb"><span class="math">\((1+\sqrt\gamma)^2\)</span>，</span>剛好是雜訊上緣。<span class="math">\(\ell&lt;\sqrt\gamma\)</span> 代進去也會得到大於上緣的 <span class="nb"><span class="math">\(\lambda\)</span>，</span>但那是假的解：在上緣以外，<span class="math">\(h\)</span> 從 <span class="math">\(1/(1+\sqrt\gamma)\)</span> 開始，隨 <span class="math">\(\lambda\)</span> 增加遞減到 0，所以 <span class="nb"><span class="math">\(h=1/(1+\ell)&lt;1/(1+\sqrt\gamma)\)</span>，</span>也就是 <span class="nb"><span class="math">\(\ell&gt;\sqrt\gamma\)</span>。</span></p>
 </div></details>
 <figure id="fig-bbp"><img src="img/dimension_reduction/bbp.webp" alt="每張資料 n=1000、d=500，門檻在紅色虛線 sqrtgamma=0.71。左：樣本特徵值的分布，訊號造成的特徵值掉在雜訊範圍外。中：最大特徵值，橘線是它的母體值。右：第一主成分與真方向的一致程度。" loading="lazy"><figcaption><b>圖 8.3</b>　每張資料 <span class="math">\(n=1000\)</span>、<span class="math">\(d=500\)</span>，門檻在紅色虛線 <span class="math">\(\sqrt\gamma=0.71\)</span>。左：樣本特徵值的分布，訊號造成的特徵值掉在雜訊範圍外。中：最大特徵值，橘線是它的母體值。右：第一主成分與真方向的一致程度。</figcaption></figure>
 <p><span class="math">\(\ell=1\)</span> 時訊號變異和雜訊變異一樣大，已經超過門檻，但第一主成分與真方向的 <span class="math">\(\cos^2\)</span> 只有 0.30（理論值 0.33）。樣本特徵值也高估了母體值：理論上是 3.0，母體值是 2。</p>
@@ -360,7 +360,7 @@ C_i=\E[a_ia_i\T\mid y_i]=\sigma^2G_i^{-1}+\bar a_i\bar a_i\T .\]</div>
 <div class="math-block" tabindex="0">\[\operatorname{median}(\lambda_1,\dots,\lambda_d)\approx\sigma^2m_\gamma
 \quad\Rightarrow\quad
 \widehat\sigma^2=\frac{\operatorname{median}(\lambda_j)}{m_\gamma} .\]</div>
-<p><span class="math">\(m_\gamma\)</span> 沒有簡單的閉式，數值積分一次就能查到。</p>
+<p><span class="math">\(m_\gamma\)</span> 沒有簡單的閉式，數值積分一次就能查到。張數少於維度時，樣本共變異數有一部分特徵值恰好是 0；<span class="math">\(\gamma\ge2\)</span> 時超過一半是 0，中位數失去作用，要改用非零特徵值的中位數。</p>
 </div></details>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>超過白雜訊上緣的個數： {'只有有色雜訊': 55, '訊號 + 有色雜訊': 62, '白化之後': 9}
 σ² 估計：最小 1/8 平均 0.22，後半平均 0.47，中位數除以 MP 中位數 1.01</pre></div>
@@ -538,8 +538,8 @@ SNR 0.06： r=1:0.48 r=2:0.64 r=4:0.62 r=8:0.60 r=16:0.60 r=32:0.57 r=64:0.44 r=
 <p>有了 <span class="nb"><span class="math">\(\widehat\Sigma\)</span>，</span>每張影像的最佳線性估計是</p>
 <div class="math-block" tabindex="0">\[\widehat x_i=\mu+\widehat\Sigma H_i\big(H_i\widehat\Sigma H_i+\sigma^2I\big)^{-1}(y_i-H_i\mu),\qquad H_i=\diag(h_i).\]</div>
 <p>這就是共變異數 Wiener 濾波（covariance Wiener filtering，CWF）（<a class="cite" href="#ref-bhamre2016">Bhamre et al., 2016</a>）。它和一般 Wiener 濾波的差別在於 <span class="math">\(\widehat\Sigma\)</span> 不是對角的：某個頻率被 CTF 抹掉時，可以用和它相關的其他頻率補回來。</p>
-<p>式 <a class="eqref" href="#eq-covctf">(8.8)</a> 是樣本共變異數，所以<a href="#rmt">第 8.4 節</a>的問題會原封不動地出現。解法也相同：先把分子換到雜訊變成白雜訊的座標，丟掉落在 Marchenko–Pastur 上緣以內的特徵值，其餘的由式 <a class="eqref" href="#eq-bbp">(8.5)</a> 反推 <span class="nb"><span class="math">\(\ell\)</span>，</span>再換回來。</p>
-<figure id="fig-cwf"><img src="img/dimension_reduction/cwf.webp" alt="6,000 張影像、12 種離焦、SNR 為 0.4。每一列是一張影像。未收縮的共變異數把雜訊當成訊號放大；收縮之後，結果接近使用真共變異數。" loading="lazy"><figcaption><b>圖 8.7</b>　6,000 張影像、12 種離焦、SNR 為 0.4。每一列是一張影像。未收縮的共變異數把雜訊當成訊號放大；收縮之後，結果接近使用真共變異數。</figcaption></figure>
+<p>式 <a class="eqref" href="#eq-covctf">(8.8)</a> 也是從有限張影像估出來的高維共變異數，<a href="#rmt">第 8.4 節</a>的問題同樣會出現。它每個元素的分母不同，又減掉了雜訊項，不再是標準的樣本共變異數，所以下面的修正是近似：先把分子換到雜訊變成白雜訊的座標，丟掉落在 Marchenko–Pastur 上緣以內的特徵值，其餘的由式 <a class="eqref" href="#eq-bbp">(8.5)</a> 反推 <span class="nb"><span class="math">\(\ell\)</span>，</span>再換回來。</p>
+<figure id="fig-cwf"><img src="img/dimension_reduction/cwf.webp" alt="6,000 張影像、12 種離焦，乘上 CTF 後的訊號平均平方是雜訊變異的 0.4 倍。每一列是一張影像。未收縮的共變異數把雜訊當成訊號放大；收縮之後，結果接近使用真共變異數。" loading="lazy"><figcaption><b>圖 8.7</b>　6,000 張影像、12 種離焦，乘上 CTF 後的訊號平均平方是雜訊變異的 0.4 倍。每一列是一張影像。未收縮的共變異數把雜訊當成訊號放大；收縮之後，結果接近使用真共變異數。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>   n   SNR  功率譜  未收縮  收縮  真共變異數  超過上緣的個數
  3000  0.15  0.757   3.783   0.767   0.451      13
  3000  0.40  0.571   1.555   0.478   0.280      23
@@ -599,7 +599,7 @@ SNR 0.06： r=1:0.48 r=2:0.64 r=4:0.62 r=8:0.60 r=16:0.60 r=32:0.57 r=64:0.44 r=
 &amp;=\frac1{2\pi}\int_0^{2\pi}\E\big[c_k(\rho)\overline{c_m(\rho')}\big]e^{-i(k-m)\alpha}\,d\alpha\\
 &amp;=\E\big[c_k(\rho)\overline{c_m(\rho')}\big]\,\mathbf 1\{k=m\} .
 \end{aligned}\]</div>
-<p>所以共變異數算子依角頻率 <span class="math">\(k\)</span> 拆成一塊一塊，每塊只和半徑有關。第 <span class="math">\(k\)</span> 塊的特徵函數若是 <span class="nb"><span class="math">\(f(\rho)\)</span>，</span>整張影像上的主成分就是 <span class="nb"><span class="math">\(f(\rho)e^{ik\theta}\)</span>。</span>影像是實數，<span class="math">\(k\)</span> 與 <span class="math">\(-k\)</span> 的特徵值相同，合起來得到一對實數主成分 <span class="math">\(f(\rho)\cos k\theta\)</span> 與 <span class="nb"><span class="math">\(f(\rho)\sin k\theta\)</span>。</span></p>
+<p>所以共變異數算子依角頻率 <span class="math">\(k\)</span> 拆成一塊一塊，每塊只和半徑有關。第 <span class="math">\(k\)</span> 塊的特徵函數若是 <span class="nb"><span class="math">\(f(\rho)\)</span>，</span>整張影像上的主成分就是 <span class="nb"><span class="math">\(f(\rho)e^{ik\theta}\)</span>。</span>（<span class="math">\(k=0\)</span> 那一塊要先扣掉平均影像；其餘的平均在旋轉後是 0。）影像是實數，<span class="math">\(k\)</span> 與 <span class="math">\(-k\)</span> 的特徵值相同，合起來取 <span class="math">\(f(\rho)e^{ik\theta}\)</span> 的實部與虛部，得到一對實數主成分；<span class="math">\(f\)</span> 是實數時就是 <span class="math">\(f(\rho)\cos k\theta\)</span> 與 <span class="nb"><span class="math">\(f(\rho)\sin k\theta\)</span>。</span></p>
 </div></details>
 <figure id="fig-steerable"><img src="img/dimension_reduction/steerable.webp" alt="300 張投影影像，各轉 36 個角度後的前 12 個主成分。k 是角頻率，lambda 是特徵值。除了 k=0，主成分成對出現，兩張互為旋轉。" loading="lazy"><figcaption><b>圖 8.8</b>　300 張投影影像，各轉 36 個角度後的前 12 個主成分。<span class="math">\(k\)</span> 是角頻率，<span class="math">\(\lambda\)</span> 是特徵值。除了 <span class="math">\(k=0\)</span>，主成分成對出現，兩張互為旋轉。</figcaption></figure>
 <p>圖中的配對正是推導預測的樣子，每一對的特徵值相同。這帶來三個好處：</p>
@@ -685,7 +685,7 @@ SNR 0.06： r=1:0.48 r=2:0.64 r=4:0.62 r=8:0.60 r=16:0.60 r=32:0.57 r=64:0.44 r=
 Frobenius 收縮：相對誤差 0.195
 ASPIRE 0.14.3：608 個基底係數拆成 87 塊，最大一塊 16 × 16</pre></div>
 <figure id="fig-aspire_cwf"><img src="img/dimension_reduction/aspire_cwf.webp" alt="ASPIRE 的 CWF。七種離焦，每一列是一張影像；乾淨影像沒有 CTF，兩種估計都已把 CTF 復原。" loading="lazy"><figcaption><b>圖 8.9</b>　ASPIRE 的 CWF。七種離焦，每一列是一張影像；乾淨影像沒有 CTF，兩種估計都已把 CTF 復原。</figcaption></figure>
-<p>這裡不收縮的誤差是 0.202，收縮後是 0.195，幾乎一樣。<a href="#ctf">第 8.8 節</a>的例子裡，不收縮卻讓誤差超過 1。差別在有效的 <span class="nb"><span class="math">\(\gamma\)</span>：</span>那個例子一次估 <span class="math">\(576\times576\)</span> 的共變異數，<span class="math">\(\gamma\approx0.1\)</span> 到 <span class="nb"><span class="math">\(0.2\)</span>；</span>這裡 608 個係數拆成 87 塊，最大的一塊只有 16 維，每塊的 <span class="math">\(\gamma_k\)</span> 都不到 0.01，樣本共變異數本來就準。旋轉對稱省下的參數，直接換成了估計的穩定度。</p>
+<p>這裡不收縮的誤差是 0.202，收縮後是 0.195，幾乎一樣。<a href="#ctf">第 8.8 節</a>的例子裡，不收縮卻讓誤差超過 1。主要的差別應該在有效的 <span class="math">\(\gamma\)</span>（兩個例子的估計程序也不完全相同）：那個例子一次估 <span class="math">\(576\times576\)</span> 的共變異數，<span class="math">\(\gamma\approx0.1\)</span> 到 <span class="nb"><span class="math">\(0.2\)</span>；</span>這裡 608 個係數拆成 87 塊，最大的一塊只有 16 維，每塊的 <span class="math">\(\gamma_k\)</span> 都不到 0.01，樣本共變異數本來就準。旋轉對稱省下的參數，直接換成了估計的穩定度。</p>
 <p>ASPIRE 的 <code>frobenius_norm</code> 收縮和前面自己寫的有一點不同。它除了由式 <a class="eqref" href="#eq-bbp">(8.5)</a> 反推 <span class="nb"><span class="math">\(\ell\)</span>，</span>還乘上 <span class="nb"><span class="math">\(\langle\widehat u,u\rangle^2\)</span>，</span>也就是把方向估不準的部分一起折扣掉；自己寫的版本只反推 <span class="nb"><span class="math">\(\ell\)</span>，</span>相當於它的 <code>operator_norm</code>。</p>
 </section>
 <section id="mpca"><div class="sec-num">8.10</div><h2>用矩陣結構省下參數：MPCA</h2>
@@ -737,7 +737,7 @@ ASPIRE 0.14.3：608 個基底係數拆成 87 塊，最大一塊 16 × 16</pre></
 </tbody>
 </table></div>
 <p>MPCA 單獨使用時，保留的維度是 <span class="nb"><span class="math">\(p_0q_0=16\)</span>，</span>比真正的秩 6 多，會多留雜訊。在小影像 <span class="math">\(Z_i\)</span> 上再做一次 PCA，可以把多餘的方向去掉。這就是<a href="lab_2sdr.html">兩階段降維（2SDR）</a> （<a class="cite" href="#ref-chung2020">Chung et al., 2020</a>）的骨架。</p>
-<figure id="fig-mpca"><img src="img/dimension_reduction/mpca.webp" alt="不同影像張數下的去雜訊誤差。灰色虛線是已知真子空間時的下限。" loading="lazy"><figcaption><b>圖 8.10</b>　不同影像張數下的去雜訊誤差。灰色虛線是已知真子空間時的下限。</figcaption></figure>
+<figure id="fig-mpca"><img src="img/dimension_reduction/mpca.webp" alt="不同影像張數下的去雜訊誤差。灰色虛線是已知真子空間、直接投影時的誤差。" loading="lazy"><figcaption><b>圖 8.10</b>　不同影像張數下的去雜訊誤差。灰色虛線是已知真子空間、直接投影時的誤差。</figcaption></figure>
 <p>60 張影像時，兩階段的誤差是 0.037，PCA 是 0.165，差 4.4 倍。影像增加之後，PCA 逐漸追上；MPCA 單獨使用則停在較高的水準，因為多留的 10 個方向一直帶著雜訊。</p>
 <p>這個模擬的訊號完全符合式 <a class="eqref" href="#eq-mpca">(8.9)</a>，對 MPCA 有利。真實影像的主成分若像上一節那樣繞著圓轉，就不容易寫成少數「列 × 行」的乘積，<span class="math">\(p_0,q_0\)</span> 要取大一些才能保住訊號。steerable PCA 與 MPCA 是兩種不同的結構假設，哪一種合適要看影像。MPCA 估計量的漸近分布與維度檢定，見<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>。</p>
 <details class="fold codefold"><summary>程式：MPCA、PCA 與兩階段的比較</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;MPCA 與 PCA：樣本少的時候誰估得準？&quot;&quot;&quot;</span>
@@ -874,7 +874,7 @@ ASPIRE 0.14.3：608 個基底係數拆成 87 塊，最大一塊 16 × 16</pre></
 <div class="math-block" tabindex="0">\[(\widehat\lambda_1-\lambda_2)\,\|P_\perp\widehat u\|\le\|\Delta\|_{\rm op} .\]</div>
 <p><span class="nb"><span class="math">\(\|P_\perp\widehat u\|=\sin\theta\)</span>。</span>由 Weyl 不等式 <span class="nb"><span class="math">\(\widehat\lambda_1\ge\lambda_1-\|\Delta\|_{\rm op}\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\sin\theta\le\frac{\|\Delta\|_{\rm op}}{\lambda_1-\lambda_2-\|\Delta\|_{\rm op}} .\]</div>
-<p>若 <span class="nb"><span class="math">\(\|\Delta\|_{\rm op}\le(\lambda_1-\lambda_2)/2\)</span>，</span>分母至少是間距的一半，得到 <span class="nb"><span class="math">\(\sin\theta\le2\|\Delta\|_{\rm op}/(\lambda_1-\lambda_2)\)</span>；</span>若大於一半，右邊至少是 1，不等式自動成立。</p>
+<p>最後這一式要求 <span class="nb"><span class="math">\(\|\Delta\|_{\rm op}&lt;\lambda_1-\lambda_2\)</span>。</span>若 <span class="nb"><span class="math">\(\|\Delta\|_{\rm op}\le(\lambda_1-\lambda_2)/2\)</span>，</span>分母至少是間距的一半，得到 <span class="nb"><span class="math">\(\sin\theta\le2\|\Delta\|_{\rm op}/(\lambda_1-\lambda_2)\)</span>；</span>若大於一半，右邊至少是 1，不等式自動成立。</p>
 </div></details>
 <p>真實資料不知道 <span class="nb"><span class="math">\(\Sigma\)</span>，</span>可以改用分半檢查：把影像隨機分兩半，各做一次 PCA，看第一半的第 <span class="math">\(j\)</span> 個方向有多少落在第二半的子空間裡。</p>
 <figure id="fig-split"><img src="img/dimension_reduction/split.webp" alt="4,000 張影像分兩半，SNR 為 0.3。藍線不需要真值就能算；橘線是和乾淨影像的 60 維主子空間相比。" loading="lazy"><figcaption><b>圖 8.12</b>　4,000 張影像分兩半，SNR 為 0.3。藍線不需要真值就能算；橘線是和乾淨影像的 60 維主子空間相比。</figcaption></figure>
@@ -918,7 +918,7 @@ ASPIRE 0.14.3：608 個基底係數拆成 87 塊，最大一塊 16 × 16</pre></
 <p>右邊是平均影像加上兩個方向的線性組合。所以對不準的位移會產生兩個主成分，形狀是影像的偏微分：粒子一側亮、另一側暗。平面內旋轉同理，會產生對角度的偏微分。</p>
 <p>下圖用同一個分子、同一個觀看方向，每次只放進一種變化，再加上雜訊（SNR 0.2）。</p>
 <figure id="fig-images"><img src="img/dimension_reduction/images.webp" alt="結構完全相同的影像，前兩個主成分反映的是位移、旋轉或離焦。右欄是主成分係數和真實參數的關係。" loading="lazy"><figcaption><b>圖 8.13</b>　結構完全相同的影像，前兩個主成分反映的是位移、旋轉或離焦。右欄是主成分係數和真實參數的關係。</figcaption></figure>
-<p>三種情況的分子都沒有動，主成分卻清楚得很，係數與參數的相關係數是 0.68、0.85 和 0.95。位移的相關較低，是因為兩個主成分是水平與垂直位移的混合，每個係數各分到一部分。</p>
+<p>三種情況的分子都沒有動，主成分卻清楚得很，前兩個係數與參數的相關係數（取絕對值較大的一個）是 0.68、0.85 和 0.95。位移的相關較低，是因為兩個主成分是水平與垂直位移的混合，每個係數各分到一部分。</p>
 <p>因此，看到主成分之後先做這幾件事：</p>
 <ul>
 <li>把係數對離焦、取向、位移、拍攝時間與所屬的顯微照片畫散布圖。相關很高的話，先從成像條件找原因。</li>
@@ -1014,7 +1014,7 @@ ASPIRE 0.14.3：608 個基底係數拆成 87 塊，最大一塊 16 × 16</pre></
 <p>常見的使用順序是：估背景雜訊並白化、處理 CTF、粗略置中、降維、選秩或收縮，再把係數交給分群。每一步的估計誤差都會帶到下一步。</p>
 <div class="box key"><div class="box-label">這一章的重點</div>
 <ul>
-<li>高維距離的標準差隨 <span class="math">\(\sqrt d\)</span> 增加。降維能幫忙分類，是因為把 <span class="math">\(d\)</span> 換成了 <span class="nb"><span class="math">\(r\)</span>。</span></li>
+<li>高維距離平方的標準差隨 <span class="math">\(\sqrt d\)</span> 增加。降維能幫忙分類，是因為把 <span class="math">\(d\)</span> 換成了 <span class="nb"><span class="math">\(r\)</span>。</span></li>
 <li>PCA 之前先白化。有色雜訊會產生看起來很真的主成分。</li>
 <li>影像張數與像素數相當時，樣本特徵值有系統性的偏差，弱於 <span class="math">\(\sqrt\gamma\)</span> 的訊號完全看不見。</li>
 <li>留下來的方向也要收縮，因為方向本身估得不準。</li>

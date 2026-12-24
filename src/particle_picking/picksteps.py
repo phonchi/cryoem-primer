@@ -21,7 +21,7 @@ def two(l, r):
 def mic(a, t="顯微照片（低通後）"): show(a, g, t, vmin=lim[0], vmax=lim[1])
 def sc(s, t): return lambda a: show(a, s, t, vmin=0, vmax=S.max())
 def tmp(a):
-    show(a, np.block([[T[i * 12 + j] for j in range(4)] for i in range(4)]), "模板：每列一個方向，每行轉 30°")
+    show(a, np.block([[T[10 * j + i] for j in range(4)] for i in range(4)]), "模板：每列一個方向，每行轉 30°")
 def pts(a, P, c, r=None, **k):
     for i, p in enumerate(P):
         a.plot(*p, "+", color=c[i] if isinstance(c, list) else c, ms=7, mew=1.6)
