@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小波分析：從時間與尺度到影像去雜訊｜Cryo-EM 計算與統計自學</title><meta name="description" content="用多尺度基底分開訊號與雜訊">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details open><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html" aria-current="page"><span>P4</span>小波與去雜訊</a></details><details><summary>單粒子分析</summary><a href="dimension_reduction.html"><span>8</span>高維降維</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">先備知識　P4</div><h1>小波分析：從時間與尺度到影像去雜訊</h1>
+<p class="sub">用多尺度基底分開訊號與雜訊</p><div class="btns"><a class="btn" href="https://raw.githubusercontent.com/phonchi/cryoem-primer/main/book/04_wavelet.ipynb">下載 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/book/04_wavelet.ipynb">在 Colab 開啟</a></div></header>
+<article>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#id2"><span></span>為什麼還需要局部的頻率描述？</a><a href="#stft"><span></span>STFT 與小波的解析度取捨</a><a href="#id3"><span></span>小波如何分析訊號？</a><a href="#id5"><span></span>小波家族</a><a href="#cwt"><span></span>CWT：閱讀時間與尺度</a><a href="#dwt"><span></span>DWT：用濾波器分解訊號</a><a href="#id7"><span></span>修改細節係數：從重建到去雜訊</a><a href="#id8"><span></span>二維 DWT：影像的四個子帶</a><a href="#id9"><span></span>如何比較閾值與重建結果？</a><a href="#id10"><span></span>延伸閱讀</a></div></nav>
+<div class="legacy">
+<p>上一章用 Fourier 表示頻率，並用金字塔分開影像尺度。本章把分析函數放到訊號的不同位置，再調整它的尺度，觀察局部變化。先比較時間與頻率的取捨，再從小波家族、ECG 分解走到 Lucario 影像的四子帶與去雜訊。</p>
+<section id="id2">
+<h2>為什麼還需要局部的頻率描述？</h2>
+<p>全域 Fourier transform 描述整段訊號的頻率組成；完整的複數係數仍可還原訊號，時間資訊保存在相位關係中。不過，全域振幅頻譜沒有直接標出每種頻率出現的時間。</p>
+<p>下面比較四個頻率（4、30、60、90 Hz）全程同時存在，與依序各出現四分之一段的情形。兩張頻譜都在這些頻率附近有能量，但峰高與頻譜洩漏會不同，完整 Fourier transform 可以區分兩個訊號。有限觀測長度也限制頻率解析能力。</p>
+<p>**短時傅立葉轉換（STFT）**先用移動視窗截取訊號，再逐窗計算 Fourier transform。這讓頻譜帶有時間位置，但定位精度受視窗寬度限制。例如將訊號分成 10 個不重疊區間，第二個區間對應總時長的 1/10 到 2/10；頻率在該窗出現，仍無法由單一窗確定更精細的起止時間。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1C8ITJkJtXxewppV0I-7AGm2qHRYCkk_J</span>
+<span class="n">show_images</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'ch04-cell3-1.png'</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/19c660a1ca749765914cc991136585e880a4f25483b095f90539b0deabdbfaec.png" src="legacy/19c660a1ca749765914cc991136585e880a4f25483b095f90539b0deabdbfaec.png"/>
+<img alt="_images/19c660a1ca749765914cc991136585e880a4f25483b095f90539b0deabdbfaec.png" src="legacy/19c660a1ca749765914cc991136585e880a4f25483b095f90539b0deabdbfaec.png"/>
+</div>
+</div>
+</section>
+<section id="stft">
+<h2>STFT 與小波的解析度取捨</h2>
+<p>STFT 使用固定寬度的視窗。短窗能較精細地定位時間，卻較難分開相近頻率；長窗則相反。小波使用可伸縮的分析函數：大尺度涵蓋較長時間、適合分析低頻；小尺度涵蓋較短時間、適合定位高頻的短暫變化。</p>
+<p>下圖以格子示意各種表示的分析範圍。小波沒有同時取得任意高的時間與頻率解析度，而是讓取捨隨尺度改變：低頻處通常有較細頻率解析、較粗時間定位，高頻處則有較細時間定位、較粗頻率解析。原始時間序列和完整 Fourier 表示都保有訊號資訊，差別在於哪些特徵容易直接讀出。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1C8ZHTWEzMP2ccNgVxkuE6ShcRu4ut9JT</span>
+<span class="n">show_images</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'ch04-cell4-1.png'</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/53f5a24aeaa0ca79a1a2d9430f2d569c611b6d3746d4eba8dbc678ac050a015d.png" src="legacy/53f5a24aeaa0ca79a1a2d9430f2d569c611b6d3746d4eba8dbc678ac050a015d.png"/>
+<img alt="_images/53f5a24aeaa0ca79a1a2d9430f2d569c611b6d3746d4eba8dbc678ac050a015d.png" src="legacy/53f5a24aeaa0ca79a1a2d9430f2d569c611b6d3746d4eba8dbc678ac050a015d.png"/>
+</div>
+</div>
+</section>
+<section id="id3">
+<h2>小波如何分析訊號？</h2>
+<p>Fourier 基底的正弦波延伸到整個時間軸；小波則是集中在有限區間或快速衰減的局部振盪。把小波移到不同位置，和訊號計算內積，便能量出該位置含有多少相似的局部形狀。</p>
+<p>固定尺度後沿時間移動，這個內積可寫成和反轉共軛核的卷積；再改變尺度，便得到時間與尺度兩個軸。這種圖稱為 <strong>scalogram（尺度圖）</strong>。尺度越大通常對應越低頻率，但確切的 pseudo-frequency 需要母小波與取樣週期共同換算；例如 PyWavelets 可用 <code class="docutils literal notranslate"><span class="pre">scale2frequency(wavelet,</span> <span class="pre">scale)</span> <span class="pre">/</span> <span class="pre">sampling_period</span></code> 取得 Hz。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1C8pVteFtFA2ElDVq-tTAuSEc4hqIToOX</span>
+<span class="n">show_images</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'ch04-cell6-1.png'</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/7c5b671b1e1bd15f4a6d437eec5443aa3922a5d1b8bbc7b5ceca8ef7084016b4.png" src="legacy/7c5b671b1e1bd15f4a6d437eec5443aa3922a5d1b8bbc7b5ceca8ef7084016b4.png"/>
+<img alt="_images/7c5b671b1e1bd15f4a6d437eec5443aa3922a5d1b8bbc7b5ceca8ef7084016b4.png" src="legacy/7c5b671b1e1bd15f4a6d437eec5443aa3922a5d1b8bbc7b5ceca8ef7084016b4.png"/>
+</div>
+</div>
+<section id="id4">
+<h3>連續小波轉換的式子</h3>
+<p>對訊號 <span class="math notranslate nohighlight">\(h(t)\)</span>，連續小波轉換（CWT）寫成</p>
+<div class="math notranslate nohighlight">
+\[W(a,b)=\frac{1}{\sqrt{|a|}}\int h(t)\overline{\psi\!\left(\frac{t-b}{a}\right)}\,dt.\]</div>
+<p><span class="math notranslate nohighlight">\(\psi\)</span> 是母小波，<span class="math notranslate nohighlight">\(a\)</span> 決定伸縮尺度，<span class="math notranslate nohighlight">\(b\)</span> 決定平移位置，前面的因子補償伸縮造成的能量變化。連續模型允許尺度和平移連續改變，電腦則在選定網格上計算。</p>
+<p>常見的 dyadic family 選 <span class="math notranslate nohighlight">\(a=2^j\)</span>、<span class="math notranslate nohighlight">\(b=k2^j\)</span>，得到 <span class="math notranslate nohighlight">\(\psi_{j,k}(t)=2^{-j/2}\psi(2^{-j}t-k)\)</span>。尺度變大時，平移網格也跟著變粗。可逆的離散小波轉換（DWT）還需要合適的分析與合成濾波器，並非任意離散取幾個 CWT 係數即可。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1UBQ-rJAtcM8GxzzkOvKcS47Z2ZGM2K9S</span>
+<span class="n">show_images</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'ch04-cell7-1.png'</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/2618c99c9fc9457e00e3bdaa79a26086338fa548e066407d00b2075013447e98.png" src="legacy/2618c99c9fc9457e00e3bdaa79a26086338fa548e066407d00b2075013447e98.png"/>
+<img alt="_images/2618c99c9fc9457e00e3bdaa79a26086338fa548e066407d00b2075013447e98.png" src="legacy/2618c99c9fc9457e00e3bdaa79a26086338fa548e066407d00b2075013447e98.png"/>
+</div>
+</div>
+</section>
+</section>
+<section id="id5">
+<h2>小波家族</h2>
+<p>小波的支撐長度、平滑性、對稱性與消失動差會影響它對局部形狀的反應。<a class="reference external" href="https://pywavelets.readthedocs.io/en/latest/">PyWavelets 文件</a>整理了各家族與參數；<a class="reference external" href="http://wavelets.pybytes.com/">Wavelet Browser</a>提供家族圖形，可與下面的程式結果對照。先列出目前安裝版本提供的連續與離散小波，再看每個家族的成員。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">wavelet_families</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">families</span><span class="p">(</span><span class="n">short</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">discrete_mother_wavelets</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">wavelist</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s1">'discrete'</span><span class="p">)</span>
+<span class="n">continuous_mother_wavelets</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">wavelist</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s1">'continuous'</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"PyWavelets contains the following Continuous families: "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">continuous_mother_wavelets</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"PyWavelets contains the following Discrete families: "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">discrete_mother_wavelets</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">family</span> <span class="ow">in</span> <span class="n">pywt</span><span class="o">.</span><span class="n">families</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"    * The </span><span class="si">{}</span><span class="s2"> family contains: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">family</span><span class="p">,</span> <span class="n">pywt</span><span class="o">.</span><span class="n">wavelist</span><span class="p">(</span><span class="n">family</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>PyWavelets contains the following Continuous families: 
+['cgau1', 'cgau2', 'cgau3', 'cgau4', 'cgau5', 'cgau6', 'cgau7', 'cgau8', 'cmor', 'fbsp', 'gaus1', 'gaus2', 'gaus3', 'gaus4', 'gaus5', 'gaus6', 'gaus7', 'gaus8', 'mexh', 'morl', 'shan']
+
+PyWavelets contains the following Discrete families: 
+['bior1.1', 'bior1.3', 'bior1.5', 'bior2.2', 'bior2.4', 'bior2.6', 'bior2.8', 'bior3.1', 'bior3.3', 'bior3.5', 'bior3.7', 'bior3.9', 'bior4.4', 'bior5.5', 'bior6.8', 'coif1', 'coif2', 'coif3', 'coif4', 'coif5', 'coif6', 'coif7', 'coif8', 'coif9', 'coif10', 'coif11', 'coif12', 'coif13', 'coif14', 'coif15', 'coif16', 'coif17', 'db1', 'db2', 'db3', 'db4', 'db5', 'db6', 'db7', 'db8', 'db9', 'db10', 'db11', 'db12', 'db13', 'db14', 'db15', 'db16', 'db17', 'db18', 'db19', 'db20', 'db21', 'db22', 'db23', 'db24', 'db25', 'db26', 'db27', 'db28', 'db29', 'db30', 'db31', 'db32', 'db33', 'db34', 'db35', 'db36', 'db37', 'db38', 'dmey', 'haar', 'rbio1.1', 'rbio1.3', 'rbio1.5', 'rbio2.2', 'rbio2.4', 'rbio2.6', 'rbio2.8', 'rbio3.1', 'rbio3.3', 'rbio3.5', 'rbio3.7', 'rbio3.9', 'rbio4.4', 'rbio5.5', 'rbio6.8', 'sym2', 'sym3', 'sym4', 'sym5', 'sym6', 'sym7', 'sym8', 'sym9', 'sym10', 'sym11', 'sym12', 'sym13', 'sym14', 'sym15', 'sym16', 'sym17', 'sym18', 'sym19', 'sym20']
+
+    * The haar family contains: ['haar']
+    * The db family contains: ['db1', 'db2', 'db3', 'db4', 'db5', 'db6', 'db7', 'db8', 'db9', 'db10', 'db11', 'db12', 'db13', 'db14', 'db15', 'db16', 'db17', 'db18', 'db19', 'db20', 'db21', 'db22', 'db23', 'db24', 'db25', 'db26', 'db27', 'db28', 'db29', 'db30', 'db31', 'db32', 'db33', 'db34', 'db35', 'db36', 'db37', 'db38']
+    * The sym family contains: ['sym2', 'sym3', 'sym4', 'sym5', 'sym6', 'sym7', 'sym8', 'sym9', 'sym10', 'sym11', 'sym12', 'sym13', 'sym14', 'sym15', 'sym16', 'sym17', 'sym18', 'sym19', 'sym20']
+    * The coif family contains: ['coif1', 'coif2', 'coif3', 'coif4', 'coif5', 'coif6', 'coif7', 'coif8', 'coif9', 'coif10', 'coif11', 'coif12', 'coif13', 'coif14', 'coif15', 'coif16', 'coif17']
+    * The bior family contains: ['bior1.1', 'bior1.3', 'bior1.5', 'bior2.2', 'bior2.4', 'bior2.6', 'bior2.8', 'bior3.1', 'bior3.3', 'bior3.5', 'bior3.7', 'bior3.9', 'bior4.4', 'bior5.5', 'bior6.8']
+    * The rbio family contains: ['rbio1.1', 'rbio1.3', 'rbio1.5', 'rbio2.2', 'rbio2.4', 'rbio2.6', 'rbio2.8', 'rbio3.1', 'rbio3.3', 'rbio3.5', 'rbio3.7', 'rbio3.9', 'rbio4.4', 'rbio5.5', 'rbio6.8']
+    * The dmey family contains: ['dmey']
+    * The gaus family contains: ['gaus1', 'gaus2', 'gaus3', 'gaus4', 'gaus5', 'gaus6', 'gaus7', 'gaus8']
+    * The mexh family contains: ['mexh']
+    * The morl family contains: ['morl']
+    * The cgau family contains: ['cgau1', 'cgau2', 'cgau3', 'cgau4', 'cgau5', 'cgau6', 'cgau7', 'cgau8']
+    * The shan family contains: ['shan']
+    * The fbsp family contains: ['fbsp']
+    * The cmor family contains: ['cmor']
+</pre></div>
+</div>
+</div>
+</div>
+<p>有限能量 <span class="math notranslate nohighlight">\(\int|\psi(t)|^2dt&lt;\infty\)</span> 讓小波可與平方可積訊號取內積；零平均 <span class="math notranslate nohighlight">\(\int\psi(t)dt=0\)</span> 則讓它不回應常數背景。有限能量本身不保證緊支撐，也不等同於絕對可積。常把母小波正規化成單位能量，以便比較尺度。</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">零平均與 CWT 可逆性還差什麼？</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg aria-hidden="true" class="sd-octicon sd-octicon-chevron-right" height="1.5em" version="1.1" viewbox="0 0 24 24" width="1.5em"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">CWT 的可容許條件通常寫成</p>
+<div class="math notranslate nohighlight">
+\[0&lt;C_\psi=\int_{-\infty}^{\infty}\frac{|\widehat\psi(\omega)|^2}{|\omega|}\,d\omega&lt;\infty.\]</div>
+<p class="sd-card-text">在常用的正則條件下，它要求零頻率處的響應為零。零平均與有限能量並不足以單獨保證這個積分有限；還要考慮頻譜在零頻率附近與遠端的行為。局部性、平滑性與可逆性因此需要分開檢查。</p>
+</div>
+</details><p>下面第一列是 <code class="docutils literal notranslate"><span class="pre">db5</span></code>、<code class="docutils literal notranslate"><span class="pre">sym5</span></code>、<code class="docutils literal notranslate"><span class="pre">coif5</span></code>、<code class="docutils literal notranslate"><span class="pre">bior2.4</span></code>，第二列是 <code class="docutils literal notranslate"><span class="pre">mexh</span></code>、<code class="docutils literal notranslate"><span class="pre">morl</span></code>、<code class="docutils literal notranslate"><span class="pre">cgau5</span></code>、<code class="docutils literal notranslate"><span class="pre">gaus5</span></code>。離散小波的 <code class="docutils literal notranslate"><span class="pre">wavefun()</span></code> 同時回傳 scaling function 與 wavelet；圖中取小波 <span class="math notranslate nohighlight">\(\psi\)</span>。雙正交家族另有分析與合成小波，複數小波則分開畫實部與虛部。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">discrete_wavelets</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'db5'</span><span class="p">,</span> <span class="s1">'sym5'</span><span class="p">,</span> <span class="s1">'coif5'</span><span class="p">,</span> <span class="s1">'bior2.4'</span><span class="p">]</span>
+<span class="n">continuous_wavelets</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'mexh'</span><span class="p">,</span> <span class="s1">'morl'</span><span class="p">,</span> <span class="s1">'cgau5'</span><span class="p">,</span> <span class="s1">'gaus5'</span><span class="p">]</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axarr</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">nrows</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">discrete_wavelets</span><span class="p">):</span>
+    <span class="n">wavelet</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">Wavelet</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">functions</span> <span class="o">=</span> <span class="n">wavelet</span><span class="o">.</span><span class="n">wavefun</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">wavelet</span><span class="o">.</span><span class="n">orthogonal</span><span class="p">:</span>
+        <span class="n">phi</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">x_values</span> <span class="o">=</span> <span class="n">functions</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_values</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'wavelet psi'</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">phi_d</span><span class="p">,</span> <span class="n">psi_d</span><span class="p">,</span> <span class="n">phi_r</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">,</span> <span class="n">x_values</span> <span class="o">=</span> <span class="n">functions</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_values</span><span class="p">,</span> <span class="n">psi_d</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'analysis psi'</span><span class="p">)</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_values</span><span class="p">,</span> <span class="n">psi_r</span><span class="p">,</span> <span class="s1">'--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'synthesis psi'</span><span class="p">)</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+    <span class="n">axarr</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">wavelet</span><span class="o">.</span><span class="n">family_name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">continuous_wavelets</span><span class="p">):</span>
+    <span class="n">wavelet</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">ContinuousWavelet</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">psi</span><span class="p">,</span> <span class="n">x_values</span> <span class="o">=</span> <span class="n">wavelet</span><span class="o">.</span><span class="n">wavefun</span><span class="p">()</span>
+    <span class="n">axarr</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_values</span><span class="p">,</span> <span class="n">psi</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'real'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">psi</span><span class="p">):</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_values</span><span class="p">,</span> <span class="n">psi</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="s1">'--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'imaginary'</span><span class="p">)</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+    <span class="n">axarr</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">wavelet</span><span class="o">.</span><span class="n">family_name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="n">axarr</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">'Discrete wavelets'</span><span class="p">)</span>
+<span class="n">axarr</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">'Continuous wavelets'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axarr</span><span class="o">.</span><span class="n">flat</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/d20552b0b3ed9ca6145dcf4a9365e4717ea052add883a03ad053a5a5f226b061.png" src="legacy/d20552b0b3ed9ca6145dcf4a9365e4717ea052add883a03ad053a5a5f226b061.png"/>
+</div>
+</div>
+<section id="id6">
+<h3>同一家族的階數與取樣精細度</h3>
+<p>濾波器係數數目、消失動差數目與分解層數是不同量。以 Daubechies 的 <code class="docutils literal notranslate"><span class="pre">dbN</span></code> 為例，N 表示消失動差數，濾波器長度為 2N。下面用 <code class="docutils literal notranslate"><span class="pre">db1</span></code> 到 <code class="docutils literal notranslate"><span class="pre">db5</span></code>，分別在 <code class="docutils literal notranslate"><span class="pre">wavefun(level=1)</span></code> 到 <code class="docutils literal notranslate"><span class="pre">level=5</span></code> 畫出母小波，共 25 張圖。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axarr</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">ncols</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">nrows</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="mi">16</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s1">'Daubechies family of wavelets'</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+
+<span class="n">db_wavelets</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s1">'db</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">'</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">col_no</span><span class="p">,</span> <span class="n">waveletname</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">db_wavelets</span><span class="p">):</span>
+    <span class="n">wavelet</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">Wavelet</span><span class="p">(</span><span class="n">waveletname</span><span class="p">)</span>
+    <span class="n">no_moments</span> <span class="o">=</span> <span class="n">wavelet</span><span class="o">.</span><span class="n">vanishing_moments_psi</span>
+    <span class="n">family_name</span> <span class="o">=</span> <span class="n">wavelet</span><span class="o">.</span><span class="n">family_name</span>
+    <span class="k">for</span> <span class="n">row_no</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">6</span><span class="p">)):</span>
+        <span class="n">scaling_function</span><span class="p">,</span> <span class="n">wavelet_function</span><span class="p">,</span> <span class="n">x_values</span> <span class="o">=</span> <span class="n">wavelet</span><span class="o">.</span><span class="n">wavefun</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">)</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="n">row_no</span><span class="p">,</span> <span class="n">col_no</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"</span><span class="si">{}</span><span class="s2"> - wavefun level </span><span class="si">{}</span><span class="se">\n</span><span class="si">{}</span><span class="s2"> vanishing moments</span><span class="se">\n</span><span class="si">{}</span><span class="s2"> samples"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+            <span class="n">waveletname</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">no_moments</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x_values</span><span class="p">)),</span> <span class="n">loc</span><span class="o">=</span><span class="s1">'left'</span><span class="p">)</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="n">row_no</span><span class="p">,</span> <span class="n">col_no</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_values</span><span class="p">,</span> <span class="n">wavelet_function</span><span class="p">,</span> <span class="s1">'bD--'</span><span class="p">)</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="n">row_no</span><span class="p">,</span> <span class="n">col_no</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
+        <span class="n">axarr</span><span class="p">[</span><span class="n">row_no</span><span class="p">,</span> <span class="n">col_no</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([])</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">top</span><span class="o">=</span><span class="mf">0.9</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/25657c986924bdf770c4825fdd37b8adad54548cdcf54479f7d40c57ad5e47da.png" src="legacy/25657c986924bdf770c4825fdd37b8adad54548cdcf54479f7d40c57ad5e47da.png"/>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">db3</span></code> 有三個消失動差，<code class="docutils literal notranslate"><span class="pre">db5</span></code> 有五個。較高階能消去較高次多項式的影響，但通常需要更長的濾波器，邊界影響也會擴大。</p>
+<p>上圖的 <code class="docutils literal notranslate"><span class="pre">wavefun(level=...)</span></code> 控制近似同一個母小波的取樣精細度，level 越高，畫圖的樣本越多。後面 <code class="docutils literal notranslate"><span class="pre">wavedec(...,</span> <span class="pre">level=...)</span></code> 才控制<strong>資料分解層數</strong>：每層繼續分解低通分支，係數通常越來越少。省略 <code class="docutils literal notranslate"><span class="pre">wavedec</span></code> 的 level 時，PyWavelets 依資料長度與濾波器長度選取 <code class="docutils literal notranslate"><span class="pre">dwt_max_level</span></code>；它是避免所有係數都受邊界延拓影響的實用上限，仍可要求更深分解，但邊界效應會更明顯。</p>
+</section>
+</section>
+<section id="cwt">
+<h2>CWT：閱讀時間與尺度</h2>
+<p>CWT 適合觀察頻率隨時間改變的訊號。讀尺度圖時，先確認橫軸時間、縱軸尺度或換算後的 pseudo-frequency，再看亮帶的位置、寬度與持續時間。大尺度小波覆蓋較長區間，靠近訊號兩端時更依賴補值；邊界附近的亮帶要配合支撐範圍判讀。</p>
+<p><a class="reference external" href="https://www.kaggle.com/code/asauve/a-gentle-introduction-to-wavelet-for-data-analysis/notebook">A gentle introduction to wavelet for data analysis</a>提供 CWT 範例。可沿著母小波、取樣週期與尺度網格讀程式，再用前面的時間–頻率示意理解結果。本章接著使用 DWT 示範可重建的分解與去雜訊。</p>
+</section>
+<section id="dwt">
+<h2>DWT：用濾波器分解訊號</h2>
+<p>DWT 以分析濾波器組把訊號分成近似與細節，並搭配降採樣。保留全部係數時可以重建；若量化、捨棄或縮小部分係數，就能用於壓縮或去雜訊。<a class="reference external" href="https://dsp.stackexchange.com/a/48141">這則 DWT 說明</a>可對照下面的濾波樹閱讀。</p>
+<p>一階分解先做低通與高通濾波，再將兩個分支各降採樣，得到近似 <span class="math notranslate nohighlight">\(cA_1\)</span> 與細節 <span class="math notranslate nohighlight">\(cD_1\)</span>。下一階只繼續分解 <span class="math notranslate nohighlight">\(cA_1\)</span>，所以較深層描述較粗的尺度。每階係數長度大致減半，精確長度還受濾波器與邊界模式影響。</p>
+<p>以最高可表示頻率為 1000 Hz 的理想化濾波樹說明：第一階分成 0–500 與 500–1000 Hz，第二階把低頻分成 0–250 與 250–500 Hz，第三階再分成 0–125 與 125–250 Hz。這些區間只提供尺度直覺；真實小波濾波器的頻率響應有過渡區，並非理想磚牆頻帶。</p>
+<p>降採樣可以減少儲存與計算，但單一分支可能含混疊項；可逆濾波器組會在合成時讓這些項相消。分解越深，越多係數受到邊界延拓影響，因此需要配合訊號長度選層數。</p>
+<p id="dwt-perfect-reconstruction"><code class="docutils literal notranslate"><span class="pre">pywt.dwt()</span></code> 回傳單階的 <code class="docutils literal notranslate"><span class="pre">(cA,</span> <span class="pre">cD)</span></code>，可再對 <code class="docutils literal notranslate"><span class="pre">cA</span></code> 繼續分解。<code class="docutils literal notranslate"><span class="pre">pywt.wavedec()</span></code> 則一次取得 <code class="docutils literal notranslate"><span class="pre">[cA_L,</span> <span class="pre">cD_L,</span> <span class="pre">...,</span> <span class="pre">cD_1]</span></code>：最粗近似放第一項，細節由粗到細排列。</p>
+<p>下面先用完整 ECG 與 <code class="docutils literal notranslate"><span class="pre">db1</span></code>、<code class="docutils literal notranslate"><span class="pre">smooth</span></code> 延拓做一次 DWT／IDWT，再以 <code class="docutils literal notranslate"><span class="pre">wavedec(level=8)</span></code> 分解，確認未修改係數時能還原訊號。<code class="docutils literal notranslate"><span class="pre">smooth</span></code> 用邊界趨勢外推，和多階例子採用的預設 <code class="docutils literal notranslate"><span class="pre">symmetric</span></code> 模式不同；各自重建時維持相同模式。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1CBbSFKCbAd1aeHM0Iwr0cqMlPhV2USl8</span>
+<span class="n">show_images</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'ch04-cell22-1.png'</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/6a67f11d5c8cafde534b4c568361830da1cd2c5568d0d539ee690d638dc645da.png" src="legacy/6a67f11d5c8cafde534b4c568361830da1cd2c5568d0d539ee690d638dc645da.png"/>
+<img alt="_images/6a67f11d5c8cafde534b4c568361830da1cd2c5568d0d539ee690d638dc645da.png" src="legacy/6a67f11d5c8cafde534b4c568361830da1cd2c5568d0d539ee690d638dc645da.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1CSQ4p28-P0LAV94d_cJ-qLHKTw29_S2A</span>
+<span class="n">show_images</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'ch04-cell22-2.png'</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/d3935916ad13829f8a4f464c0132ceca89e4efc1a23c86370b89677fd2b66194.png" src="legacy/d3935916ad13829f8a4f464c0132ceca89e4efc1a23c86370b89677fd2b66194.png"/>
+<img alt="_images/d3935916ad13829f8a4f464c0132ceca89e4efc1a23c86370b89677fd2b66194.png" src="legacy/d3935916ad13829f8a4f464c0132ceca89e4efc1a23c86370b89677fd2b66194.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">diagram</span><span class="p">(</span><span class="s1">'wavelet-filterbank'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><iframe id="image-diagram-f15334e03cce" loading="lazy" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-Hant&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;兩層小波濾波器組&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#192c43;font-family:system-ui,&quot;Noto Sans TC&quot;,sans-serif}main{max-width:672px;margin:auto;padding:16px}h1{font-size:28px;line-height:1.35;margin:0 0 12px;font-weight:700}h2{font-size:24px;margin:28px 0 12px}p{font-size:20px;line-height:1.65;margin:12px 0}.intro{color:#40566d}.diagram{width:100%;overflow-x:auto;margin:16px 0}.diagram svg{display:block;width:100%;min-width:384px;height:auto}svg text{font-family:system-ui,&quot;Noto Sans TC&quot;,sans-serif;fill:#192c43;font-size:20px}svg .name{font-size:24px;font-weight:700}svg .note{fill:#40566d}svg .blue{fill:#1769aa}svg .green{fill:#237858}svg .accent{fill:#cc6517}svg .wire{fill:none;stroke:#40566d;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}svg .node{fill:#fff;stroke:#192c43;stroke-width:1.2}svg .filter{fill:#fff4e9;stroke:#cc6517;stroke-width:1.2}svg .coefficient{fill:#edf7f2;stroke:#237858;stroke-width:1.2}.order{border-left:4px solid #237858;padding:8px 12px;background:#f3f8f5;font-variant-numeric:tabular-nums}.math{font-variant-numeric:tabular-nums;white-space:nowrap}.foot{border-top:1px solid #d6e0e9;padding-top:12px}@media(max-width:440px){main{padding:12px}h1{font-size:24px}.diagram{padding-bottom:4px}}@media print{main{max-width:none}.diagram{overflow:visible}.diagram svg{min-width:0}}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;h1&gt;小波濾波器組：只繼續分解近似係數&lt;/h1&gt;
+&lt;p class=&quot;intro&quot;&gt;ECG 的同一段訊號，分成近似與細節兩支；下一層只處理近似支。&lt;/p&gt;
+&lt;h2&gt;分析：訊號拆成多個尺度&lt;/h2&gt;
+&lt;div class=&quot;diagram&quot;&gt;
+&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 640 640&quot; role=&quot;img&quot; aria-labelledby=&quot;wavelet-analysis-title wavelet-analysis-desc&quot;&gt;
+&lt;title id=&quot;wavelet-analysis-title&quot;&gt;ECG 的兩層離散小波分解&lt;/title&gt;
+&lt;desc id=&quot;wavelet-analysis-desc&quot;&gt;ECG 經低通與高通濾波後各降採樣二倍，得到 cA1 和 cD1；只有 cA1 再次分解成 cA2 和 cD2，cD1 直接保留。&lt;/desc&gt;
+&lt;defs&gt;
+&lt;marker id=&quot;wavelet-analysis-arrow&quot; markerWidth=&quot;8&quot; markerHeight=&quot;6&quot; refX=&quot;7&quot; refY=&quot;3&quot; orient=&quot;auto&quot;&gt;&lt;polygon points=&quot;0 0,8 3,0 6&quot; fill=&quot;#40566d&quot;/&gt;&lt;/marker&gt;
+&lt;marker id=&quot;wavelet-analysis-arrow-accent&quot; markerWidth=&quot;8&quot; markerHeight=&quot;6&quot; refX=&quot;7&quot; refY=&quot;3&quot; orient=&quot;auto&quot;&gt;&lt;polygon points=&quot;0 0,8 3,0 6&quot; fill=&quot;#cc6517&quot;/&gt;&lt;/marker&gt;
+&lt;marker id=&quot;wavelet-analysis-arrow-link&quot; markerWidth=&quot;8&quot; markerHeight=&quot;6&quot; refX=&quot;7&quot; refY=&quot;3&quot; orient=&quot;auto&quot;&gt;&lt;polygon points=&quot;0 0,8 3,0 6&quot; fill=&quot;#1769aa&quot;/&gt;&lt;/marker&gt;
+&lt;/defs&gt;
+&lt;!-- Connectors precede the nine nodes. Separate ports never share a stroke. --&gt;
+&lt;g class=&quot;wire&quot; marker-end=&quot;url(#wavelet-analysis-arrow)&quot;&gt;
+&lt;path d=&quot;M272 80 V104 Q272 112 264 112 H184 Q176 112 176 120 V144&quot;/&gt;
+&lt;path d=&quot;M368 80 V104 Q368 112 376 112 H456 Q464 112 464 120 V144&quot;/&gt;
+&lt;path d=&quot;M176 224 V280&quot;/&gt;&lt;path d=&quot;M464 224 V280&quot;/&gt;
+&lt;path d=&quot;M144 344 V368 Q144 376 136 376 Q128 376 128 384 V416&quot;/&gt;
+&lt;path d=&quot;M208 344 V360 Q208 368 216 368 H392 Q400 368 400 376 V416&quot;/&gt;
+&lt;path d=&quot;M128 496 V560&quot;/&gt;&lt;path d=&quot;M400 496 V560&quot;/&gt;
+&lt;/g&gt;
+&lt;rect class=&quot;node&quot; x=&quot;224&quot; y=&quot;16&quot; width=&quot;192&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name blue&quot; x=&quot;320&quot; y=&quot;56&quot; text-anchor=&quot;middle&quot;&gt;ECG　x[n]&lt;/text&gt;
+&lt;rect class=&quot;filter&quot; x=&quot;64&quot; y=&quot;144&quot; width=&quot;224&quot; height=&quot;80&quot; rx=&quot;8&quot;/&gt;
+&lt;text x=&quot;176&quot; y=&quot;176&quot; text-anchor=&quot;middle&quot;&gt;分析低通濾波&lt;/text&gt;&lt;text x=&quot;176&quot; y=&quot;208&quot; text-anchor=&quot;middle&quot;&gt;↓2 降採樣&lt;/text&gt;
+&lt;rect class=&quot;node&quot; x=&quot;352&quot; y=&quot;144&quot; width=&quot;224&quot; height=&quot;80&quot; rx=&quot;8&quot;/&gt;
+&lt;text x=&quot;464&quot; y=&quot;176&quot; text-anchor=&quot;middle&quot;&gt;分析高通濾波&lt;/text&gt;&lt;text x=&quot;464&quot; y=&quot;208&quot; text-anchor=&quot;middle&quot;&gt;↓2 降採樣&lt;/text&gt;
+&lt;rect class=&quot;coefficient&quot; x=&quot;96&quot; y=&quot;280&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name green&quot; x=&quot;176&quot; y=&quot;320&quot; text-anchor=&quot;middle&quot;&gt;cA1 近似&lt;/text&gt;
+&lt;rect class=&quot;coefficient&quot; x=&quot;384&quot; y=&quot;280&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name green&quot; x=&quot;464&quot; y=&quot;320&quot; text-anchor=&quot;middle&quot;&gt;cD1 細節&lt;/text&gt;
+&lt;text class=&quot;note&quot; x=&quot;464&quot; y=&quot;376&quot; text-anchor=&quot;middle&quot;&gt;直接保留&lt;/text&gt;
+&lt;rect class=&quot;filter&quot; x=&quot;16&quot; y=&quot;416&quot; width=&quot;224&quot; height=&quot;80&quot; rx=&quot;8&quot;/&gt;
+&lt;text x=&quot;128&quot; y=&quot;448&quot; text-anchor=&quot;middle&quot;&gt;分析低通濾波&lt;/text&gt;&lt;text x=&quot;128&quot; y=&quot;480&quot; text-anchor=&quot;middle&quot;&gt;↓2 降採樣&lt;/text&gt;
+&lt;rect class=&quot;node&quot; x=&quot;288&quot; y=&quot;416&quot; width=&quot;224&quot; height=&quot;80&quot; rx=&quot;8&quot;/&gt;
+&lt;text x=&quot;400&quot; y=&quot;448&quot; text-anchor=&quot;middle&quot;&gt;分析高通濾波&lt;/text&gt;&lt;text x=&quot;400&quot; y=&quot;480&quot; text-anchor=&quot;middle&quot;&gt;↓2 降採樣&lt;/text&gt;
+&lt;rect class=&quot;coefficient&quot; x=&quot;48&quot; y=&quot;560&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name green&quot; x=&quot;128&quot; y=&quot;600&quot; text-anchor=&quot;middle&quot;&gt;cA2 近似&lt;/text&gt;
+&lt;rect class=&quot;coefficient&quot; x=&quot;320&quot; y=&quot;560&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name green&quot; x=&quot;400&quot; y=&quot;600&quot; text-anchor=&quot;middle&quot;&gt;cD2 細節&lt;/text&gt;
+&lt;/svg&gt;&lt;/div&gt;
+&lt;p class=&quot;order&quot;&gt;兩層 wavedec 的回傳順序：&lt;br&gt;&lt;strong&gt;[cA2, cD2, cD1]&lt;/strong&gt;&lt;br&gt;最粗近似在前，細節由粗到細排列。&lt;/p&gt;
+&lt;p&gt;↓2 表示每隔一個取樣保留一個值。有限長濾波器有過渡頻帶；「低通／高通」不表示理想的頻率硬切割。輸出長度也受濾波器長度與邊界延拓方式影響，不一定恰好等於輸入的一半。&lt;/p&gt;
+&lt;h2&gt;合成：從最粗層逐層接回來&lt;/h2&gt;
+&lt;div class=&quot;diagram&quot;&gt;
+&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 640 688&quot; role=&quot;img&quot; aria-labelledby=&quot;wavelet-synthesis-title wavelet-synthesis-desc&quot;&gt;
+&lt;title id=&quot;wavelet-synthesis-title&quot;&gt;由 cA2、cD2、cD1 重建 ECG&lt;/title&gt;
+&lt;desc id=&quot;wavelet-synthesis-desc&quot;&gt;先將 cA2 與 cD2 各上採樣並通過配對的合成低通和高通濾波器，相加得到 cA1；再用 cA1 與 cD1 重複合成，得到重建的 ECG。&lt;/desc&gt;
+&lt;defs&gt;
+&lt;marker id=&quot;wavelet-synthesis-arrow&quot; markerWidth=&quot;8&quot; markerHeight=&quot;6&quot; refX=&quot;7&quot; refY=&quot;3&quot; orient=&quot;auto&quot;&gt;&lt;polygon points=&quot;0 0,8 3,0 6&quot; fill=&quot;#40566d&quot;/&gt;&lt;/marker&gt;
+&lt;marker id=&quot;wavelet-synthesis-arrow-accent&quot; markerWidth=&quot;8&quot; markerHeight=&quot;6&quot; refX=&quot;7&quot; refY=&quot;3&quot; orient=&quot;auto&quot;&gt;&lt;polygon points=&quot;0 0,8 3,0 6&quot; fill=&quot;#cc6517&quot;/&gt;&lt;/marker&gt;
+&lt;marker id=&quot;wavelet-synthesis-arrow-link&quot; markerWidth=&quot;8&quot; markerHeight=&quot;6&quot; refX=&quot;7&quot; refY=&quot;3&quot; orient=&quot;auto&quot;&gt;&lt;polygon points=&quot;0 0,8 3,0 6&quot; fill=&quot;#1769aa&quot;/&gt;&lt;/marker&gt;
+&lt;/defs&gt;
+&lt;g class=&quot;wire&quot; marker-end=&quot;url(#wavelet-synthesis-arrow)&quot;&gt;
+&lt;path d=&quot;M104 80 V160&quot;/&gt;&lt;path d=&quot;M336 80 V160&quot;/&gt;
+&lt;path d=&quot;M232 256 V304&quot;/&gt;
+&lt;path d=&quot;M232 368 V448&quot;/&gt;&lt;path d=&quot;M536 368 V448&quot;/&gt;
+&lt;path d=&quot;M384 544 V608&quot;/&gt;
+&lt;/g&gt;
+&lt;rect class=&quot;coefficient&quot; x=&quot;24&quot; y=&quot;16&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name green&quot; x=&quot;104&quot; y=&quot;56&quot; text-anchor=&quot;middle&quot;&gt;cA2&lt;/text&gt;
+&lt;rect class=&quot;coefficient&quot; x=&quot;256&quot; y=&quot;16&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name green&quot; x=&quot;336&quot; y=&quot;56&quot; text-anchor=&quot;middle&quot;&gt;cD2&lt;/text&gt;
+&lt;rect class=&quot;filter&quot; x=&quot;24&quot; y=&quot;160&quot; width=&quot;416&quot; height=&quot;96&quot; rx=&quot;8&quot;/&gt;
+&lt;text x=&quot;232&quot; y=&quot;192&quot; text-anchor=&quot;middle&quot;&gt;兩支各 ↑2，再通過合成濾波器&lt;/text&gt;
+&lt;text x=&quot;232&quot; y=&quot;224&quot; text-anchor=&quot;middle&quot;&gt;近似走低通，細節走高通，再相加&lt;/text&gt;
+&lt;rect class=&quot;coefficient&quot; x=&quot;152&quot; y=&quot;304&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name green&quot; x=&quot;232&quot; y=&quot;344&quot; text-anchor=&quot;middle&quot;&gt;cA1&lt;/text&gt;
+&lt;rect class=&quot;coefficient&quot; x=&quot;456&quot; y=&quot;304&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name green&quot; x=&quot;536&quot; y=&quot;344&quot; text-anchor=&quot;middle&quot;&gt;cD1&lt;/text&gt;
+&lt;rect class=&quot;filter&quot; x=&quot;152&quot; y=&quot;448&quot; width=&quot;464&quot; height=&quot;96&quot; rx=&quot;8&quot;/&gt;
+&lt;text x=&quot;384&quot; y=&quot;480&quot; text-anchor=&quot;middle&quot;&gt;兩支各 ↑2，再通過合成濾波器&lt;/text&gt;
+&lt;text x=&quot;384&quot; y=&quot;512&quot; text-anchor=&quot;middle&quot;&gt;近似走低通，細節走高通，再相加&lt;/text&gt;
+&lt;rect class=&quot;node&quot; x=&quot;304&quot; y=&quot;608&quot; width=&quot;160&quot; height=&quot;64&quot; rx=&quot;8&quot;/&gt;
+&lt;text class=&quot;name blue&quot; x=&quot;384&quot; y=&quot;648&quot; text-anchor=&quot;middle&quot;&gt;重建 ECG&lt;/text&gt;
+&lt;/svg&gt;&lt;/div&gt;
+&lt;p&gt;↑2 在相鄰係數間插入零，再由合成濾波器組合。分析與合成的小波、邊界方式相配，且係數未被修改時，可以在數值誤差內恢復原訊號；必要時依原始長度裁切。&lt;/p&gt;
+&lt;p class=&quot;foot&quot;&gt;A 是 approximation（近似），D 是 detail（細節），數字是分解層數。這裡是標準 DWT 的近似支遞迴；細節支不再分解。&lt;/p&gt;&lt;/main&gt;&lt;script&gt;new ResizeObserver(()=&gt;parent.postMessage({imageLab:&quot;image-diagram-f15334e03cce&quot;,height:document.body.scrollHeight},'*')).observe(document.body);&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+" style="width:100%;height:760px;border:0" title="教學關係圖：wavelet-filterbank"></iframe><script>(function(){if(window.imageLabResizeReady)return;window.imageLabResizeReady=true;window.addEventListener('message',function(e){var d=e.data;if(!d||typeof d.imageLab!=='string')return;var f=document.getElementById(d.imageLab);if(f&&f.contentWindow===e.source&&Number.isFinite(d.height))f.style.height=Math.min(2400,Math.max(300,d.height+12))+'px';});})();</script></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">signals</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">ecg</span><span class="p">()</span>
+<span class="p">(</span><span class="n">cA1</span><span class="p">,</span> <span class="n">cD1</span><span class="p">)</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">dwt</span><span class="p">(</span><span class="n">signals</span><span class="p">,</span> <span class="s1">'db1'</span><span class="p">,</span> <span class="s1">'smooth'</span><span class="p">)</span>
+<span class="n">reconstructed_signals</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">idwt</span><span class="p">(</span><span class="n">cA1</span><span class="p">,</span> <span class="n">cD1</span><span class="p">,</span> <span class="s1">'db1'</span><span class="p">,</span> <span class="s1">'smooth'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cA1</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cD1</span><span class="p">);</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">reconstructed_signals</span><span class="p">[:</span><span class="n">signals</span><span class="o">.</span><span class="n">size</span><span class="p">],</span> <span class="n">signals</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">([</span><span class="s1">'approximation cA1'</span><span class="p">,</span> <span class="s1">'detail cD1'</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.legend.Legend at 0x73d990533990&gt;
+</pre></div>
+</div>
+<img alt="_images/6075472b54482ce76a96f671ebd5de1b4852dfcd3c0814f9e2928c25892f30fc.png" src="legacy/6075472b54482ce76a96f671ebd5de1b4852dfcd3c0814f9e2928c25892f30fc.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">signals</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'signal'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">reconstructed_signals</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'reconstructed signal'</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">'--'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'upper left'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/78a220963f022bc0e0dbd5686ca812300eae1aa808ec76e0b2a306a57ae3cabe.png" src="legacy/78a220963f022bc0e0dbd5686ca812300eae1aa808ec76e0b2a306a57ae3cabe.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">coeffs</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">wavedec</span><span class="p">(</span><span class="n">signals</span><span class="p">,</span> <span class="s1">'db1'</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">reconstructed_signals</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">waverec</span><span class="p">(</span><span class="n">coeffs</span><span class="p">,</span> <span class="s1">'db1'</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">signals</span><span class="p">[:</span><span class="mi">1000</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s1">'signal'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">reconstructed_signals</span><span class="p">[:</span><span class="mi">1000</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s1">'reconstructed signal'</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">'--'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'upper left'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'de- and reconstruction using wavedec()'</span><span class="p">);</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">reconstructed_signals</span><span class="p">[:</span><span class="n">signals</span><span class="o">.</span><span class="n">size</span><span class="p">],</span> <span class="n">signals</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/697d70daf10dce2f9e331e3471d38002e4d23464f5276b375c05845b0384593e.png" src="legacy/697d70daf10dce2f9e331e3471d38002e4d23464f5276b375c05845b0384593e.png"/>
+</div>
+</div>
+</section>
+<section id="id7">
+<h2>修改細節係數：從重建到去雜訊</h2>
+<p>原封不動的係數能重建輸入；修改係數後，輸出也會改變。若某些細節主要由雜訊構成，降低它們可能改善結果，但微弱訊號也可能一起被縮小。</p>
+<p>Soft threshold 的規則是</p>
+<div class="math notranslate nohighlight">
+\[T_\tau(c)=\operatorname{sign}(c)\max(|c|-\tau,0).\]</div>
+<p>絕對值不大於閾值的係數變成零，大係數則向零收縮；它沒有移除大係數。Hard threshold 只把小係數設為零，保留大係數原值。下方函式只處理細節，保留最粗近似。函式名 <code class="docutils literal notranslate"><span class="pre">lowpassfilter</span></code> 沿用範例，它實際執行的是小波細節收縮，和固定線性低通濾波不同。</p>
+<p>本例閾值設為 <code class="docutils literal notranslate"><span class="pre">0.1</span> <span class="pre">*</span> <span class="pre">max(noisy_signal)</span></code>，是依訊號振幅選定的啟發式，沒有把雜訊標準差直接代入風險公式。再用 <code class="docutils literal notranslate"><span class="pre">db4</span></code>、四層分解的 BayesShrink 作比較。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1CKm-W2KyjcBTtq8HJ5BtihIkX8_qFjfw</span>
+<span class="n">show_images</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'ch04-cell26-1.png'</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/62cbc79483ef2f1fc070cf546a42db33ce9290e03b9d0bda67434b99b69893df.png" src="legacy/62cbc79483ef2f1fc070cf546a42db33ce9290e03b9d0bda67434b99b69893df.png"/>
+<img alt="_images/62cbc79483ef2f1fc070cf546a42db33ce9290e03b9d0bda67434b99b69893df.png" src="legacy/62cbc79483ef2f1fc070cf546a42db33ce9290e03b9d0bda67434b99b69893df.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">lowpassfilter</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">thresh</span><span class="o">=</span><span class="mf">0.63</span><span class="p">,</span> <span class="n">wavelet</span><span class="o">=</span><span class="s1">'db4'</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""依輸入最大值設定 soft threshold，只縮減細節係數。"""</span>
+    <span class="n">signal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">threshold</span> <span class="o">=</span> <span class="n">thresh</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">signal</span><span class="p">)</span>
+    <span class="n">coefficients</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">wavedec</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">wavelet</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'periodization'</span><span class="p">)</span>
+    <span class="n">coefficients</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">pywt</span><span class="o">.</span><span class="n">threshold</span><span class="p">(</span><span class="n">detail</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'soft'</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">detail</span> <span class="ow">in</span> <span class="n">coefficients</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">pywt</span><span class="o">.</span><span class="n">waverec</span><span class="p">(</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">wavelet</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'periodization'</span><span class="p">)[:</span><span class="n">signal</span><span class="o">.</span><span class="n">size</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">ecg</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span> <span class="o">/</span> <span class="mi">256</span>
+<span class="n">sigma</span> <span class="o">=</span> <span class="mf">0.05</span>  <span class="c1"># 雜訊標準差；變異數為 sigma**2</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">x_noisy</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rec</span> <span class="o">=</span> <span class="n">lowpassfilter</span><span class="p">(</span><span class="n">x_noisy</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="n">x_denoise</span> <span class="o">=</span> <span class="n">denoise_wavelet</span><span class="p">(</span>
+    <span class="n">x_noisy</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'BayesShrink'</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'soft'</span><span class="p">,</span> <span class="n">wavelet_levels</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+    <span class="n">wavelet</span><span class="o">=</span><span class="s1">'db4'</span><span class="p">,</span> <span class="n">channel_axis</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_noisy</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'noisy ECG, sigma=0.05'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'db4: threshold = 0.1 * max(noisy)'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_denoise</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'db4: BayesShrink, level=4'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'sample index'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'ECG / 256'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/d3e11a7e0b6e13a0a36689d5f206527f7f8feeabc0d93a4c6516377b730310ab.png" src="legacy/d3e11a7e0b6e13a0a36689d5f206527f7f8feeabc0d93a4c6516377b730310ab.png"/>
+</div>
+</div>
+</section>
+<section id="id8">
+<h2>二維 DWT：影像的四個子帶</h2>
+<p>二維 DWT 沿兩軸各做低通與高通，得到近似及三種細節。PyWavelets 回傳 <code class="docutils literal notranslate"><span class="pre">(cA,</span> <span class="pre">(cH,</span> <span class="pre">cV,</span> <span class="pre">cD))</span></code>。下方沿用變數 <code class="docutils literal notranslate"><span class="pre">LL,</span> <span class="pre">LH,</span> <span class="pre">HL,</span> <span class="pre">HH</span></code>，其順序對應這個 API；不同教材對 LH／HL 的命名可能相反，要以套件的軸向定義與圖形確認。</p>
+<p><a class="reference external" href="https://medium.com/@koushikc2000/2d-discrete-wavelet-transformation-and-its-applications-in-digital-image-processing-using-matlab-1f5c68672de3">2D discrete wavelet transformation</a>用濾波器組介紹二維分解，可對照本節的四子帶。先將 Lucario 與白背景混合並轉成灰階，再使用 <code class="docutils literal notranslate"><span class="pre">bior1.3</span></code>。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1CCfQ-3lE1A3aHwnuI5rXipH6kF6SRnAr</span>
+<span class="n">show_images</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'ch04-cell32-1.png'</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/9d26ead9d521088028b84c1bdc952488e410e8a56a0ce5106d6429d60513eda3.png" src="legacy/9d26ead9d521088028b84c1bdc952488e410e8a56a0ce5106d6429d60513eda3.png"/>
+<img alt="_images/9d26ead9d521088028b84c1bdc952488e410e8a56a0ce5106d6429d60513eda3.png" src="legacy/9d26ead9d521088028b84c1bdc952488e410e8a56a0ce5106d6429d60513eda3.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Load image</span>
+<span class="n">original</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">color</span><span class="o">.</span><span class="n">rgb2gray</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">color</span><span class="o">.</span><span class="n">rgba2rgb</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'lucario.png'</span><span class="p">))))</span>
+
+<span class="c1"># Wavelet transform of image, and plot approximation and details</span>
+<span class="n">titles</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Approximation'</span><span class="p">,</span> <span class="s1">' Horizontal detail'</span><span class="p">,</span>
+          <span class="s1">'Vertical detail'</span><span class="p">,</span> <span class="s1">'Diagonal detail'</span><span class="p">]</span>
+<span class="n">coeffs2</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">dwt2</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="s1">'bior1.3'</span><span class="p">)</span>
+<span class="n">LL</span><span class="p">,</span> <span class="p">(</span><span class="n">LH</span><span class="p">,</span> <span class="n">HL</span><span class="p">,</span> <span class="n">HH</span><span class="p">)</span> <span class="o">=</span> <span class="n">coeffs2</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="n">LL</span><span class="p">,</span> <span class="n">LH</span><span class="p">,</span> <span class="n">HL</span><span class="p">,</span> <span class="n">HH</span><span class="p">]):</span>
+    <span class="n">ax</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">titles</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span>
+<span class="n">restored</span> <span class="o">=</span> <span class="n">pywt</span><span class="o">.</span><span class="n">idwt2</span><span class="p">(</span><span class="n">coeffs2</span><span class="p">,</span> <span class="s1">'bior1.3'</span><span class="p">)[:</span><span class="n">original</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">:</span><span class="n">original</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">restored</span><span class="p">,</span> <span class="n">original</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/e43eef7b27cbdc9e55bdfa18d5e40f129dee2bc02e6a414b564990be12e77d0d.png" src="legacy/e43eef7b27cbdc9e55bdfa18d5e40f129dee2bc02e6a414b564990be12e77d0d.png"/>
+</div>
+</div>
+<section id="crop-bayesshrink-visushrink">
+<h3>彩色 crop 的 BayesShrink 與 VisuShrink</h3>
+<p>這次保留 RGB，裁切 <code class="docutils literal notranslate"><span class="pre">[40:150,80:160]</span></code>，加入標準差 0.15 的 Gaussian 雜訊。<code class="docutils literal notranslate"><span class="pre">random_noise</span></code> 預設會把結果截在合法範圍，因此實際殘差分布與未截斷 Gaussian 不完全相同，估計標準差通常較小。固定 seed 42，讓比較可重現。</p>
+<p>六格依序顯示含雜訊、BayesShrink、VisuShrink、原圖，以及將 VisuShrink 的 sigma 參數除以 2、4 的結果。各方法在 YCbCr 中處理後換回 RGB；<code class="docutils literal notranslate"><span class="pre">rescale_sigma=True</span></code> 配合內部量尺轉換調整 sigma，無需把它當成雜訊變異數再次平方。PSNR 使用固定 <code class="docutils literal notranslate"><span class="pre">data_range=1</span></code>。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">original</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">img_as_float</span><span class="p">(</span>
+    <span class="n">ski</span><span class="o">.</span><span class="n">color</span><span class="o">.</span><span class="n">rgba2rgb</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'lucario.png'</span><span class="p">)))</span>
+<span class="p">)[</span><span class="mi">40</span><span class="p">:</span><span class="mi">150</span><span class="p">,</span> <span class="mi">80</span><span class="p">:</span><span class="mi">160</span><span class="p">]</span>
+
+<span class="n">sigma</span> <span class="o">=</span> <span class="mf">0.15</span>
+<span class="n">noisy</span> <span class="o">=</span> <span class="n">random_noise</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">nrows</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+                       <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">gray</span><span class="p">()</span>
+
+<span class="c1"># Estimate the average noise standard deviation across color channels.</span>
+<span class="n">sigma_est</span> <span class="o">=</span> <span class="n">estimate_sigma</span><span class="p">(</span><span class="n">noisy</span><span class="p">,</span> <span class="n">channel_axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">average_sigmas</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="c1"># Due to clipping in random_noise, the estimate will be a bit smaller than the</span>
+<span class="c1"># specified sigma.</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Estimated Gaussian noise standard deviation = </span><span class="si">{</span><span class="n">sigma_est</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+<span class="n">im_bayes</span> <span class="o">=</span> <span class="n">denoise_wavelet</span><span class="p">(</span><span class="n">noisy</span><span class="p">,</span> <span class="n">channel_axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">convert2ycbcr</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                           <span class="n">method</span><span class="o">=</span><span class="s1">'BayesShrink'</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'soft'</span><span class="p">,</span>
+                           <span class="n">rescale_sigma</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">im_visushrink</span> <span class="o">=</span> <span class="n">denoise_wavelet</span><span class="p">(</span><span class="n">noisy</span><span class="p">,</span> <span class="n">channel_axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">convert2ycbcr</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                <span class="n">method</span><span class="o">=</span><span class="s1">'VisuShrink'</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'soft'</span><span class="p">,</span>
+                                <span class="n">sigma</span><span class="o">=</span><span class="n">sigma_est</span><span class="p">,</span> <span class="n">rescale_sigma</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># VisuShrink is designed to eliminate noise with high probability, but this</span>
+<span class="c1"># results in a visually over-smooth appearance.  Repeat, specifying a reduction</span>
+<span class="c1"># in the threshold by factors of 2 and 4.</span>
+<span class="n">im_visushrink2</span> <span class="o">=</span> <span class="n">denoise_wavelet</span><span class="p">(</span><span class="n">noisy</span><span class="p">,</span> <span class="n">channel_axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">convert2ycbcr</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                 <span class="n">method</span><span class="o">=</span><span class="s1">'VisuShrink'</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'soft'</span><span class="p">,</span>
+                                 <span class="n">sigma</span><span class="o">=</span><span class="n">sigma_est</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">rescale_sigma</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">im_visushrink4</span> <span class="o">=</span> <span class="n">denoise_wavelet</span><span class="p">(</span><span class="n">noisy</span><span class="p">,</span> <span class="n">channel_axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">convert2ycbcr</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                 <span class="n">method</span><span class="o">=</span><span class="s1">'VisuShrink'</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'soft'</span><span class="p">,</span>
+                                 <span class="n">sigma</span><span class="o">=</span><span class="n">sigma_est</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">rescale_sigma</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># Compute PSNR as an indication of image quality</span>
+<span class="n">psnr_noisy</span> <span class="o">=</span> <span class="n">peak_signal_noise_ratio</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">noisy</span><span class="p">,</span> <span class="n">data_range</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">psnr_bayes</span> <span class="o">=</span> <span class="n">peak_signal_noise_ratio</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">im_bayes</span><span class="p">,</span> <span class="n">data_range</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">psnr_visushrink</span> <span class="o">=</span> <span class="n">peak_signal_noise_ratio</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">im_visushrink</span><span class="p">,</span> <span class="n">data_range</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">psnr_visushrink2</span> <span class="o">=</span> <span class="n">peak_signal_noise_ratio</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">im_visushrink2</span><span class="p">,</span> <span class="n">data_range</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">psnr_visushrink4</span> <span class="o">=</span> <span class="n">peak_signal_noise_ratio</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">im_visushrink4</span><span class="p">,</span> <span class="n">data_range</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">noisy</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Noisy</span><span class="se">\n</span><span class="s1">PSNR=</span><span class="si">{</span><span class="n">psnr_noisy</span><span class="si">:</span><span class="s1">0.4g</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">im_bayes</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s1">'Wavelet denoising</span><span class="se">\n</span><span class="s1">(BayesShrink)</span><span class="se">\n</span><span class="s1">PSNR=</span><span class="si">{</span><span class="n">psnr_bayes</span><span class="si">:</span><span class="s1">0.4g</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">im_visushrink</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="s1">'Wavelet denoising</span><span class="se">\n</span><span class="s1">(VisuShrink, $</span><span class="se">\\</span><span class="s1">sigma=</span><span class="se">\\</span><span class="s1">sigma_</span><span class="si">{est}</span><span class="s1">$)</span><span class="se">\n</span><span class="s1">'</span>
+     <span class="s1">'PSNR=</span><span class="si">%0.4g</span><span class="s1">'</span> <span class="o">%</span> <span class="n">psnr_visushrink</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'Original'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">im_visushrink2</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="s1">'Wavelet denoising</span><span class="se">\n</span><span class="s1">(VisuShrink, $</span><span class="se">\\</span><span class="s1">sigma=</span><span class="se">\\</span><span class="s1">sigma_</span><span class="si">{est}</span><span class="s1">/2$)</span><span class="se">\n</span><span class="s1">'</span>
+     <span class="s1">'PSNR=</span><span class="si">%0.4g</span><span class="s1">'</span> <span class="o">%</span> <span class="n">psnr_visushrink2</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">im_visushrink4</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="s1">'Wavelet denoising</span><span class="se">\n</span><span class="s1">(VisuShrink, $</span><span class="se">\\</span><span class="s1">sigma=</span><span class="se">\\</span><span class="s1">sigma_</span><span class="si">{est}</span><span class="s1">/4$)</span><span class="se">\n</span><span class="s1">'</span>
+     <span class="s1">'PSNR=</span><span class="si">%0.4g</span><span class="s1">'</span> <span class="o">%</span> <span class="n">psnr_visushrink4</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Estimated Gaussian noise standard deviation = 0.0965015605454504
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [-0.0632386511666966..1.0685009843179993].
+Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [0.0697557886197794..1.0181221136360705].
+Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [0.02528630987726416..1.0691057970685949].
+</pre></div>
+</div>
+<img alt="_images/7fd799624300792759ece0e1dd495378e2b772931eb23e881c9720b7184637ac.png" src="legacy/7fd799624300792759ece0e1dd495378e2b772931eb23e881c9720b7184637ac.png"/>
+</div>
+</div>
+</section>
+</section>
+<section id="id9">
+<h2>如何比較閾值與重建結果？</h2>
+<p>BayesShrink 依各子帶的訊號與雜訊估計調整閾值。VisuShrink 使用 universal threshold 的想法，典型形式為 <span class="math notranslate nohighlight">\(\tau=\widehat\sigma\sqrt{2\log N}\)</span>，N 是使用的樣本數。在白高斯雜訊假設下，它傾向較強地壓低小係數，有時也會抹平細節。</p>
+<p>Lucario 的比較依序使用估計標準差、其一半與四分之一。改小輸入標準差會降低收縮強度，可能保留更多細節，也會留下更多雜訊；這是參數敏感度比較，沒有改變實際加入的雜訊。PSNR 以原乾淨 crop 為參考，數值越高表示此範圍下的均方誤差越低，仍要看眼睛、輪廓等局部細節。</p>
+<p><a class="reference external" href="https://ataspinar.com/2018/12/21/a-guide-for-using-the-wavelet-transform-in-machine-learning/">A guide for using the Wavelet Transform in Machine Learning</a>把小波家族、CWT 與 DWT 連在一起；<a class="reference external" href="https://www.youtube.com/watch?v=QX1-xGVFqmw">小波介紹影片</a>可配合本章示意圖觀看。閱讀時分清 <code class="docutils literal notranslate"><span class="pre">wavefun</span></code> 的取樣精細度與 DWT 的資料分解層數。</p>
+</section>
+<section id="id10">
+<h2>延伸閱讀</h2>
+<ul class="simple">
+<li><p><strong>Szeliski, R.（2022），<em>Computer Vision: Algorithms and Applications</em>, 2nd ed.</strong> <a class="reference external" href="https://szeliski.org/Book/">作者網站</a>；以第 3.4 節 Fourier、第 3.5 節金字塔與小波、第 7.1 節影像對齊連起頻域、尺度及影像比較 <span class="bibtex-citation" id="id11">[<a class="reference internal" href="tools_data.html#id46" title="Richard Szeliski. Computer Vision: Algorithms and Applications. Springer, 2 edition, 2022. doi:10.1007/978-3-030-34372-9.">Szeliski, 2022</a>]</span>。</p></li>
+<li><p><strong>PyWavelets 官方文件</strong>：<a class="reference external" href="https://pywavelets.readthedocs.io/en/stable/ref/wavelets.html">小波物件與 wavefun</a>、<a class="reference external" href="https://pywavelets.readthedocs.io/en/stable/ref/dwt-discrete-wavelet-transform.html">DWT</a>、<a class="reference external" href="https://pywavelets.readthedocs.io/en/stable/ref/cwt.html">CWT</a>。對照回傳值、邊界模式、尺度與 pseudo-frequency；兩種 level 的意義要分開。</p></li>
+<li><p><strong>scikit-image restoration 文件</strong>：<a class="reference external" href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_wavelet">denoise_wavelet</a>。查看 BayesShrink、VisuShrink、sigma、channel_axis 與色彩轉換的參數，對照本章 Lucario 的五種結果。</p></li>
+<li><p><strong>Dey, S.（2018），<em>Hands-On Image Processing with Python</em>.</strong> <a class="reference external" href="https://github.com/PacktPublishing/Hands-On-Image-Processing-with-Python">配套程式</a>提供影像處理與小波範例，可由相應章節對照資料讀取與重建。</p></li>
+<li><p><strong>Stanford／課本延伸</strong>：先重看上一章的頻域與金字塔，再用上述官方文件核對小波家族；本章前面保留的 Kaggle 教學與時間–頻率影片，適合作為不同角度的補充閱讀。</p></li>
+</ul>
+</section>
+</div>
+<nav class="pager" aria-label="上一章與下一章"><a class="prev" href="03_fourier.html"><small>上一章</small>傅立葉轉換、影像金字塔與特徵偵測</a><a class="next" href="dimension_reduction.html"><small>下一章</small>高維影像的降維：PCA、收縮與矩陣結構</a></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

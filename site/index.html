@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryo-EM 計算與統計自學</title><meta name="description" content="把單粒子冷凍電子顯微鏡的整條流程，寫成統計估計與計算問題。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details open><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a></details><details open><summary>單粒子分析</summary><a href="dimension_reduction.html"><span>8</span>高維降維</a></details></nav>
+<main id="main"><header class="hero home"><div class="kicker">給有影像處理基礎的專題生與碩士生</div><h1>Cryo-EM 計算與統計自學</h1>
+<p class="sub">把單粒子冷凍電子顯微鏡的整條流程，寫成統計估計與計算問題。</p></header><article class="wide"><div class="intro"></div><section class="deck" id="g-prereq"><h2>先備知識</h2><p>影像處理四章是整站的起點。統計與線代先備整理後面會反覆用到的工具和符號，需要時再回來查。</p><div class="cards"><a class="card" href="01_image_basics.html"><span class="n">P1</span><b>影像處理基礎：從像素、色彩到幾何變換</b><p>像素、色彩與幾何變換：影像就是一個可以計算的陣列</p></a><a class="card" href="02_filter_segment.html"><span class="n">P2</span><b>影像濾波、形態學與分割</b><p>局部濾波、邊緣與分割</p></a><a class="card" href="03_fourier.html"><span class="n">P3</span><b>傅立葉轉換、影像金字塔與特徵偵測</b><p>頻率觀點下的濾波、多尺度與特徵</p></a><a class="card" href="04_wavelet.html"><span class="n">P4</span><b>小波分析：從時間與尺度到影像去雜訊</b><p>用多尺度基底分開訊號與雜訊</p></a></div></section><section class="deck" id="g-spa"><h2>單粒子分析</h2><p>從一個觀測模型出發，逐章放掉「取向已知」「結構只有一種」這些假設，把整條流程寫成統計估計與計算問題。</p><div class="cards"><a class="card" href="dimension_reduction.html"><span class="n">8</span><b>高維影像的降維：PCA、收縮與矩陣結構</b><p>PCA 的三種推導、隨機矩陣的可見門檻、特徵值收縮、CTF 下的共變異數、steerable PCA、MPCA 與選秩。</p></a></div></section></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

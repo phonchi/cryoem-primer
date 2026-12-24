@@ -1,0 +1,1154 @@
+<div class="legacy">
+<p>前一章處理像素值、顯示與幾何變換。本章改看鄰近像素的關係：用平均抑制雜訊、以梯度找邊緣，再用形態學整理形狀、分割區域並擷取特徵。</p>
+<p>濾波通常重新計算像素值，輸出仍是影像；分割為像素指定標籤，描述子則將外觀整理成數值向量。以下依序使用步階訊號、亮方塊、卡比獸（Snorlax）、硬幣與掃描文字。</p>
+<p>濾波函式可查 <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/ndimage.html#filters">SciPy</a> 與 <a class="reference external" href="https://scikit-image.org/docs/stable/api/skimage.filters.html">scikit-image</a>。</p>
+<section id="id2">
+<h2>局部濾波</h2>
+<p>局部濾波依鄰近像素計算輸出。Kernel 指定權重，footprint 指定參與運算的鄰居；形態學也常將 footprint 稱為結構元素。先看100點步階訊號，加入平均0、標準差0.35的Gaussian雜訊，使用seed42重現同一組擾動。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">step_signal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">step_signal</span><span class="p">[</span><span class="mi">50</span><span class="p">:]</span> <span class="o">=</span> <span class="mi">1</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">step_signal</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">margins</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># Just to make sure we all see the same results</span>
+<span class="n">rng_step</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">RandomState</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="n">noisy_signal</span> <span class="o">=</span> <span class="p">(</span><span class="n">step_signal</span> <span class="o">+</span> <span class="n">rng_step</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="n">step_signal</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">noisy_signal</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/2b7faa7c196e18ed033039b7b8a6095fec3db1fb859822d123bc73dfe15de852.png" src="legacy/2b7faa7c196e18ed033039b7b8a6095fec3db1fb859822d123bc73dfe15de852.png"/>
+<img alt="_images/98fd4f187f798a7c9e422e81d9e15c4589e027a61bed9297ffcb46526052234f.png" src="legacy/98fd4f187f798a7c9e422e81d9e15c4589e027a61bed9297ffcb46526052234f.png"/>
+</div>
+</div>
+<p>最簡單的平滑是相鄰兩點平均。鄰域內訊號相近時，正負雜訊會部分抵消；跨過步階的視窗也會混合兩側，使邊界變寬。再改成三點平均，比較平滑程度。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Take the mean of neighboring pixels</span>
+<span class="n">smooth_signal</span> <span class="o">=</span> <span class="p">(</span><span class="n">noisy_signal</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">noisy_signal</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span><span class="o">/</span><span class="mf">2.0</span> <span class="c1">#(0,1),(1,2),...(98,99)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/da448960993bf6847422cdc960a09d9a049143bfb34d6221b81155c3bf9d2c87.png" src="legacy/da448960993bf6847422cdc960a09d9a049143bfb34d6221b81155c3bf9d2c87.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># What happens if we want to take the three neighboring pixels? We can do the same thing:</span>
+<span class="n">smooth_signal3</span> <span class="o">=</span> <span class="p">(</span><span class="n">noisy_signal</span><span class="p">[:</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">noisy_signal</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+                  <span class="o">+</span> <span class="n">noisy_signal</span><span class="p">[</span><span class="mi">2</span><span class="p">:])</span><span class="o">/</span><span class="mi">3</span>  <span class="c1">#(0,1,2),(1,2,3),...(97,98,99)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'mean of 2'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'mean of 3'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'upper left'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/4e3ed7616eff74b93ce8d8101b75d93a6fc8624a707a2fbd1240f28396893bc3.png" src="legacy/4e3ed7616eff74b93ce8d8101b75d93a6fc8624a707a2fbd1240f28396893bc3.png"/>
+</div>
+</div>
+<section id="id3">
+<h3>用卷積表示鄰域平均</h3>
+<p>三點平均等於對每個完整視窗乘上 <span class="math notranslate nohighlight">\([1/3,1/3,1/3]\)</span> 後加總：</p>
+<div class="math notranslate nohighlight">
+\[m[i]=\frac{x[i]+x[i+1]+x[i+2]}3,\quad i=0,\ldots,N-3.\]</div>
+<p>因此 <code class="docutils literal notranslate"><span class="pre">valid</span></code> 結果長度為 <span class="math notranslate nohighlight">\(N-2\)</span>。本例兩點、三點平均分別有99、98個輸出，不是與原訊號等長。下面先驗證手算和卷積相同，再用動畫逐步查看kernel覆蓋的樣本。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Same as above, using a convolution kernel</span>
+<span class="c1"># Neighboring pixels multiplied by 1/3 and summed</span>
+<span class="n">mean_kernel3</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">3</span><span class="p">,),</span> <span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">smooth_signal32</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">convolve</span><span class="p">(</span><span class="n">noisy_signal</span><span class="p">,</span> <span class="n">mean_kernel3</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'valid'</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal32</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">'smooth_signal3 and smooth_signal32 are equal:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">smooth_signal3</span><span class="p">,</span> <span class="n">smooth_signal32</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>smooth_signal3 and smooth_signal32 are equal: True
+</pre></div>
+</div>
+<img alt="_images/77b70a5dde0b354dcab7338349285579344270ab33f5e97b1cc0b4c3e5dd994a.png" src="legacy/77b70a5dde0b354dcab7338349285579344270ab33f5e97b1cc0b4c3e5dd994a.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Static 3-point convolution is plotted above; the 11-point plot follows.</span>
+<span class="n">mean_kernel11</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">11</span><span class="p">,),</span> <span class="mi">1</span><span class="o">/</span><span class="mi">11</span><span class="p">)</span>
+<span class="n">lab</span><span class="p">(</span><span class="s1">'convolution1d'</span><span class="p">,</span> <span class="n">signal</span><span class="o">=</span><span class="n">noisy_signal</span><span class="p">,</span> <span class="n">kernels</span><span class="o">=</span><span class="p">{</span><span class="s1">'3-point'</span><span class="p">:</span> <span class="n">mean_kernel3</span><span class="p">,</span> <span class="s1">'11-point'</span><span class="p">:</span> <span class="n">mean_kernel11</span><span class="p">})</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><iframe class="image-lab-frame" id="image-lab-65be3a1f0165" loading="lazy" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;zh-Hant&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;:root{color-scheme:light dark;--paper:#f7f9fc;--panel:#fff;--ink:#192c43;--muted:#596a7d;--line:#d8e0e9;--blue:#1769aa;--orange:#cc6517;--green:#237858;--tint:#e9f2fb}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,&quot;Noto Sans TC&quot;,sans-serif}main{padding:20px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--blue);font-weight:700;text-transform:uppercase}h2{font-size:23px;line-height:1.3;margin:4px 0 8px}p{margin:6px 0 12px}.hint,.meta{font-size:13px;color:var(--muted)}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:7px 11px}button{cursor:pointer}button:hover,button.active{border-color:var(--blue);background:var(--tint)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}button.primary{background:var(--blue);color:white;border-color:var(--blue)}input[type=range]{width:100%;accent-color:var(--blue)}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}.control label{display:flex;justify-content:space-between;gap:8px;font-size:13px}.control output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue)}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.panel{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}.panel h3{font-size:14px;margin:0 0 8px}.panel canvas,.panel img{display:block;width:100%;height:auto;image-rendering:auto}.pixel{image-rendering:pixelated!important}.square{aspect-ratio:1;object-fit:contain;max-height:420px;background:#fff}.matrix{font:12px/1.7 ui-monospace,monospace;white-space:pre;overflow:auto;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.formula{padding:12px;border-left:4px solid var(--orange);background:var(--panel);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.error{color:#b23930}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin:10px 0}.legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--blue)}.legend span:nth-child(2):before{background:var(--orange)}.legend span:nth-child(3):before{background:var(--green)}.footer{font-size:12px;color:var(--muted);margin-top:12px}.canvas-wrap{position:relative;touch-action:none}.canvas-wrap canvas{touch-action:none}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.node{padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:6px}.steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.steps .node.active{border-color:var(--orange);background:#fff0df}.value-grid{font-variant-numeric:tabular-nums}label.check{font-size:13px;display:flex;gap:7px;align-items:center}.wide{grid-column:1/-1}@media(prefers-color-scheme:dark){:root{--paper:#152031;--panel:#1e2c40;--ink:#edf2f8;--muted:#b6c5d6;--line:#3a4b61;--blue:#78b5ff;--orange:#ffae65;--green:#77d4aa;--tint:#293f59}button.primary{background:#2166a5}.steps .node.active{background:#4b351e}}@media(max-width:540px){main{padding:12px}h2{font-size:20px}.panels{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.panel{padding:9px}.pairs{grid-template-columns:1fr}.bar{gap:6px}button{padding:7px 9px;font-size:13px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.play{display:none}}
+
+#geo-input,#geo-output{background:#fff}
+&lt;/style&gt;&lt;body&gt;&lt;main id=&quot;lab&quot; aria-label=&quot;影像處理互動示範&quot;&gt;&lt;/main&gt;&lt;script id=&quot;lesson-data&quot; type=&quot;application/json&quot;&gt;{&quot;kind&quot;: &quot;convolution1d&quot;, &quot;signal&quot;: [0.17384995355393143, -0.048392505409914625, 0.22669098833524234, 0.5330604497428089, -0.08195368115316759, -0.08194793493221318, 0.552724485427587, 0.26860215520351804, -0.16431603507723322, 0.18989601525508762, -0.1621961924843618, -0.1630054137495899, 0.08468679504811194, -0.6696480856302293, -0.6037212413795614, -0.19680063523434044, -0.3544908921170483, 0.10998656640834585, -0.3178084264324238, -0.494306295467352, 0.5129770691225439, -0.07902170517028748, 0.023634871640773342, -0.49866186517470984, -0.19053395358381392, 0.03882290639845313, -0.40284775209780593, 0.13149430642098517, -0.21022354147158173, -0.10209281242764687, -0.2105973142802889, 0.6482973645781281, -0.004724028658276872, -0.3701988251345651, 0.28789071923611614, -0.42729527748985774, 0.07310225825166439, -0.6858845433579214, -0.46486511711445067, 0.06890143255419323, 0.25846330299839365, 0.05997889841648967, -0.040476898835884186, -0.10538629345625107, -0.5174826966285996, -0.251945472938148, -0.16122356983592562, 0.3699927791766205, 0.12026640134896148, -0.6170640543769569, 1.1134293892881781, 0.8652212018542892, 0.7630772998929145, 1.2140867010943037, 1.3608498328735827, 1.3259480416906695, 0.7062738668720765, 0.8917756684520749, 1.1159422009912474, 1.3414407944928257, 0.8322890167541486, 0.935019358167664, 0.6127827590978902, 0.5813276815717652, 1.2843840378379694, 1.474684009999788, 0.9747964574468831, 1.3512365142622085, 1.1265726087666719, 0.7742080858882066, 1.126488461927945, 1.5383127982630893, 0.987460886311517, 1.5476252795349021, 0.08308921356858956, 1.2876658765313282, 1.03046647388336, 0.8953474273369464, 1.0321162717874257, 0.30435087988968756, 0.9231148392568709, 1.1249894000291112, 1.5172629156595305, 0.8186054236042234, 0.7170272389873844, 0.8243850347454122, 1.3203907411957259, 1.1150628883808895, 0.8145839286815364, 1.1796436015896745, 1.033977142271814, 1.3390257466865112, 0.7542814171429266, 0.8853182486907811, 0.8627621464037448, 0.4877697681537585, 1.1036420969726015, 1.0913693452629611, 1.0017897098248614, 0.9178945033186986], &quot;kernels&quot;: {&quot;3-point&quot;: [0.3333333333333333, 0.3333333333333333, 0.3333333333333333], &quot;11-point&quot;: [0.09090909090909091, 0.09090909090909091, 0.09090909090909091, 0.09090909090909091, 0.09090909090909091, 0.09090909090909091, 0.09090909090909091, 0.09090909090909091, 0.09090909090909091, 0.09090909090909091, 0.09090909090909091]}}&lt;/script&gt;&lt;script&gt;'use strict';
+const D=JSON.parse(document.getElementById('lesson-data').textContent);
+const root=document.getElementById('lab');
+const $=s=&gt;root.querySelector(s);
+const num=(x,n=3)=&gt;Number(x).toFixed(n).replace(/\.?0+$/,'')||'0';
+const escapeText=s=&gt;String(s).replace(/[&amp;&lt;&gt;&quot;']/g,c=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[c]));
+function header(title,description){root.innerHTML=`&lt;div class=&quot;eyebrow&quot;&gt;IMAGE LAB · 原例互動&lt;/div&gt;&lt;h2&gt;${title}&lt;/h2&gt;&lt;p class=&quot;hint&quot;&gt;${description}&lt;/p&gt;`;}
+function slider(id,label,min,max,step,value){return `&lt;div class=&quot;control&quot;&gt;&lt;label for=&quot;${id}&quot;&gt;${label}&lt;output id=&quot;${id}-value&quot;&gt;${value}&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;${id}&quot; type=&quot;range&quot; min=&quot;${min}&quot; max=&quot;${max}&quot; step=&quot;${step}&quot; value=&quot;${value}&quot;&gt;&lt;/div&gt;`;}
+function bindSliders(update){root.querySelectorAll('input[type=range]').forEach(e=&gt;e.addEventListener('input',()=&gt;{const out=$('#'+e.id+'-value');if(out)out.textContent=e.value;update();}));}
+function panel(title,content){return `&lt;section class=&quot;panel&quot;&gt;&lt;h3&gt;${title}&lt;/h3&gt;${content}&lt;/section&gt;`;}
+function canvas(id,w,h,cls=''){return `&lt;canvas id=&quot;${id}&quot; width=&quot;${w}&quot; height=&quot;${h}&quot; class=&quot;${cls}&quot; aria-label=&quot;${id}&quot;&gt;&lt;/canvas&gt;`;}
+function buttons(){return '&lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;previous&quot;&gt;← 上一步&lt;/button&gt;&lt;button class=&quot;primary play&quot; id=&quot;play&quot;&gt;▶ 播放&lt;/button&gt;&lt;button id=&quot;next&quot;&gt;下一步 →&lt;/button&gt;&lt;button id=&quot;reset&quot;&gt;↺ 原例重設&lt;/button&gt;&lt;/div&gt;';}
+function playback(step,reset){let timer=null;const stop=()=&gt;{clearInterval(timer);timer=null;if($('#play'))$('#play').textContent='▶ 播放';};$('#previous')?.addEventListener('click',()=&gt;{stop();step(-1);});$('#next')?.addEventListener('click',()=&gt;{stop();step(1);});$('#reset')?.addEventListener('click',()=&gt;{stop();reset();});$('#play')?.addEventListener('click',()=&gt;{if(timer){stop();return;}timer=setInterval(()=&gt;step(1),500);$('#play').textContent='❚❚ 暫停';});document.addEventListener('visibilitychange',()=&gt;{if(document.hidden)stop();});}
+function ctx(id){const c=$('#'+id);return [c,c.getContext('2d')];}
+function baseCanvas(id){const [c,g]=ctx(id);g.clearRect(0,0,c.width,c.height);g.fillStyle='#ffffff';g.fillRect(0,0,c.width,c.height);return [c,g];}
+function graph(id,values,{active=null,start=null,end=null,color='#1769aa',range=null}={}){const [c,g]=baseCanvas(id),pad=30;let lo=range?range[0]:Math.min(0,...values),hi=range?range[1]:Math.max(1,...values);if(hi===lo)hi=lo+1;const x=i=&gt;pad+i*(c.width-2*pad)/Math.max(1,values.length-1),y=v=&gt;c.height-pad-(v-lo)*(c.height-2*pad)/(hi-lo);g.strokeStyle='#d8e0e9';g.lineWidth=1;g.beginPath();g.moveTo(pad,y(0));g.lineTo(c.width-pad,y(0));g.stroke();if(start!==null){g.fillStyle='#ffedce';g.fillRect(x(start)-3,10,x(end)-x(start)+6,c.height-20);}g.strokeStyle=color;g.lineWidth=2;g.beginPath();values.forEach((v,i)=&gt;{i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v));});g.stroke();if(active!==null){g.fillStyle='#cc6517';g.beginPath();g.arc(x(active),y(values[active]),5,0,Math.PI*2);g.fill();}g.fillStyle='#596a7d';g.font='12px sans-serif';g.fillText(num(hi),2,15);g.fillText(num(lo),2,c.height-5);g.fillText('0',pad,c.height-7);g.fillText(String(values.length-1),c.width-pad,c.height-7);}
+function drawGrid(id,values,{windowAt=null,cellText=true,highlight=null,min=null,max=null}={}){const [c,g]=baseCanvas(id),rows=values.length,cols=values[0].length,sz=Math.min(c.width/cols,c.height/rows);const flat=values.flat();min=min??Math.min(...flat);max=max??Math.max(...flat);values.forEach((row,y)=&gt;row.forEach((v,x)=&gt;{const t=max&gt;min?(v-min)/(max-min):0;g.fillStyle=`rgb(${Math.round(245-170*t)},${Math.round(250-135*t)},${Math.round(255-90*t)})`;g.fillRect(x*sz,y*sz,sz,sz);g.strokeStyle='#ffffff';g.lineWidth=2;g.strokeRect(x*sz,y*sz,sz,sz);if(cellText){g.fillStyle=t&gt;.6?'#ffffff':'#192c43';g.font=`${Math.max(10,Math.min(18,sz*.25))}px monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(num(v,2),(x+.5)*sz,(y+.5)*sz);}}));if(windowAt){const [x,y,w,h]=windowAt;g.strokeStyle='#cc6517';g.lineWidth=4;g.strokeRect(x*sz+2,y*sz+2,w*sz-4,h*sz-4);}if(highlight){g.strokeStyle='#237858';g.lineWidth=4;g.strokeRect(highlight[0]*sz+2,highlight[1]*sz+2,sz-4,sz-4);}}
+function conv1d(){header('一維卷積：視窗走到哪裡，輸出就算到哪裡','沿用原 notebook 的含雜訊階梯訊號。橘色視窗與乘加式同步，綠色曲線累積 valid 卷積的結果。');const keys=Object.keys(D.kernels);let index=0,key=keys[0];root.insertAdjacentHTML('beforeend',`&lt;div class=&quot;bar&quot;&gt;&lt;label&gt;平均視窗 &lt;select id=&quot;kernel&quot;&gt;${keys.map(k=&gt;`&lt;option&gt;${escapeText(k)}&lt;/option&gt;`).join('')}&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;${buttons()}&lt;div class=&quot;controls&quot;&gt;${slider('position','輸出位置',0,D.signal.length-D.kernels[key].length,1,0)}&lt;/div&gt;&lt;div class=&quot;panels&quot;&gt;${panel('輸入訊號與目前視窗',canvas('input',680,240))}${panel('逐步建立的輸出',canvas('output',680,240))}&lt;/div&gt;&lt;p class=&quot;formula&quot; id=&quot;equation&quot;&gt;&lt;/p&gt;&lt;div class=&quot;footer&quot; id=&quot;shape&quot;&gt;&lt;/div&gt;`);function update(){const k=D.kernels[key],signal=D.signal,values=[];for(let i=0;i&lt;=signal.length-k.length;i++)values.push(k.reduce((s,a,j)=&gt;s+a*signal[i+k.length-1-j],0));index=Math.min(index,values.length-1);$('#position').max=values.length-1;$('#position').value=index;$('#position-value').textContent=index;graph('input',signal,{start:index,end:index+k.length-1});graph('output',values.map((v,j)=&gt;j&lt;=index?v:NaN),{active:index,color:'#237858',range:[Math.min(0,...values),Math.max(1,...values)]});const terms=k.map((a,j)=&gt;`${num(a)} × ${num(signal[index+k.length-1-j])}`);$('#equation').textContent=`y[${index}] = ${terms.join(' + ')} = ${num(values[index],5)}`;$('#shape').textContent=`輸入 ${signal.length} 點 · kernel ${k.length} 點 · valid 輸出 ${values.length} 點；這裡沒有補零。`;window.ImageLesson.last={index,value:values[index],values};}$('#kernel').onchange=()=&gt;{key=$('#kernel').value;index=0;update();};$('#position').oninput=()=&gt;{index=+$('#position').value;update();};playback(d=&gt;{index=(index+d+D.signal.length-D.kernels[key].length+1)%(D.signal.length-D.kernels[key].length+1);update();},()=&gt;{index=0;key=keys[0];$('#kernel').value=key;update();});update();}
+function conv2d(){header('二維濾波：看見每一個鄰域的乘加','使用原 notebook 的亮方塊與均值 kernel；邊界採零補值，輸出保留原尺寸。');const a=D.image,k=D.kernel,h=a.length,w=a[0].length,kh=k.length,kw=k[0].length;let index=0;root.insertAdjacentHTML('beforeend',`${buttons()}&lt;div class=&quot;controls&quot;&gt;${slider('position','掃描位置',0,w*h-1,1,0)}&lt;/div&gt;&lt;div class=&quot;panels&quot;&gt;${panel('原圖：橘框是目前視窗',canvas('grid',350,350,'pixel'))}${panel('目前取出的鄰域',canvas('patch',240,240,'pixel'))}${panel('輸出：綠框是目前位置',canvas('result',350,350,'pixel'))}&lt;/div&gt;&lt;p id=&quot;equation&quot; class=&quot;formula&quot;&gt;&lt;/p&gt;`);function update(){const y=Math.floor(index/w),x=index%w,patch=[],full=Array.from({length:h},()=&gt;Array(w).fill(0));for(let j=0;j&lt;h;j++)for(let i=0;i&lt;w;i++)for(let v=0;v&lt;kh;v++)for(let u=0;u&lt;kw;u++){const yy=j+v-Math.floor(kh/2),xx=i+u-Math.floor(kw/2);full[j][i]+=(a[yy]?.[xx]??0)*k[kh-1-v][kw-1-u];}for(let v=0;v&lt;kh;v++)patch.push(Array.from({length:kw},(_,u)=&gt;a[y+v-Math.floor(kh/2)]?.[x+u-Math.floor(kw/2)]??0));drawGrid('grid',a,{windowAt:[x-Math.floor(kw/2),y-Math.floor(kh/2),kw,kh],min:0,max:Math.max(...a.flat())});drawGrid('patch',patch,{min:0,max:Math.max(...a.flat())});drawGrid('result',full.map((r,j)=&gt;r.map((v,i)=&gt;j*w+i&lt;=index?v:0)),{highlight:[x,y],min:0,max:Math.max(...a.flat())});$('#equation').textContent=`位置 (row=${y}, column=${x})：Σ 鄰域像素 × 翻轉後 kernel = ${num(full[y][x],5)}。均值 kernel 的各權重都是 ${num(k[0][0],5)}。`;$('#position').value=index;$('#position-value').textContent=index;window.ImageLesson.last={row:y,column:x,value:full[y][x],values:full};}$('#position').oninput=()=&gt;{index=+$('#position').value;update();};playback(d=&gt;{index=(index+d+w*h)%(w*h);update();},()=&gt;{index=0;update();});update();}
+function fourierBasis(){header('二維 Fourier 基底：頻譜上的點，影像裡的條紋','調整原例的 kx、ky 與頻譜係數大小。成對頻率保持共軛對稱；空間影像採 NumPy IFFT 的 1/N² 正規化。');const n=D.n??128,lim=n/4;root.insertAdjacentHTML('beforeend',`&lt;div class=&quot;controls&quot;&gt;${slider('kx','kx：橫向頻率',-lim,lim,1,D.kx??5)}${slider('ky','ky：縱向頻率',-lim,lim,1,D.ky??2)}${slider('amplitude','頻譜係數大小',0,1,.1,D.amplitude??1)}&lt;div class=&quot;control&quot;&gt;&lt;label for=&quot;wave&quot;&gt;波形&lt;/label&gt;&lt;select id=&quot;wave&quot;&gt;&lt;option value=&quot;cosine&quot;&gt;cosine&lt;/option&gt;&lt;option value=&quot;sine&quot;&gt;sine&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;${buttons()}&lt;div class=&quot;panels&quot;&gt;${panel('fftshift 後的頻譜位置',canvas('spectrum',400,400))}${panel('空間影像：固定色階觀察強度',canvas('basis',n,n,'pixel square'))}&lt;/div&gt;&lt;p class=&quot;formula&quot; id=&quot;equation&quot;&gt;&lt;/p&gt;&lt;div class=&quot;footer&quot;&gt;色階固定為 ±2/N²；係數變小時，條紋對比也會變小。零頻率的 cosine 只有一個係數，sine 則為零。&lt;/div&gt;`);function update(){let kx=+$('#kx').value,ky=+$('#ky').value,a=+$('#amplitude').value,wave=$('#wave').value;for(const id of ['kx','ky','amplitude'])$('#'+id+'-value').textContent=$('#'+id).value;const [c,g]=baseCanvas('spectrum'),center=c.width/2,scale=c.width/n;g.fillStyle='#0c1420';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#52647a';g.beginPath();g.moveTo(center,0);g.lineTo(center,c.height);g.moveTo(0,center);g.lineTo(c.width,center);g.stroke();g.fillStyle='#ff9b42';for(const sign of [1,-1]){const x=center+sign*kx*scale,y=center+sign*ky*scale;g.beginPath();g.arc(x,y,5+3*a,0,2*Math.PI);g.fill();}g.fillStyle='#ffffff';g.font='13px monospace';g.fillText(`(${kx}, ${ky}) / (${-kx}, ${-ky})`,12,22);const [bc,bg]=ctx('basis'),img=bg.createImageData(n,n),vals=[];for(let y=0;y&lt;n;y++)for(let x=0;x&lt;n;x++){let v=(kx===0&amp;&amp;ky===0)?(wave==='cosine'?a/(n*n):0):2*a/(n*n)*(wave==='cosine'?Math.cos(2*Math.PI*(kx*x+ky*y)/n):Math.sin(2*Math.PI*(kx*x+ky*y)/n));vals.push(v);const shade=Math.max(0,Math.min(255,Math.round(127.5+v*n*n*63.75))),j=4*(y*n+x);img.data.set([shade,shade,shade,255],j);}bg.putImageData(img,0,0);$('#equation').textContent=kx===0&amp;&amp;ky===0?`DC：${wave==='cosine'?'h(x,y) = a/N²':'h(x,y) = 0'}；數值 ${num(vals[0],8)}`:`h(x,y) = (2a/N²) ${wave==='cosine'?'cos':'sin'}[2π(${kx}x + ${ky}y)/N]`;window.ImageLesson.last={kx,ky,amplitude:a,wave,n,values:vals};}bindSliders(update);$('#wave').onchange=update;playback(d=&gt;{$('#kx').value=(+$('#kx').value+d+lim*3+1)%(lim*2+1)-lim;update();},()=&gt;{$('#kx').value=D.kx??5;$('#ky').value=D.ky??2;$('#amplitude').value=D.amplitude??1;$('#wave').value='cosine';update();});update();}
+function filterSweep(){
+ header('原圖的高低通實驗：移動截止範圍','拖動滑桿或播放原 notebook 的截止範圍。結果由原 Python 實驗計算，高通保留正負響應。');
+ let index=0,mode='lowpass',spectrumImage=null;const cuts=D.cutoffs,w=D.original.width,h=D.original.height;
+ root.insertAdjacentHTML('beforeend',`&lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;low&quot; class=&quot;active&quot;&gt;低通 LPF&lt;/button&gt;&lt;button id=&quot;high&quot;&gt;高通 HPF&lt;/button&gt;&lt;/div&gt;${buttons()}&lt;div class=&quot;controls&quot;&gt;${slider('cutoff','截止範圍',0,cuts.length-1,1,0)}&lt;/div&gt;&lt;div class=&quot;panels&quot;&gt;${panel('原始影像',`&lt;img src=&quot;${D.original.src}&quot; alt=&quot;原始耿鬼影像&quot;&gt;`)}${panel('方形頻率遮罩',canvas('mask',w,h,'pixel'))}${panel('遮罩後的對數頻譜',canvas('filtered-spectrum',w,h))}${panel('重建結果',`&lt;img id=&quot;filtered&quot; alt=&quot;濾波結果&quot;&gt;&lt;p class=&quot;meta&quot; id=&quot;range&quot;&gt;&lt;/p&gt;`)}&lt;/div&gt;&lt;p class=&quot;formula&quot; id=&quot;equation&quot;&gt;&lt;/p&gt;`);
+ function update(){
+  const frame=D[mode][index],cut=cuts[index],x=Math.floor(w/2)-cut,y=Math.floor(h/2)-cut,size=2*cut+1;
+  $('#filtered').src=frame.src;$('#range').textContent=`顯示範圍：${num(frame.min,5)} 到 ${num(frame.max,5)}`;$('#cutoff').value=index;$('#cutoff-value').textContent=cut;
+  const [c,g]=baseCanvas('mask');g.fillStyle=mode==='lowpass'?'#182435':'#f1f6fc';g.fillRect(0,0,w,h);g.fillStyle=mode==='lowpass'?'#f1f6fc':'#182435';g.fillRect(x,y,size,size);g.strokeStyle='#e28736';g.lineWidth=1;g.strokeRect(x,y,size,size);
+  const [sc,sg]=baseCanvas('filtered-spectrum');if(spectrumImage)sg.drawImage(spectrumImage,0,0,w,h);sg.fillStyle='#000';if(mode==='highpass')sg.fillRect(x,y,size,size);else{sg.fillRect(0,0,w,y);sg.fillRect(0,y+size,w,h-y-size);sg.fillRect(0,y,x,size);sg.fillRect(x+size,y,w-x-size,size);}
+  $('#equation').textContent=`${mode==='lowpass'?'保留':'移除'}中心方形範圍，cutoff = ${cut}；以正負頻率成對建構遮罩，確保重建為實數。`;
+  $('#low').classList.toggle('active',mode==='lowpass');$('#high').classList.toggle('active',mode==='highpass');window.ImageLesson.last={index,cutoff:cut,mode};
+ }
+ $('#cutoff').oninput=()=&gt;{index=+$('#cutoff').value;update();};$('#low').onclick=()=&gt;{mode='lowpass';update();};$('#high').onclick=()=&gt;{mode='highpass';update();};
+ playback(d=&gt;{index=(index+d+cuts.length)%cuts.length;update();},()=&gt;{index=0;mode='lowpass';update();});if(D.spectrum){const im=new Image();im.onload=()=&gt;{spectrumImage=im;update();};im.src=D.spectrum.src;}update();
+}
+function multiply(A,B){return Array.from({length:3},(_,i)=&gt;Array.from({length:3},(_,j)=&gt;A[i].reduce((s,v,k)=&gt;s+v*B[k][j],0)));}
+function inverse(A){const [[a,b,c],[d,e,f],[g,h,i]]=A,det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);if(Math.abs(det)&lt;1e-12)throw new Error('矩陣不可逆：請避免零縮放或重合控制點。');return [[e*i-f*h,c*h-b*i,b*f-c*e],[f*g-d*i,a*i-c*g,c*d-a*f],[d*h-e*g,b*g-a*h,a*e-b*d]].map(r=&gt;r.map(x=&gt;x/det));}
+function point(A,x,y){const z=A[2][0]*x+A[2][1]*y+A[2][2];return [(A[0][0]*x+A[0][1]*y+A[0][2])/z,(A[1][0]*x+A[1][1]*y+A[1][2])/z];}
+const translation=(x,y)=&gt;[[1,0,x],[0,1,y],[0,0,1]];
+function homography(src,dst){let a=[];src.forEach(([x,y],j)=&gt;{const [u,v]=dst[j];a.push([x,y,1,0,0,0,-u*x,-u*y,u]);a.push([0,0,0,x,y,1,-v*x,-v*y,v]);});for(let col=0;col&lt;8;col++){let pivot=col;for(let j=col+1;j&lt;8;j++)if(Math.abs(a[j][col])&gt;Math.abs(a[pivot][col]))pivot=j;if(Math.abs(a[pivot][col])&lt;1e-9)throw new Error('控制點重合或近乎共線，請重新放置。');[a[col],a[pivot]]=[a[pivot],a[col]];const s=a[col][col];for(let k=col;k&lt;=8;k++)a[col][k]/=s;for(let j=0;j&lt;8;j++)if(j!==col){const f=a[j][col];for(let k=col;k&lt;=8;k++)a[j][k]-=f*a[col][k];}}const v=a.map(r=&gt;r[8]);return [v.slice(0,3),v.slice(3,6),[v[6],v[7],1]];}
+function sample(image,x,y,c,fill=0){const {width:w,height:h,channels:ch,pixels,scale}=image;if(!Number.isFinite(x)||!Number.isFinite(y))return 0;const x0=Math.floor(x),y0=Math.floor(y),dx=x-x0,dy=y-y0;let val=0;for(let j=0;j&lt;2;j++)for(let i=0;i&lt;2;i++){const xx=x0+i,yy=y0+j;if(xx&gt;=0&amp;&amp;xx&lt;w&amp;&amp;yy&gt;=0&amp;&amp;yy&lt;h)val+=pixels[(yy*w+xx)*ch+c]*(i?dx:1-dx)*(j?dy:1-dy)/scale;else val+=fill*(i?dx:1-dx)*(j?dy:1-dy);}return val;}
+function renderWarp(image,A,w,h,fill=0){const out=new Uint8ClampedArray(w*h*4);for(let y=0;y&lt;h;y++)for(let x=0;x&lt;w;x++){const [xx,yy]=point(A,x,y),j=(y*w+x)*4;if(image.channels===1){const v=sample(image,xx,yy,0,fill)*255;out.set([v,v,v,255],j);}else{for(let c=0;c&lt;3;c++)out[j+c]=sample(image,xx,yy,c,fill)*255;out[j+3]=image.channels===4?sample(image,xx,yy,3,fill)*255:255;}}return new ImageData(out,w,h);}
+function geometry(){header('幾何實驗室：原圖、矩陣與取樣一起看','各按鈕恢復原 notebook 的例子。矩陣控制採圖像座標（x 向右、y 向下）；中心 rotate 模式依原 API 以逆時針為正。');let mode='rigid',source=D.image,controls=[[155,15],[65,40],[260,130],[360,95]];const presets=[['rigid','15°＋平移'],['origin','原點純旋轉'],['center','中心＋15°'],['center50','中心 −50°'],['similarity','相似變換'],['shear','剪切30°'],['projective','原射影矩陣'],['text','四點文字校正']];root.insertAdjacentHTML('beforeend',`&lt;div class=&quot;bar&quot; id=&quot;presets&quot;&gt;${presets.map(([id,t])=&gt;`&lt;button data-mode=&quot;${id}&quot;&gt;${t}&lt;/button&gt;`).join('')}&lt;/div&gt;&lt;div class=&quot;controls&quot;&gt;${slider('angle','角度（度）',-180,180,1,15)}${slider('tx','平移 x（像素）',-100,100,1,30)}${slider('ty','平移 y（像素）',-100,100,1,-20)}${slider('scale','均勻縮放',.25,2,.05,1)}${slider('shear','剪切角（度）',-60,60,1,0)}&lt;label class=&quot;check&quot;&gt;&lt;input id=&quot;expand&quot; type=&quot;checkbox&quot;&gt;容納完整結果的畫布&lt;/label&gt;&lt;/div&gt;&lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;reset&quot;&gt;↺ 目前原例重設&lt;/button&gt;&lt;button id=&quot;grid&quot;&gt;顯示／隱藏座標網格&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;panels&quot;&gt;${panel('原圖／控制點',`&lt;div class=&quot;canvas-wrap&quot;&gt;${canvas('geo-input',400,400)}&lt;/div&gt;`)}${panel('反向取樣後的結果',canvas('geo-output',400,400))}&lt;/div&gt;&lt;p class=&quot;hint&quot; id=&quot;mode-hint&quot;&gt;&lt;/p&gt;&lt;div id=&quot;projective-editor&quot; hidden&gt;&lt;label for=&quot;matrix-edit&quot;&gt;射影矩陣：每列三個數字&lt;/label&gt;&lt;textarea id=&quot;matrix-edit&quot; rows=&quot;3&quot; style=&quot;width:100%;font:14px monospace&quot;&gt;&lt;/textarea&gt;&lt;button id=&quot;apply-matrix&quot;&gt;套用矩陣&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;matrix&quot; id=&quot;matrix&quot;&gt;&lt;/div&gt;&lt;p class=&quot;formula&quot; id=&quot;point-info&quot;&gt;&lt;/p&gt;&lt;div id=&quot;geometry-error&quot; class=&quot;error&quot; role=&quot;status&quot;&gt;&lt;/div&gt;`);let showGrid=true,inputBitmap=null;const origH=[[1,-.5,40],[.1,.9,20],[.0015,.0015,1]];let projectiveH=origH.map(r=&gt;r.slice());function preset(newMode){mode=newMode;source=mode==='text'?D.text_image:(mode.startsWith('center')?D.rgb:D.image);const v={angle:15,tx:30,ty:-20,scale:1,shear:0};if(['origin','center','center50'].includes(mode)){v.tx=0;v.ty=0;}if(mode==='center50')v.angle=-50;if(mode==='similarity')v.scale=.5;if(mode==='shear'){v.angle=0;v.tx=0;v.ty=0;v.shear=30;}if(mode==='projective'){v.angle=0;v.tx=40;v.ty=20;projectiveH=origH.map(r=&gt;r.slice());$('#matrix-edit').value=projectiveH.map(r=&gt;r.join(' ')).join('\n');}if(mode==='text')controls=[[155,15],[65,40],[260,130],[360,95]];for(const [k,x]of Object.entries(v))$('#'+k).value=x;$('#expand').checked=false;$('#expand').disabled=mode==='text';$('#projective-editor').hidden=mode!=='projective';for(const id of ['angle','scale','shear'])$('#'+id).disabled=['text','projective'].includes(mode);for(const id of ['tx','ty'])$('#'+id).disabled=mode==='text';const im=new Image();im.onload=()=&gt;{inputBitmap=im;update();};im.src=source.src;root.querySelectorAll('[data-mode]').forEach(b=&gt;b.classList.toggle('active',b.dataset.mode===mode));update();}
+function update(){try{$('#geometry-error').textContent='';let a=+$('#angle').value*Math.PI/180,tx=+$('#tx').value,ty=+$('#ty').value,s=+$('#scale').value,sh=+$('#shear').value*Math.PI/180;for(const id of ['angle','tx','ty','scale','shear'])$('#'+id+'-value').textContent=$('#'+id).value;let H,inverseMap,w=source.width,h=source.height,origin=[0,0];if(mode==='text'){w=300;h=50;H=homography([[0,0],[0,50],[300,50],[300,0]],controls);inverseMap=H;}else if(mode==='projective'){H=projectiveH.map(r=&gt;r.slice());H[0][2]=tx;H[1][2]=ty;inverseMap=inverse(H);}else{if(mode.startsWith('center'))a=-a;const R=[[Math.cos(a),-Math.sin(a),0],[Math.sin(a),Math.cos(a),0],[0,0,1]],S=[[s,-s*Math.tan(sh),0],[0,s,0],[0,0,1]];H=multiply(translation(tx,ty),multiply(R,S));if(mode.startsWith('center')){const cx=(w-1)/2,cy=(h-1)/2;H=multiply(translation(cx,cy),multiply(H,translation(-cx,-cy)));}inverseMap=inverse(H);}if($('#expand').checked&amp;&amp;mode!=='text'){const corners=[[0,0],[w-1,0],[w-1,h-1],[0,h-1]].map(p=&gt;point(H,...p));let xmin=Math.floor(Math.min(...corners.map(p=&gt;p[0]))),xmax=Math.ceil(Math.max(...corners.map(p=&gt;p[0]))),ymin=Math.floor(Math.min(...corners.map(p=&gt;p[1]))),ymax=Math.ceil(Math.max(...corners.map(p=&gt;p[1])));w=Math.min(700,Math.max(1,xmax-xmin+1));h=Math.min(700,Math.max(1,ymax-ymin+1));origin=[xmin,ymin];inverseMap=multiply(inverse(H),translation(xmin,ymin));}const [out,g]=ctx('geo-output');out.width=w;out.height=h;g.putImageData(renderWarp(source,inverseMap,w,h,mode.startsWith('center')?1:0),0,0);const [inc,ig]=baseCanvas('geo-input');inc.width=source.width;inc.height=source.height;if(inputBitmap)ig.drawImage(inputBitmap,0,0);if(showGrid){ig.strokeStyle='#438be999';ig.lineWidth=.5;for(let x=0;x&lt;inc.width;x+=Math.max(8,inc.width/8)){ig.beginPath();ig.moveTo(x,0);ig.lineTo(x,inc.height);ig.stroke();}for(let y=0;y&lt;inc.height;y+=Math.max(8,inc.height/8)){ig.beginPath();ig.moveTo(0,y);ig.lineTo(inc.width,y);ig.stroke();}}if(mode==='text'){ig.strokeStyle='#cc6517';ig.lineWidth=2;ig.beginPath();controls.forEach(([x,y],j)=&gt;j?ig.lineTo(x,y):ig.moveTo(x,y));ig.closePath();ig.stroke();const colors=['#e16b24','#237858','#1769aa','#9d3987'];controls.forEach(([x,y],j)=&gt;{ig.fillStyle=colors[j];ig.beginPath();ig.arc(x,y,5,0,2*Math.PI);ig.fill();ig.fillText(String(j+1),x+7,y-5);});}$('#matrix').textContent=(mode==='text'?'輸出 → 輸入（直接交給 warp）':'輸入 → 輸出（warp 使用其反矩陣）')+'\n'+H.map(r=&gt;'[ '+r.map(v=&gt;Number(v).toFixed(5).padStart(10)).join(' ')+' ]').join('\n');$('#mode-hint').textContent=mode==='text'?'拖曳原圖的四個彩色控制點，將選定文字區域校正成 50×300。此例已估計輸出→輸入映射，不再取反。':mode==='projective'?'可編輯原射影矩陣，也可用平移滑桿調整最後一欄；每個輸出像素會用反矩陣回原圖取樣。':mode.startsWith('center')?'中心 rotate 模式：正角度逆時針；與原點矩陣模式的正向及旋轉中心都不同。即時預覽為雙線性，原 order=5 比較見正文。':'圖像座標的正角度呈順時針；矩陣使用弧度，控制項以度顯示。即時預覽為雙線性；透明邊界與固定畫布會保留裁切效果。';const p=mode==='text'?point(H,(w-1)/2,(h-1)/2):point(H,(source.width-1)/2,(source.height-1)/2);$('#point-info').textContent=`${mode==='text'?'輸出中心取樣自':'原圖中心映射到'} (${num(p[0])}, ${num(p[1])}) · 輸出 ${w}×${h} · 畫布原點 (${origin.map(x=&gt;num(x)).join(', ')})`;window.ImageLesson.last={mode,H,inverseMap,width:w,height:h,controls:controls.map(p=&gt;p.slice())};}catch(e){$('#geometry-error').textContent=e.message;}}
+root.querySelectorAll('[data-mode]').forEach(b=&gt;b.onclick=()=&gt;preset(b.dataset.mode));bindSliders(update);$('#expand').onchange=update;$('#apply-matrix').onclick=()=&gt;{try{const v=$('#matrix-edit').value.trim().split(/[\s,]+/).map(Number);if(v.length!==9||v.some(x=&gt;!Number.isFinite(x)))throw new Error('請輸入九個有限數字。');const M=[v.slice(0,3),v.slice(3,6),v.slice(6,9)];inverse(M);projectiveH=M;for(const [id,x]of [['tx',M[0][2]],['ty',M[1][2]]]){$('#'+id).min=Math.min(-100,x);$('#'+id).max=Math.max(100,x);$('#'+id).value=x;}update();}catch(e){$('#geometry-error').textContent=e.message;}};$('#reset').onclick=()=&gt;preset(mode);$('#grid').onclick=()=&gt;{showGrid=!showGrid;update();};let drag=-1;$('#geo-input').addEventListener('pointerdown',e=&gt;{if(mode!=='text')return;const rect=e.target.getBoundingClientRect(),x=(e.clientX-rect.left)*source.width/rect.width,y=(e.clientY-rect.top)*source.height/rect.height;let distances=controls.map(p=&gt;Math.hypot(p[0]-x,p[1]-y));if(Math.min(...distances)&gt;Math.max(12,22*source.width/rect.width))return;drag=distances.indexOf(Math.min(...distances));e.target.setPointerCapture(e.pointerId);});$('#geo-input').addEventListener('pointermove',e=&gt;{if(drag&lt;0)return;const rect=e.target.getBoundingClientRect();controls[drag]=[Math.max(0,Math.min(source.width-1,(e.clientX-rect.left)*source.width/rect.width)),Math.max(0,Math.min(source.height-1,(e.clientY-rect.top)*source.height/rect.height))];update();});$('#geo-input').addEventListener('pointerup',()=&gt;{drag=-1;});window.ImageLesson.geometry={multiply,inverse,point,homography,sample,preset,renderWarp};preset('rigid');}
+window.ImageLesson={kind:D.kind,data:D,last:null};
+({geometry,convolution1d:conv1d,convolution2d:conv2d,fourier_basis:fourierBasis,filter_sweep:filterSweep}[D.kind]??(()=&gt;{throw new Error('Unknown interaction '+D.kind);}))();
+&lt;/script&gt;&lt;script&gt;const frameId=&quot;image-lab-65be3a1f0165&quot;; new ResizeObserver(()=&gt;parent.postMessage({imageLab:frameId,height:document.body.scrollHeight},'*')).observe(document.body);&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" style="width:100%;height:880px;border:0;border-radius:12px" title="影像處理互動：convolution1d"></iframe><script>(function(){if(window.imageLabResizeReady)return;window.imageLabResizeReady=true;window.addEventListener('message',function(e){var d=e.data;if(!d||typeof d.imageLab!=='string')return;var f=document.getElementById(d.imageLab);if(f&&f.contentWindow===e.source&&Number.isFinite(d.height))f.style.height=Math.min(2400,Math.max(300,d.height+12))+'px';});})();</script></div></div>
+</div>
+</section>
+<section id="id4">
+<h3>換成十一點平均</h3>
+<p>十一點kernel讓更多鄰近樣本一起平均，平滑更明顯，步階也變得較寬。這次仍使用valid，只有完整落在輸入內的90個視窗會產生輸出。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># The advantage of convolution is that it's just as easy to take the average of 11 points as 3:</span>
+<span class="n">mean_kernel11</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">11</span><span class="p">,),</span> <span class="mi">1</span><span class="o">/</span><span class="mi">11</span><span class="p">)</span>
+<span class="n">smooth_signal11</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">convolve</span><span class="p">(</span><span class="n">noisy_signal</span><span class="p">,</span> <span class="n">mean_kernel11</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'valid'</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal11</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/ca07fe67f83b326feb2b1e8228a74a0fb23de056dd687ac6b740dcb93f88ebb5.png" src="legacy/ca07fe67f83b326feb2b1e8228a74a0fb23de056dd687ac6b740dcb93f88ebb5.png"/>
+</div>
+</div>
+</section>
+<section id="valid-same">
+<span id="filtering"></span><h3>邊界：valid 與 same</h3>
+<p>valid不補邊界，所以三點、十一點核分別留下98、90個輸出。此例kernel短於輸入，same在兩端補零並保留100個輸出；邊界視窗混入補上的零，數值會受到影響。以下保留原圖比較，再直接核對三點same的第一個與最後一個值。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># You can use mode='same' to pad the edges of the array with zero and compute a result of the same size as the input:</span>
+<span class="n">smooth_signal3same</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">convolve</span><span class="p">(</span><span class="n">noisy_signal</span><span class="p">,</span> <span class="n">mean_kernel3</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'same'</span><span class="p">)</span>
+<span class="n">smooth_signal11same</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">convolve</span><span class="p">(</span><span class="n">noisy_signal</span><span class="p">,</span> <span class="n">mean_kernel11</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'same'</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal32</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal11</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'mode=valid'</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal3same</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">smooth_signal11same</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'mode=same'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8d788a93f78a58e4e169ff5ccc07864b11de63df09bbe589dffb969b17cbf463.png" src="legacy/8d788a93f78a58e4e169ff5ccc07864b11de63df09bbe589dffb969b17cbf463.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">((</span><span class="mi">0</span><span class="o">+</span><span class="n">noisy_signal</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">noisy_signal</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">/</span><span class="mi">3</span><span class="p">,</span> <span class="n">smooth_signal3same</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">((</span><span class="n">noisy_signal</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">noisy_signal</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="mi">0</span><span class="p">)</span><span class="o">/</span><span class="mi">3</span><span class="p">,</span> <span class="n">smooth_signal3same</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="id5">
+<h2>二維影像的局部濾波</h2>
+<p>將一維視窗換成二維鄰域。先看7×7影像中央的3×3亮方塊。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">bright_square</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">7</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">bright_square</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bright_square</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">bright_square</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[[0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 1. 1. 1. 0. 0.]
+ [0. 0. 1. 1. 1. 0. 0.]
+ [0. 0. 1. 1. 1. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0.]]
+</pre></div>
+</div>
+<img alt="_images/3712b55d483a2c80f8df1d7fa294328365ff67e2030741cb20c0a14023ccaca1.png" src="legacy/3712b55d483a2c80f8df1d7fa294328365ff67e2030741cb20c0a14023ccaca1.png"/>
+</div>
+</div>
+<section id="id6">
+<h3>平均濾波器</h3>
+<p>3×3平均核對九個像素給相同權重。視窗跨過亮方塊邊界時，亮暗像素會混在一起。以下保留靜態原圖、逐像素視窗及完整輸出，也提供可播放的掃描動畫。邊界採零補值，仍除以9。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mean_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">1</span><span class="o">/</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">mean_kernel</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[[0.11111111 0.11111111 0.11111111]
+ [0.11111111 0.11111111 0.11111111]
+ [0.11111111 0.11111111 0.11111111]]
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mean_square</span> <span class="o">=</span> <span class="n">ndi</span><span class="o">.</span><span class="n">convolve</span><span class="p">(</span><span class="n">bright_square</span><span class="p">,</span> <span class="n">mean_kernel</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'constant'</span><span class="p">,</span> <span class="n">cval</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="p">[</span><span class="n">bright_square</span><span class="p">,</span> <span class="n">bright_square</span><span class="p">,</span> <span class="n">mean_square</span><span class="p">],</span>
+                            <span class="p">[</span><span class="s1">'input'</span><span class="p">,</span> <span class="s1">'window at (2, 2)'</span><span class="p">,</span> <span class="s1">'mean output'</span><span class="p">]):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndenumerate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s1">'center'</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s1">'center'</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="s1">'black'</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mf">.5</span> <span class="k">else</span> <span class="s1">'white'</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">patches</span><span class="o">.</span><span class="n">Rectangle</span><span class="p">((</span><span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">),</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s1">'orange'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">patches</span><span class="o">.</span><span class="n">Rectangle</span><span class="p">((</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s1">'green'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">lab</span><span class="p">(</span><span class="s1">'convolution2d'</span><span class="p">,</span> <span class="n">image</span><span class="o">=</span><span class="n">bright_square</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="n">mean_kernel</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/7a0b4bbc2b7d24b89496fcbe94a7a58b0fed059daa9963801b2d8d0ced7a41bd.png" src="legacy/7a0b4bbc2b7d24b89496fcbe94a7a58b0fed059daa9963801b2d8d0ced7a41bd.png"/>
+<div class="output text_html"><iframe class="image-lab-frame" id="image-lab-0ca8449ca614" loading="lazy" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;zh-Hant&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;:root{color-scheme:light dark;--paper:#f7f9fc;--panel:#fff;--ink:#192c43;--muted:#596a7d;--line:#d8e0e9;--blue:#1769aa;--orange:#cc6517;--green:#237858;--tint:#e9f2fb}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,&quot;Noto Sans TC&quot;,sans-serif}main{padding:20px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--blue);font-weight:700;text-transform:uppercase}h2{font-size:23px;line-height:1.3;margin:4px 0 8px}p{margin:6px 0 12px}.hint,.meta{font-size:13px;color:var(--muted)}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:7px 11px}button{cursor:pointer}button:hover,button.active{border-color:var(--blue);background:var(--tint)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}button.primary{background:var(--blue);color:white;border-color:var(--blue)}input[type=range]{width:100%;accent-color:var(--blue)}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}.control label{display:flex;justify-content:space-between;gap:8px;font-size:13px}.control output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue)}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.panel{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}.panel h3{font-size:14px;margin:0 0 8px}.panel canvas,.panel img{display:block;width:100%;height:auto;image-rendering:auto}.pixel{image-rendering:pixelated!important}.square{aspect-ratio:1;object-fit:contain;max-height:420px;background:#fff}.matrix{font:12px/1.7 ui-monospace,monospace;white-space:pre;overflow:auto;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.formula{padding:12px;border-left:4px solid var(--orange);background:var(--panel);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.error{color:#b23930}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin:10px 0}.legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--blue)}.legend span:nth-child(2):before{background:var(--orange)}.legend span:nth-child(3):before{background:var(--green)}.footer{font-size:12px;color:var(--muted);margin-top:12px}.canvas-wrap{position:relative;touch-action:none}.canvas-wrap canvas{touch-action:none}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.node{padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:6px}.steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.steps .node.active{border-color:var(--orange);background:#fff0df}.value-grid{font-variant-numeric:tabular-nums}label.check{font-size:13px;display:flex;gap:7px;align-items:center}.wide{grid-column:1/-1}@media(prefers-color-scheme:dark){:root{--paper:#152031;--panel:#1e2c40;--ink:#edf2f8;--muted:#b6c5d6;--line:#3a4b61;--blue:#78b5ff;--orange:#ffae65;--green:#77d4aa;--tint:#293f59}button.primary{background:#2166a5}.steps .node.active{background:#4b351e}}@media(max-width:540px){main{padding:12px}h2{font-size:20px}.panels{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.panel{padding:9px}.pairs{grid-template-columns:1fr}.bar{gap:6px}button{padding:7px 9px;font-size:13px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.play{display:none}}
+
+#geo-input,#geo-output{background:#fff}
+&lt;/style&gt;&lt;body&gt;&lt;main id=&quot;lab&quot; aria-label=&quot;影像處理互動示範&quot;&gt;&lt;/main&gt;&lt;script id=&quot;lesson-data&quot; type=&quot;application/json&quot;&gt;{&quot;kind&quot;: &quot;convolution2d&quot;, &quot;image&quot;: [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]], &quot;kernel&quot;: [[0.1111111111111111, 0.1111111111111111, 0.1111111111111111], [0.1111111111111111, 0.1111111111111111, 0.1111111111111111], [0.1111111111111111, 0.1111111111111111, 0.1111111111111111]]}&lt;/script&gt;&lt;script&gt;'use strict';
+const D=JSON.parse(document.getElementById('lesson-data').textContent);
+const root=document.getElementById('lab');
+const $=s=&gt;root.querySelector(s);
+const num=(x,n=3)=&gt;Number(x).toFixed(n).replace(/\.?0+$/,'')||'0';
+const escapeText=s=&gt;String(s).replace(/[&amp;&lt;&gt;&quot;']/g,c=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[c]));
+function header(title,description){root.innerHTML=`&lt;div class=&quot;eyebrow&quot;&gt;IMAGE LAB · 原例互動&lt;/div&gt;&lt;h2&gt;${title}&lt;/h2&gt;&lt;p class=&quot;hint&quot;&gt;${description}&lt;/p&gt;`;}
+function slider(id,label,min,max,step,value){return `&lt;div class=&quot;control&quot;&gt;&lt;label for=&quot;${id}&quot;&gt;${label}&lt;output id=&quot;${id}-value&quot;&gt;${value}&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;${id}&quot; type=&quot;range&quot; min=&quot;${min}&quot; max=&quot;${max}&quot; step=&quot;${step}&quot; value=&quot;${value}&quot;&gt;&lt;/div&gt;`;}
+function bindSliders(update){root.querySelectorAll('input[type=range]').forEach(e=&gt;e.addEventListener('input',()=&gt;{const out=$('#'+e.id+'-value');if(out)out.textContent=e.value;update();}));}
+function panel(title,content){return `&lt;section class=&quot;panel&quot;&gt;&lt;h3&gt;${title}&lt;/h3&gt;${content}&lt;/section&gt;`;}
+function canvas(id,w,h,cls=''){return `&lt;canvas id=&quot;${id}&quot; width=&quot;${w}&quot; height=&quot;${h}&quot; class=&quot;${cls}&quot; aria-label=&quot;${id}&quot;&gt;&lt;/canvas&gt;`;}
+function buttons(){return '&lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;previous&quot;&gt;← 上一步&lt;/button&gt;&lt;button class=&quot;primary play&quot; id=&quot;play&quot;&gt;▶ 播放&lt;/button&gt;&lt;button id=&quot;next&quot;&gt;下一步 →&lt;/button&gt;&lt;button id=&quot;reset&quot;&gt;↺ 原例重設&lt;/button&gt;&lt;/div&gt;';}
+function playback(step,reset){let timer=null;const stop=()=&gt;{clearInterval(timer);timer=null;if($('#play'))$('#play').textContent='▶ 播放';};$('#previous')?.addEventListener('click',()=&gt;{stop();step(-1);});$('#next')?.addEventListener('click',()=&gt;{stop();step(1);});$('#reset')?.addEventListener('click',()=&gt;{stop();reset();});$('#play')?.addEventListener('click',()=&gt;{if(timer){stop();return;}timer=setInterval(()=&gt;step(1),500);$('#play').textContent='❚❚ 暫停';});document.addEventListener('visibilitychange',()=&gt;{if(document.hidden)stop();});}
+function ctx(id){const c=$('#'+id);return [c,c.getContext('2d')];}
+function baseCanvas(id){const [c,g]=ctx(id);g.clearRect(0,0,c.width,c.height);g.fillStyle='#ffffff';g.fillRect(0,0,c.width,c.height);return [c,g];}
+function graph(id,values,{active=null,start=null,end=null,color='#1769aa',range=null}={}){const [c,g]=baseCanvas(id),pad=30;let lo=range?range[0]:Math.min(0,...values),hi=range?range[1]:Math.max(1,...values);if(hi===lo)hi=lo+1;const x=i=&gt;pad+i*(c.width-2*pad)/Math.max(1,values.length-1),y=v=&gt;c.height-pad-(v-lo)*(c.height-2*pad)/(hi-lo);g.strokeStyle='#d8e0e9';g.lineWidth=1;g.beginPath();g.moveTo(pad,y(0));g.lineTo(c.width-pad,y(0));g.stroke();if(start!==null){g.fillStyle='#ffedce';g.fillRect(x(start)-3,10,x(end)-x(start)+6,c.height-20);}g.strokeStyle=color;g.lineWidth=2;g.beginPath();values.forEach((v,i)=&gt;{i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v));});g.stroke();if(active!==null){g.fillStyle='#cc6517';g.beginPath();g.arc(x(active),y(values[active]),5,0,Math.PI*2);g.fill();}g.fillStyle='#596a7d';g.font='12px sans-serif';g.fillText(num(hi),2,15);g.fillText(num(lo),2,c.height-5);g.fillText('0',pad,c.height-7);g.fillText(String(values.length-1),c.width-pad,c.height-7);}
+function drawGrid(id,values,{windowAt=null,cellText=true,highlight=null,min=null,max=null}={}){const [c,g]=baseCanvas(id),rows=values.length,cols=values[0].length,sz=Math.min(c.width/cols,c.height/rows);const flat=values.flat();min=min??Math.min(...flat);max=max??Math.max(...flat);values.forEach((row,y)=&gt;row.forEach((v,x)=&gt;{const t=max&gt;min?(v-min)/(max-min):0;g.fillStyle=`rgb(${Math.round(245-170*t)},${Math.round(250-135*t)},${Math.round(255-90*t)})`;g.fillRect(x*sz,y*sz,sz,sz);g.strokeStyle='#ffffff';g.lineWidth=2;g.strokeRect(x*sz,y*sz,sz,sz);if(cellText){g.fillStyle=t&gt;.6?'#ffffff':'#192c43';g.font=`${Math.max(10,Math.min(18,sz*.25))}px monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(num(v,2),(x+.5)*sz,(y+.5)*sz);}}));if(windowAt){const [x,y,w,h]=windowAt;g.strokeStyle='#cc6517';g.lineWidth=4;g.strokeRect(x*sz+2,y*sz+2,w*sz-4,h*sz-4);}if(highlight){g.strokeStyle='#237858';g.lineWidth=4;g.strokeRect(highlight[0]*sz+2,highlight[1]*sz+2,sz-4,sz-4);}}
+function conv1d(){header('一維卷積：視窗走到哪裡，輸出就算到哪裡','沿用原 notebook 的含雜訊階梯訊號。橘色視窗與乘加式同步，綠色曲線累積 valid 卷積的結果。');const keys=Object.keys(D.kernels);let index=0,key=keys[0];root.insertAdjacentHTML('beforeend',`&lt;div class=&quot;bar&quot;&gt;&lt;label&gt;平均視窗 &lt;select id=&quot;kernel&quot;&gt;${keys.map(k=&gt;`&lt;option&gt;${escapeText(k)}&lt;/option&gt;`).join('')}&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;${buttons()}&lt;div class=&quot;controls&quot;&gt;${slider('position','輸出位置',0,D.signal.length-D.kernels[key].length,1,0)}&lt;/div&gt;&lt;div class=&quot;panels&quot;&gt;${panel('輸入訊號與目前視窗',canvas('input',680,240))}${panel('逐步建立的輸出',canvas('output',680,240))}&lt;/div&gt;&lt;p class=&quot;formula&quot; id=&quot;equation&quot;&gt;&lt;/p&gt;&lt;div class=&quot;footer&quot; id=&quot;shape&quot;&gt;&lt;/div&gt;`);function update(){const k=D.kernels[key],signal=D.signal,values=[];for(let i=0;i&lt;=signal.length-k.length;i++)values.push(k.reduce((s,a,j)=&gt;s+a*signal[i+k.length-1-j],0));index=Math.min(index,values.length-1);$('#position').max=values.length-1;$('#position').value=index;$('#position-value').textContent=index;graph('input',signal,{start:index,end:index+k.length-1});graph('output',values.map((v,j)=&gt;j&lt;=index?v:NaN),{active:index,color:'#237858',range:[Math.min(0,...values),Math.max(1,...values)]});const terms=k.map((a,j)=&gt;`${num(a)} × ${num(signal[index+k.length-1-j])}`);$('#equation').textContent=`y[${index}] = ${terms.join(' + ')} = ${num(values[index],5)}`;$('#shape').textContent=`輸入 ${signal.length} 點 · kernel ${k.length} 點 · valid 輸出 ${values.length} 點；這裡沒有補零。`;window.ImageLesson.last={index,value:values[index],values};}$('#kernel').onchange=()=&gt;{key=$('#kernel').value;index=0;update();};$('#position').oninput=()=&gt;{index=+$('#position').value;update();};playback(d=&gt;{index=(index+d+D.signal.length-D.kernels[key].length+1)%(D.signal.length-D.kernels[key].length+1);update();},()=&gt;{index=0;key=keys[0];$('#kernel').value=key;update();});update();}
+function conv2d(){header('二維濾波：看見每一個鄰域的乘加','使用原 notebook 的亮方塊與均值 kernel；邊界採零補值，輸出保留原尺寸。');const a=D.image,k=D.kernel,h=a.length,w=a[0].length,kh=k.length,kw=k[0].length;let index=0;root.insertAdjacentHTML('beforeend',`${buttons()}&lt;div class=&quot;controls&quot;&gt;${slider('position','掃描位置',0,w*h-1,1,0)}&lt;/div&gt;&lt;div class=&quot;panels&quot;&gt;${panel('原圖：橘框是目前視窗',canvas('grid',350,350,'pixel'))}${panel('目前取出的鄰域',canvas('patch',240,240,'pixel'))}${panel('輸出：綠框是目前位置',canvas('result',350,350,'pixel'))}&lt;/div&gt;&lt;p id=&quot;equation&quot; class=&quot;formula&quot;&gt;&lt;/p&gt;`);function update(){const y=Math.floor(index/w),x=index%w,patch=[],full=Array.from({length:h},()=&gt;Array(w).fill(0));for(let j=0;j&lt;h;j++)for(let i=0;i&lt;w;i++)for(let v=0;v&lt;kh;v++)for(let u=0;u&lt;kw;u++){const yy=j+v-Math.floor(kh/2),xx=i+u-Math.floor(kw/2);full[j][i]+=(a[yy]?.[xx]??0)*k[kh-1-v][kw-1-u];}for(let v=0;v&lt;kh;v++)patch.push(Array.from({length:kw},(_,u)=&gt;a[y+v-Math.floor(kh/2)]?.[x+u-Math.floor(kw/2)]??0));drawGrid('grid',a,{windowAt:[x-Math.floor(kw/2),y-Math.floor(kh/2),kw,kh],min:0,max:Math.max(...a.flat())});drawGrid('patch',patch,{min:0,max:Math.max(...a.flat())});drawGrid('result',full.map((r,j)=&gt;r.map((v,i)=&gt;j*w+i&lt;=index?v:0)),{highlight:[x,y],min:0,max:Math.max(...a.flat())});$('#equation').textContent=`位置 (row=${y}, column=${x})：Σ 鄰域像素 × 翻轉後 kernel = ${num(full[y][x],5)}。均值 kernel 的各權重都是 ${num(k[0][0],5)}。`;$('#position').value=index;$('#position-value').textContent=index;window.ImageLesson.last={row:y,column:x,value:full[y][x],values:full};}$('#position').oninput=()=&gt;{index=+$('#position').value;update();};playback(d=&gt;{index=(index+d+w*h)%(w*h);update();},()=&gt;{index=0;update();});update();}
+function fourierBasis(){header('二維 Fourier 基底：頻譜上的點，影像裡的條紋','調整原例的 kx、ky 與頻譜係數大小。成對頻率保持共軛對稱；空間影像採 NumPy IFFT 的 1/N² 正規化。');const n=D.n??128,lim=n/4;root.insertAdjacentHTML('beforeend',`&lt;div class=&quot;controls&quot;&gt;${slider('kx','kx：橫向頻率',-lim,lim,1,D.kx??5)}${slider('ky','ky：縱向頻率',-lim,lim,1,D.ky??2)}${slider('amplitude','頻譜係數大小',0,1,.1,D.amplitude??1)}&lt;div class=&quot;control&quot;&gt;&lt;label for=&quot;wave&quot;&gt;波形&lt;/label&gt;&lt;select id=&quot;wave&quot;&gt;&lt;option value=&quot;cosine&quot;&gt;cosine&lt;/option&gt;&lt;option value=&quot;sine&quot;&gt;sine&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;${buttons()}&lt;div class=&quot;panels&quot;&gt;${panel('fftshift 後的頻譜位置',canvas('spectrum',400,400))}${panel('空間影像：固定色階觀察強度',canvas('basis',n,n,'pixel square'))}&lt;/div&gt;&lt;p class=&quot;formula&quot; id=&quot;equation&quot;&gt;&lt;/p&gt;&lt;div class=&quot;footer&quot;&gt;色階固定為 ±2/N²；係數變小時，條紋對比也會變小。零頻率的 cosine 只有一個係數，sine 則為零。&lt;/div&gt;`);function update(){let kx=+$('#kx').value,ky=+$('#ky').value,a=+$('#amplitude').value,wave=$('#wave').value;for(const id of ['kx','ky','amplitude'])$('#'+id+'-value').textContent=$('#'+id).value;const [c,g]=baseCanvas('spectrum'),center=c.width/2,scale=c.width/n;g.fillStyle='#0c1420';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#52647a';g.beginPath();g.moveTo(center,0);g.lineTo(center,c.height);g.moveTo(0,center);g.lineTo(c.width,center);g.stroke();g.fillStyle='#ff9b42';for(const sign of [1,-1]){const x=center+sign*kx*scale,y=center+sign*ky*scale;g.beginPath();g.arc(x,y,5+3*a,0,2*Math.PI);g.fill();}g.fillStyle='#ffffff';g.font='13px monospace';g.fillText(`(${kx}, ${ky}) / (${-kx}, ${-ky})`,12,22);const [bc,bg]=ctx('basis'),img=bg.createImageData(n,n),vals=[];for(let y=0;y&lt;n;y++)for(let x=0;x&lt;n;x++){let v=(kx===0&amp;&amp;ky===0)?(wave==='cosine'?a/(n*n):0):2*a/(n*n)*(wave==='cosine'?Math.cos(2*Math.PI*(kx*x+ky*y)/n):Math.sin(2*Math.PI*(kx*x+ky*y)/n));vals.push(v);const shade=Math.max(0,Math.min(255,Math.round(127.5+v*n*n*63.75))),j=4*(y*n+x);img.data.set([shade,shade,shade,255],j);}bg.putImageData(img,0,0);$('#equation').textContent=kx===0&amp;&amp;ky===0?`DC：${wave==='cosine'?'h(x,y) = a/N²':'h(x,y) = 0'}；數值 ${num(vals[0],8)}`:`h(x,y) = (2a/N²) ${wave==='cosine'?'cos':'sin'}[2π(${kx}x + ${ky}y)/N]`;window.ImageLesson.last={kx,ky,amplitude:a,wave,n,values:vals};}bindSliders(update);$('#wave').onchange=update;playback(d=&gt;{$('#kx').value=(+$('#kx').value+d+lim*3+1)%(lim*2+1)-lim;update();},()=&gt;{$('#kx').value=D.kx??5;$('#ky').value=D.ky??2;$('#amplitude').value=D.amplitude??1;$('#wave').value='cosine';update();});update();}
+function filterSweep(){
+ header('原圖的高低通實驗：移動截止範圍','拖動滑桿或播放原 notebook 的截止範圍。結果由原 Python 實驗計算，高通保留正負響應。');
+ let index=0,mode='lowpass',spectrumImage=null;const cuts=D.cutoffs,w=D.original.width,h=D.original.height;
+ root.insertAdjacentHTML('beforeend',`&lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;low&quot; class=&quot;active&quot;&gt;低通 LPF&lt;/button&gt;&lt;button id=&quot;high&quot;&gt;高通 HPF&lt;/button&gt;&lt;/div&gt;${buttons()}&lt;div class=&quot;controls&quot;&gt;${slider('cutoff','截止範圍',0,cuts.length-1,1,0)}&lt;/div&gt;&lt;div class=&quot;panels&quot;&gt;${panel('原始影像',`&lt;img src=&quot;${D.original.src}&quot; alt=&quot;原始耿鬼影像&quot;&gt;`)}${panel('方形頻率遮罩',canvas('mask',w,h,'pixel'))}${panel('遮罩後的對數頻譜',canvas('filtered-spectrum',w,h))}${panel('重建結果',`&lt;img id=&quot;filtered&quot; alt=&quot;濾波結果&quot;&gt;&lt;p class=&quot;meta&quot; id=&quot;range&quot;&gt;&lt;/p&gt;`)}&lt;/div&gt;&lt;p class=&quot;formula&quot; id=&quot;equation&quot;&gt;&lt;/p&gt;`);
+ function update(){
+  const frame=D[mode][index],cut=cuts[index],x=Math.floor(w/2)-cut,y=Math.floor(h/2)-cut,size=2*cut+1;
+  $('#filtered').src=frame.src;$('#range').textContent=`顯示範圍：${num(frame.min,5)} 到 ${num(frame.max,5)}`;$('#cutoff').value=index;$('#cutoff-value').textContent=cut;
+  const [c,g]=baseCanvas('mask');g.fillStyle=mode==='lowpass'?'#182435':'#f1f6fc';g.fillRect(0,0,w,h);g.fillStyle=mode==='lowpass'?'#f1f6fc':'#182435';g.fillRect(x,y,size,size);g.strokeStyle='#e28736';g.lineWidth=1;g.strokeRect(x,y,size,size);
+  const [sc,sg]=baseCanvas('filtered-spectrum');if(spectrumImage)sg.drawImage(spectrumImage,0,0,w,h);sg.fillStyle='#000';if(mode==='highpass')sg.fillRect(x,y,size,size);else{sg.fillRect(0,0,w,y);sg.fillRect(0,y+size,w,h-y-size);sg.fillRect(0,y,x,size);sg.fillRect(x+size,y,w-x-size,size);}
+  $('#equation').textContent=`${mode==='lowpass'?'保留':'移除'}中心方形範圍，cutoff = ${cut}；以正負頻率成對建構遮罩，確保重建為實數。`;
+  $('#low').classList.toggle('active',mode==='lowpass');$('#high').classList.toggle('active',mode==='highpass');window.ImageLesson.last={index,cutoff:cut,mode};
+ }
+ $('#cutoff').oninput=()=&gt;{index=+$('#cutoff').value;update();};$('#low').onclick=()=&gt;{mode='lowpass';update();};$('#high').onclick=()=&gt;{mode='highpass';update();};
+ playback(d=&gt;{index=(index+d+cuts.length)%cuts.length;update();},()=&gt;{index=0;mode='lowpass';update();});if(D.spectrum){const im=new Image();im.onload=()=&gt;{spectrumImage=im;update();};im.src=D.spectrum.src;}update();
+}
+function multiply(A,B){return Array.from({length:3},(_,i)=&gt;Array.from({length:3},(_,j)=&gt;A[i].reduce((s,v,k)=&gt;s+v*B[k][j],0)));}
+function inverse(A){const [[a,b,c],[d,e,f],[g,h,i]]=A,det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);if(Math.abs(det)&lt;1e-12)throw new Error('矩陣不可逆：請避免零縮放或重合控制點。');return [[e*i-f*h,c*h-b*i,b*f-c*e],[f*g-d*i,a*i-c*g,c*d-a*f],[d*h-e*g,b*g-a*h,a*e-b*d]].map(r=&gt;r.map(x=&gt;x/det));}
+function point(A,x,y){const z=A[2][0]*x+A[2][1]*y+A[2][2];return [(A[0][0]*x+A[0][1]*y+A[0][2])/z,(A[1][0]*x+A[1][1]*y+A[1][2])/z];}
+const translation=(x,y)=&gt;[[1,0,x],[0,1,y],[0,0,1]];
+function homography(src,dst){let a=[];src.forEach(([x,y],j)=&gt;{const [u,v]=dst[j];a.push([x,y,1,0,0,0,-u*x,-u*y,u]);a.push([0,0,0,x,y,1,-v*x,-v*y,v]);});for(let col=0;col&lt;8;col++){let pivot=col;for(let j=col+1;j&lt;8;j++)if(Math.abs(a[j][col])&gt;Math.abs(a[pivot][col]))pivot=j;if(Math.abs(a[pivot][col])&lt;1e-9)throw new Error('控制點重合或近乎共線，請重新放置。');[a[col],a[pivot]]=[a[pivot],a[col]];const s=a[col][col];for(let k=col;k&lt;=8;k++)a[col][k]/=s;for(let j=0;j&lt;8;j++)if(j!==col){const f=a[j][col];for(let k=col;k&lt;=8;k++)a[j][k]-=f*a[col][k];}}const v=a.map(r=&gt;r[8]);return [v.slice(0,3),v.slice(3,6),[v[6],v[7],1]];}
+function sample(image,x,y,c,fill=0){const {width:w,height:h,channels:ch,pixels,scale}=image;if(!Number.isFinite(x)||!Number.isFinite(y))return 0;const x0=Math.floor(x),y0=Math.floor(y),dx=x-x0,dy=y-y0;let val=0;for(let j=0;j&lt;2;j++)for(let i=0;i&lt;2;i++){const xx=x0+i,yy=y0+j;if(xx&gt;=0&amp;&amp;xx&lt;w&amp;&amp;yy&gt;=0&amp;&amp;yy&lt;h)val+=pixels[(yy*w+xx)*ch+c]*(i?dx:1-dx)*(j?dy:1-dy)/scale;else val+=fill*(i?dx:1-dx)*(j?dy:1-dy);}return val;}
+function renderWarp(image,A,w,h,fill=0){const out=new Uint8ClampedArray(w*h*4);for(let y=0;y&lt;h;y++)for(let x=0;x&lt;w;x++){const [xx,yy]=point(A,x,y),j=(y*w+x)*4;if(image.channels===1){const v=sample(image,xx,yy,0,fill)*255;out.set([v,v,v,255],j);}else{for(let c=0;c&lt;3;c++)out[j+c]=sample(image,xx,yy,c,fill)*255;out[j+3]=image.channels===4?sample(image,xx,yy,3,fill)*255:255;}}return new ImageData(out,w,h);}
+function geometry(){header('幾何實驗室：原圖、矩陣與取樣一起看','各按鈕恢復原 notebook 的例子。矩陣控制採圖像座標（x 向右、y 向下）；中心 rotate 模式依原 API 以逆時針為正。');let mode='rigid',source=D.image,controls=[[155,15],[65,40],[260,130],[360,95]];const presets=[['rigid','15°＋平移'],['origin','原點純旋轉'],['center','中心＋15°'],['center50','中心 −50°'],['similarity','相似變換'],['shear','剪切30°'],['projective','原射影矩陣'],['text','四點文字校正']];root.insertAdjacentHTML('beforeend',`&lt;div class=&quot;bar&quot; id=&quot;presets&quot;&gt;${presets.map(([id,t])=&gt;`&lt;button data-mode=&quot;${id}&quot;&gt;${t}&lt;/button&gt;`).join('')}&lt;/div&gt;&lt;div class=&quot;controls&quot;&gt;${slider('angle','角度（度）',-180,180,1,15)}${slider('tx','平移 x（像素）',-100,100,1,30)}${slider('ty','平移 y（像素）',-100,100,1,-20)}${slider('scale','均勻縮放',.25,2,.05,1)}${slider('shear','剪切角（度）',-60,60,1,0)}&lt;label class=&quot;check&quot;&gt;&lt;input id=&quot;expand&quot; type=&quot;checkbox&quot;&gt;容納完整結果的畫布&lt;/label&gt;&lt;/div&gt;&lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;reset&quot;&gt;↺ 目前原例重設&lt;/button&gt;&lt;button id=&quot;grid&quot;&gt;顯示／隱藏座標網格&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;panels&quot;&gt;${panel('原圖／控制點',`&lt;div class=&quot;canvas-wrap&quot;&gt;${canvas('geo-input',400,400)}&lt;/div&gt;`)}${panel('反向取樣後的結果',canvas('geo-output',400,400))}&lt;/div&gt;&lt;p class=&quot;hint&quot; id=&quot;mode-hint&quot;&gt;&lt;/p&gt;&lt;div id=&quot;projective-editor&quot; hidden&gt;&lt;label for=&quot;matrix-edit&quot;&gt;射影矩陣：每列三個數字&lt;/label&gt;&lt;textarea id=&quot;matrix-edit&quot; rows=&quot;3&quot; style=&quot;width:100%;font:14px monospace&quot;&gt;&lt;/textarea&gt;&lt;button id=&quot;apply-matrix&quot;&gt;套用矩陣&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;matrix&quot; id=&quot;matrix&quot;&gt;&lt;/div&gt;&lt;p class=&quot;formula&quot; id=&quot;point-info&quot;&gt;&lt;/p&gt;&lt;div id=&quot;geometry-error&quot; class=&quot;error&quot; role=&quot;status&quot;&gt;&lt;/div&gt;`);let showGrid=true,inputBitmap=null;const origH=[[1,-.5,40],[.1,.9,20],[.0015,.0015,1]];let projectiveH=origH.map(r=&gt;r.slice());function preset(newMode){mode=newMode;source=mode==='text'?D.text_image:(mode.startsWith('center')?D.rgb:D.image);const v={angle:15,tx:30,ty:-20,scale:1,shear:0};if(['origin','center','center50'].includes(mode)){v.tx=0;v.ty=0;}if(mode==='center50')v.angle=-50;if(mode==='similarity')v.scale=.5;if(mode==='shear'){v.angle=0;v.tx=0;v.ty=0;v.shear=30;}if(mode==='projective'){v.angle=0;v.tx=40;v.ty=20;projectiveH=origH.map(r=&gt;r.slice());$('#matrix-edit').value=projectiveH.map(r=&gt;r.join(' ')).join('\n');}if(mode==='text')controls=[[155,15],[65,40],[260,130],[360,95]];for(const [k,x]of Object.entries(v))$('#'+k).value=x;$('#expand').checked=false;$('#expand').disabled=mode==='text';$('#projective-editor').hidden=mode!=='projective';for(const id of ['angle','scale','shear'])$('#'+id).disabled=['text','projective'].includes(mode);for(const id of ['tx','ty'])$('#'+id).disabled=mode==='text';const im=new Image();im.onload=()=&gt;{inputBitmap=im;update();};im.src=source.src;root.querySelectorAll('[data-mode]').forEach(b=&gt;b.classList.toggle('active',b.dataset.mode===mode));update();}
+function update(){try{$('#geometry-error').textContent='';let a=+$('#angle').value*Math.PI/180,tx=+$('#tx').value,ty=+$('#ty').value,s=+$('#scale').value,sh=+$('#shear').value*Math.PI/180;for(const id of ['angle','tx','ty','scale','shear'])$('#'+id+'-value').textContent=$('#'+id).value;let H,inverseMap,w=source.width,h=source.height,origin=[0,0];if(mode==='text'){w=300;h=50;H=homography([[0,0],[0,50],[300,50],[300,0]],controls);inverseMap=H;}else if(mode==='projective'){H=projectiveH.map(r=&gt;r.slice());H[0][2]=tx;H[1][2]=ty;inverseMap=inverse(H);}else{if(mode.startsWith('center'))a=-a;const R=[[Math.cos(a),-Math.sin(a),0],[Math.sin(a),Math.cos(a),0],[0,0,1]],S=[[s,-s*Math.tan(sh),0],[0,s,0],[0,0,1]];H=multiply(translation(tx,ty),multiply(R,S));if(mode.startsWith('center')){const cx=(w-1)/2,cy=(h-1)/2;H=multiply(translation(cx,cy),multiply(H,translation(-cx,-cy)));}inverseMap=inverse(H);}if($('#expand').checked&amp;&amp;mode!=='text'){const corners=[[0,0],[w-1,0],[w-1,h-1],[0,h-1]].map(p=&gt;point(H,...p));let xmin=Math.floor(Math.min(...corners.map(p=&gt;p[0]))),xmax=Math.ceil(Math.max(...corners.map(p=&gt;p[0]))),ymin=Math.floor(Math.min(...corners.map(p=&gt;p[1]))),ymax=Math.ceil(Math.max(...corners.map(p=&gt;p[1])));w=Math.min(700,Math.max(1,xmax-xmin+1));h=Math.min(700,Math.max(1,ymax-ymin+1));origin=[xmin,ymin];inverseMap=multiply(inverse(H),translation(xmin,ymin));}const [out,g]=ctx('geo-output');out.width=w;out.height=h;g.putImageData(renderWarp(source,inverseMap,w,h,mode.startsWith('center')?1:0),0,0);const [inc,ig]=baseCanvas('geo-input');inc.width=source.width;inc.height=source.height;if(inputBitmap)ig.drawImage(inputBitmap,0,0);if(showGrid){ig.strokeStyle='#438be999';ig.lineWidth=.5;for(let x=0;x&lt;inc.width;x+=Math.max(8,inc.width/8)){ig.beginPath();ig.moveTo(x,0);ig.lineTo(x,inc.height);ig.stroke();}for(let y=0;y&lt;inc.height;y+=Math.max(8,inc.height/8)){ig.beginPath();ig.moveTo(0,y);ig.lineTo(inc.width,y);ig.stroke();}}if(mode==='text'){ig.strokeStyle='#cc6517';ig.lineWidth=2;ig.beginPath();controls.forEach(([x,y],j)=&gt;j?ig.lineTo(x,y):ig.moveTo(x,y));ig.closePath();ig.stroke();const colors=['#e16b24','#237858','#1769aa','#9d3987'];controls.forEach(([x,y],j)=&gt;{ig.fillStyle=colors[j];ig.beginPath();ig.arc(x,y,5,0,2*Math.PI);ig.fill();ig.fillText(String(j+1),x+7,y-5);});}$('#matrix').textContent=(mode==='text'?'輸出 → 輸入（直接交給 warp）':'輸入 → 輸出（warp 使用其反矩陣）')+'\n'+H.map(r=&gt;'[ '+r.map(v=&gt;Number(v).toFixed(5).padStart(10)).join(' ')+' ]').join('\n');$('#mode-hint').textContent=mode==='text'?'拖曳原圖的四個彩色控制點，將選定文字區域校正成 50×300。此例已估計輸出→輸入映射，不再取反。':mode==='projective'?'可編輯原射影矩陣，也可用平移滑桿調整最後一欄；每個輸出像素會用反矩陣回原圖取樣。':mode.startsWith('center')?'中心 rotate 模式：正角度逆時針；與原點矩陣模式的正向及旋轉中心都不同。即時預覽為雙線性，原 order=5 比較見正文。':'圖像座標的正角度呈順時針；矩陣使用弧度，控制項以度顯示。即時預覽為雙線性；透明邊界與固定畫布會保留裁切效果。';const p=mode==='text'?point(H,(w-1)/2,(h-1)/2):point(H,(source.width-1)/2,(source.height-1)/2);$('#point-info').textContent=`${mode==='text'?'輸出中心取樣自':'原圖中心映射到'} (${num(p[0])}, ${num(p[1])}) · 輸出 ${w}×${h} · 畫布原點 (${origin.map(x=&gt;num(x)).join(', ')})`;window.ImageLesson.last={mode,H,inverseMap,width:w,height:h,controls:controls.map(p=&gt;p.slice())};}catch(e){$('#geometry-error').textContent=e.message;}}
+root.querySelectorAll('[data-mode]').forEach(b=&gt;b.onclick=()=&gt;preset(b.dataset.mode));bindSliders(update);$('#expand').onchange=update;$('#apply-matrix').onclick=()=&gt;{try{const v=$('#matrix-edit').value.trim().split(/[\s,]+/).map(Number);if(v.length!==9||v.some(x=&gt;!Number.isFinite(x)))throw new Error('請輸入九個有限數字。');const M=[v.slice(0,3),v.slice(3,6),v.slice(6,9)];inverse(M);projectiveH=M;for(const [id,x]of [['tx',M[0][2]],['ty',M[1][2]]]){$('#'+id).min=Math.min(-100,x);$('#'+id).max=Math.max(100,x);$('#'+id).value=x;}update();}catch(e){$('#geometry-error').textContent=e.message;}};$('#reset').onclick=()=&gt;preset(mode);$('#grid').onclick=()=&gt;{showGrid=!showGrid;update();};let drag=-1;$('#geo-input').addEventListener('pointerdown',e=&gt;{if(mode!=='text')return;const rect=e.target.getBoundingClientRect(),x=(e.clientX-rect.left)*source.width/rect.width,y=(e.clientY-rect.top)*source.height/rect.height;let distances=controls.map(p=&gt;Math.hypot(p[0]-x,p[1]-y));if(Math.min(...distances)&gt;Math.max(12,22*source.width/rect.width))return;drag=distances.indexOf(Math.min(...distances));e.target.setPointerCapture(e.pointerId);});$('#geo-input').addEventListener('pointermove',e=&gt;{if(drag&lt;0)return;const rect=e.target.getBoundingClientRect();controls[drag]=[Math.max(0,Math.min(source.width-1,(e.clientX-rect.left)*source.width/rect.width)),Math.max(0,Math.min(source.height-1,(e.clientY-rect.top)*source.height/rect.height))];update();});$('#geo-input').addEventListener('pointerup',()=&gt;{drag=-1;});window.ImageLesson.geometry={multiply,inverse,point,homography,sample,preset,renderWarp};preset('rigid');}
+window.ImageLesson={kind:D.kind,data:D,last:null};
+({geometry,convolution1d:conv1d,convolution2d:conv2d,fourier_basis:fourierBasis,filter_sweep:filterSweep}[D.kind]??(()=&gt;{throw new Error('Unknown interaction '+D.kind);}))();
+&lt;/script&gt;&lt;script&gt;const frameId=&quot;image-lab-0ca8449ca614&quot;; new ResizeObserver(()=&gt;parent.postMessage({imageLab:frameId,height:document.body.scrollHeight},'*')).observe(document.body);&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" style="width:100%;height:880px;border:0;border-radius:12px" title="影像處理互動：convolution2d"></iframe><script>(function(){if(window.imageLabResizeReady)return;window.imageLabResizeReady=true;window.addEventListener('message',function(e){var d=e.data;if(!d||typeof d.imageLab!=='string')return;var f=document.getElementById(d.imageLab);if(f&&f.contentWindow===e.source&&Number.isFinite(d.height))f.style.height=Math.min(2400,Math.max(300,d.height+12))+'px';});})();</script></div></div>
+</div>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">固定 kernel 與 CNN</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg aria-hidden="true" class="sd-octicon sd-octicon-chevron-right" height="1.5em" version="1.1" viewbox="0 0 24 24" width="1.5em"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">CNN也會計算局部加權和，但kernel由資料學得，通常還搭配多個通道、非線性函數與多層運算。本例則固定平均核，只示範局部加權；不能把整個CNN視為只有這一次平均。</p>
+</div>
+</details></section>
+</section>
+<section id="id7">
+<h2>基礎濾波器</h2>
+<p>改變鄰域的權重或計算方式，就能得到不同的平滑與邊緣響應。先比較Gaussian和平均濾波，再看差分與中位數。</p>
+<section id="gaussian-filter">
+<h3>Gaussian filter</h3>
+<p>Gaussian filter讓越靠近中心的像素占較大權重，和平均濾波一樣會平滑影像，也會改變邊界。下例標準差固定為1。Rank mean使用整數影像，程式明確轉成uint8，再將結果以浮點強度比較。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">bright_square_uint8</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">img_as_ubyte</span><span class="p">(</span><span class="n">bright_square</span><span class="p">)</span>
+<span class="n">smooth_mean</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">rank</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">bright_square_uint8</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">))</span>
+<span class="n">sigma</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">smooth</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">gaussian</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">img_as_float</span><span class="p">(</span><span class="n">bright_square_uint8</span><span class="p">),</span> <span class="n">sigma</span><span class="p">)</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">bright_square_uint8</span><span class="p">,</span> <span class="n">smooth_mean</span><span class="p">,</span> <span class="n">smooth</span><span class="p">,</span>
+           <span class="n">titles</span><span class="o">=</span><span class="p">[</span><span class="s1">'original'</span><span class="p">,</span> <span class="s1">'result of mean filter'</span><span class="p">,</span> <span class="s1">'result of gaussian filter'</span><span class="p">])</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/db8288aa6086fb36a37b7bd6d8ba3aaaf5ca54b77163a9f6328d8e7e026e652c.png" src="legacy/db8288aa6086fb36a37b7bd6d8ba3aaaf5ca54b77163a9f6328d8e7e026e652c.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">snorlax</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">(</span><span class="s1">'snorlax.png'</span><span class="p">))</span>
+<span class="n">img_rgb</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">color</span><span class="o">.</span><span class="n">rgba2rgb</span><span class="p">(</span><span class="n">snorlax</span><span class="p">)</span>
+<span class="n">gray</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">color</span><span class="o">.</span><span class="n">rgb2gray</span><span class="p">(</span><span class="n">img_rgb</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">gray</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/2fefec855c300a02f9454e5307a5c162c71c3e8a4b742ba55c82ba8c5d95ceaa.png" src="legacy/2fefec855c300a02f9454e5307a5c162c71c3e8a4b742ba55c82ba8c5d95ceaa.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create lower reolution image</span>
+<span class="n">pixelated</span> <span class="o">=</span> <span class="n">gray</span><span class="p">[::</span><span class="mi">2</span><span class="p">,</span> <span class="p">::</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">gray</span><span class="p">,</span> <span class="n">pixelated</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/178cf96629d1a76c345dbd330f5b9d3a3b9e3a9c0c23d9c32fc83e47c8fb612c.png" src="legacy/178cf96629d1a76c345dbd330f5b9d3a3b9e3a9c0c23d9c32fc83e47c8fb612c.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># The Gaussian filter returns a float image, regardless of input.</span>
+<span class="c1"># Cast to float so the images have comparable intensity ranges.</span>
+<span class="n">pixelated_float</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">img_as_float</span><span class="p">(</span><span class="n">pixelated</span><span class="p">)</span>
+<span class="n">smooth</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">gaussian</span><span class="p">(</span><span class="n">pixelated_float</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">pixelated_float</span><span class="p">,</span> <span class="n">smooth</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/14f22378b0145b52e618d1a3b85d06fb47732b2859a1e275407bf637b798a8de.png" src="legacy/14f22378b0145b52e618d1a3b85d06fb47732b2859a1e275407bf637b798a8de.png"/>
+</div>
+</div>
+</section>
+</section>
+<section id="id8">
+<h2>基礎邊緣濾波</h2>
+<p>邊緣是亮度快速改變的位置。前面的Snorlax先由RGBA合成RGB、轉灰階，再每兩個像素取一個，最後平滑；接著用同一張像素化影像觀察邊界。直接間隔取樣沒有預先anti-aliasing，事後平滑無法消除已經發生的aliasing。</p>
+<section id="id9">
+<h3>差分濾波器</h3>
+<p>垂直排列的 <span class="math notranslate nohighlight">\([-1,0,1]^{\mathsf T}\)</span> 比較下方與上方像素，近似沿列方向的導數。本例使用correlation，所以符號是下方減上方；若改成convolution，同一kernel會翻轉，差分的正負號也會相反。平均核對稱，所以前面的平均卷積沒有這個差異。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">vertical_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+    <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+    <span class="p">[</span> <span class="mi">0</span><span class="p">],</span>
+    <span class="p">[</span> <span class="mi">1</span><span class="p">],</span>
+<span class="p">])</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">vertical_kernel</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/a2f6c5d1a6bf1b8e33f496601dcf4efe56e9a8ed2ab2fa4dd72682a5bb2b6cce.png" src="legacy/a2f6c5d1a6bf1b8e33f496601dcf4efe56e9a8ed2ab2fa4dd72682a5bb2b6cce.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># We should use correlate to meet our convention</span>
+<span class="c1"># https://medium.com/@aybukeyalcinerr/correlation-vs-convolution-filtering-2711d8bb3666</span>
+<span class="c1">#gradient_vertical = ndi.convolve(pixelated.astype(float), vertical_kernel)</span>
+<span class="n">gradient_vertical</span> <span class="o">=</span> <span class="n">ndi</span><span class="o">.</span><span class="n">correlate</span><span class="p">(</span><span class="n">pixelated_float</span><span class="p">,</span> <span class="n">vertical_kernel</span><span class="p">)</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">pixelated</span><span class="p">,</span> <span class="n">gradient_vertical</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/050a6e3421d292b07e58108282246fba74c5db215a68c3b5795c6f41714a8351.png" src="legacy/050a6e3421d292b07e58108282246fba74c5db215a68c3b5795c6f41714a8351.png"/>
+</div>
+</div>
+</section>
+<section id="sobel">
+<h3>Sobel 邊緣濾波器</h3>
+<p>Sobel在一個方向估計差分，同時沿另一方向做少量平滑，再合併兩個方向的梯度大小。先做Gaussian smoothing能降低雜訊造成的零碎響應，也會使邊界變寬。</p>
+<p>下面保留原本平滑前後的比較，右圖乘1.8只是顯示倍率，不表示平滑後梯度變大。Kernel設計可讀 <a class="reference external" href="https://medium.com/@allen73/%E5%BF%83%E5%BE%97-edge-detection-%E8%88%87-sobel-operator-%E7%B0%A1%E4%BB%8B-bd69204e1352">Sobel中文介紹</a> 與 <a class="reference external" href="https://stackoverflow.com/questions/17078131/why-sobel-operator-looks-that-way">Sobel設計討論</a>。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pixelated_gradient</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">sobel</span><span class="p">(</span><span class="n">pixelated</span><span class="p">)</span>
+<span class="n">gradient</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">sobel</span><span class="p">(</span><span class="n">smooth</span><span class="p">)</span>
+<span class="n">titles</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'gradient before smoothing'</span><span class="p">,</span> <span class="s1">'gradient after smoothing'</span><span class="p">]</span>
+<span class="c1"># Scale smoothed gradient up so they're of comparable brightness.</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">pixelated_gradient</span><span class="p">,</span> <span class="n">gradient</span><span class="o">*</span><span class="mf">1.8</span><span class="p">,</span> <span class="n">titles</span><span class="o">=</span><span class="n">titles</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/68eb26ea5390f66fbcf97d8a36ddfa7656e84d3fa12d3d02207554db144b880e.png" src="legacy/68eb26ea5390f66fbcf97d8a36ddfa7656e84d3fa12d3d02207554db144b880e.png"/>
+</div>
+</div>
+<p>比較輪廓的連續性與寬度。平滑後的邊緣通常較連續，也可能失去較細的轉折。</p>
+<p>局部運算不一定是線性加權。接下來用中位數取代鄰域平均，看看能否減少極端像素的影響，同時保留較分明的亮暗邊界。什麼應當算成雜訊，仍要依影像與任務判斷。</p>
+</section>
+<section id="median-filter">
+<h3>Median filter</h3>
+<p>Median filter回傳鄰域中位數。在亮暗兩側分明的邊界，中位數較不容易產生平均後的中間灰階；少量極端值也較不會拉動結果。不過它仍可能刪掉細線或改變小物件，並非所有邊緣都能完整保留。先對Snorlax使用disk(1)，再對coins使用disk(10)，比較平均與中位數。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">neighborhood</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">disk</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># "selem" is often the name used for "structuring element"</span>
+<span class="n">median</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">rank</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">img_as_ubyte</span><span class="p">(</span><span class="n">pixelated</span><span class="p">),</span> <span class="n">neighborhood</span><span class="p">)</span>
+<span class="n">titles</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'image'</span><span class="p">,</span> <span class="s1">'gaussian'</span><span class="p">,</span> <span class="s1">'median'</span><span class="p">]</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">pixelated</span><span class="p">,</span> <span class="n">smooth</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">titles</span><span class="o">=</span><span class="n">titles</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/d7f6170e15502efdd0648c341bce722796fe6b66032c1036e3a9e96b6d45ce0c.png" src="legacy/d7f6170e15502efdd0648c341bce722796fe6b66032c1036e3a9e96b6d45ce0c.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">neighborhood</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">disk</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">coins</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">coins</span><span class="p">()</span>
+<span class="n">mean_coin</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">rank</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">coins</span><span class="p">,</span> <span class="n">neighborhood</span><span class="p">)</span>
+<span class="n">median_coin</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">rank</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">coins</span><span class="p">,</span> <span class="n">neighborhood</span><span class="p">)</span>
+<span class="n">titles</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'image'</span><span class="p">,</span> <span class="s1">'mean'</span><span class="p">,</span> <span class="s1">'median'</span><span class="p">]</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">coins</span><span class="p">,</span> <span class="n">mean_coin</span><span class="p">,</span> <span class="n">median_coin</span><span class="p">,</span> <span class="n">titles</span><span class="o">=</span><span class="n">titles</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/9ccc439fe806cd49597cca57daccd680a8895eac2b5284336051ba42ba24386e.png" src="legacy/9ccc439fe806cd49597cca57daccd680a8895eac2b5284336051ba42ba24386e.png"/>
+</div>
+</div>
+<p>較大的圓盤讓平均後的硬幣邊緣模糊；中位數保留較明確的亮暗轉換，但邊界與局部紋理也會改變。</p>
+<p>更多kernel互動範例可見：<a class="reference external" href="https://setosa.io/ev/image-kernels/">https://setosa.io/ev/image-kernels/</a>，以及 <a class="reference external" href="https://generic-github-user.github.io/Image-Convolution-Playground/src/">https://generic-github-user.github.io/Image-Convolution-Playground/src/</a></p>
+</section>
+</section>
+<section id="id10">
+<h2>形態學運算</h2>
+<p>形態學用鄰域的形狀處理影像。灰階侵蝕取局部最小值，灰階膨脹取最大值；二值影像以1表示前景時，分別對應縮小與擴張前景。</p>
+<p>定義與API可查 <a class="reference external" href="https://docs.opencv.org/3.4/d9/d61/tutorial_py_morphological_ops.html">OpenCV morphology</a>、<a class="reference external" href="https://scikit-image.org/docs/stable/api/skimage.morphology.html">scikit-image morphology</a> 與 <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/ndimage.html#morphology">SciPy morphology</a>。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># plt.rcParams['image.cmap'] = 'cubehelix'</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s1">'image.interpolation'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'none'</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">image</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/3712b55d483a2c80f8df1d7fa294328365ff67e2030741cb20c0a14023ccaca1.png" src="legacy/3712b55d483a2c80f8df1d7fa294328365ff67e2030741cb20c0a14023ccaca1.png"/>
+</div>
+</div>
+<p>結構元素中的非零位置指定參與運算的鄰居。保留原本3×3方形、半徑3菱形與半徑30圓盤。菱形按 <span class="math notranslate nohighlight">\(|\Delta r|+|\Delta c|\leq3\)</span> 選鄰居，因此也包含 <span class="math notranslate nohighlight">\((1,1)\)</span> 這種對角偏移；半徑1的菱形才是上下左右的十字。</p>
+<p>目前API用 <code class="docutils literal notranslate"><span class="pre">footprint_rectangle((3,3))</span></code> 取代 <code class="docutils literal notranslate"><span class="pre">square(3)</span></code>，尺寸與形狀不變。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sq</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">footprint_rectangle</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">dia</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">diamond</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">disk</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">disk</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">sq</span><span class="p">,</span> <span class="n">dia</span><span class="p">,</span> <span class="n">disk</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/71f7e1711777c3627c1f149b7c220a74c2d4408a3c37a903138c2618528b1247.png" src="legacy/71f7e1711777c3627c1f149b7c220a74c2d4408a3c37a903138c2618528b1247.png"/>
+</div>
+</div>
+<section id="id11">
+<h3>侵蝕</h3>
+<p>Kernel滑過影像時，只有被覆蓋的像素全部為1，中心才留下1。因此主物件縮小，比kernel小的亮點可能消失，狹窄連接也可能斷開。</p>
+<p>Footprint中心對應目前輸出位置；其中的1表示納入鄰域，0表示忽略。先用3×3方形侵蝕亮方塊。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">imshow_all</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">erosion</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">sq</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/aa38d9e36a780f15299981bd535e47cd04a5556116be61d97ca76944812d941d.png" src="legacy/aa38d9e36a780f15299981bd535e47cd04a5556116be61d97ca76944812d941d.png"/>
+</div>
+</div>
+</section>
+<section id="id12">
+<h3>膨脹</h3>
+<p>只要鄰域有一個1，中心就設為1。先使用3×3方形，再換半徑3的菱形，比較擴張範圍與新邊界的形狀。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">imshow_all</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">dilation</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">sq</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/3daaab744206529faa8f0d5bc3255cb0bff3dc171d322684e840aa2af0386d0f.png" src="legacy/3daaab744206529faa8f0d5bc3255cb0bff3dc171d322684e840aa2af0386d0f.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">imshow_all</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">dilation</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">dia</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/16c7a44b9552f0c92ee05bcc28ae26ff2e00552afc90f636de133ac6c7e7bb15.png" src="legacy/16c7a44b9552f0c92ee05bcc28ae26ff2e00552afc90f636de133ac6c7e7bb15.png"/>
+</div>
+</div>
+</section>
+<section id="id13">
+<h3>開運算</h3>
+<p>開運算先侵蝕、再膨脹。侵蝕移除小亮點後，膨脹只擴張剩下的區域，不會找回已完全消失的亮點。</p>
+<p>以下小矩陣同時包含主物件、孤立亮點與暗缺口。依序看原圖、侵蝕與開運算。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+				  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+				  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">image</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8a8bc6b41246790e64a9b56b05e5eed3cd500489b3b554e81827338249cabd1a.png" src="legacy/8a8bc6b41246790e64a9b56b05e5eed3cd500489b3b554e81827338249cabd1a.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">imshow_all</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">erosion</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">sq</span><span class="p">),</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">opening</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">sq</span><span class="p">))</span> <span class="c1"># erosion -&gt; dilation</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/79911a6624c7f652a821c6e47f58ebc8321077fd00c2e14d949c3b70a78ef628.png" src="legacy/79911a6624c7f652a821c6e47f58ebc8321077fd00c2e14d949c3b70a78ef628.png"/>
+</div>
+</div>
+</section>
+<section id="id14">
+<h3>閉運算</h3>
+<p>閉運算先膨脹、再侵蝕，可以填平比footprint小的暗缺口或接合窄縫。順序與開運算相反，效果也不同。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">imshow_all</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">dilation</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">sq</span><span class="p">),</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">closing</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">sq</span><span class="p">))</span> <span class="c1"># dilation -&gt; erosion</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/9de96e35929286a6310a3160a5d544493c20e216d483618c1b693b6cca090b60.png" src="legacy/9de96e35929286a6310a3160a5d544493c20e216d483618c1b693b6cca090b60.png"/>
+</div>
+</div>
+</section>
+<section id="id15">
+<h3>先閉運算，再開運算</h3>
+<p>先修補小缺口，再移除小亮點。觀察內部孔洞、主物件輪廓與孤立像素如何變化；形態學處理的是指定尺度的形狀，不會自行判斷什麼才是真實物件。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">imshow_all</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">opening</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">closing</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">sq</span><span class="p">),</span> <span class="n">sq</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8d5460a5f9682235792ad73ee640e9daf12d7fc598d84090811122eeaef2c1da.png" src="legacy/8d5460a5f9682235792ad73ee640e9daf12d7fc598d84090811122eeaef2c1da.png"/>
+</div>
+</div>
+</section>
+</section>
+<section id="id16">
+<h2>影像分割</h2>
+<p>分割API與方法索引：<a class="reference external" href="https://scikit-image.org/docs/stable/api/skimage.segmentation.html">https://scikit-image.org/docs/stable/api/skimage.segmentation.html</a></p>
+<section id="id17">
+<h3>全域閾值：硬幣與背景</h3>
+<p>全域閾值讓每個像素和同一個數比較，再指定前景或背景。先看coins的灰階直方圖，再比較閾值100與150：較低閾值保留更多硬幣，也可能混入背景；較高閾值則會漏掉硬幣內部的暗區。這裡尚未為每一枚硬幣編號。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">coins</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">coins</span><span class="p">()</span>
+<span class="n">hist</span><span class="p">,</span> <span class="n">hist_centers</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">exposure</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="n">coins</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">coins</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hist_centers</span><span class="p">,</span> <span class="n">hist</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'histogram of gray values'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/2dff42eb97fcb1586fb10cd951e9d7cc6d50bfadff07dc2755e01e1aadd8be4d.png" src="legacy/2dff42eb97fcb1586fb10cd951e9d7cc6d50bfadff07dc2755e01e1aadd8be4d.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">coins</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'coins &gt; 100'</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">coins</span> <span class="o">&gt;</span> <span class="mi">150</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'coins &gt; 150'</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/5d8f1856ee5f922c7d8cd2331cbf712455f02277974b0fc7c2c087e906dffb0d.png" src="legacy/5d8f1856ee5f922c7d8cd2331cbf712455f02277974b0fc7c2c087e906dffb0d.png"/>
+</div>
+</div>
+<p>結果是二值影像；白色代表通過目前規則的像素，不保證每一區都是完整硬幣。</p>
+</section>
+<section id="yen-sauvola">
+<h3>掃描文字：固定、Yen 與 Sauvola 閾值</h3>
+<p>紙張的亮度不均。先看page原圖及直方圖，再用固定閾值100選出暗文字。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">text</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">page</span><span class="p">()</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/78f9b5d9d6564dc0b61ece946a5512c06d2d39c00cd885fd75ca2c00ec2b8e19.png" src="legacy/78f9b5d9d6564dc0b61ece946a5512c06d2d39c00cd885fd75ca2c00ec2b8e19.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">bins</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="nb">range</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">256</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/12bb03149ab4481867a81315fec179e782df55ff76ce30277a9bc21564c75829.png" src="legacy/12bb03149ab4481867a81315fec179e782df55ff76ce30277a9bc21564c75829.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">text_segmented</span> <span class="o">=</span> <span class="n">text</span> <span class="o">&lt;</span> <span class="mi">100</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">text_segmented</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/50ae55372a2cc80cc20c3edec196b72db747759de46658304fdc384c80f77339.png" src="legacy/50ae55372a2cc80cc20c3edec196b72db747759de46658304fdc384c80f77339.png"/>
+</div>
+</div>
+<p>陰影使單一全域閾值難以兼顧整頁。自動方法可從資料估計閾值，但不一定能處理空間上變化的背景。</p>
+<p>Yen根據全域直方圖選一個數，仍是全域方法。Sauvola利用局部平均與標準差，為不同位置產生不同閾值。兩者都不需標註，但局部方法仍有視窗等參數，不能把自動方法理解成完全無設定。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">text_threshold</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">threshold_yen</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">text_threshold</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">text</span> <span class="o">&lt;</span> <span class="n">text_threshold</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>121
+</pre></div>
+</div>
+<img alt="_images/ae5d3160fa858dfcfc2dcfdd3366183bfd2506f3c47b57f6041eedd6fac600f9.png" src="legacy/ae5d3160fa858dfcfc2dcfdd3366183bfd2506f3c47b57f6041eedd6fac600f9.png"/>
+</div>
+</div>
+<p><a class="reference external" href="https://scikit-image.org/docs/0.25.x/auto_examples/applications/plot_thresholding_guide.html">原稿的thresholding guide</a> 比較全域與局部方法，可將輸出是一個數或一張閾值圖作為辨認起點。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">text_threshold</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">threshold_sauvola</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">text_threshold</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">text</span> <span class="o">&lt;</span> <span class="n">text_threshold</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(191, 384)
+</pre></div>
+</div>
+<img alt="_images/0b8312cd4ae0e606487444c9c2521598836d3fc09e671e6b4c5c90ef5e043bd9.png" src="legacy/0b8312cd4ae0e606487444c9c2521598836d3fc09e671e6b4c5c90ef5e043bd9.png"/>
+</div>
+</div>
+</section>
+<section id="black-tophat">
+<h3>背景估計與 black tophat</h3>
+<p>除了調整閾值，也可以先移除不均勻的背景。文字比周圍紙張暗，且筆畫比背景變化細，因此用31×31矩形做灰階閉運算，填掉暗筆畫，近似紙張背景。</p>
+<p>灰階膨脹取最大值，使亮區向暗筆畫擴張，再由侵蝕修回較大的亮度輪廓。Black tophat取閉運算減原圖，使暗文字在結果中變亮；white tophat取原圖減開運算，用來凸顯暗背景上的亮物件。</p>
+<div class="math notranslate nohighlight">
+\[B_{\mathrm{black}}=\operatorname{closing}(I)-I,\qquad B_{\mathrm{white}}=I-\operatorname{opening}(I).\]</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Lets start with a tiny filter, defined by the footprint argument, and work our way up.</span>
+<span class="c1"># We're using rectangle filters because they are much faster.</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">closing</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">footprint</span><span class="o">=</span><span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">footprint_rectangle</span><span class="p">((</span><span class="mi">31</span><span class="p">,</span><span class="mi">31</span><span class="p">))),</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/ee1c5b61af98ee9c9f323145ac57355512652e69829b9dc04a07c985b11dd686.png" src="legacy/ee1c5b61af98ee9c9f323145ac57355512652e69829b9dc04a07c985b11dd686.png"/>
+</div>
+</div>
+<p>先檢查估得的背景是否仍留有文字痕跡，再看black tophat能否凸顯筆畫。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">bth</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">black_tophat</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">footprint</span><span class="o">=</span><span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">footprint_rectangle</span><span class="p">((</span><span class="mi">31</span><span class="p">,</span><span class="mi">31</span><span class="p">)))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">bth</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/90f99a30ff430dc02abd3071461713da07d8ead0418fe31076a5606971a94a87.png" src="legacy/90f99a30ff430dc02abd3071461713da07d8ead0418fe31076a5606971a94a87.png"/>
+</div>
+</div>
+<p>文字強度仍可能隨位置不同，但緩慢變動的背景已減少。接著比較各種自動閾值法。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">try_all_threshold</span><span class="p">(</span><span class="n">bth</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">();</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>skimage.filters.thresholding.threshold_isodata
+skimage.filters.thresholding.threshold_li
+skimage.filters.thresholding.threshold_mean
+skimage.filters.thresholding.threshold_minimum
+skimage.filters.thresholding.threshold_otsu
+skimage.filters.thresholding.threshold_triangle
+skimage.filters.thresholding.threshold_yen
+</pre></div>
+</div>
+<img alt="_images/c14e3faa7b53bbb43e8e06e45ba248267c4bfa1fd99402336e40dbc51ca0c722.png" src="legacy/c14e3faa7b53bbb43e8e06e45ba248267c4bfa1fd99402336e40dbc51ca0c722.png"/>
+</div>
+</div>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">如何調整背景估計的 footprint？</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg aria-hidden="true" class="sd-octicon sd-octicon-chevron-right" height="1.5em" version="1.1" viewbox="0 0 24 24" width="1.5em"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">鄰域要大到能跨過文字，卻不能大到抹平背景本身的變化。長寬比例可依前景形狀與背景變化方向調整，亮度漸層本身不足以決定要用高矩形或寬矩形。比較估得的背景、tophat與二值結果，才能判斷尺寸是否合適。</p>
+</div>
+</details><p>原稿的 <a class="reference external" href="https://github.com/scikit-image/skimage-tutorials/blob/main/lectures/5_tophat_filters.ipynb">tophat notebook</a> 可接著閱讀背景估計與尺寸選擇。</p>
+</section>
+<section id="canny">
+<h3>從邊緣到區域：Canny</h3>
+<p>Canny先平滑影像，計算梯度，再沿梯度方向做非極大值抑制，讓邊緣變細。雙閾值把候選分成強、弱兩組；強邊緣留下，弱邊緣只有連到強邊緣時才保留，稱為hysteresis tracking。</p>
+<p>先對Snorlax使用sigma=1.0，比較原圖、平滑後Sobel（顯示乘1.8）與Canny，再看coins預設Canny。讀法可對照 <a class="reference external" href="https://scikit-image.org/docs/stable/auto_examples/edges/plot_canny.html">官方Canny範例</a> 與 <a class="reference external" href="https://github.com/Hugstar/Solutions-Stanford-cs131-Computer-Vision-Foundations-and-Application/blob/master/hw2_release/hw2.ipynb">原稿CS131作業範例</a>。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">'pixelated shape:'</span><span class="p">,</span> <span class="n">pixelated</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>pixelated shape: (128, 128)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">edges</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">canny</span><span class="p">(</span><span class="n">pixelated</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">low_threshold</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">high_threshold</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">gradient</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">sobel</span><span class="p">(</span><span class="n">smooth</span><span class="p">)</span>
+<span class="n">titles</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'original'</span><span class="p">,</span> <span class="s1">'gradient after smoothing'</span><span class="p">,</span> <span class="s1">'canny'</span><span class="p">]</span>
+<span class="c1"># Scale smoothed gradient up so they're of comparable brightness.</span>
+<span class="n">imshow_all</span><span class="p">(</span><span class="n">pixelated</span><span class="p">,</span> <span class="n">gradient</span><span class="o">*</span><span class="mf">1.8</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">titles</span><span class="o">=</span><span class="n">titles</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/0a5c0345ad07cb3d70010c84b3b07ae8bd887bf294e7612d232746cfc8785779.png" src="legacy/0a5c0345ad07cb3d70010c84b3b07ae8bd887bf294e7612d232746cfc8785779.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">edges</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">canny</span><span class="p">(</span><span class="n">coins</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'Canny detector'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/9d872e98eb1ffed46e4695251880dd8f25562e88e3b7ac2872ffca4565168ce8.png" src="legacy/9d872e98eb1ffed46e4695251880dd8f25562e88e3b7ac2872ffca4565168ce8.png"/>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">binary_fill_holes</span></code> 填的是不與影像外部連通的背景孔洞。膨脹會擴張前景；填孔洞則依背景是否能連到外部決定哪些位置填滿，兩者的操作不同。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fill_coins</span> <span class="o">=</span> <span class="n">ndi</span><span class="o">.</span><span class="n">binary_fill_holes</span><span class="p">(</span><span class="n">edges</span><span class="p">)</span>
+<span class="c1">#sq = ski.morphology.disk(4)</span>
+<span class="c1">#fill_coins = ski.morphology.binary_dilation(edges, sq)</span>
+
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">fill_coins</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'filling the holes'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8b7ccd5fdcf40d258a98787a31b3fad1315a9c3421087ce8e394f181bca653f2.png" src="legacy/8b7ccd5fdcf40d258a98787a31b3fad1315a9c3421087ce8e394f181bca653f2.png"/>
+</div>
+</div>
+<p>移除面積小於21 pixels的連通前景，可清掉小碎片。這個規則不會修補未封閉的硬幣輪廓。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">min_area</span> <span class="o">=</span> <span class="mi">21</span>
+<span class="c1"># Original min_size=21 means area &lt;21; current max_size is inclusive.</span>
+<span class="n">coins_cleaned</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">morphology</span><span class="o">.</span><span class="n">remove_small_objects</span><span class="p">(</span><span class="n">fill_coins</span><span class="p">,</span> <span class="n">max_size</span><span class="o">=</span><span class="n">min_area</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">coins_cleaned</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'removing small objects'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/a0609d98e9c4f5aa0730b1dc5cffc8a21cbb0b0d35d2a7859858d480e9d8695f.png" src="legacy/a0609d98e9c4f5aa0730b1dc5cffc8a21cbb0b0d35d2a7859858d480e9d8695f.png"/>
+</div>
+</div>
+<p>保留這個失敗結果：若邊緣有缺口，硬幣內部仍和外部背景連通，就無法填滿。小物件清理也不能補回缺口，因此接下來改用區域與markers。</p>
+</section>
+<section id="watershed">
+<h3>以區域擴張：Watershed</h3>
+<p><a class="reference external" href="https://scikit-image.org/docs/stable/auto_examples/segmentation/plot_watershed.html">Watershed</a> 使用地形圖與markers。下面保留原講義的地形示意；硬幣例子則以Sobel梯度當作地形高度。</p>
+<figure class="align-default" id="fig-ch02-original-watershed">
+<a class="reference internal image-reference" href="legacy/ch02-cell109-1.png"><img alt="原講義地形示意，對照谷地、集水區與分水嶺。" src="legacy/ch02-cell109-1.png" style="width: 90%;"/>
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 1 </span><span class="caption-text">由markers向低處擴張，區域相遇後形成分界。</span></p>
+</figcaption>
+</figure>
+<p>Watershed從標記開始擴張，優先經過地形較低的位置。用梯度當地形時，物件內部較平坦、邊緣較高。地形與markers共同決定分割結果；只有地形而沒有合適markers，仍可能產生不需要的細碎區域。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">elevation_map</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">sobel</span><span class="p">(</span><span class="n">coins</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">elevation_map</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'elevation map'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/0567a4b82753cf57122c94f682f30ac7a6f3a7b40e319ca1895e5717a9dbd2f5.png" src="legacy/0567a4b82753cf57122c94f682f30ac7a6f3a7b40e319ca1895e5717a9dbd2f5.png"/>
+</div>
+</div>
+<p>依直方圖兩端選取比較確定的像素：<code class="docutils literal notranslate"><span class="pre">coins</span> <span class="pre">&lt;</span> <span class="pre">30</span></code>指定label 1（背景），<code class="docutils literal notranslate"><span class="pre">coins</span> <span class="pre">&gt;</span> <span class="pre">150</span></code>指定label 2（亮硬幣區域）。0表示尚未指定marker，不是第三類。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">coins</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">coins</span><span class="p">()</span>
+<span class="n">hist</span><span class="p">,</span> <span class="n">hist_centers</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">exposure</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="n">coins</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">coins</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hist_centers</span><span class="p">,</span> <span class="n">hist</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'histogram of gray values'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/2dff42eb97fcb1586fb10cd951e9d7cc6d50bfadff07dc2755e01e1aadd8be4d.png" src="legacy/2dff42eb97fcb1586fb10cd951e9d7cc6d50bfadff07dc2755e01e1aadd8be4d.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">markers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">coins</span><span class="p">)</span>
+<span class="n">markers</span><span class="p">[</span><span class="n">coins</span> <span class="o">&lt;</span> <span class="mi">30</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">markers</span><span class="p">[</span><span class="n">coins</span> <span class="o">&gt;</span> <span class="mi">150</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">markers</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">nipy_spectral</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'markers'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/88ffcd64dfa262adc41827ffc0edc29612096faaafb22fe366d63084adbba4c2.png" src="legacy/88ffcd64dfa262adc41827ffc0edc29612096faaafb22fe366d63084adbba4c2.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">'marker values:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">markers</span><span class="p">))</span>  <span class="c1"># 0 means unmarked</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>marker values: [0 1 2]
+</pre></div>
+</div>
+</div>
+</div>
+<p>從markers填完整張地形後，每個像素得到label 1或2。<code class="docutils literal notranslate"><span class="pre">regionprops</span></code>依label量面積及周長，因此下面有兩筆統計。Label 2即使包含多枚不相連的硬幣，仍合成同一筆；目前沒有逐顆硬幣編號。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">segmentation_coins</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">segmentation</span><span class="o">.</span><span class="n">watershed</span><span class="p">(</span><span class="n">elevation_map</span><span class="p">,</span> <span class="n">markers</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">segmentation_coins</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'segmentation'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">);</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/c56dcee35e0411b5b13f7e378e1defcd7338b2f548e61dc1e3569114c24e404e.png" src="legacy/c56dcee35e0411b5b13f7e378e1defcd7338b2f548e61dc1e3569114c24e404e.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># compute the size and perimeter of the two segmented regions</span>
+<span class="n">properties</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">measure</span><span class="o">.</span><span class="n">regionprops</span><span class="p">(</span><span class="n">segmentation_coins</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">prop</span><span class="o">.</span><span class="n">area</span> <span class="k">for</span> <span class="n">prop</span> <span class="ow">in</span> <span class="n">properties</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">prop</span><span class="o">.</span><span class="n">perimeter</span> <span class="k">for</span> <span class="n">prop</span> <span class="ow">in</span> <span class="n">properties</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[np.float64(77442.0), np.float64(38910.0)]
+[np.float64(5082.625863363164), np.float64(3577.8613613753473)]
+</pre></div>
+</div>
+</div>
+</div>
+<p>分割後可接續閱讀markers與地形選擇：</p>
+<blockquote>
+<div><p><a class="github reference external" href="https://github.com/scikit-image/skimage-tutorials/blob/main/lectures/6_watershed_tricks.ipynb">scikit-image/skimage-tutorials</a></p>
+</div></blockquote>
+<blockquote>
+<div><p><a class="github reference external" href="https://github.com/scikit-image/skimage-tutorials/tree/main/lectures">scikit-image/skimage-tutorials</a></p>
+</div></blockquote>
+</section>
+</section>
+<section id="id18">
+<h2>影像描述子與特徵擷取</h2>
+<p>分割指出像素所屬區域，特徵偵測則找出容易重複辨認的位置或外觀，供物件偵測、拼接與匹配使用。</p>
+<p>平坦區域向哪裡移動都差不多；直邊緣沿邊緣移動時也難定位；角點在兩個方向都有變化，通常較容易定位。好的特徵需要有區別力、可重複偵測，對指定範圍的雜訊或變換穩定，也要考慮計算與儲存成本。實際能承受的旋轉、尺度變化與遮擋範圍，仍需依方法與資料檢查。</p>
+<p>偵測先找位置，例如Harris、Shi–Tomasi；描述再將附近外觀編成向量，例如SIFT、SURF、ORB。原稿連結的 <a class="reference external" href="https://docs.opencv.org/4.x/df/d54/tutorial_py_features_meaning.html">OpenCV Understanding Features</a> 用平坦區域、邊緣與角點比較定位能力。</p>
+<section id="hog">
+<h3>HOG：梯度方向直方圖</h3>
+<p>HOG以固定網格摘要影像的梯度。先計算水平、垂直梯度，再將影像分成cells；像素依梯度大小向對應的方向bin投票。將cells組成block正規化後，最後展平成特徵向量。部分方法會先做gamma壓縮，本例沿用原設定，不額外啟用。</p>
+<p>保留原本 <strong>8 bins、每cell為8×8 pixels、每block為1×1 cell</strong>。因此這裡只在單一cell內正規化，沒有跨相鄰cells。右圖顯示局部梯度方向，<code class="docutils literal notranslate"><span class="pre">fd</span></code>才是供分類器使用的數值向量。</p>
+<p>若有 <span class="math notranslate nohighlight">\(n_r,n_c\)</span> 個完整cell rows/columns，本例特徵長度為 <span class="math notranslate nohighlight">\(8n_rn_c\)</span>。</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">與2×2 block比較</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg aria-hidden="true" class="sd-octicon sd-octicon-chevron-right" height="1.5em" version="1.1" viewbox="0 0 24 24" width="1.5em"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">一般 <span class="math notranslate nohighlight">\(b_r\times b_c\)</span> cells的block，特徵長度為 <span class="math notranslate nohighlight">\((n_r-b_r+1)(n_c-b_c+1)b_rb_cK\)</span>。2×2 block共同正規化相鄰四個cells，且相鄰blocks重疊；這是另一組參數設定，不是本例1×1 block的行為。</p>
+</div>
+</details><div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fd</span><span class="p">,</span> <span class="n">hog_image</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">hog</span><span class="p">(</span><span class="n">pixelated</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">pixels_per_cell</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
+                    <span class="n">cells_per_block</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">visualize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">ax1</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">pixelated</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'Input image'</span><span class="p">)</span>
+
+<span class="c1"># Rescale histogram for better display</span>
+<span class="n">hog_image_rescaled</span> <span class="o">=</span> <span class="n">ski</span><span class="o">.</span><span class="n">exposure</span><span class="o">.</span><span class="n">rescale_intensity</span><span class="p">(</span><span class="n">hog_image</span><span class="p">,</span> <span class="n">in_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+
+<span class="n">ax2</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">hog_image_rescaled</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">gray</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'Histogram of Oriented Gradients'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8388b7d45ab35ce8be1bee5cd2d88514297a1076c6ed0f3a78bf9a1098398fd5.png" src="legacy/8388b7d45ab35ce8be1bee5cd2d88514297a1076c6ed0f3a78bf9a1098398fd5.png"/>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">'image and descriptor shapes:'</span><span class="p">,</span> <span class="n">pixelated</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">fd</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'expected HOG size:'</span><span class="p">,</span> <span class="mi">8</span> <span class="o">*</span> <span class="p">(</span><span class="n">pixelated</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">//</span><span class="mi">8</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">pixelated</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">//</span><span class="mi">8</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>image and descriptor shapes: (128, 128) (2048,)
+expected HOG size: 2048
+</pre></div>
+</div>
+</div>
+</div>
+<p><a class="reference external" href="https://medium.com/curiosity-and-exploration/hog-svm-c2fb01304c0">HOG／SVM中文說明</a> 可接著看描述子如何交給分類器；注意比較文中的block設定與本例的1×1。</p>
+<p>更多描述子可對照API與作業範例：</p>
+<blockquote>
+<div><p><a class="reference external" href="https://scikit-image.org/docs/stable/api/skimage.feature.html">https://scikit-image.org/docs/stable/api/skimage.feature.html</a></p>
+</div></blockquote>
+<blockquote>
+<div><p><a class="github reference external" href="https://github.com/mikucy/CS131/blob/master/hw3_release/hw3.ipynb">mikucy/CS131</a></p>
+</div></blockquote>
+</section>
+</section>
+<section id="id19">
+<h2>可訓練式分割：局部特徵與隨機森林</h2>
+<p>固定閾值只看亮度，可訓練式分割則能同時利用局部亮度、邊緣及紋理。先標註少量前景、背景或其他類別，計算每個像素的多尺度局部特徵，再用random forest學習特徵與標籤的關係，預測未標註像素。</p>
+<p>它有標註提供監督資訊，與前面的自動閾值不同。應在未參與訓練的影像或區域檢查結果，避免把記住訓練紋理誤當成能處理新資料。原稿的 <a class="reference external" href="https://scikit-image.org/docs/stable/auto_examples/segmentation/plot_trainable_segmentation.html#sphx-glr-auto-examples-segmentation-plot-trainable-segmentation-py">trainable segmentation範例</a> 示範特徵、標註與分類器的搭配。</p>
+</section>
+<section id="id20">
+<h2>三維影像分析</h2>
+<p>三維影像是切片堆疊，鄰域、分割與區域量測也要增加一個維度。圓盤可改成球形鄰域，面積改成體積；切片間距與平面像素大小可能不同，相同格數不一定代表相同物理長度。</p>
+<p>閱讀原稿指定的 <a class="reference external" href="https://github.com/scikit-image/skimage-tutorials/blob/main/workshops/2022-data-umbrella/2022_10-skimage_data_umbrella.ipynb">Data Umbrella notebook</a> 時，先看軸順序、voxel spacing與視覺化，再對照分割標籤及區域量測。</p>
+</section>
+<section id="id21">
+<h2>延伸閱讀與參考資料</h2>
+<ul class="simple">
+<li><p><strong>Szeliski，Computer Vision: Algorithms and Applications</strong>：依原稿第3.2–3.3節讀濾波及局部運算、第7.1–7.2與7.5節讀特徵、匹配與追蹤；使用不同版本時先核對目錄。也可搭配Forsyth／Ponce與Howse／Minichino的影像處理說明 <span class="bibtex-citation" id="id22">[<a class="reference internal" href="tools_data.html#id45" title="David A. Forsyth and Jean Ponce. Computer Vision: A Modern Approach. Pearson, 2 edition, 2012.">Forsyth and Ponce, 2012</a>, <a class="reference internal" href="tools_data.html#id47" title="Joseph Howse and Joe Minichino. Learning OpenCV 4 Computer Vision with Python 3. Packt, 3 edition, 2020.">Howse and Minichino, 2020</a>, <a class="reference internal" href="tools_data.html#id46" title="Richard Szeliski. Computer Vision: Algorithms and Applications. Springer, 2 edition, 2022. doi:10.1007/978-3-030-34372-9.">Szeliski, 2022</a>]</span>。</p></li>
+<li><p><strong>OpenCV影像處理與特徵</strong>：<a class="reference external" href="https://docs.opencv.org/4.x/d2/d96/tutorial_py_table_of_contents_imgproc.html">image processing</a>、<a class="reference external" href="https://docs.opencv.org/4.x/db/d27/tutorial_py_table_of_contents_feature2d.html">feature2d</a>。按濾波、形態學、特徵的次序查API與範例。</p></li>
+<li><p><strong>完整課程</strong>：<a class="reference external" href="https://github.com/scikit-image/skimage-tutorials">scikit-image tutorials</a>、<a class="reference external" href="http://vision.stanford.edu/teaching/cs131_fall2021/">Stanford CS131 Fall 2021</a>。前者可接續本章分割案例，後者補足特徵與電腦視覺背景。下一章再從頻率觀點看影像與濾波。</p></li>
+</ul>
+</section>
+</div>

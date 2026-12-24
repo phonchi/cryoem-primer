@@ -1,0 +1,70 @@
+base_url: https://phonchi.github.io/cryoem-primer
+groups:
+  - id: prereq
+    name: 先備知識
+    desc: 影像處理四章是整站的起點。統計與線代先備整理後面會反覆用到的工具和符號，需要時再回來查。
+    pages:
+      - {stem: 01_image_basics, num: P1}
+      - {stem: 02_filter_segment, num: P2}
+      - {stem: 03_fourier, num: P3}
+      - {stem: 04_wavelet, num: P4}
+      - {stem: prereq_stats, num: P5}
+  - id: spa
+    name: 單粒子分析
+    desc: 從一個觀測模型出發，逐章放掉「取向已知」「結構只有一種」這些假設，把整條流程寫成統計估計與計算問題。
+    pages:
+      - {stem: spa_overview, num: 1}
+      - {stem: image_formation, num: 2}
+      - {stem: likelihood, num: 3}
+      - {stem: preprocessing, num: 4}
+      - {stem: particle_picking, num: 5}
+      - {stem: em_inference, num: 6}
+      - {stem: alignment_2d, num: 7}
+      - {stem: dimension_reduction, num: 8}
+      - {stem: classification_2d, num: 9}
+      - {stem: reconstruction, num: 10}
+      - {stem: orientation, num: 11}
+      - {stem: refinement, num: 12}
+      - {stem: resolution, num: 13}
+      - {stem: heterogeneity_discrete, num: 14}
+      - {stem: heterogeneity_continuous, num: 15}
+      - {stem: model_building, num: 16}
+      - {stem: synthetic_data, num: 17}
+  - id: lab
+    name: 我們的研究
+    desc: 實驗室已公開的成果與 2026 年的碩士論文。每篇都從問題講起，推導核心式子，再用小型程式重現關鍵現象。
+    pages:
+      - {stem: lab_map, num: R1}
+      - {stem: lab_mpca, num: R2}
+      - {stem: lab_2sdr, num: R3}
+      - {stem: lab_gamma_sup, num: R4}
+      - {stem: lab_alignment, num: R5}
+      - {stem: lab_network, num: R6}
+      - {stem: lab_em2sdr, num: R7}
+      - {stem: lab_cryoforum, num: R8}
+      - {stem: lab_cleapa, num: R9}
+      - {stem: lab_picking, num: R10}
+      - {stem: lab_modeling, num: R11}
+      - {stem: lab_intrinsic_dim, num: R12}
+      - {stem: lab_next, num: R13}
+  - id: ref
+    name: 查閱
+    desc: 軟體、公開資料、座標與檔案慣例、名詞對照。
+    pages:
+      - {stem: tools_data, num: A1}
+      - {stem: conventions, num: A2}
+      - {stem: glossary, num: A3}
+redirects:
+  00_intro: index
+  05_background: spa_overview
+  05_image_formation: image_formation
+  05_statistical_inference: em_inference
+  06_workflow: spa_overview
+  06_alignment_classification: alignment_2d
+  06_dimension_reduction: dimension_reduction
+  06_reconstruction_validation: reconstruction
+  06_heterogeneity: heterogeneity_discrete
+  06_resolution_validation: resolution
+  07_synthetic_data: synthetic_data
+  08_resources: tools_data
+  appendix_conventions: conventions
