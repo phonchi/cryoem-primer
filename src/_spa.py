@@ -37,9 +37,11 @@ def project(R, L=32, shifts=None, centers=CENTERS, widths=WIDTHS, amps=AMPS):
     c = np.einsum("nij,nkj->nki", R, np.broadcast_to(centers, (len(R),) + np.shape(centers)[-2:]))
     if shifts is not None:
         c = c + np.pad(shifts, ((0, 0), (0, 1)))[:, None, :]
-    d2 = (X[None, None] - c[..., 0, None, None]) ** 2 + (Y[None, None] - c[..., 1, None, None]) ** 2
-    w2 = widths[None, :, None, None] ** 2
-    return np.sum(amps[None, :, None, None] * np.sqrt(2 * np.pi * w2) * np.exp(-d2 / (2 * w2)), axis=1)
+    w2 = widths[:, None, None] ** 2; h = amps[:, None, None] * np.sqrt(2 * np.pi * w2)
+    out = np.empty((len(c), L, L))
+    for i, q in enumerate(c[..., None, None]):                 # 逐張計算，記憶體不隨影像張數增加
+        out[i] = np.sum(h * np.exp(-((X - q[:, 0]) ** 2 + (Y - q[:, 1]) ** 2) / (2 * w2)), axis=0)
+    return out
 
 
 def volume(L=32, centers=CENTERS, widths=WIDTHS, amps=AMPS):

@@ -147,7 +147,7 @@ $\varphi$ 是內插核。直觀的意思是：擠在一起的點每個分少一�
 
 反投影縮放到最佳倍率後，相對誤差仍有 {{v backproj.ebp:.2f}}，加權反投影降到 {{v backproj.ewbp:.2f}}，最小平方是 {{v backproj.els:.2f}}。
 
-有一點值得注意。三種做法在第 12 殼的傅立葉殼相關（Fourier shell correlation，FSC）是 {{v backproj.f12bp:.2f}}、{{v backproj.f12wbp:.2f}}、{{v backproj.f12ls:.2f}}，前兩個完全相同。FSC 在每一殼內做正規化，逐殼乘上一個正的常數不會改變它。所以 FSC 可以判斷每一殼的訊號和雜訊的比例，卻看不出各殼之間的振幅對不對。振幅錯了，密度圖照樣是糊的。
+三種做法在第 12 殼的傅立葉殼相關（Fourier shell correlation，FSC）是 {{v backproj.f12bp:.2f}}、{{v backproj.f12wbp:.2f}}、{{v backproj.f12ls:.2f}}，前兩個完全相同。FSC 在每一殼內做正規化，逐殼乘上一個正的常數不會改變它。所以 FSC 可以判斷每一殼的訊號和雜訊的比例，卻看不出各殼之間的振幅對不對。振幅錯了，密度圖照樣是糊的。
 
 把影像一張一張放進 Fourier 空間，可以看到密度怎麼累積起來。
 

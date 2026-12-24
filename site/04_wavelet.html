@@ -21,7 +21,7 @@
 <h2>為什麼還需要局部的頻率描述？</h2>
 <p>全域 Fourier transform 描述整段訊號的頻率組成；完整的複數係數仍可還原訊號，時間資訊保存在相位關係中。不過，全域振幅頻譜沒有直接標出每種頻率出現的時間。</p>
 <p>下面比較四個頻率（4、30、60、90 Hz）全程同時存在，與依序各出現四分之一段的情形。兩張頻譜都在這些頻率附近有能量，但峰高與頻譜洩漏會不同，完整 Fourier transform 可以區分兩個訊號。有限觀測長度也限制頻率解析能力。</p>
-<p>**短時傅立葉轉換（STFT）**先用移動視窗截取訊號，再逐窗計算 Fourier transform。這讓頻譜帶有時間位置，但定位精度受視窗寬度限制。例如將訊號分成 10 個不重疊區間，第二個區間對應總時長的 1/10 到 2/10；頻率在該窗出現，仍無法由單一窗確定更精細的起止時間。</p>
+<p><strong>短時傅立葉轉換（STFT）</strong>先用移動視窗截取訊號，再逐窗計算 Fourier transform。這讓頻譜帶有時間位置，但定位精度受視窗寬度限制。例如將訊號分成 10 個不重疊區間，第二個區間對應總時長的 1/10 到 2/10；頻率在該窗出現，仍無法由單一窗確定更精細的起止時間。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 原教學示意圖：https://drive.google.com/uc?id=1C8ITJkJtXxewppV0I-7AGm2qHRYCkk_J</span>

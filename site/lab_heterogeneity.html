@@ -365,7 +365,7 @@ ARI         0.26   0.67   0.37   0.21   0.11   0.06   0.03   0.02   0.01
 </section>
 <section id="thesis"><div class="sec-num">R9.7</div><h2>三本論文的結果怎麼讀</h2>
 <h3>高斯混合的超參數</h3>
-<p><a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 在三組資料上比較：70S 核糖體的合成資料、cryoDRGN 核糖體的合成資料，以及真實資料 EMPIAR-10076（大腸桿菌核糖體大次單元的組裝中間體（<a class="cite" href="#ref-davis2016ribosome">Davis et al., 2016</a>））。調整的項目包括高斯的位置、振幅與標準差，網路層數、學習率、是否用卷積、池化、激活函數與初始化，以及最後分群前是否用 UMAP （<a class="cite" href="#ref-umap2018">McInnes et al., 2018</a>）降維。後期再加入變分自動編碼器、學習率排程與 q-高斯。</p>
+<p><a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 在三組資料上比較：70S 核糖體的合成資料、cryoDRGN 核糖體的合成資料，以及真實資料 EMPIAR-10076（大腸桿菌核糖體大次單元的組裝中間體（<a class="cite" href="#ref-davis2016ribosome">Davis et al., 2016</a>））。調整的項目包括高斯的位置、振幅與標準差，網路層數、學習率、是否用卷積、池化、激勵函數與初始化，以及最後分群前是否用 UMAP （<a class="cite" href="#ref-umap2018">McInnes et al., 2018</a>）降維。後期再加入變分自動編碼器、學習率排程與 q-高斯。</p>
 <p>摘要的結論是，調整後的自動編碼器搭配三維 q-高斯與 One Cycle AdamW 排程，分群表現最好，合成與真實資料都能依類別分開。附錄的目次顯示作者另外試過 <span class="math">\(q=0.9\)</span> 與截斷高斯。</p>
 <p>讀這類比較要記得，指標評的是<strong>離散類別</strong>分得開不開。<a href="#qgauss">「換成 q-高斯」</a>說明了 <span class="math">\(q\)</span> 會改變梯度傳得多遠，但最佳的 <span class="math">\(q\)</span> 會和寬度、初始化、學習率互相影響，不能單獨解讀。</p>
 <h3>PPCA 與密度權重</h3>

@@ -149,6 +149,9 @@ main{margin-left:0}article{padding:1rem 1.1rem 5rem}.hero{padding:2rem 1.1rem 1.
 @media print{.side,.menu,.pager,.btns,.st-bar{display:none}main{margin:0}}
 
 pre,code,.code,.out,.pseudo{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+td a{overflow-wrap:normal}
+main{overflow-x:clip}
+@media(max-width:700px){th:first-child,td:first-child{min-width:5.6em}th,td{padding:.5rem .6rem}}
 
 pre { line-height: 125%; }
 td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }

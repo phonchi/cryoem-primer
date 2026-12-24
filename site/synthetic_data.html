@@ -136,7 +136,7 @@
 <h3>從背景估雜訊頻譜</h3>
 <p>真實資料不會告訴我們 <span class="nb"><span class="math">\(\sigma^2(k)\)</span>。</span>作法是只看粒子以外的像素。</p>
 <details class="fold proof"><summary>推導：遮罩外的功率是模糊過的雜訊頻譜</summary><div class="fold-body">
-<p>令 <span class="math">\(m(x)\in\{0,1\}\)</span> 是背景的遮罩，<span class="nb"><span class="math">\(b=m\,\varepsilon\)</span>。</span>實空間相乘等於 Fourier 空間卷積，</p>
+<p>令 <span class="math">\(m(x)\in\{0,1\}\)</span> 是背景的遮罩，<span class="nb"><span class="math">\(b=m\,\varepsilon\)</span>，</span>這裡用不除以 <span class="math">\(L\)</span> 的 DFT。實空間相乘等於 Fourier 空間卷積，</p>
 <div class="math-block" tabindex="0">\[\widehat b(k)=\frac1{L^2}\sum_{q}\widehat m(k-q)\,\widehat\varepsilon(q).\]</div>
 <p>平穩的雜訊在不同頻率不相關，<span class="math">\(\E[\widehat\varepsilon(q)\overline{\widehat\varepsilon(q')}]=L^2\sigma^2(q)\mathbf 1\{q=q'\}\)</span>，<span class="math">\(\sigma^2\)</span> 在白雜訊時就是每個像素的變異數。所以</p>
 <div class="math-block" tabindex="0">\[\E|\widehat b(k)|^2=\frac1{L^2}\sum_q|\widehat m(k-q)|^2\sigma^2(q) .\]</div>

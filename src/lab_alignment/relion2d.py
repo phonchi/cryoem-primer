@@ -18,7 +18,7 @@ def relion(Y, folder):
     with mrcfile.new(d / "p.mrcs") as f: f.set_data(X); f.set_image_stack(); f.voxel_size = 4.0
     head = "data_optics\n\nloop_\n_rlnOpticsGroup #1\n_rlnOpticsGroupName #2\n_rlnVoltage #3\n_rlnSphericalAberration #4\n_rlnAmplitudeContrast #5\n_rlnImagePixelSize #6\n_rlnImageSize #7\n_rlnImageDimensionality #8\n1 g1 300 2.7 0.1 4.0 %d 2\n\ndata_particles\n\nloop_\n_rlnImageName #1\n_rlnOpticsGroup #2\n" % L
     (d / "p.star").write_text(head + "".join(f"{i + 1:06d}@p.mrcs 1\n" for i in range(len(Y))))
-    cmd = f"relion_refine --i p.star --o ./run --iter 25 --K {K} --particle_diameter 112 --tau2_fudge 2 --psi_step 12 --offset_range 1 --offset_step 2 --oversampling 1 --norm --scale --pad 2 --j 2 --random_seed 1 --dont_combine_weights_via_disc --pool 30"
+    cmd = f"relion_refine --i p.star --o ./run --iter 25 --K {K} --particle_diameter 112 --tau2_fudge 2 --psi_step 12 --offset_range 1 --offset_step 2 --oversampling 1 --norm --scale --pad 2 --j 1 --random_seed 1 --dont_combine_weights_via_disc --pool 30"
     r = subprocess.run(cmd.split(), cwd=d, capture_output=True, text=True); assert r.returncode == 0, r.stderr[-800:]
     txt = (d / "run_it025_data.star").read_text().split("data_particles")[1]; col = {m[0]: int(m[1]) - 1 for m in re.findall(r"(_rln\w+) #(\d+)", txt)}
     rows = [l.split() for l in txt.splitlines() if "@" in l]; lab = np.zeros(len(Y), int)

@@ -9,6 +9,7 @@ from aspire.source import ArrayImageSource
 logging.disable(logging.CRITICAL)
 def neighbours(Y, k=20):
     """steerable PCA → 雙頻譜 → 再做一次 PCA → 最近鄰。"""
+    np.random.seed(0)                       # 雙頻譜係數的抽樣用全域亂數
     src = ArrayImageSource(Image(Y.astype(np.float32)), pixel_size=1.0)
     rir = RIRClass2D(src, fspca_components=200, bispectrum_components=100, n_nbor=k, large_pca_implementation="legacy",
                      nn_implementation="sklearn", bispectrum_implementation="legacy", seed=0)

@@ -299,7 +299,7 @@ SNR 0.5 時，RE2DC 式與 ML2D 式的 V-measure 相近（{{v loop.rv05:.2f}} �
 
 {{out relion2d}}
 
-這是 SNR 1 的第一份資料。RELION 的 V-measure 是 {{v relion2d.rel:.2f}}，12 類中有 {{v relion2d.K}} 類留有影像，和 RE2DC 式的 {{v relion2d.r:.2f}} 相當，低於已知雜訊水準的兩個教學版。它的條件比較接近實務：雜訊頻譜與先驗都由資料估計，也只從一個起點出發。這次沒有調整 `tau2_fudge` 等參數，不能當成 RELION 能力的上限。
+這是 SNR 1 的第一份資料。RELION 的 V-measure 是 {{v relion2d.rel:.2f}}，12 類中有 {{v relion2d.K}} 類留有影像；RE2DC 式是 {{v relion2d.r:.2f}}，兩者都低於已知雜訊水準的兩個教學版。同樣的設定改用兩個執行緒，RELION 的結果會在 0.6 到 0.7 之間變動，所以它和 RE2DC 式的差距不必解讀。它的條件比較接近實務：雜訊頻譜與先驗都由資料估計，也只從一個起點出發。這次沒有調整 `tau2_fudge` 等參數，不能當成 RELION 能力的上限。
 
 {{run relion2d | 呼叫 RELION 的二維分類}}
 
@@ -307,7 +307,7 @@ SNR 0.5 時，RE2DC 式與 ML2D 式的 V-measure 相近（{{v loop.rv05:.2f}} �
 
 {{out package}}
 
-SNR 1 與 0.5 的 V-measure 是 {{v package.v10:.2f}} 與 {{v package.v05:.2f}}，都比教學版高，主要來自完整性：大類比較少被拆開。兩邊都用 2SDR 降維，但實作、近鄰搜尋與合併重合點的方式不同，所以這個差距不能歸給單一因素。SNR 0.2 時套件只有 {{v package.v02:.2f}}，低於教學版，這時它把大部分影像併成少數幾群。在這種雜訊下，用「大小合理的群數」選 $\tau$ 已經不可靠。
+套件每次執行的結果略有不同，這裡列的是其中一次。SNR 1 與 0.5 的 V-measure 是 {{v package.v10:.2f}} 與 {{v package.v05:.2f}}，都比教學版高，主要來自完整性：大類比較少被拆開。兩邊都用 2SDR 降維，但實作、近鄰搜尋與合併重合點的方式不同，所以這個差距不能歸給單一因素。SNR 0.2 時套件只有 {{v package.v02:.2f}}，低於教學版，這時它把大部分影像併成少數幾群。在這種雜訊下，用「大小合理的群數」選 $\tau$ 已經不可靠。
 
 {{run package | 以 RE2DC 套件執行降維與分群}}
 

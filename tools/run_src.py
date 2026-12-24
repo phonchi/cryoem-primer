@@ -99,10 +99,11 @@ def helpers(stem, texts):
     """程式用到的共用模組（含模組之間的引用），回傳 {模組名: 內容}。"""
     found, todo = {}, list(texts)
     while todo:
-        for m in re.findall(r"^\s*(?:from|import) (_\w+)", todo.pop(), re.M):
-            f = next((d / f"{m}.py" for d in (SRC / stem, SRC) if (d / f"{m}.py").exists()), None)
+        for m in re.findall(r"^\s*(?:from|import) (\w+)", todo.pop(), re.M):
+            dirs = (SRC / stem, SRC) if m[0] == "_" else (SRC / stem,)
+            f = next((d / f"{m}.py" for d in dirs if (d / f"{m}.py").exists()), None)
             if m != "_lab" and m not in found and f:
-                found[m] = f.read_text()
+                found[m] = f.read_text().split("\n# hide\n")[0]       # 展示用的主程式不附進模組
                 todo.append(found[m])
     return found
 
@@ -115,6 +116,7 @@ def needs(text):
         out.append("EMAN2")
     if "rsup_em" in text:
         out.append("實驗室的 RE2DC 套件")
+    out += [f"{r} 儲存庫（環境變數 {v} 指向它的位置）" for v, r in (("CLEAPA_REPO", "tengyulin/energy_aware_pathfinding"), ("DANCO_REPO", "phonchi/componentwise-danco")) if v in text]
     return out
 
 
@@ -146,7 +148,7 @@ def notebook(stem):
         note = f"\n\n這一格需要另外安裝 {'、'.join(ext)}。" if ext else ""
         if doc or note:
             cells.append(nbf.v4.new_markdown_cell(("## " + doc.group(1).strip() if doc else f"## {f.stem}") + note))
-        t = re.sub(r"^from _lab import .*\n", "", t, flags=re.M)
+        t = re.sub(r"^[ \t]*from _lab import .*\n", "", t, flags=re.M)
         t = re.sub(r"^# (hide|show)\n", "", t, flags=re.M)
         cells.append(nbf.v4.new_code_cell(t.strip()))
     nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}})

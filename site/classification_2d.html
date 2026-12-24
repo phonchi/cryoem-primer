@@ -237,7 +237,7 @@ RELION 類別平均和最像的真投影，相關係數 0.98 0.94 0.97 0.97 0.99
 </div></details>
 <p>左邊是兩類差異的每像素訊雜比，右邊是平均影像雜訊的差距。小類別的平均比較髒，任何影像和它的距離都平白多出 <span class="nb"><span class="math">\(d\sigma^2/M_1\)</span>。</span>它不需要類別內容有錯，只要張數懸殊就會發生。</p>
 <p>解出臨界張數，<span class="nb"><span class="math">\(M_1^*=1/(\Delta^2/d\sigma^2+1/M_0)\)</span>。</span>取 <span class="nb"><span class="math">\(d=1200\)</span>、</span><span class="nb"><span class="math">\(\Delta^2=16\sigma^2\)</span>、</span><span class="nb"><span class="math">\(M_0=1000\)</span>，</span><span class="math">\(M_1^*\approx\)</span>70。小類別少於這個數，自己人過半會投奔大類；影像走了，<span class="math">\(M_1\)</span> 變得更小，平均更髒，於是走得更快。</p>
-<figure id="fig-attractor"><img src="img/classification_2d/attractor.webp" alt="兩個類別，大類固定 1,000 張。藍線是把距離差近似成常態得到的理論值，圓點是模擬。每像素差異只有 0.013。" loading="lazy"><figcaption><b>圖 9.4</b>　兩個類別，大類固定 1,000 張。藍線是把距離差近似成常態得到的理論值，圓點是模擬。每像素差異只有 0.013。</figcaption></figure>
+<figure id="fig-attractor"><img src="img/classification_2d/attractor.webp" alt="兩個類別，大類固定 1,000 張。藍線是把距離差近似成常態得到的理論值，圓點是模擬。每像素的平方差平均只有 0.013（雜訊變異數為 1）。" loading="lazy"><figcaption><b>圖 9.4</b>　兩個類別，大類固定 1,000 張。藍線是把距離差近似成常態得到的理論值，圓點是模擬。每像素的平方差平均只有 0.013（雜訊變異數為 1）。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>d = 1200，‖μ1−μ0‖² = 16 σ²，大類 1000 張
 小類張數  最小距離  理論   扣除雜訊能量  排名準則  排名（不修正成員）  已參與平均的影像
     20    0.99     0.99     0.18         0.16        0.94            0.00
@@ -437,13 +437,13 @@ k-means（K=3）三群的 ARI 0.80，張數 [161 149  10]</pre></div>
 <li>只對鄰居做兩兩對齊，然後平均。</li>
 </ol>
 <p>ASPIRE 的 <code>RIRClass2D</code> 就是這個流程，RIR 指 rotationally invariant representation。我們給它 1,500 張觀看方向均勻分布的影像，這種資料沒有任何天然的類別。</p>
-<figure id="fig-rir"><img src="img/classification_2d/rir.webp" alt="左：SNR 0.2 的五個例子，每張影像和它的 19 個鄰居對齊後平均。右：影像和鄰居的觀看方向差。" loading="lazy"><figcaption><b>圖 9.7</b>　左：SNR 0.2 的五個例子，每張影像和它的 19 個鄰居對齊後平均。右：影像和鄰居的觀看方向差。</figcaption></figure>
+<figure id="fig-rir"><img src="img/classification_2d/rir.webp" alt="左：SNR 0.4 的五個例子，每張影像和它的 19 個鄰居對齊後平均。右：影像和鄰居的觀看方向差。" loading="lazy"><figcaption><b>圖 9.7</b>　左：SNR 0.4 的五個例子，每張影像和它的 19 個鄰居對齊後平均。右：影像和鄰居的觀看方向差。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>ASPIRE 0.14.3；1500 張影像，觀看方向均勻分布，每張找 19 個鄰居
 SNR 1.0  ：鄰居的方向差中位數  7.3°（直接比像素 86.1°），15° 以內的比例 0.85，2 秒
 SNR 0.4  ：鄰居的方向差中位數 11.9°（直接比像素 88.6°），15° 以內的比例 0.57，2 秒
-SNR 0.1  ：鄰居的方向差中位數 84.7°（直接比像素 89.9°），15° 以內的比例 0.09，1 秒
+SNR 0.1  ：鄰居的方向差中位數 87.7°（直接比像素 89.9°），15° 以內的比例 0.04，1 秒
 SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></div>
-<p>SNR 為 1 時，鄰居的觀看方向差中位數是 7°。直接比較像素是 86°，因為方向相同但平面內角度不同的影像，像素上並不相近。雜訊增加後，SNR 0.4 的中位數是 12°，SNR 0.1 是 85°，已經和隨機挑選（90°）差不多：雙頻譜是三次式，雜訊的變異數隨 <span class="math">\(\sigma^6\)</span> 成長，見<a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>。這也是它必須先降維的原因。此外，它只對旋轉不變，影像要先大致置中。</p>
+<p>SNR 為 1 時，鄰居的觀看方向差中位數是 7°。直接比較像素是 86°，因為方向相同但平面內角度不同的影像，像素上並不相近。雜訊增加後，SNR 0.4 的中位數是 12°，SNR 0.1 是 88°，已經和隨機挑選（90°）差不多：雙頻譜是三次式，雜訊的變異數隨 <span class="math">\(\sigma^6\)</span> 成長，見<a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>。這也是它必須先降維的原因。此外，它只對旋轉不變，影像要先大致置中。</p>
 <details class="fold codefold"><summary>程式：ASPIRE 的 RIRClass2D 與鄰居平均</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ASPIRE 的 RIRClass2D：用旋轉不變特徵找最近鄰，再只和鄰居對齊、平均。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -455,6 +455,7 @@ SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></d
 <span class="n">logging</span><span class="o">.</span><span class="n">disable</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">CRITICAL</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">neighbours</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">20</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;steerable PCA → 雙頻譜 → 再做一次 PCA → 最近鄰。&quot;&quot;&quot;</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>                       <span class="c1"># 雙頻譜係數的抽樣用全域亂數</span>
     <span class="n">src</span> <span class="o">=</span> <span class="n">ArrayImageSource</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">Y</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)),</span> <span class="n">pixel_size</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
     <span class="n">rir</span> <span class="o">=</span> <span class="n">RIRClass2D</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">fspca_components</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">bispectrum_components</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">n_nbor</span><span class="o">=</span><span class="n">k</span><span class="p">,</span> <span class="n">large_pca_implementation</span><span class="o">=</span><span class="s2">&quot;legacy&quot;</span><span class="p">,</span>
                      <span class="n">nn_implementation</span><span class="o">=</span><span class="s2">&quot;sklearn&quot;</span><span class="p">,</span> <span class="n">bispectrum_implementation</span><span class="o">=</span><span class="s2">&quot;legacy&quot;</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
@@ -463,7 +464,7 @@ SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></d
 </code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>ASPIRE 0.14.3；1500 張影像，觀看方向均勻分布，每張找 19 個鄰居
 SNR 1.0  ：鄰居的方向差中位數  7.3°（直接比像素 86.1°），15° 以內的比例 0.85，2 秒
 SNR 0.4  ：鄰居的方向差中位數 11.9°（直接比像素 88.6°），15° 以內的比例 0.57，2 秒
-SNR 0.1  ：鄰居的方向差中位數 84.7°（直接比像素 89.9°），15° 以內的比例 0.09，1 秒
+SNR 0.1  ：鄰居的方向差中位數 87.7°（直接比像素 89.9°），15° 以內的比例 0.04，1 秒
 SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></div></div></details>
 <p><strong>向量擴散圖。</strong> 雜訊會讓部分鄰居是假的。向量擴散圖（vector diffusion maps，VDM）（<a class="cite" href="#ref-singer2012vdm">Singer &amp; Wu, 2012</a>）用一致性來挑錯：把影像當成節點，鄰居之間連邊，邊上記兩張影像的相對旋轉 <span class="nb"><span class="math">\(O_{ij}\)</span>。</span>如果 <span class="math">\(i\)</span> 與 <span class="math">\(j\)</span> 真的相近，從 <span class="math">\(i\)</span> 經過其他節點走到 <span class="math">\(j\)</span> 的各條路徑，累積的旋轉應該差不多；假的邊則會得到互相矛盾的旋轉。這可以寫成矩陣的特徵向量問題，和角度同步化是同一家的方法。</p>
 <p><strong>多變量統計分析與 EMPCA。</strong> 更早的作法是先把影像對齊到幾張共同的參考，做 PCA，再於主成分空間分群，電鏡領域稱為多變量統計分析（multivariate statistical analysis，MSA）（<a class="cite" href="#ref-vanheel1984">van Heel, 1984</a>）。主成分可以用奇異值分解算，也可以用 EM 迭代（expectation–maximization PCA，EMPCA）避免存下整個共變異數矩陣，做法見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>。它的弱點是分群前的對齊用的是共同的參考，對不準的影像會讓主成分混進角度的變化。</p>

@@ -118,7 +118,7 @@ Toeplitz：A*WA U 與「補零 FFT 卷積」的差　8.0e-10</pre></div>
 </code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>相對誤差　反投影（縮放到最佳） 0.66　加權反投影 0.33　最小平方 0.27
 第 12 殼的 FSC　 {'bp': 0.39, 'wbp': 0.39, 'ls': 0.4}</pre></div></div></details>
 <p>反投影縮放到最佳倍率後，相對誤差仍有 0.66，加權反投影降到 0.33，最小平方是 0.27。</p>
-<p>有一點值得注意。三種做法在第 12 殼的傅立葉殼相關（Fourier shell correlation，FSC）是 0.39、0.39、0.40，前兩個完全相同。FSC 在每一殼內做正規化，逐殼乘上一個正的常數不會改變它。所以 FSC 可以判斷每一殼的訊號和雜訊的比例，卻看不出各殼之間的振幅對不對。振幅錯了，密度圖照樣是糊的。</p>
+<p>三種做法在第 12 殼的傅立葉殼相關（Fourier shell correlation，FSC）是 0.39、0.39、0.40，前兩個完全相同。FSC 在每一殼內做正規化，逐殼乘上一個正的常數不會改變它。所以 FSC 可以判斷每一殼的訊號和雜訊的比例，卻看不出各殼之間的振幅對不對。振幅錯了，密度圖照樣是糊的。</p>
 <p>把影像一張一張放進 Fourier 空間，可以看到密度怎麼累積起來。</p>
 <div class="steps" id="st-insert-steps" role="group" aria-label="影像逐張進入三維 Fourier 空間，每一格都用目前的影像重新求解">
 <div class="st-title">影像逐張進入三維 Fourier 空間，每一格都用目前的影像重新求解</div>

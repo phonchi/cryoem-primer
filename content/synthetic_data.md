@@ -138,7 +138,7 @@ $$ (eq:dprime)
 真實資料不會告訴我們 $\sigma^2(k)$。作法是只看粒子以外的像素。
 
 ::: proof 遮罩外的功率是模糊過的雜訊頻譜
-令 $m(x)\in\{0,1\}$ 是背景的遮罩，$b=m\,\varepsilon$。實空間相乘等於 Fourier 空間卷積，
+令 $m(x)\in\{0,1\}$ 是背景的遮罩，$b=m\,\varepsilon$，這裡用不除以 $L$ 的 DFT。實空間相乘等於 Fourier 空間卷積，
 
 $$
 \widehat b(k)=\frac1{L^2}\sum_{q}\widehat m(k-q)\,\widehat\varepsilon(q).
