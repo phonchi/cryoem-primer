@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>軟體、資料與讀物｜Cryo-EM 計算與統計自學</title><meta name="description" content="依流程順序整理常用工具，說明它背後是哪一種估計方法、什麼時候選它，以及到哪裡拿資料。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a></details><details><summary>單粒子分析</summary><a href="dimension_reduction.html"><span>8</span>高維降維</a></details><details open><summary>查閱</summary><a href="tools_data.html" aria-current="page"><span>A1</span>軟體與資料</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">查閱　A1</div><h1>軟體、資料與讀物</h1>
+<p class="sub">依流程順序整理常用工具，說明它背後是哪一種估計方法、什麼時候選它，以及到哪裡拿資料。</p></header>
+<article><div class="intro"><p>這一頁從<a href="https://github.com/phonchi/Computational-CryoEM">Computational-CryoEM</a>清單挑出和本站各章直接相關的項目。清單本身收錄更多方法，也持續更新，找最新的論文與程式碼時從那裡開始。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#platforms"><span>A1.1</span>先認識幾個整合平台</a><a href="#steps"><span>A1.2</span>依步驟選工具</a><a href="#data"><span>A1.3</span>公開資料</a><a href="#reading"><span>A1.4</span>讀物</a></div></nav>
+<section id="platforms"><div class="sec-num">A1.1</div><h2>先認識幾個整合平台</h2>
+<p>一條完整流程會用到十幾支程式。整合平台負責檔案格式、工作排程與圖形介面，多數人從其中一個開始。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>平台</th>
+<th>核心方法</th>
+<th>適合的時候</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://relion.readthedocs.io/">RELION</a></td>
+<td>經驗貝氏 EM，姿態邊際化</td>
+<td>想看清楚每一步的參數；開放原始碼，方便修改與比較</td>
+</tr>
+<tr>
+<td><a href="https://guide.cryosparc.com/">CryoSPARC</a></td>
+<td>概似模型配隨機梯度下降與分支界限</td>
+<td>有 GPU、想快速跑完整個流程；學術使用免費但不開放原始碼</td>
+</tr>
+<tr>
+<td><a href="https://blake.bcm.edu/emanwiki/EMAN2">EMAN2</a></td>
+<td>參考影像比對、神經網路、高斯混合表示</td>
+<td>需要 Python 介面和大量小工具</td>
+</tr>
+<tr>
+<td><a href="https://cistem.org/">cisTEM</a></td>
+<td>最大概似與加權反投影</td>
+<td>想用輕量、單機就能跑的完整流程</td>
+</tr>
+<tr>
+<td><a href="https://scipion.i2pc.es/">Scipion</a></td>
+<td>把各家程式包成同一套介面</td>
+<td>要在同一專案混用 Xmipp、RELION 等套件，並保留處理紀錄</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ComputationalCryoEM/ASPIRE-Python">ASPIRE</a></td>
+<td>steerable PCA、同步化、共變異數估計</td>
+<td>研究演算法；Python 函式庫，每一步都能取出中間結果</td>
+</tr>
+</tbody>
+</table></div>
+<p>學方法時建議從 ASPIRE 開始，因為模型與程式碼的對應最直接。處理真實資料時再換到 RELION 或 CryoSPARC。</p>
+<h3>本站用的版本</h3>
+<p>本站的模擬使用 ASPIRE-Python 0.14.3。標明 RELION 的例子使用 RELION 5.1，標明 EMAN2 的例子使用 EMAN2 2.99.86。三者都可以用套件管理工具安裝，不需要自己編譯：</p>
+<div class="code" tabindex="0"><pre><code><span class="c1"># ASPIRE</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="nv">aspire</span><span class="o">==</span><span class="m">0</span>.14.3
+
+<span class="c1"># RELION 與 EMAN2 各放一個獨立環境，避免相依套件互相牽動</span>
+conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>relion<span class="w"> </span>--override-channels<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>-c<span class="w"> </span>bioconda<span class="w"> </span><span class="nv">relion</span><span class="o">=</span><span class="m">5</span>.1.1
+conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>eman2<span class="w">  </span>--override-channels<span class="w"> </span>-c<span class="w"> </span>cryoem<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>eman-dev<span class="o">=</span><span class="m">2</span>.99.86<span class="o">=</span>nogui_h2dcdcae_0
+</code></pre></div>
+<p>這樣裝的 RELION 可以執行本站所有小型例子。處理大型資料需要 GPU 版本，請依<a href="https://relion.readthedocs.io/">官方文件</a>編譯。</p>
+</section>
+<section id="steps"><div class="sec-num">A1.2</div><h2>依步驟選工具</h2>
+<h3>動作校正與劑量加權</h3>
+<p>對應<a href="preprocessing.html">第 4 章</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>方法重點</th>
+<th>選用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unblur （<a class="cite" href="#ref-grant2015">Grant &amp; Grigorieff, 2015</a>）</td>
+<td>整張影格對齊，依劑量做頻率加權</td>
+<td>漂移均勻、想要簡單可靠的基準</td>
+</tr>
+<tr>
+<td>MotionCor2 （<a class="cite" href="#ref-zheng2017">Zheng et al., 2017</a>）</td>
+<td>分區塊估計位移，再擬合隨空間與時間變化的多項式</td>
+<td>大多數現代資料的預設選擇</td>
+</tr>
+<tr>
+<td>RELION 內建版本（<a class="cite" href="#ref-zivanov2019">Zivanov et al., 2019</a>）</td>
+<td>與 MotionCor2 同類的 CPU 實作</td>
+<td>沒有 GPU，或之後要做 Bayesian polishing</td>
+</tr>
+<tr>
+<td>Bayesian polishing （<a class="cite" href="#ref-zivanov2019">Zivanov et al., 2019</a>）</td>
+<td>以高斯過程先驗估計每顆粒子的軌跡</td>
+<td>已有不錯的三維參考，要再提高解析度</td>
+</tr>
+</tbody>
+</table></div>
+<h3>CTF 估計</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>方法重點</th>
+<th>選用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CTFFIND4 （<a class="cite" href="#ref-rohou2015">Rohou &amp; Grigorieff, 2015</a>）</td>
+<td>讓理論 CTF 與功率譜的相關最大</td>
+<td>通用基準；<a href="https://elifesciences.org/articles/97227">CTFFIND5</a> 另外估計傾斜與厚度</td>
+</tr>
+<tr>
+<td>Gctf （<a class="cite" href="#ref-zhang2016gctf">Zhang, 2016</a>）</td>
+<td>GPU 加速，並可逐粒子估局部離焦</td>
+<td>粒子高度不一、需要局部離焦</td>
+</tr>
+</tbody>
+</table></div>
+<h3>挑粒子</h3>
+<p>對應<a href="particle_picking.html">第 5 章</a>，實驗室的方法在<a href="lab_picking.html">lab_picking</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>方法重點</th>
+<th>選用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LoG、DoG</td>
+<td>找特定大小的亮斑或暗斑</td>
+<td>第一輪，還不知道粒子長什麼樣子</td>
+</tr>
+<tr>
+<td>模板匹配（RELION、CryoSPARC）（<a class="cite" href="#ref-scheres2015">Scheres, 2015</a>）</td>
+<td>與二維平均或三維投影做相關</td>
+<td>已有可信的參考；要留意模板偏差</td>
+</tr>
+<tr>
+<td>APPLE picker （<a class="cite" href="#ref-heimowitz2018">Heimowitz et al., 2018</a>）</td>
+<td>自動取樣訓練支援向量機</td>
+<td>不想標註</td>
+</tr>
+<tr>
+<td>KLT picker （<a class="cite" href="#ref-eldar2020">Eldar et al., 2020</a>）</td>
+<td>由資料估共變異數，用特徵函數做概似比檢定</td>
+<td>想要有統計解釋的免標註方法</td>
+</tr>
+<tr>
+<td>Topaz （<a class="cite" href="#ref-bepler2019">Bepler et al., 2019</a>）</td>
+<td>正例與未標記資料學習</td>
+<td>只標了少量粒子</td>
+</tr>
+<tr>
+<td>crYOLO （<a class="cite" href="#ref-wagner2019">Wagner et al., 2019</a>）</td>
+<td>物件偵測網路</td>
+<td>要處理大量影像、有預訓練模型可用</td>
+</tr>
+<tr>
+<td>CryoSegNet （<a class="cite" href="#ref-gyawali2024">Gyawali et al., 2024</a>）</td>
+<td>U-Net 加上 SAM</td>
+<td>影像差異大、想用基礎模型</td>
+</tr>
+<tr>
+<td><a href="https://github.com/phonchi/CryoParticleSegment">CRISP</a> （<a class="cite" href="#ref-crisp2025">Chung &amp; Chou, 2025</a>）</td>
+<td>語意分割加條件隨機場</td>
+<td>需要粒子輪廓，或要比較不同網路與損失</td>
+</tr>
+</tbody>
+</table></div>
+<h3>二維分類與降維</h3>
+<p>對應<a href="dimension_reduction.html">第 8 章</a>與<a href="classification_2d.html">第 9 章</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>方法重點</th>
+<th>選用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RELION、CryoSPARC 二維分類</td>
+<td>混合模型加姿態邊際化</td>
+<td>一般流程</td>
+</tr>
+<tr>
+<td>CL2D （<a class="cite" href="#ref-sorzano2010">Sorzano et al., 2010</a>）</td>
+<td>階層分裂，用 correntropy 取代平方距離</td>
+<td>想要大量、大小相近的類別</td>
+</tr>
+<tr>
+<td>ISAC （<a class="cite" href="#ref-yang2012">Yang et al., 2012</a>）</td>
+<td>等大小分群，反覆檢查穩定性</td>
+<td>需要同質、可重現的類別平均</td>
+</tr>
+<tr>
+<td>γ-SUP （<a class="cite" href="#ref-chen2014">Chen et al., 2014</a>）</td>
+<td>穩健散度，自動決定群數</td>
+<td>有離群影像、類別大小懸殊，見<a href="lab_gamma_sup.html">lab_gamma_sup</a></td>
+</tr>
+<tr>
+<td>Pre-Pro、RE2DC</td>
+<td>2SDR 降維後分群</td>
+<td>見<a href="lab_2sdr.html">lab_2sdr</a>與<a href="lab_alignment.html">lab_alignment</a></td>
+</tr>
+<tr>
+<td>ASPIRE <code>RIRClass2D</code></td>
+<td>旋轉不變特徵找最近鄰再平均</td>
+<td>想避開參考影像造成的偏差</td>
+</tr>
+</tbody>
+</table></div>
+<h3>初始模型與精修</h3>
+<p>對應<a href="orientation.html">第 11 章</a>與<a href="refinement.html">第 12 章</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>方法重點</th>
+<th>選用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CryoSPARC ab initio （<a class="cite" href="#ref-punjani2017">Punjani et al., 2017</a>）</td>
+<td>隨機梯度下降，不需初始模型</td>
+<td>多數情況的第一選擇</td>
+</tr>
+<tr>
+<td>RELION InitialModel</td>
+<td>同類的隨機梯度法</td>
+<td>使用開放原始碼流程</td>
+</tr>
+<tr>
+<td>ASPIRE common lines</td>
+<td>共同線與同步化</td>
+<td>研究初始模型的理論，或類別平均已經很乾淨</td>
+</tr>
+<tr>
+<td>RELION 3D auto-refine （<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012</a>）</td>
+<td>兩半獨立的 MAP 精修</td>
+<td>標準高解析度精修</td>
+</tr>
+<tr>
+<td>Non-uniform refinement （<a class="cite" href="#ref-punjani2020">Punjani et al., 2020</a>）</td>
+<td>以交叉驗證選局部濾波強度</td>
+<td>膜蛋白或柔性區域造成局部過擬合</td>
+</tr>
+<tr>
+<td>Blush （<a class="cite" href="#ref-kimanius2024">Kimanius et al., 2024</a>）</td>
+<td>學到的先驗，用於正則化</td>
+<td>小顆粒、訊號很弱</td>
+</tr>
+<tr>
+<td><a href="https://github.com/phonchi/Cryo-forum">Cryo-forum</a> （<a class="cite" href="#ref-cryoforum2024">Chung, 2024</a>）</td>
+<td>網路直接預測取向並給不確定性</td>
+<td>想篩掉不可靠的取向，見<a href="lab_cryoforum.html">lab_cryoforum</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3>異質性</h3>
+<p>對應<a href="heterogeneity_discrete.html">第 14 章</a>與<a href="heterogeneity_continuous.html">第 15 章</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>方法重點</th>
+<th>選用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>三維分類</td>
+<td>離散混合模型</td>
+<td>狀態少而且分得開</td>
+</tr>
+<tr>
+<td>3DVA （<a class="cite" href="#ref-punjani2021">Punjani &amp; Fleet, 2021</a>）</td>
+<td>帶投影模型的 PPCA</td>
+<td>想快速看到主要的線性變化</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ma-gilles/recovar">RECOVAR</a> （<a class="cite" href="#ref-gilles2025">Gilles &amp; Singer, 2025</a>）</td>
+<td>正則化的三維共變異數估計</td>
+<td>想要可以分析誤差的線性方法</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ml-struct-bio/cryodrgn">cryoDRGN</a> （<a class="cite" href="#ref-zhong2021">Zhong et al., 2021</a>）</td>
+<td>變分自編碼器加座標網路</td>
+<td>變化大或非線性</td>
+</tr>
+<tr>
+<td>3DFlex （<a class="cite" href="#ref-punjani2023">Punjani &amp; Fleet, 2023</a>）、<a href="https://github.com/3dem/DynaMight">DynaMight</a> （<a class="cite" href="#ref-schwab2024">Schwab et al., 2024</a>）</td>
+<td>一個參考結構加上變形場</td>
+<td>連續形變，想把所有粒子併入同一張高解析度圖</td>
+</tr>
+<tr>
+<td>e2gmm （<a class="cite" href="#ref-chen2021">Chen &amp; Ludtke, 2021</a>）</td>
+<td>高斯球表示</td>
+<td>想直接看到局部位移</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tengyulin/energy_aware_pathfinding">CLEAPA</a> （<a class="cite" href="#ref-cleapa2024">Lin &amp; Chung, 2024</a>）</td>
+<td>在潛空間的能量地景找路徑</td>
+<td>已有潛座標，想描述構形轉換，見<a href="lab_cleapa.html">lab_cleapa</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3>後處理、建模與驗證</h3>
+<p>對應<a href="resolution.html">第 13 章</a>與<a href="model_building.html">第 16 章</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>方法重點</th>
+<th>選用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RELION PostProcess</td>
+<td>遮罩校正 FSC、B-factor 銳化</td>
+<td>每次精修後都要做</td>
+</tr>
+<tr>
+<td>ResMap （<a class="cite" href="#ref-kucukelbir2014">Kucukelbir et al., 2013</a>）、blocres （<a class="cite" href="#ref-cardone2013">Cardone et al., 2013</a>）</td>
+<td>局部解析度</td>
+<td>解析度在各區域差很多</td>
+</tr>
+<tr>
+<td>LocScale （<a class="cite" href="#ref-jakobi2017">Jakobi et al., 2017</a>）</td>
+<td>以參考模型調整局部振幅</td>
+<td>已有初步原子模型</td>
+</tr>
+<tr>
+<td>DeepEMhancer （<a class="cite" href="#ref-sanchezgarcia2021">Sanchez-Garcia et al., 2021</a>）</td>
+<td>網路後處理</td>
+<td>輔助看圖與建模；量化分析仍用原始密度圖</td>
+</tr>
+<tr>
+<td><a href="https://github.com/3dem/model-angelo">ModelAngelo</a> （<a class="cite" href="#ref-jamali2024">Jamali et al., 2024</a>）</td>
+<td>圖神經網路加隱藏馬可夫模型</td>
+<td>約 4 Å 以內、想自動建模或辨認未知蛋白</td>
+</tr>
+<tr>
+<td>Phenix （<a class="cite" href="#ref-afonine2018">Afonine et al., 2018</a>）、Coot</td>
+<td>模型精修與手動修正</td>
+<td>完成並驗證原子模型</td>
+</tr>
+<tr>
+<td>Q-score （<a class="cite" href="#ref-pintilie2020">Pintilie et al., 2020</a>）</td>
+<td>每個原子周圍的密度與理想高斯的相關</td>
+<td>檢查局部是否真的看得到原子</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="data"><div class="sec-num">A1.3</div><h2>公開資料</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>資料庫</th>
+<th>內容</th>
+<th>適合用來</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.ebi.ac.uk/empiar/">EMPIAR</a></td>
+<td>原始影片、顯微照片、粒子影像</td>
+<td>重跑真實流程</td>
+</tr>
+<tr>
+<td><a href="https://www.ebi.ac.uk/emdb/">EMDB</a></td>
+<td>三維密度圖、半圖、遮罩、FSC</td>
+<td>試做後處理與驗證；當作模擬的真值體積</td>
+</tr>
+<tr>
+<td><a href="https://www.rcsb.org/">PDB</a></td>
+<td>原子模型</td>
+<td>產生乾淨體積；檢查密度圖</td>
+</tr>
+</tbody>
+</table></div>
+<p>下載前先看三件事：資料停在哪一步（影片、照片或粒子）、總大小（影片動輒數 TB）、像素大小與電壓等參數是否齊全。</p>
+<h3>有標準答案的評比資料</h3>
+<p>研究演算法時，有真值的資料比漂亮的真實資料更有用。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>真值</th>
+<th>對應章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/BioinfoMachineLearning/cryoppp">CryoPPP</a> （<a class="cite" href="#ref-dhakal2023">Dhakal et al., 2023</a>）</td>
+<td>專家標註的粒子座標</td>
+<td><a href="particle_picking.html">第 5 章</a></td>
+</tr>
+<tr>
+<td><a href="https://cryobench.cs.princeton.edu/">CryoBench</a> （<a class="cite" href="#ref-jeon2024">Jeon et al., 2024</a>）</td>
+<td>合成影像的構形、姿態</td>
+<td><a href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td><a href="https://github.com/evanseitz/cryoEM_synthetic_continua">cryoEM_synthetic_continua</a></td>
+<td>已知連續構形的體積與投影</td>
+<td><a href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>ASPIRE <code>Simulation</code></td>
+<td>自訂體積、CTF、位移、取向與雜訊</td>
+<td><a href="synthetic_data.html">第 17 章</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>常拿來入門的真實資料有 EMPIAR-10028（80S 核糖體）、EMPIAR-10005（TRPV1）、EMPIAR-10025（T20S 蛋白酶體）。前兩組也出現在<a href="lab_alignment.html">lab_alignment</a>的實驗裡，讀論文時可以直接對照。</p>
+</section>
+<section id="reading"><div class="sec-num">A1.4</div><h2>讀物</h2>
+<p><strong>先讀這幾篇綜述。</strong> Cheng 等人的入門文章（<a class="cite" href="#ref-cheng2015primer">Cheng et al., 2015</a>）從樣品講到結構，沒有生物背景也讀得懂。Bendory 等人（<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>）用訊號處理的語言寫整個問題。Singer 與 Sigworth （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>）對統計模型交代得最完整，適合當作本站主線的對照讀物。實驗室參與的綜述有兩篇：從統計角度回顧整個領域的<a href="https://statistics.stanford.edu/technical-reports/cryo-em-breakthroughs-chemistry-structural-biology-and-statistical-underpinnings">史丹佛技術報告</a>，以及談結構多型性的 <a class="cite" href="#ref-poly2021">Chang et al.（2021）</a>。</p>
+<p><strong>再依問題讀原始論文。</strong></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>想弄懂的問題</th>
+<th>起點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>為什麼要對所有角度加權，而不是選一個</td>
+<td><a class="cite" href="#ref-sigworth1998">Sigworth（1998）</a>、<a class="cite" href="#ref-scheres2005">Scheres et al.（2005）</a></td>
+</tr>
+<tr>
+<td>正則化強度怎麼由資料決定</td>
+<td><a class="cite" href="#ref-scheres2012bayes">Scheres（2012）</a></td>
+</tr>
+<tr>
+<td>低訊雜比下需要多少影像</td>
+<td><a class="cite" href="#ref-perry2019">Perry et al.（2019）</a>、<a class="cite" href="#ref-bandeira2020">Kennedy et al.（2020）</a></td>
+</tr>
+<tr>
+<td>分類怎樣才算穩定</td>
+<td><a class="cite" href="#ref-yang2012">Yang et al.（2012）</a>、<a class="cite" href="#ref-chen2014">Chen et al.（2014）</a></td>
+</tr>
+<tr>
+<td>高維資料的 PCA 哪裡會失效</td>
+<td><a class="cite" href="#ref-johnstone2001">Johnstone（2001）</a>、<a class="cite" href="#ref-gavish2017">Gavish &amp; Donoho（2017）</a></td>
+</tr>
+<tr>
+<td>解析度數字代表什麼</td>
+<td><a class="cite" href="#ref-rosenthal2003">Rosenthal &amp; Henderson（2003）</a>、<a class="cite" href="#ref-sorzano2022">Sorzano et al.（2022）</a></td>
+</tr>
+<tr>
+<td>構形變化怎麼從投影估計</td>
+<td><a class="cite" href="#ref-katsevich2015">Katsevich et al.（2015）</a>、<a class="cite" href="#ref-punjani2021">Punjani &amp; Fleet（2021）</a>、<a class="cite" href="#ref-zhong2021">Zhong et al.（2021）</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>課程與手冊。</strong> 加州理工學院的 <a href="https://cryo-em-course.caltech.edu/">Getting Started in Cryo-EM</a> 有完整影片，光學與儀器的部分講得很仔細。<a href="https://cryoem101.org/">Cryo-EM 101</a> 用動畫說明實驗步驟。<a href="https://github.com/geoffwoollard/learn_cryoem_math">learn_cryoem_math</a> 用 notebook 推導成像與重建的數學。</p>
+<p><strong>影像處理。</strong> 先備四章主要參考 Szeliski （<a class="cite" href="#ref-szeliski2022">Szeliski, 2022</a>）、Forsyth 與 Ponce （<a class="cite" href="#ref-forsyth2012">Forsyth &amp; Ponce, 2012</a>），以及 Howse 與 Minichino （<a class="cite" href="#ref-howse2020">Howse &amp; Minichino, 2020</a>）。</p>
+</section>
+<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-afonine2018">Afonine, P. V., Poon, B. K., Read, R. J., Sobolev, O. V., Terwilliger, T. C., Urzhumtsev, A., Adams, P. D. (2018). <a href="https://doi.org/10.1107/s2059798318006551">Real-space refinement in PHENIX for cryo-EM and crystallography</a>. <i>Acta Crystallographica Section D Structural Biology</i>, 74(6), 531–544.</li><li id="ref-bendory2020">Bendory, T., Bartesaghi, A., Singer, A. (2020). <a href="https://doi.org/10.1109/MSP.2019.2957822">Single-Particle Cryo-Electron Microscopy: Mathematical Theory, Computational Challenges, and Opportunities</a>. <i>IEEE Signal Processing Magazine</i>, 37(2), 58–76.</li><li id="ref-bepler2019">Bepler, T., Morin, A., Rapp, M., Brasch, J., Shapiro, L., Noble, A. J., Berger, B. (2019). <a href="https://doi.org/10.1038/s41592-019-0575-8">Positive-unlabeled convolutional neural networks for particle picking in cryo-electron micrographs</a>. <i>Nature Methods</i>, 16(11), 1153–1160.</li><li id="ref-cardone2013">Cardone, G., Heymann, J. B., Steven, A. C. (2013). <a href="https://doi.org/10.1016/j.jsb.2013.08.002">One number does not fit all: Mapping local variations in resolution in cryo-EM reconstructions</a>. <i>Journal of Structural Biology</i>, 184(2), 226–236.</li><li id="ref-poly2021">Chang, W., Huang, S., Lin, H., Chung, S., Tu, I. (2021). <a href="https://doi.org/10.3389/fbinf.2021.788308">Cryo-EM Analyses Permit Visualization of Structural Polymorphism of Biological Macromolecules</a>. <i>Frontiers in Bioinformatics</i>, 1.</li><li id="ref-chen2021">Chen, M., Ludtke, S. J. (2021). <a href="https://doi.org/10.1038/s41592-021-01220-5">Deep learning-based mixed-dimensional Gaussian mixture model for characterizing variability in cryo-EM</a>. <i>Nature Methods</i>, 18(8), 930–936.</li><li id="ref-chen2014">Chen, T., Hsieh, D., Hung, H., Tu, I., Wu, P., Wu, Y., Chang, W., Huang, S. (2014). <a href="https://doi.org/10.1214/13-AOAS680">$\gamma$-SUP: A Clustering Algorithm for Cryo-Electron Microscopy Images of Asymmetric Particles</a>. <i>The Annals of Applied Statistics</i>, 8(1), 259–285.</li><li id="ref-cheng2015primer">Cheng, Y., Grigorieff, N., Penczek, P. A., Walz, T. (2015). <a href="https://doi.org/10.1016/j.cell.2015.03.050">A Primer to Single-Particle Cryo-Electron Microscopy</a>. <i>Cell</i>, 161(3), 438–449.</li><li id="ref-cryoforum2024">Chung, S. (2024). <a href="https://doi.org/10.1016/j.jsb.2023.108058">Cryo-forum: A framework for orientation recovery with uncertainty measure with the application in cryo-EM image analysis</a>. <i>Journal of Structural Biology</i>, 216(1), 108058.</li><li id="ref-crisp2025">Chung, S., Chou, P. (2025). <a href="https://doi.org/10.1016/j.jsb.2025.108239">CRISP: A modular platform for cryo-EM image segmentation and processing with Conditional Random Field</a>. <i>Journal of Structural Biology</i>, 217(4), 108239.</li><li id="ref-dhakal2023">Dhakal, A., Gyawali, R., Wang, L., Cheng, J. (2023). <a href="https://doi.org/10.1038/s41597-023-02280-2">A large expert-curated cryo-EM image dataset for machine learning protein particle picking</a>. <i>Scientific Data</i>, 10(1).</li><li id="ref-eldar2020">Eldar, A., Landa, B., Shkolnisky, Y. (2020). <a href="https://doi.org/10.1016/j.jsb.2020.107473">KLT picker: Particle picking using data-driven optimal templates</a>. <i>Journal of Structural Biology</i>, 210(2), 107473.</li><li id="ref-forsyth2012">Forsyth, D. A., Ponce, J. (2012). Computer Vision: A Modern Approach. <i>Pearson</i>.</li><li id="ref-gavish2017">Gavish, M., Donoho, D. L. (2017). <a href="https://doi.org/10.1109/tit.2017.2653801">Optimal Shrinkage of Singular Values</a>. <i>IEEE Transactions on Information Theory</i>, 63(4), 2137–2152.</li><li id="ref-gilles2025">Gilles, M. A., Singer, A. (2025). <a href="https://doi.org/10.1073/pnas.2419140122">Cryo-EM heterogeneity analysis using regularized covariance estimation and kernel regression</a>. <i>Proceedings of the National Academy of Sciences</i>, 122(9).</li><li id="ref-grant2015">Grant, T., Grigorieff, N. (2015). <a href="https://doi.org/10.7554/elife.06980">Measuring the optimal exposure for single particle cryo-EM using a 2.6 Å reconstruction of rotavirus VP6</a>. <i>eLife</i>, 4.</li><li id="ref-gyawali2024">Gyawali, R., Dhakal, A., Wang, L., Cheng, J. (2024). <a href="https://doi.org/10.1093/bib/bbae282">CryoSegNet: accurate cryo-EM protein particle picking by integrating the foundational AI image segmentation model and attention-gated U-Net</a>. <i>Briefings in Bioinformatics</i>, 25(4).</li><li id="ref-heimowitz2018">Heimowitz, A., Andén, J., Singer, A. (2018). <a href="https://doi.org/10.1016/j.jsb.2018.08.012">APPLE picker: Automatic particle picking, a low-effort cryo-EM framework</a>. <i>Journal of Structural Biology</i>, 204(2), 215–227.</li><li id="ref-howse2020">Howse, J., Minichino, J. (2020). Learning OpenCV 4 Computer Vision with Python 3. <i>Packt</i>.</li><li id="ref-jakobi2017">Jakobi, A. J., Wilmanns, M., Sachse, C. (2017). <a href="https://doi.org/10.7554/elife.27131">Model-based local density sharpening of cryo-EM maps</a>. <i>eLife</i>, 6.</li><li id="ref-jamali2024">Jamali, K., Käll, L., Zhang, R., Brown, A., Kimanius, D., Scheres, S. H. W. (2024). <a href="https://doi.org/10.1038/s41586-024-07215-4">Automated model building and protein identification in cryo-EM maps</a>. <i>Nature</i>, 628(8007), 450–457.</li><li id="ref-jeon2024">Jeon, M., Raghu, R., Astore, M., Woollard, G., Feathers, R., Kaz, A., Hanson, S. M., …, Zhong, E. D. (2024). <a href="https://doi.org/10.48550/ARXIV.2408.05526">CryoBench: Diverse and challenging datasets for the heterogeneity problem in cryo-EM</a>. <i>arXiv</i>.</li><li id="ref-johnstone2001">Johnstone, I. M. (2001). <a href="https://doi.org/10.1214/aos/1009210544">On the distribution of the largest eigenvalue in principal components analysis</a>. <i>The Annals of Statistics</i>, 29(2), 295–327.</li><li id="ref-katsevich2015">Katsevich, E., Katsevich, A., Singer, A. (2015). <a href="https://doi.org/10.1137/130935434">Covariance Matrix Estimation for the Cryo-EM Heterogeneity Problem</a>. <i>SIAM Journal on Imaging Sciences</i>, 8(1), 126–185.</li><li id="ref-bandeira2020">Kennedy, E. H., Balakrishnan, S., G’Sell, M. (2020). <a href="https://doi.org/10.1214/19-aos1874">Sharp instruments for classifying compliers and generalizing causal effects</a>. <i>The Annals of Statistics</i>, 48(4), 2008–2030.</li><li id="ref-kimanius2024">Kimanius, D., Jamali, K., Wilkinson, M. E., Lövestam, S., Velazhahan, V., Nakane, T., Scheres, S. H. W. (2024). <a href="https://doi.org/10.1038/s41592-024-02304-8">Data-driven regularization lowers the size barrier of cryo-EM structure determination</a>. <i>Nature Methods</i>, 21(7), 1216–1221.</li><li id="ref-kucukelbir2014">Kucukelbir, A., Sigworth, F. J., Tagare, H. D. (2013). <a href="https://doi.org/10.1038/nmeth.2727">Quantifying the local resolution of cryo-EM density maps</a>. <i>Nature Methods</i>, 11(1), 63–65.</li><li id="ref-cleapa2024">Lin, T., Chung, S. (2024). <a href="https://doi.org/10.1093/bioinformatics/btae345">CLEAPA: a framework for exploring the conformational landscape of cryo-EM using energy-aware pathfinding algorithm</a>. <i>Bioinformatics</i>, 40(6).</li><li id="ref-perry2019">Perry, A., Weed, J., Bandeira, A. S., Rigollet, P., Singer, A. (2019). <a href="https://doi.org/10.1137/18m1214317">The Sample Complexity of Multireference Alignment</a>. <i>SIAM Journal on Mathematics of Data Science</i>, 1(3), 497–517.</li><li id="ref-pintilie2020">Pintilie, G., Zhang, K., Su, Z., Li, S., Schmid, M. F., Chiu, W. (2020). <a href="https://doi.org/10.1038/s41592-020-0731-1">Measurement of atom resolvability in cryo-EM maps with Q-scores</a>. <i>Nature Methods</i>, 17(3), 328–334.</li><li id="ref-punjani2021">Punjani, A., Fleet, D. J. (2021). <a href="https://doi.org/10.1016/j.jsb.2021.107702">3D Variability Analysis: Resolving Continuous Flexibility and Discrete Heterogeneity from Single Particle Cryo-EM</a>. <i>Journal of Structural Biology</i>, 213(2), 107702.</li><li id="ref-punjani2023">Punjani, A., Fleet, D. J. (2023). <a href="https://doi.org/10.1038/s41592-023-01853-8">3DFlex: determining structure and motion of flexible proteins from cryo-EM</a>. <i>Nature Methods</i>, 20(6), 860–870.</li><li id="ref-punjani2017">Punjani, A., Rubinstein, J. L., Fleet, D. J., Brubaker, M. A. (2017). <a href="https://doi.org/10.1038/nmeth.4169">cryoSPARC: Algorithms for Rapid Unsupervised Cryo-EM Structure Determination</a>. <i>Nature Methods</i>, 14(3), 290–296.</li><li id="ref-punjani2020">Punjani, A., Zhang, H., Fleet, D. J. (2020). <a href="https://doi.org/10.1038/s41592-020-00990-8">Non-uniform refinement: adaptive regularization improves single-particle cryo-EM reconstruction</a>. <i>Nature Methods</i>, 17(12), 1214–1221.</li><li id="ref-rohou2015">Rohou, A., Grigorieff, N. (2015). <a href="https://doi.org/10.1016/j.jsb.2015.08.008">CTFFIND4: Fast and accurate defocus estimation from electron micrographs</a>. <i>Journal of Structural Biology</i>, 192(2), 216–221.</li><li id="ref-rosenthal2003">Rosenthal, P. B., Henderson, R. (2003). <a href="https://doi.org/10.1016/j.jmb.2003.07.013">Optimal Determination of Particle Orientation, Absolute Hand, and Contrast Loss in Single-particle Electron Cryomicroscopy</a>. <i>Journal of Molecular Biology</i>, 333(4), 721–745.</li><li id="ref-sanchezgarcia2021">Sanchez-Garcia, R., Gomez-Blanco, J., Cuervo, A., Carazo, J. M., Sorzano, C. O. S., Vargas, J. (2021). <a href="https://doi.org/10.1038/s42003-021-02399-1">DeepEMhancer: a deep learning solution for cryo-EM volume post-processing</a>. <i>Communications Biology</i>, 4(1).</li><li id="ref-scheres2012bayes">Scheres, S. H. W. (2012). <a href="https://doi.org/10.1016/j.jmb.2011.11.010">A Bayesian View on Cryo-EM Structure Determination</a>. <i>Journal of Molecular Biology</i>, 415, 406–418.</li><li id="ref-scheres2015">Scheres, S. H. (2015). <a href="https://doi.org/10.1016/j.jsb.2014.11.010">Semi-automated selection of cryo-EM particles in RELION-1.3</a>. <i>Journal of Structural Biology</i>, 189(2), 114–122.</li><li id="ref-scheres2005">Scheres, S. H. W., Valle, M., Nunez, R., Sorzano, C. O. S., Marabini, R., Herman, G. T., Carazo, J. (2005). <a href="https://doi.org/10.1016/j.jmb.2005.02.031">Maximum-likelihood Multi-reference Refinement for Electron Microscopy Images</a>. <i>Journal of Molecular Biology</i>, 348, 139–149.</li><li id="ref-schwab2024">Schwab, J., Kimanius, D., Burt, A., Dendooven, T., Scheres, S. H. W. (2024). <a href="https://doi.org/10.1038/s41592-024-02377-5">DynaMight: estimating molecular motions with improved reconstruction from cryo-EM images</a>. <i>Nature Methods</i>, 21(10), 1855–1862.</li><li id="ref-sigworth1998">Sigworth, F. J. (1998). <a href="https://doi.org/10.1006/jsbi.1998.4014">A Maximum-Likelihood Approach to Single-Particle Image Refinement</a>. <i>Journal of Structural Biology</i>, 122(3), 328–339.</li><li id="ref-singer2020">Singer, A., Sigworth, F. J. (2020). <a href="https://doi.org/10.1146/annurev-biodatasci-021020-093826">Computational Methods for Single-Particle Electron Cryomicroscopy</a>. <i>Annual Review of Biomedical Data Science</i>, 3, 163–190.</li><li id="ref-sorzano2010">Sorzano, C. O. S., Bilbao-Castro, J. R., Shkolnisky, Y., Alcorlo, M., Melero, R., Caffarena-Fernandez, G., Li, M., …, Carazo, J. M. (2010). <a href="https://doi.org/10.1016/j.jsb.2010.03.011">A Clustering Approach to Multireference Alignment of Single-Particle Projections in Electron Microscopy</a>. <i>Journal of Structural Biology</i>, 171, 197–206.</li><li id="ref-sorzano2022">Sorzano, C. O. S., Jimenez-Moreno, A., Maluenda, D., Martinez, M., Ramirez-Aportela, E., Krieger, J., Melero, R., …, Carazo, J. M. (2022). <a href="https://doi.org/10.1107/S2059798322001978">On Bias, Variance, Overfitting, Gold Standard and Consensus in Single-Particle Analysis by Cryo-Electron Microscopy</a>. <i>Acta Crystallographica Section D: Structural Biology</i>, 78, 410–423.</li><li id="ref-szeliski2022">Szeliski, R. (2022). <a href="https://doi.org/10.1007/978-3-030-34372-9">Computer Vision: Algorithms and Applications</a>. <i>Springer</i>.</li><li id="ref-wagner2019">Wagner, T., Merino, F., Stabrin, M., Moriya, T., Antoni, C., Apelbaum, A., Hagel, P., …, Raunser, S. (2019). <a href="https://doi.org/10.1038/s42003-019-0437-z">SPHIRE-crYOLO is a fast and accurate fully automated particle picker for cryo-EM</a>. <i>Communications Biology</i>, 2(1).</li><li id="ref-yang2012">Yang, Z., Fang, J., Chittuluru, J., Asturias, F. J., Penczek, P. A. (2012). <a href="https://doi.org/10.1016/j.str.2011.12.007">Iterative Stable Alignment and Clustering of 2D Transmission Electron Microscope Images</a>. <i>Structure</i>, 20(2), 237–247.</li><li id="ref-zhang2016gctf">Zhang, K. (2016). <a href="https://doi.org/10.1016/j.jsb.2015.11.003">Gctf: Real-time CTF determination and correction</a>. <i>Journal of Structural Biology</i>, 193(1), 1–12.</li><li id="ref-zheng2017">Zheng, S. Q., Palovcak, E., Armache, J., Verba, K. A., Cheng, Y., Agard, D. A. (2017). <a href="https://doi.org/10.1038/nmeth.4193">MotionCor2: anisotropic correction of beam-induced motion for improved cryo-electron microscopy</a>. <i>Nature Methods</i>, 14(4), 331–332.</li><li id="ref-zhong2021">Zhong, E. D., Bepler, T., Berger, B., Davis, J. H. (2021). <a href="https://doi.org/10.1038/s41592-020-01049-4">CryoDRGN: reconstruction of heterogeneous cryo-EM structures using neural networks</a>. <i>Nature Methods</i>, 18(2), 176–185.</li><li id="ref-zivanov2019">Zivanov, J., Nakane, T., Scheres, S. H. W. (2019). <a href="https://doi.org/10.1107/s205225251801463x">A Bayesian approach to beam-induced motion correction in cryo-EM single-particle analysis</a>. <i>IUCrJ</i>, 6(1), 5–17.</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="dimension_reduction.html"><small>上一章</small>高維影像的降維：PCA、收縮與矩陣結構</a><span></span></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

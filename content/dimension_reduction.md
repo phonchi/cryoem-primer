@@ -622,6 +622,20 @@ $$
 
 {{run steerable | 旋轉增補資料的 PCA}}
 
+### 用 ASPIRE 實跑
+
+ASPIRE 把這一節和[[#ctf]]合在一起：影像先展開到 Fourier–Bessel 基底，再對每個角頻率解式 [[eq:covctf]] 的正規方程，最後做 CWF。下面用它處理 2,000 張有 CTF 的影像，SNR 為 0.2。
+
+{{code aspire_cwf}}
+
+{{out aspire_cwf}}
+
+{{fig aspire_cwf | ASPIRE 的 CWF。七種離焦，每一列是一張影像；乾淨影像沒有 CTF，兩種估計都已把 CTF 復原。}}
+
+這裡不收縮的誤差是 {{v aspire_cwf.raw:.3f}}，收縮後是 {{v aspire_cwf.shr:.3f}}，幾乎一樣。[[#ctf]]的例子裡，不收縮卻讓誤差超過 1。差別在有效的 $\gamma$：那個例子一次估 $576\times576$ 的共變異數，$\gamma\approx0.1$ 到 $0.2$；這裡 {{v aspire_cwf.count}} 個係數拆成 {{v aspire_cwf.blocks}} 塊，最大的一塊只有 {{v aspire_cwf.big}} 維，每塊的 $\gamma_k$ 都不到 0.01，樣本共變異數本來就準。旋轉對稱省下的參數，直接換成了估計的穩定度。
+
+ASPIRE 的 `frobenius_norm` 收縮和前面自己寫的有一點不同。它除了由式 [[eq:bbp]] 反推 $\ell$，還乘上 $\langle\widehat u,u\rangle^2$，也就是把方向估不準的部分一起折扣掉；自己寫的版本只反推 $\ell$，相當於它的 `operator_norm`。
+
 ## 用矩陣結構省下參數：MPCA {#mpca}
 
 另一種省參數的方式，是記得影像本來是矩陣。把影像拉成向量之後，相鄰像素的關係就不見了；PCA 的一個方向有 $pq$ 個自由係數，得全部從資料學。
@@ -917,7 +931,7 @@ $$
 各套件把降維放在不同的位置：
 
 - **EMAN2、SPIDER、IMAGIC**：多變量統計分析（multivariate statistical analysis，MSA），先做主成分，再用分層分群或 $k$-means。
-- **ASPIRE**：steerable PCA、CWF，以及用雙頻譜做的旋轉不變分類。Python 版可直接呼叫 `FFBBasis2D` 與 `BatchedRotCov2D`。
+- **ASPIRE**：steerable PCA、CWF，以及用雙頻譜做的旋轉不變分類，用法見[[#steerable]]。
 - **CryoSPARC、RELION**：二維分類本身不先做 PCA；三維變異分析則是帶投影模型的 PPCA。
 - **AlignPCA-2D** [@alignpca2026]：先用 PCA 壓縮影像，再用歐氏距離對齊與分類。
 - **2SDR／Pre-Pro**：用 MPCA 加 PCA 當前處理，見[[lab_2sdr]]。

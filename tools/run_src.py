@@ -4,6 +4,7 @@
 python tools/run_src.py [頁名 ...] [--only 程式名] [--check]
 --check：重跑到暫存目錄，和 out/ 的文字與數值比較。
 """
+import fcntl
 import json
 import os
 import re
@@ -17,8 +18,8 @@ import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC, OUT = ROOT / "src", ROOT / "out"
-ENV = {**os.environ, "PYTHONPATH": str(SRC), "OMP_NUM_THREADS": "4", "OPENBLAS_NUM_THREADS": "4",
-       "MKL_NUM_THREADS": "4", "PYTHONDONTWRITEBYTECODE": "1"}
+ENV = {**os.environ, "PYTHONPATH": str(SRC), "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2",
+       "MKL_NUM_THREADS": "2", "PYTHONDONTWRITEBYTECODE": "1"}
 NB_HEAD = '''# 執行一次即可：畫圖設定與輸出工具
 import numpy as np, matplotlib.pyplot as plt
 BLUE, ORANGE, GREEN, PURPLE, RED, GRAY = "#1f5fbf", "#d9730d", "#0f7a55", "#7a3ea8", "#c0392b", "#8a94a6"
@@ -31,9 +32,27 @@ def show(ax, img, title="", **kw):
     ax.imshow(img, **kw); ax.set_xticks([]); ax.set_yticks([]); ax.set_title(title)'''
 
 
+def slot(n=2):
+    """整台機器同時最多跑 n 支模擬，其餘排隊。"""
+    while True:
+        for i in range(n):
+            h = open(Path(tempfile.gettempdir()) / f"cryoem-primer-slot{i}.lock", "w")
+            try:
+                fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return h
+            except OSError:
+                h.close()
+        time.sleep(0.5)
+
+
 def run(f, out):
+    lock = slot()
     t = time.time()
-    r = subprocess.run([sys.executable, str(f)], env={**ENV, "LAB_OUT": str(out)}, capture_output=True, text=True, timeout=600)
+    py = sys.executable
+    if "import rsup_em" in f.read_text() or "from rsup_em" in f.read_text():       # 實驗室套件裝在獨立環境
+        py = os.environ.get("RE2DC_PYTHON", str(ROOT / "local/venv-re2dc/bin/python"))
+    r = subprocess.run(["nice", "-n", "10", py, str(f)], env={**ENV, "LAB_OUT": str(out)}, capture_output=True, text=True, timeout=600)
+    lock.close()
     if r.returncode:
         print(r.stdout[-2000:], r.stderr[-4000:])
         raise SystemExit(f"失敗：{f.relative_to(ROOT)}")

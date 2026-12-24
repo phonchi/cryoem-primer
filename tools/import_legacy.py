@@ -43,7 +43,7 @@ for s in STEMS:
         stem, _, frag = h.partition("#")
         base = stem[:-5] if stem.endswith(".html") else None
         if base:
-            a["href"] = OLD2NEW.get(base, base) + ".html" + (f"#{frag}" if frag else "")
+            a["href"] = OLD2NEW.get(base, base) + ".html" + (f"#{frag}" if frag and base not in OLD2NEW else "")
         elif (HTML / stem).exists():
             f = (HTML / stem).resolve()
             shutil.copyfile(f, static / f.name)
