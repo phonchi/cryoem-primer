@@ -28,7 +28,7 @@ card: 從 MPCA 到 RE2DC、從挑粒子到原子定位：每項工作回答的�
 
 | 頁面 | 問題 | 主要工具 | 先讀 |
 |---|---|---|---|
-| [[lab_mpca]] | 把影像當矩陣做 PCA，統計上賺到多少？能不能精確算出來？ | 張量模型、漸近效率 | [[dimension_reduction]] |
+| [[lab_mpca]] | 把影像當矩陣做 PCA，統計上賺到多少？怎麼算出來？ | 張量模型、漸近效率 | [[dimension_reduction]] |
 | [[lab_2sdr]] | 怎樣用幾十個數描述一張影像，還讓資料自己決定維度？ | SURE、GIC | [[dimension_reduction]] |
 | [[lab_gamma_sup]] | 不指定群數、又有離群影像時怎麼分群？ | γ-divergence、q-高斯、self-updating | [[em_inference]]、[[classification_2d]] |
 | [[lab_alignment]] | 二維對齊與分類怎樣算得快又穩健？ | 極座標 FFT、GPU、轉動慣量、動態近鄰 | [[alignment_2d]] |

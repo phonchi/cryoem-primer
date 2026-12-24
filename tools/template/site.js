@@ -4,6 +4,13 @@
   menu.addEventListener('click', () => setMenu(!side.classList.contains('on')));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
   document.getElementById('main').addEventListener('click', () => { if (side.classList.contains('on')) setMenu(false); });
+  // 手機：往下讀時收起目錄鈕，往上捲就出現；鍵盤聚焦時一定顯示
+  let last = scrollY;
+  addEventListener('scroll', () => {
+    if (Math.abs(scrollY - last) < 8) return;
+    menu.classList.toggle('away', scrollY > last && scrollY > 80 && !side.classList.contains('on') && document.activeElement !== menu); last = scrollY;
+  }, { passive: true });
+  menu.addEventListener('focus', () => menu.classList.remove('away'));
   const cur = side.querySelector('[aria-current]');
   if (cur) side.scrollTop = Math.max(0, cur.offsetTop - side.clientHeight / 2);
 

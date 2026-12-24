@@ -415,7 +415,7 @@ def researchmap():
     ar = lambda cls, c: f'<i class="rm-a {cls}" style="--c:{c}" aria-hidden="true"></i>'
     lines = "".join((
         card("lab_mpca", "MPCA", "2012", "把影像當矩陣降維", "r13 c1", V), ar("r13 c2", V),
-        card("lab_2sdr", "2SDR", "2020", "再壓係數，自動選維度", "r13 c3", V), ar("r1 c4", V), ar("r2 c4", V), ar("r3 c4", V),
+        card("lab_2sdr", "2SDR", "2020", "再壓係數，自動選維度", "r13 c3", V), '<i class="rm-v" aria-hidden="true"></i>', ar("r1 c4", V), ar("r2 c4", V), ar("r3 c4", V),
         card("lab_em2sdr", "EM-2SDR", "2025", "直接由投影估計三維變化", "r1 c5", V),
         card("lab_2sdr", "Pre-Pro", "2020", "分類前去雜訊與初始對位", "r2 c5", V),
         card("lab_gamma_sup", "γ-SUP", "2014", "不給類別數的穩健分群", "r4 c1", H), ar("r4 c24", H),

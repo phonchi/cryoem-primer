@@ -51,6 +51,11 @@ BIB = Bibliography(ROOT / "book/references.bib", *sorted((CONTENT / "bib").glob(
 BASE = CFG["base_url"].rstrip("/")
 
 
+def h1(t):
+    """標題裡帶連字號的英文名稱不拆行。"""
+    return re.sub(r"[A-Za-zγ0-9]+(?:-[A-Za-z0-9]+)+", r'<span class="nb">\g<0></span>', t)
+
+
 class BuildError(SystemExit):
     pass
 
@@ -498,13 +503,16 @@ def build(p):
         intro = ""
     else:
         intro, body = r.run()
+    win = re.search(r'<div class="box win">\s*<div class="box-label">.*?</div>.*?</div>\s*', intro, re.S)   # 核心優勢放到章首
+    if win:
+        intro = intro.replace(win[0], "")
     refs = r.references()
     toc = "".join(f'<a href="#{s}"><span>{n}</span>{t}</a>' for s, n, t in r.sections)
     hero_f = f'<div class="hero-f">{r.fill(r.inline(m["formula"]))}</div>' if m.get("formula") else ""
     label = f'{p.group["name"]}　{p.num}'
     nb = notebook_link(p) + "".join(f'<a class="btn" href="{u}">{t}</a>' for t, u in (m.get("links") or {}).items())
-    inner = f"""<header class="hero"><div class="kicker">{label}</div><h1>{html.escape(p.title)}</h1>
-<p class="sub">{r.fill(r.inline(m.get('subtitle', '')))}</p>{hero_f}{diagrams.locator_html(p, BY)}{f'<div class="btns">{nb}</div>' if nb else ''}</header>
+    inner = f"""<header class="hero"><div class="kicker">{label}</div><h1>{h1(html.escape(p.title))}</h1>
+<p class="sub">{r.fill(r.inline(m.get('subtitle', '')))}</p>{win[0] if win else ''}{hero_f}{diagrams.locator_html(p, BY)}{f'<div class="btns">{nb}</div>' if nb else ''}</header>
 <article>{f'<div class="intro">{intro}</div>' if intro.strip() else ''}
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div>{toc}</div></nav>
 {body}
@@ -531,7 +539,7 @@ def home(r, meta, intro, body):
                          + "".join(row(BY[s]) for s in q["pages"] if s in have) + "</div></div>" for q in parts)
         out.append(f'<section class="deck d-{g["id"]}" id="g-{g["id"]}"><h2>{g["name"]}</h2><p>{g["desc"]}</p>{blocks}</section>')
     term = "".join(f'<li class="r-{c}"><b>{m(s)}</b>{t}</li>' for s, t, c in meta["terms"])
-    return f"""<header class="hero home"><div class="home-l"><div class="kicker">{meta['kicker']}</div><h1>{html.escape(meta['title'])}</h1>
+    return f"""<header class="hero home"><div class="home-l"><div class="kicker">{meta['kicker']}</div><h1>{h1(html.escape(meta['title']))}</h1>
 <p class="sub">{m(meta['subtitle'])}</p><div class="btns"><a class="btn main" href="spa_overview.html">從第 1 章開始</a><a class="btn" href="prereq_stats.html">先補統計</a><a class="btn" href="lab_map.html">看我們的研究</a></div></div>
 <div class="home-r"><div class="hero-f">{m(meta['formula'])}</div><ul class="terms">{term}</ul></div></header>
 <article class="wide">{diagrams.pipeline_html(r, SITE, BY, meta['pipeline'])}<div class="intro">{intro}</div>{body}{''.join(out[k] for k in (1, 2, 0, 3))}</article>"""
