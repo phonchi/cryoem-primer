@@ -1,38 +1,18 @@
-SHELL := /bin/bash
-CONDA_RUN ?= conda run -n cryoem-book
-REFERENCE_DIR ?= /home/phonchi/cryo-em_general/References
-CRYOEM_OUTPUT_DIR ?= /tmp/cryoem-primer-output
-JUPYTER_DATA_DIR ?= /tmp/cryoem-primer-jupyter
+PY ?= python
 
-.PHONY: ingest sync test qa-fast build-full linkcheck clean
+.PHONY: site run verify check legacy-test
 
-ingest:
-	$(CONDA_RUN) python scripts/reference_pipeline.py ingest --source-root "$(REFERENCE_DIR)"
-	$(CONDA_RUN) python scripts/reference_pipeline.py validate --source-root "$(REFERENCE_DIR)"
+site:            ## 由 content/ 與 out/ 產生 site/
+	$(PY) tools/build.py
 
-sync:
-	JUPYTER_DATA_DIR="$(JUPYTER_DATA_DIR)" $(CONDA_RUN) jupytext --sync book/*.py
+run:             ## 執行 src/ 全部模擬並更新 out/（可加 PAGE=頁名）
+	$(PY) tools/run_src.py $(PAGE)
 
-test:
-	$(CONDA_RUN) pytest -q
+verify:          ## 重跑模擬，確認輸出和 out/ 相同
+	$(PY) tools/run_src.py $(PAGE) --check
 
-qa-fast: sync
-	$(CONDA_RUN) pytest -q
-	CRYOEM_NUM_IMAGES=100 CRYOEM_OUTPUT_DIR="$(CRYOEM_OUTPUT_DIR)/fast" \
-		$(CONDA_RUN) jupyter-book build book --all -W --keep-going
-	$(CONDA_RUN) python scripts/finalize_html.py book/_build/html
-	$(CONDA_RUN) python scripts/check_site.py book/_build/html
-	git diff --exit-code -- book/*.ipynb
+check:           ## 檢查連結、錨點、圖片與文字
+	$(PY) tools/check.py
 
-build-full: sync
-	$(CONDA_RUN) pytest -q
-	CRYOEM_NUM_IMAGES=5000 CRYOEM_OUTPUT_DIR="$(CRYOEM_OUTPUT_DIR)/full" \
-		$(CONDA_RUN) jupyter-book build book --all -W --keep-going
-	$(CONDA_RUN) python scripts/finalize_html.py book/_build/html
-	$(CONDA_RUN) python scripts/check_site.py book/_build/html
-
-linkcheck:
-	$(CONDA_RUN) jupyter-book build book --builder linkcheck --all --keep-going
-
-clean:
-	$(CONDA_RUN) jupyter-book clean book --all
+legacy-test:     ## 影像處理四章的 notebook 測試
+	$(PY) -m pytest -q

@@ -1,42 +1,49 @@
-# 從影像處理到 Cryo-EM 單粒子分析
+# Cryo-EM 計算與統計自學
 
-這是一套給修過基礎統計、微積分與線性代數的大學生使用的繁體中文教材。一般影像處理四章、Cryo-EM 單粒子分析（SPA）篇與合成資料章分別編排。SPA 篇從成像與統計推論走到分類、降維、重建、異質性與驗證，正文以動機、圖解、核心公式及完整例子教學，詳細推導可展開閱讀。
+給專題生與碩士生的繁體中文教材，把單粒子冷凍電子顯微鏡（cryo-EM）的分析流程寫成統計估計與計算問題。
 
-- 公開網站：https://phonchi.github.io/cryoem-primer/
-- 教材來源：`book/`
-- 每個可執行章節皆提供 Jupyter notebook。
+**網站：https://phonchi.github.io/cryoem-primer/**
 
-一般影像處理四章依原始 notebook 的教學順序、圖片與參數編排：像素與幾何 → 局部濾波與分割 → Fourier、金字塔與特徵 → 小波與去雜訊。原有數值例子和靜態圖保留；已確認的科學敘述及淘汰 API 另作修正。逐 cell 對照保存在 `notes/image_revision_20260913/ch01_coverage.md` 至 `ch04_coverage.md`。
+## 內容
 
-幾何變換、一維／二維卷積、Fourier 基底與濾波掃描，可直接在瀏覽器操作。互動以本機 JavaScript／Canvas 執行，不需要 Python 伺服器、API key 或付費服務；Python 靜態圖提供相同實驗的數值對照。第 7 章仍是獨立的 SPA 合成資料練習。
+| 部分 | 內容 |
+|---|---|
+| 先備知識 | 影像處理四章、統計與線性代數 |
+| 單粒子分析 | 17 章：成像模型、概似、前處理、挑粒子、EM、對齊、降維、分類、重建、取向、精修、解析度、異質性、建模、合成資料 |
+| 我們的研究 | 實驗室已公開的論文與歷年碩士論文 |
+| 查閱 | 軟體與資料、座標慣例、名詞對照 |
 
+每一章都有逐行推導、可執行的程式，以及由程式產生的圖和數字。
 
-## 學生：建立環境與執行教材
+## 執行範例
+
+最簡單的方式是在網頁上按「下載本章 notebook」或「在 Colab 開啟」。
+
+要在自己的電腦重跑全部範例：
 
 ```bash
 conda env create -f environment.yml
 conda activate cryoem-book
-python -m ipykernel install --user --name cryoem-book
-jupyter notebook
+python tools/run_src.py dimension_reduction   # 跑一章；不給名稱就跑全部
+python tools/build.py                         # 產生 site/
+python tools/check.py                         # 檢查連結與圖片
 ```
 
-圖片存於 `book/images/original_notebooks/`，共用顯示與互動程式位於 `book/_support/` 及 `book/_support/image-lab/`。執行下載的 notebook 時，請保留這些相對目錄。
+標明使用 RELION 或 EMAN2 的範例，需要另外安裝，並讓 `relion_refine`、`e2proc2d.py` 等指令在 `PATH` 裡找得到。安裝方式見網站的「軟體與資料」頁。
 
-第一次執行第 7 章時，可先把影像數設為 100；確認流程後再產生完整的 5,000 張影像。輸出資料夾內會包含 STAR、MRCS 與每張影像的已知真值。
+## 檔案配置
+
+| 路徑 | 用途 |
+|---|---|
+| `content/` | 各頁正文（Markdown）與書目 |
+| `src/<頁名>/` | 該頁的模擬程式 |
+| `out/<頁名>/` | 程式輸出的圖、文字與數值 |
+| `tools/` | 建置、執行與檢查工具 |
+| `site/` | 產生好的網站，推送 `main` 後由 GitHub Actions 部署 |
+| `book/` | 影像處理四章的 notebook 與先前的 Jupyter Book 版本 |
+
+不要直接改 `site/`，請修改 `content/` 或 `src/` 後重新建置。
 
 ## 引用與版權
 
-教材使用自行撰寫的解釋與可執行範例，引用來源列在各章與書末。原始教科書、論文與資料集的權利仍屬原作者及發布單位。
-
-## 維護者：測試與發布
-
-```bash
-make sync
-make qa-fast
-make build-full
-make linkcheck
-```
-
-`.py` 是可執行章節的 Jupytext 來源，修改後需同步相應 `.ipynb`。只改特定章節時，使用 `jupytext --sync book/章節名稱.py`，避免重新同步未修改章節。
-
-原始圖片與示意圖的來源、尺寸及雜湊記於 `notes/image_revision_20260913/assets.json`。`scripts/fetch_original_assets.py` 可依專案父目錄的四份原 notebook 重新擷取素材；原 notebook 是來源，不應被教材同步流程覆寫。引用路由由 `scripts/reference_pipeline.py validate` 核對。推送 `main` 後，GitHub Actions 會建立並部署網站。
+文字、程式與圖由本專案製作，參考文獻列在各頁文末。論文、教科書與資料集的權利屬於原作者及發布單位。

@@ -32,6 +32,10 @@ def show(ax, img, title="", **kw):
     ax.imshow(img, **kw); ax.set_xticks([]); ax.set_yticks([]); ax.set_title(title)'''
 
 
+_ENVS = Path.home() / "miniconda3/envs"
+ENV["PATH"] = os.pathsep.join([ENV.get("PATH", ""), str(_ENVS / "primer-relion/bin"), str(ROOT / "local/bin")])   # 外部套件只寫指令名
+
+
 def slot(n=2):
     """整台機器同時最多跑 n 支模擬，其餘排隊。"""
     while True:
@@ -127,4 +131,5 @@ def main():
         raise SystemExit(bool(bad))
 
 
-main()
+if __name__ == "__main__":
+    main()
