@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名詞與縮寫對照｜Cryo-EM 計算與統計自學</title><meta name="description" content="依主題整理本站用到的中英文名詞，每一項用一句話說明，並連到主要章節。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a></details><details><summary>單粒子分析</summary><a href="dimension_reduction.html"><span>8</span>高維降維</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details open><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="glossary.html" aria-current="page"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">查閱　A3</div><h1>名詞與縮寫對照</h1>
+<p class="sub">依主題整理本站用到的中英文名詞，每一項用一句話說明，並連到主要章節。</p></header>
+<article><div class="intro"><p>同一個英文字在不同領域常有不同譯名。這裡列出本站採用的譯名，查文獻時可以對照英文。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#data"><span>A3.1</span>樣品、影像與資料</a><a href="#imaging"><span>A3.2</span>成像</a><a href="#inference"><span>A3.3</span>統計推論</a><a href="#classification"><span>A3.4</span>對齊、降維與分類</a><a href="#reconstruction"><span>A3.5</span>三維重建與精修</a><a href="#validation"><span>A3.6</span>解析度與驗證</a><a href="#heterogeneity"><span>A3.7</span>異質性與建模</a><a href="#files"><span>A3.8</span>檔案與資料庫</a></div></nav>
+<section id="data"><div class="sec-num">A3.1</div><h2>樣品、影像與資料</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>說明</th>
+<th>章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>單粒子分析</td>
+<td>single-particle analysis, SPA</td>
+<td>用大量同種分子的二維投影估計三維結構</td>
+<td><a title="spa_overview" href="spa_overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>玻璃態冰</td>
+<td>vitreous ice</td>
+<td>快速冷凍形成的非晶冰，保留分子在溶液中的樣子</td>
+<td><a title="spa_overview" href="spa_overview.html">第 1 章</a></td>
+</tr>
+<tr>
+<td>影片、影格</td>
+<td>movie, frame</td>
+<td>一次曝光拆成多張短曝光影像</td>
+<td><a title="preprocessing" href="preprocessing.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>顯微照片</td>
+<td>micrograph</td>
+<td>影格校正並平均後的大張影像</td>
+<td><a title="preprocessing" href="preprocessing.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>粒子</td>
+<td>particle</td>
+<td>顯微照片中一個分子的投影，以及裁切出來的小影像</td>
+<td><a title="particle_picking" href="particle_picking.html">第 5 章</a></td>
+</tr>
+<tr>
+<td>像素大小</td>
+<td>pixel size</td>
+<td>一個像素對應的實際長度，單位 Å</td>
+<td><a title="conventions" href="conventions.html">conventions</a></td>
+</tr>
+<tr>
+<td>劑量</td>
+<td>dose, fluence</td>
+<td>單位面積通過的電子數，單位 e⁻/Å²</td>
+<td><a title="preprocessing" href="preprocessing.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>訊雜比</td>
+<td>signal-to-noise ratio, SNR</td>
+<td>訊號變異數除以雜訊變異數</td>
+<td><a title="image_formation" href="image_formation.html">第 2 章</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="imaging"><div class="sec-num">A3.2</div><h2>成像</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>說明</th>
+<th>章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>投影</td>
+<td>projection</td>
+<td>沿電子束方向把密度積分成二維影像</td>
+<td><a title="image_formation" href="image_formation.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>弱相位近似</td>
+<td>weak-phase approximation</td>
+<td>薄樣品只造成微小相位改變，成像因此接近線性</td>
+<td><a title="image_formation" href="image_formation.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>對比轉換函數</td>
+<td>contrast transfer function, CTF</td>
+<td>顯微鏡對各空間頻率的增減與正負反轉</td>
+<td><a title="image_formation" href="image_formation.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>點擴散函數</td>
+<td>point spread function, PSF</td>
+<td>CTF 在實空間的對應</td>
+<td><a title="image_formation" href="image_formation.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>離焦</td>
+<td>defocus</td>
+<td>刻意偏離焦點以產生低頻對比</td>
+<td><a title="image_formation" href="image_formation.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>像散</td>
+<td>astigmatism</td>
+<td>離焦隨方向而變</td>
+<td><a title="preprocessing" href="preprocessing.html">第 4 章</a></td>
+</tr>
+<tr>
+<td>包絡函數</td>
+<td>envelope function</td>
+<td>高頻訊號的衰減</td>
+<td><a title="image_formation" href="image_formation.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>Fourier 切片定理</td>
+<td>Fourier slice theorem</td>
+<td>投影的二維 Fourier 轉換等於體積三維轉換的中央切片</td>
+<td><a title="image_formation" href="image_formation.html">第 2 章</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="inference"><div class="sec-num">A3.3</div><h2>統計推論</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>說明</th>
+<th>章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>概似</td>
+<td>likelihood</td>
+<td>給定參數時觀測資料的機率密度</td>
+<td><a title="likelihood" href="likelihood.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>先驗、事後</td>
+<td>prior, posterior</td>
+<td>看資料前與看資料後的機率分布</td>
+<td><a title="likelihood" href="likelihood.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>邊際化</td>
+<td>marginalization</td>
+<td>對未知的姿態或類別積分</td>
+<td><a title="likelihood" href="likelihood.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>擾攘參數</td>
+<td>nuisance parameter</td>
+<td>必須處理但不是主要目標的參數，例如姿態</td>
+<td><a title="likelihood" href="likelihood.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>白化</td>
+<td>whitening</td>
+<td>把有色雜訊轉成各頻率變異數相等</td>
+<td><a title="likelihood" href="likelihood.html">第 3 章</a></td>
+</tr>
+<tr>
+<td>最大事後估計</td>
+<td>maximum a posteriori, MAP</td>
+<td>使事後密度最大的參數</td>
+<td><a title="em_inference" href="em_inference.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>期望最大化</td>
+<td>expectation–maximization, EM</td>
+<td>交替計算潛變數的事後權重與更新參數</td>
+<td><a title="em_inference" href="em_inference.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>模型偏差</td>
+<td>model bias</td>
+<td>初始模板的特徵留在結果裡</td>
+<td><a title="em_inference" href="em_inference.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>可識別性</td>
+<td>identifiability</td>
+<td>不同參數是否會產生相同的資料分布</td>
+<td><a title="prereq_stats" href="prereq_stats.html">prereq_stats</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="classification"><div class="sec-num">A3.4</div><h2>對齊、降維與分類</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>說明</th>
+<th>章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>互相關</td>
+<td>cross-correlation</td>
+<td>平移後兩張影像的內積</td>
+<td><a title="alignment_2d" href="alignment_2d.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>多參考對齊</td>
+<td>multi-reference alignment, MRA</td>
+<td>對多張參考影像同時決定類別與姿態</td>
+<td><a title="classification_2d" href="classification_2d.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>同步化</td>
+<td>synchronization</td>
+<td>由兩兩相對角度估計全部的絕對角度</td>
+<td><a title="alignment_2d" href="alignment_2d.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>類別平均</td>
+<td>class average</td>
+<td>同一類影像對齊後的平均</td>
+<td><a title="classification_2d" href="classification_2d.html">第 9 章</a></td>
+</tr>
+<tr>
+<td>主成分分析</td>
+<td>principal component analysis, PCA</td>
+<td>找變異最大的正交方向</td>
+<td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
+</tr>
+<tr>
+<td>可轉向主成分分析</td>
+<td>steerable PCA</td>
+<td>對所有平面旋轉後的影像做 PCA</td>
+<td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
+</tr>
+<tr>
+<td>多重線性主成分分析</td>
+<td>multilinear PCA, MPCA</td>
+<td>分別找列方向與行方向的投影</td>
+<td><a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a></td>
+</tr>
+<tr>
+<td>二階段降維</td>
+<td>two-stage dimension reduction, 2SDR</td>
+<td>先 MPCA 再對係數做 PCA</td>
+<td><a title="lab_2sdr" href="lab_2sdr.html">lab_2sdr</a></td>
+</tr>
+<tr>
+<td>收縮</td>
+<td>shrinkage</td>
+<td>把特徵值或係數往零拉，以降低變異</td>
+<td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
+</tr>
+<tr>
+<td>Stein 無偏風險估計</td>
+<td>Stein's unbiased risk estimate, SURE</td>
+<td>不需要真值就能估計去雜訊的均方誤差</td>
+<td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
+</tr>
+<tr>
+<td>廣義訊息準則</td>
+<td>generalized information criterion, GIC</td>
+<td>模型不必完全正確也能用的選模準則</td>
+<td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
+</tr>
+<tr>
+<td>γ 散度</td>
+<td>γ-divergence</td>
+<td>對離群點穩健的分布差異度量</td>
+<td><a title="lab_gamma_sup" href="lab_gamma_sup.html">lab_gamma_sup</a></td>
+</tr>
+<tr>
+<td>吸引子效應</td>
+<td>attractor effect</td>
+<td>大類別的平均較乾淨，因而不斷吸走其他影像</td>
+<td><a title="classification_2d" href="classification_2d.html">第 9 章</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="reconstruction"><div class="sec-num">A3.5</div><h2>三維重建與精修</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>說明</th>
+<th>章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>反投影</td>
+<td>backprojection</td>
+<td>投影算子的伴隨運算</td>
+<td><a title="reconstruction" href="reconstruction.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>網格化</td>
+<td>gridding</td>
+<td>把不在格點上的 Fourier 取樣放到規則網格</td>
+<td><a title="reconstruction" href="reconstruction.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>共同線</td>
+<td>common line</td>
+<td>兩張投影的 Fourier 轉換共享的一條直線</td>
+<td><a title="orientation" href="orientation.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>初始模型</td>
+<td>ab initio model</td>
+<td>不依賴已知結構得到的低解析度體積</td>
+<td><a title="orientation" href="orientation.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>分支界限</td>
+<td>branch and bound</td>
+<td>用下界排除不可能的姿態</td>
+<td><a title="orientation" href="orientation.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>投影匹配</td>
+<td>projection matching</td>
+<td>與模型的投影比較以決定姿態</td>
+<td><a title="refinement" href="refinement.html">第 12 章</a></td>
+</tr>
+<tr>
+<td>非均勻精修</td>
+<td>non-uniform refinement</td>
+<td>各區域使用不同的正則化強度</td>
+<td><a title="refinement" href="refinement.html">第 12 章</a></td>
+</tr>
+<tr>
+<td>偏好取向</td>
+<td>preferred orientation</td>
+<td>分子傾向以少數方向落在冰裡</td>
+<td><a title="refinement" href="refinement.html">第 12 章</a></td>
+</tr>
+<tr>
+<td>手性</td>
+<td>handedness</td>
+<td>只看投影無法分辨左右手結構</td>
+<td><a title="orientation" href="orientation.html">第 11 章</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="validation"><div class="sec-num">A3.6</div><h2>解析度與驗證</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>說明</th>
+<th>章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>半圖</td>
+<td>half-map</td>
+<td>資料分成兩半各自重建的體積</td>
+<td><a title="resolution" href="resolution.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>Fourier 殼相關</td>
+<td>Fourier shell correlation, FSC</td>
+<td>兩個體積在各頻率殼上的相關</td>
+<td><a title="resolution" href="resolution.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>光譜訊雜比</td>
+<td>spectral signal-to-noise ratio, SSNR</td>
+<td>各頻率的訊號功率與雜訊功率比</td>
+<td><a title="reconstruction" href="reconstruction.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>黃金標準</td>
+<td>gold standard</td>
+<td>兩個半組獨立精修</td>
+<td><a title="resolution" href="resolution.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>相位隨機化</td>
+<td>phase randomization</td>
+<td>打亂高頻相位，估計遮罩造成的虛假相關</td>
+<td><a title="resolution" href="resolution.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>局部解析度</td>
+<td>local resolution</td>
+<td>各位置的可重現程度</td>
+<td><a title="resolution" href="resolution.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>B 因子</td>
+<td>B-factor</td>
+<td>高頻振幅隨頻率平方指數衰減的係數</td>
+<td><a title="resolution" href="resolution.html">第 13 章</a></td>
+</tr>
+<tr>
+<td>銳化</td>
+<td>sharpening</td>
+<td>放大高頻振幅，補償衰減</td>
+<td><a title="resolution" href="resolution.html">第 13 章</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="heterogeneity"><div class="sec-num">A3.7</div><h2>異質性與建模</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>說明</th>
+<th>章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>異質性</td>
+<td>heterogeneity</td>
+<td>樣品中混有不同組成或構形</td>
+<td><a title="heterogeneity_discrete" href="heterogeneity_discrete.html">第 14 章</a></td>
+</tr>
+<tr>
+<td>構形</td>
+<td>conformation</td>
+<td>同一分子的不同立體形狀</td>
+<td><a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>潛空間</td>
+<td>latent space</td>
+<td>用少數座標描述每張影像的構形</td>
+<td><a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>變分自編碼器</td>
+<td>variational autoencoder, VAE</td>
+<td>用網路近似事後分布的潛變數模型</td>
+<td><a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>自由能地景</td>
+<td>free-energy landscape</td>
+<td>由構形出現的機率換算出的能量</td>
+<td><a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td>本徵維度</td>
+<td>intrinsic dimension</td>
+<td>描述資料局部變化所需的最少座標數</td>
+<td><a title="lab_intrinsic_dim" href="lab_intrinsic_dim.html">lab_intrinsic_dim</a></td>
+</tr>
+<tr>
+<td>密度圖</td>
+<td>density map</td>
+<td>三維重建的結果</td>
+<td><a title="model_building" href="model_building.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>原子模型</td>
+<td>atomic model</td>
+<td>原子的種類與座標</td>
+<td><a title="model_building" href="model_building.html">第 16 章</a></td>
+</tr>
+<tr>
+<td>原子可解析度分數</td>
+<td>Q-score</td>
+<td>原子周圍密度與理想高斯分布的相關</td>
+<td><a title="model_building" href="model_building.html">第 16 章</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="files"><div class="sec-num">A3.8</div><h2>檔案與資料庫</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>全名</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MRC、MRCS</td>
+<td>Medical Research Council 格式</td>
+<td>存放影像、影像堆疊或體積的二進位檔</td>
+</tr>
+<tr>
+<td>STAR</td>
+<td>Self-defining Text Archive and Retrieval</td>
+<td>文字表格，RELION 用來記錄粒子的參數</td>
+</tr>
+<tr>
+<td>EMPIAR</td>
+<td>Electron Microscopy Public Image Archive</td>
+<td>原始影像資料庫</td>
+</tr>
+<tr>
+<td>EMDB</td>
+<td>Electron Microscopy Data Bank</td>
+<td>密度圖資料庫</td>
+</tr>
+<tr>
+<td>PDB</td>
+<td>Protein Data Bank</td>
+<td>原子模型資料庫</td>
+</tr>
+</tbody>
+</table></div>
+<p>座標軸、角度與檔案的細節見<a title="conventions" href="conventions.html">conventions</a>。</p>
+</section>
+<nav class="pager" aria-label="上一章與下一章"><a class="prev" href="tools_data.html"><small>上一章</small>軟體、資料與讀物</a><span></span></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

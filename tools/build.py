@@ -244,6 +244,18 @@ class Render:
         self.slots, self.cited, self.figno = [], [], 0
         self.env = {"eqs": {}}
         self.sections = []
+        self.suffix = self.disambiguate()
+
+    def disambiguate(self):
+        """同一頁有兩筆「作者＋年份」相同時，依出現順序加 a、b。"""
+        groups = {}
+        for k in dict.fromkeys(re.findall(r"@([\w:-]+)", self.p.text or "")):
+            if k in BIB:
+                groups.setdefault((BIB.author(k), BIB.year(k)), []).append(k)
+        return {k: chr(97 + i) for ks in groups.values() if len(ks) > 1 for i, k in enumerate(ks)}
+
+    def year(self, k):
+        return BIB.year(k) + self.suffix.get(k, "")
 
     def slot(self, h, block=True):
         self.slots.append(h)
@@ -263,8 +275,8 @@ class Render:
             if k not in self.cited:
                 self.cited.append(k)
         if narrative:
-            return "、".join(f'<a class="cite" href="#ref-{k}">{BIB.author(k)}（{BIB.year(k)}）</a>' for k in keys)
-        return "（" + "；".join(f'<a class="cite" href="#ref-{k}">{BIB.author(k)}, {BIB.year(k)}</a>'
+            return "、".join(f'<a class="cite" href="#ref-{k}">{BIB.author(k)}（{self.year(k)}）</a>' for k in keys)
+        return "（" + "；".join(f'<a class="cite" href="#ref-{k}">{BIB.author(k)}, {self.year(k)}</a>'
                                for k in keys) + "）"
 
     def link(self, m):
@@ -280,10 +292,11 @@ class Render:
             if frag not in self.secno:
                 raise BuildError(f"{self.p.stem}: 沒有這一節 #{frag}")
             txt = f"第 {self.secno[frag]} 節"
-        text = txt or BY[stem].title
+        text = txt or BY[stem].meta.get("short") or BY[stem].title
         if stem and not txt and BY[stem].num:
-            text = f"第 {BY[stem].num} 章" if BY[stem].num.isdigit() else BY[stem].title
-        return f'<a href="{stem + ".html" if stem else ""}{"#" + frag if frag else ""}">{text}</a>'
+            text = f"第 {BY[stem].num} 章" if BY[stem].num.isdigit() else text
+        tip = f' title="{html.escape(BY[stem].title)}"' if stem and not txt else ""
+        return f'<a{tip} href="{stem + ".html" if stem else ""}{"#" + frag if frag else ""}">{text}</a>'
 
     def pre_inline(self, s):
         s = re.sub(r"\{\{v ([^}]+)\}\}", lambda m: value(self.p.stem, m.group(1).strip()), s)
@@ -389,8 +402,8 @@ class Render:
     def references(self):
         if not self.cited:
             return ""
-        keys = sorted(self.cited, key=lambda k: (BIB.author(k).lower(), BIB.year(k)))
-        li = "".join(f'<li id="ref-{k}">{BIB.entry(k)}</li>' for k in keys)
+        keys = sorted(self.cited, key=lambda k: (BIB.author(k).lower(), self.year(k)))
+        li = "".join(f'<li id="ref-{k}">{BIB.entry(k).replace(f"({BIB.year(k)})", f"({self.year(k)})", 1)}</li>' for k in keys)
         return f'<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs">{li}</ol></section>'
 
 

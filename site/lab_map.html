@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究地圖與閱讀順序｜Cryo-EM 計算與統計自學</title><meta name="description" content="我們的工作分布在流程的哪些步驟、方法之間怎麼承接，以及依興趣該從哪裡讀起。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body><a class="skip" href="#main">跳到內容</a>
+<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a></details><details><summary>單粒子分析</summary><a href="dimension_reduction.html"><span>8</span>高維降維</a></details><details open><summary>我們的研究</summary><a href="lab_map.html" aria-current="page"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">我們的研究　R1</div><h1>研究地圖與閱讀順序</h1>
+<p class="sub">我們的工作分布在流程的哪些步驟、方法之間怎麼承接，以及依興趣該從哪裡讀起。</p><div class="btns"><a class="btn" href="notebooks/lab_map.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_map.ipynb">在 Colab 開啟</a></div></header>
+<article><div class="intro"><p>單粒子分析的每一步都有同一組困難：影像很多、維度很高、訊號很弱，而且有一部分資料不屬於模型描述的對象。我們的工作大多從這四點之中的一兩點切入，用統計方法處理，再放回實際流程檢查有沒有幫助。</p>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#overview"><span>R1.1</span>全部工作放在一張圖上</a><a href="#questions"><span>R1.2</span>每項工作回答的問題</a><a href="#routes"><span>R1.3</span>依興趣選路線</a><a href="#theses"><span>R1.4</span>歷年碩士論文</a><a href="#others"><span>R1.5</span>綜述與應用</a></div></nav>
+<section id="overview"><div class="sec-num">R1.1</div><h2>全部工作放在一張圖上</h2>
+<figure id="fig-map"><img src="img/lab_map/map.webp" alt="各項工作所在的分析步驟。箭頭表示後面的方法直接用到前面的方法；年份是論文或碩論的年份。" loading="lazy"><figcaption><b>圖 R1.1</b>　各項工作所在的分析步驟。箭頭表示後面的方法直接用到前面的方法；年份是論文或碩論的年份。</figcaption></figure>
+<p>圖中有兩條承接關係最長的線，起點都是中央研究院統計科學研究所團隊與合作者的工作。</p>
+<p><strong>第一條線是保留矩陣結構的降維。</strong> 影像本來是矩陣，拉成向量後共變異數有 <span class="math">\(d(d+1)/2\)</span> 個參數，樣本數很快就不夠用。</p>
+<ol>
+<li>MPCA 假設共變異數可以拆成列方向與行方向，要估的投影參數從 <span class="math">\(d\)</span> 的量級降到 <span class="math">\(\sqrt d\)</span> 的量級。2012 年的論文建立它的漸近分布與效率（<a class="cite" href="#ref-hung2012">Hung et al., 2012</a>）。</li>
+<li>2SDR 先用 MPCA 投影，再對壓縮後的係數做 PCA。第一階段省參數，第二階段補回 MPCA 沒有處理的係數相關（<a class="cite" href="#ref-chung2020">Chung et al., 2020a</a>）。</li>
+<li>Pre-Pro 把 2SDR 放在二維分類前面當作前處理，檢查分類速度、可用粒子數與最後的解析度（<a class="cite" href="#ref-prepro2020">Chung et al., 2020b</a>）。</li>
+<li>EM-2SDR 把同一個結構用在三維：特徵體積以張量形式表示，再和投影模型一起用 EM 估計，直接從二維影像區分構形（<a class="cite" href="#ref-em2sdr2025">Chen et al., 2025</a>）。</li>
+</ol>
+<p><strong>第二條線是穩健分群。</strong> 對齊失敗的影像、冰汙染和誤挑的背景，都會拉走類別平均。</p>
+<ol>
+<li>γ-SUP 用 q-高斯混合模型描述資料，以最小 γ-divergence 估計。距離太遠的點權重恰好是零，群數由資料決定（<a class="cite" href="#ref-chen2014">Chen et al., 2014</a>）。</li>
+<li>RE2DC 把 2SDR 和動態版的 γ-SUP 放進二維對齊迴圈，讓整個二維分類都用穩健的權重（<a class="cite" href="#ref-re2dc">Chung et al., 2022</a>）。</li>
+</ol>
+</section>
+<section id="questions"><div class="sec-num">R1.2</div><h2>每項工作回答的問題</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>頁面</th>
+<th>問題</th>
+<th>主要工具</th>
+<th>先讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a></td>
+<td>把影像當矩陣做 PCA，統計上賺到什麼、代價是什麼？</td>
+<td>張量模型、漸近效率</td>
+<td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_2sdr" href="lab_2sdr.html">lab_2sdr</a></td>
+<td>兩階段降維怎麼選秩？對分類有幫助嗎？</td>
+<td>SURE、GIC</td>
+<td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_gamma_sup" href="lab_gamma_sup.html">lab_gamma_sup</a></td>
+<td>不指定群數、又有離群影像時怎麼分群？</td>
+<td>γ-divergence、q-高斯、self-updating</td>
+<td><a title="em_inference" href="em_inference.html">第 6 章</a>、<a title="classification_2d" href="classification_2d.html">第 9 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_alignment" href="lab_alignment.html">lab_alignment</a></td>
+<td>二維對齊與分類怎樣算得快又穩健？</td>
+<td>極座標 FFT、GPU、轉動慣量、動態近鄰</td>
+<td><a title="alignment_2d" href="alignment_2d.html">第 7 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_network" href="lab_network.html">lab_network</a></td>
+<td>只看二維影像，能不能分出三維構形？</td>
+<td>共通線距離、社群偵測</td>
+<td><a title="orientation" href="orientation.html">第 11 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_em2sdr" href="lab_em2sdr.html">lab_em2sdr</a></td>
+<td>構形差異能不能直接從投影估計？不確定性多大？</td>
+<td>帶投影的 PPCA、張量降維、隱藏馬可夫模型</td>
+<td><a title="heterogeneity_discrete" href="heterogeneity_discrete.html">第 14 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_cryoforum" href="lab_cryoforum.html">lab_cryoforum</a></td>
+<td>用網路預測取向時，怎麼知道哪些預測不可靠？</td>
+<td>旋轉表示、對比學習</td>
+<td><a title="orientation" href="orientation.html">第 11 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_heterogeneity" href="lab_heterogeneity.html">lab_heterogeneity</a></td>
+<td>連續構形該用什麼模型表示、怎麼評估？</td>
+<td>高斯混合、圖拉普拉斯、cryo-ET</td>
+<td><a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_cleapa" href="lab_cleapa.html">lab_cleapa</a></td>
+<td>高維潛空間裡，兩個狀態之間最可能的路徑是哪一條？</td>
+<td>密度估計、最短路徑</td>
+<td><a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_picking" href="lab_picking.html">lab_picking</a></td>
+<td>標註很少時，怎麼得到準確的粒子位置與輪廓？</td>
+<td>分割、條件隨機場、主動學習、偽標籤</td>
+<td><a title="particle_picking" href="particle_picking.html">第 5 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_denoise" href="lab_denoise.html">lab_denoise</a></td>
+<td>去雜訊之後，後面的步驟真的變好了嗎？</td>
+<td>自監督學習、生成模型</td>
+<td><a title="preprocessing" href="preprocessing.html">第 4 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_modeling" href="lab_modeling.html">lab_modeling</a></td>
+<td>密度圖品質怎麼量？原子位置怎麼找？</td>
+<td>指標分析、自適應分群</td>
+<td><a title="model_building" href="model_building.html">第 16 章</a></td>
+</tr>
+<tr>
+<td><a title="lab_intrinsic_dim" href="lab_intrinsic_dim.html">lab_intrinsic_dim</a></td>
+<td>資料實際上有幾個自由度？</td>
+<td>最近鄰距離與角度</td>
+<td><a title="prereq_stats" href="prereq_stats.html">prereq_stats</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="routes"><div class="sec-num">R1.3</div><h2>依興趣選路線</h2>
+<p><strong>想做統計理論。</strong> 先讀<a title="prereq_stats" href="prereq_stats.html">prereq_stats</a>和<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>，再讀<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>與<a title="lab_2sdr" href="lab_2sdr.html">lab_2sdr</a>。關鍵概念是隨機矩陣、有效參數個數與選秩準則。<a title="lab_intrinsic_dim" href="lab_intrinsic_dim.html">lab_intrinsic_dim</a>處理相鄰的問題，但用的是局部幾何。</p>
+<p><strong>想做演算法與計算。</strong> 先讀<a title="alignment_2d" href="alignment_2d.html">第 7 章</a>和<a title="classification_2d" href="classification_2d.html">第 9 章</a>，再讀<a title="lab_gamma_sup" href="lab_gamma_sup.html">lab_gamma_sup</a>與<a title="lab_alignment" href="lab_alignment.html">lab_alignment</a>。重點在複雜度從哪裡來，以及怎樣減少運算量又不犧牲穩健性。</p>
+<p><strong>想做深度學習。</strong> 影像這一側讀<a title="particle_picking" href="particle_picking.html">第 5 章</a>、<a title="lab_picking" href="lab_picking.html">lab_picking</a>與<a title="lab_denoise" href="lab_denoise.html">lab_denoise</a>。三維這一側讀<a title="orientation" href="orientation.html">第 11 章</a>、<a title="heterogeneity_continuous" href="heterogeneity_continuous.html">第 15 章</a>，再接<a title="lab_cryoforum" href="lab_cryoforum.html">lab_cryoforum</a>、<a title="lab_heterogeneity" href="lab_heterogeneity.html">lab_heterogeneity</a>與<a title="lab_cleapa" href="lab_cleapa.html">lab_cleapa</a>。這兩側共同的問題是標籤少，以及模型的不確定性可不可信。</p>
+<p><strong>想做結構與建模。</strong> 讀<a title="resolution" href="resolution.html">第 13 章</a>、<a title="model_building" href="model_building.html">第 16 章</a>，再讀<a title="lab_modeling" href="lab_modeling.html">lab_modeling</a>。</p>
+</section>
+<section id="theses"><div class="sec-num">R1.4</div><h2>歷年碩士論文</h2>
+<p>碩士論文通常比期刊論文多寫背景與失敗的嘗試，適合接手前先讀。以下依主題整理，文末書目的題目連到公開典藏頁。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主題</th>
+<th>論文</th>
+<th>接到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>挑粒子與分割</td>
+<td><a class="cite" href="#ref-chou2024seg">周柏呈（2024）</a>、<a class="cite" href="#ref-li2025active">李祐瑄（2025）</a>、<a class="cite" href="#ref-ruan2026active">阮柏誠（2026）</a>、<a class="cite" href="#ref-liao2026pseudo">廖廣筑（2026）</a></td>
+<td><a title="lab_picking" href="lab_picking.html">lab_picking</a></td>
+</tr>
+<tr>
+<td>去雜訊</td>
+<td><a class="cite" href="#ref-yang2023ssl">楊竣皓（2023）</a>、<a class="cite" href="#ref-chiang2024denoise">江宇鴻（2024）</a>、<a class="cite" href="#ref-zheng2025denoise">鄭巧盈（2025）</a></td>
+<td><a title="lab_denoise" href="lab_denoise.html">lab_denoise</a></td>
+</tr>
+<tr>
+<td>二維分類</td>
+<td><a class="cite" href="#ref-chien2023gammaem">錢映伶（2023）</a></td>
+<td><a title="lab_gamma_sup" href="lab_gamma_sup.html">lab_gamma_sup</a></td>
+</tr>
+<tr>
+<td>異質性</td>
+<td><a class="cite" href="#ref-wu2020network">吳泓毅（2020）</a>、<a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a>、<a class="cite" href="#ref-huang2024manifold">黃聖勛（2024）</a>、<a class="cite" href="#ref-lin2024et">林暐庭（2024）</a></td>
+<td><a title="lab_network" href="lab_network.html">lab_network</a>、<a title="lab_heterogeneity" href="lab_heterogeneity.html">lab_heterogeneity</a></td>
+</tr>
+<tr>
+<td>構形路徑</td>
+<td><a class="cite" href="#ref-lin2023path">林登右（2023）</a></td>
+<td><a title="lab_cleapa" href="lab_cleapa.html">lab_cleapa</a></td>
+</tr>
+<tr>
+<td>銳化與建模</td>
+<td><a class="cite" href="#ref-sun2025sharpen">孫瑞鴻（2025）</a>、<a class="cite" href="#ref-fu2026atom">傅慧晴（2026）</a></td>
+<td><a title="lab_modeling" href="lab_modeling.html">lab_modeling</a></td>
+</tr>
+<tr>
+<td>本徵維度</td>
+<td><a class="cite" href="#ref-huang2026id">黃祉瑄（2026）</a></td>
+<td><a title="lab_intrinsic_dim" href="lab_intrinsic_dim.html">lab_intrinsic_dim</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="others"><div class="sec-num">R1.5</div><h2>綜述與應用</h2>
+<p>實驗室也參與兩篇綜述：一篇從統計角度回顧整個領域，見<a href="https://statistics.stanford.edu/technical-reports/cryo-em-breakthroughs-chemistry-structural-biology-and-statistical-underpinnings">史丹佛技術報告</a>；另一篇談結構多型性，也就是同一種分子的多種構形（<a class="cite" href="#ref-poly2021">Chang et al., 2021a</a>）。與化學團隊合作的 pMMO 研究（<a class="cite" href="#ref-pmmo2021">Chang et al., 2021b</a>）則是密度圖與原子模型如何回答化學問題的例子，見<a title="lab_modeling" href="lab_modeling.html">lab_modeling</a>。</p>
+<p>選好方向之後，<a title="接續研究" href="lab_next.html">接續研究</a>整理了各篇論文自己提出、還沒解決的問題。</p>
+</section>
+<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-poly2021">Chang, W., Huang, S., Lin, H., Chung, S., Tu, I. (2021a). <a href="https://doi.org/10.3389/fbinf.2021.788308">Cryo-EM Analyses Permit Visualization of Structural Polymorphism of Biological Macromolecules</a>. <i>Frontiers in Bioinformatics</i>, 1.</li><li id="ref-pmmo2021">Chang, W., Lin, H., Tsai, I., Huang, S., Chung, S., Tu, I., Yu, S. S., Chan, S. I. (2021b). <a href="https://doi.org/10.1021/jacs.1c04082">Copper Centers in the Cryo-EM Structure of Particulate Methane Monooxygenase Reveal the Catalytic Machinery of Methane Oxidation</a>. <i>Journal of the American Chemical Society</i>, 143(26), 9922–9932.</li><li id="ref-chen2014">Chen, T., Hsieh, D., Hung, H., Tu, I., Wu, P., Wu, Y., Chang, W., Huang, S. (2014). <a href="https://doi.org/10.1214/13-AOAS680">$\gamma$-SUP: A Clustering Algorithm for Cryo-Electron Microscopy Images of Asymmetric Particles</a>. <i>The Annals of Applied Statistics</i>, 8(1), 259–285.</li><li id="ref-em2sdr2025">Chen, C., Chung, S., Chang, W., Tu, I. (2025). <a href="https://doi.org/10.4310/amsa.250829225223">&amp;lt;!–StartFragment –&amp;gt;&amp;lt;span class=“cf0”&amp;gt;EM-2SDR: unsupervised clustering of 3D conformations directly from 2D cryo-EM images via tensor-structure modeling&amp;lt;/span&amp;gt;&amp;lt;!–EndFragment –&amp;gt;</a>. <i>Annals of Mathematical Sciences and Applications</i>, 10(2), 427–441.</li><li id="ref-chung2020">Chung, S., Wang, S., Niu, P., Huang, S., Chang, W., Tu, I. (2020a). <a href="https://doi.org/10.4310/AMSA.2020.v5.n2.a4">Two-Stage Dimension Reduction for Noisy High-Dimensional Images and Application to Cryogenic Electron Microscopy</a>. <i>Annals of Mathematical Sciences and Applications</i>, 5(2), 283–316.</li><li id="ref-prepro2020">Chung, S., Lin, H., Niu, P., Huang, S., Tu, I., Chang, W. (2020b). <a href="https://doi.org/10.1038/s42003-020-01229-0">Pre-pro is a fast pre-processor for single-particle cryo-EM by enhancing 2D classification</a>. <i>Communications Biology</i>, 3(1).</li><li id="ref-re2dc">Chung, S., Lin, H., Liu, T., Chen, T., Wu, K., Chang, W., Tu, I. (2022). <a href="https://doi.org/10.1101/2022.11.21.517443">RE2DC Resolves the Robustness–Efficiency Trade-Off in Single Particle Cryo-EM 2D Classification</a>. <i>openRxiv</i>.</li><li id="ref-hung2012">Hung, H., Wu, P., Tu, I., Huang, S. (2012). <a href="https://doi.org/10.1093/biomet/ass019">On multilinear principal component analysis of order-two tensors</a>. <i>Biometrika</i>, 99(3), 569–583.</li><li id="ref-fu2026atom">傅慧晴 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0608126-110545">基於自適應分群之 Cryo-EM 蛋白質原子定位框架改良</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-wu2020network">吳泓毅 (2020). <a href="https://doi.org/10.6342/NTU202001905">利用網路分析作用於低溫電子顯微鏡投影照片分類三維構型</a>. <i>國立臺灣大學資料科學學位學程</i>.　碩士論文</li><li id="ref-chou2024seg">周柏呈 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0329124-152841">語義分割與條件隨機場於低溫電子顯微鏡粒子挑選之流程設計與實現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-sun2025sharpen">孫瑞鴻 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0108125-200116">基於深度學習的低溫電子顯微鏡影像銳化方法之評估指標適用性研究</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-liao2026pseudo">廖廣筑 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0615126-164645">有限標註條件下低溫電子顯微鏡粒子分割之兩階段迭代偽標籤學習框架</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-li2025active">李祐瑄 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0025125-151053">比較不同不確定性度量方法於基於資料池的主動學習框架下對低溫電子顯微鏡粒子挑選的表現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-lin2024et">林暐庭 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0526124-105613">低溫電子斷層掃描中連續異質性重建方法的定量評估與比較研究</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-lin2023path">林登右 (2023). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0610123-154751">探索低溫電子顯微鏡中分子結構的動態過程：使用最低能量路徑演算法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-yang2023ssl">楊竣皓 (2023). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0610123-163029">探討自監督學習方法於 Cryo-EM 影像去噪的潛力</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-chiang2024denoise">江宇鴻 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0601124-111248">從雜訊到乾淨：利用生成模型和資料縮減增強 Cryo-EM 影像的去雜訊演算法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-tsai2023gmm">蔡羽涵 (2023). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0610123-135358">基於自動編碼器和高斯混合模型比較不同深度學習超參數對 Cryo-EM 3D 構象分析中的效果</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-zheng2025denoise">鄭巧盈 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0614125-192516">去雜訊對低溫電子顯微鏡影像處理流程之影響</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-chien2023gammaem">錢映伶 (2023). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0610123-135454">透過加速 γ-EM 演算法提高 Cryo-EM 2D 分類效能</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-ruan2026active">阮柏誠 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0628126-165309">基於位置不確定性之低溫電子顯微鏡粒子挑選主動學習方法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-huang2026id">黃祉瑄 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0629126-163406">高維資料之最近鄰本徵維度估計演算法研究</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-huang2024manifold">黃聖勛 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0619124-122138">透過流形學習增強 Cryo-EM 中連續異質性的重建</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="dimension_reduction.html"><small>上一章</small>高維影像的降維：PCA、收縮與矩陣結構</a><a class="next" href="lab_mpca.html"><small>下一章</small>MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定</a></nav></article>
+<footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
+<script src="assets/site.js"></script></body></html>

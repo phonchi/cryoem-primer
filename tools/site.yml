@@ -32,7 +32,7 @@ groups:
       - {stem: synthetic_data, num: 17}
   - id: lab
     name: 我們的研究
-    desc: 實驗室已公開的成果與 2026 年的碩士論文。每篇都從問題講起，推導核心式子，再用小型程式重現關鍵現象。
+    desc: 實驗室已公開的成果與歷年碩士論文。每篇都從問題講起，推導核心式子，再用小型程式重現關鍵現象。
     pages:
       - {stem: lab_map, num: R1}
       - {stem: lab_mpca, num: R2}
@@ -42,11 +42,13 @@ groups:
       - {stem: lab_network, num: R6}
       - {stem: lab_em2sdr, num: R7}
       - {stem: lab_cryoforum, num: R8}
-      - {stem: lab_cleapa, num: R9}
-      - {stem: lab_picking, num: R10}
-      - {stem: lab_modeling, num: R11}
-      - {stem: lab_intrinsic_dim, num: R12}
-      - {stem: lab_next, num: R13}
+      - {stem: lab_heterogeneity, num: R9}
+      - {stem: lab_cleapa, num: R10}
+      - {stem: lab_picking, num: R11}
+      - {stem: lab_denoise, num: R12}
+      - {stem: lab_modeling, num: R13}
+      - {stem: lab_intrinsic_dim, num: R14}
+      - {stem: lab_next, num: R15}
   - id: ref
     name: 查閱
     desc: 軟體、公開資料、座標與檔案慣例、名詞對照。
