@@ -5,10 +5,11 @@ import os
 import shutil
 import tempfile
 import warnings
-_d = tempfile.mkdtemp(); os.chdir(_d); atexit.register(shutil.rmtree, _d, True)
+_cwd = os.getcwd(); _d = tempfile.mkdtemp(); os.chdir(_d); atexit.register(shutil.rmtree, _d, True)
 warnings.filterwarnings("ignore")
 import aspire  # noqa: E402
 from aspire import config  # noqa: E402
+os.chdir(_cwd)                      # 載入時才需要換資料夾，之後切回來
 config["logging"]["tqdm_disable"] = True
 logging.disable(logging.WARNING)
 VERSION = aspire.__version__

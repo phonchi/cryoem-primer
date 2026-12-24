@@ -563,7 +563,7 @@ k-means K=120           120      41      98     604      0.76      0.40     0.00
  2.0          19      0.95 |          20      0.90
  2.2          18      0.90 |          18      0.90
  2.6          16      0.78 |          15      0.75</pre></div>
-<p>兩者的走勢相同，最好的 ARI 是 0.95 與 0.93。套件的群數在 <span class="math">\(\tau\)</span> 小的時候較多，因為鄰居數有上限，剛開始的吸引力比較弱。</p>
+<p>兩者的走勢相同，最好的 ARI 是 0.95 與 0.93。套件的群數在 <span class="math">\(\tau\)</span> 小的時候較多，因為鄰居數有上限，剛開始的吸引力比較弱。套件的近鄰搜尋是近似的，重跑時群數會差一兩個。</p>
 <details class="fold codefold"><summary>程式：教學版與套件的對照</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;教學版與實驗室 RE2DC 套件對照（同一批 ASPIRE 影像）&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">adjusted_rand_score</span> <span class="k">as</span> <span class="n">ari</span>
