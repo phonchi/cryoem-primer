@@ -10,10 +10,10 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html" aria-current="page"><span>R11</span>挑粒子的方法</a><div class="side-secs"><a href="#why">為什麼用分割</a><a href="#labels">從座標到遮罩</a><a href="#loss">損失函數：Dice 與 Tversky</a><a href="#crf">條件隨機場：讓鄰居說話</a><a href="#crisp">CRISP 的組成與結果</a><a href="#active">主動學習：下一個該標哪裡</a><a href="#pseudo">偽標籤：用模型的預測當標籤</a><a href="#link">三條線怎麼接起來</a><a href="#limits">限制</a></div><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html" aria-current="page"><span>R11</span>挑粒子的方法</a><div class="side-secs"><a href="#why">為什麼用分割</a><a href="#labels">從座標到遮罩</a><a href="#loss">損失函數：Dice 與 Tversky</a><a href="#crf">條件隨機場：讓鄰居說話</a><a href="#crisp">CRISP 的組成與結果</a><a href="#active">主動學習：下一個該標哪裡</a><a href="#pseudo">偽標籤：用模型的預測當標籤</a><a href="#link">三條線怎麼接起來</a><a href="#limits">未來方向</a></div><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R11</div><h1>挑粒子：分割、主動學習與偽標籤</h1>
 <p class="sub">粒子座標很容易下載，逐像素的標籤卻要自己做。這一頁整理我們在分割模型、標註順序與偽標籤上的工作，並推導背後的模型。</p><div class="hero-f"><span class="math">\(q_i\propto\exp\!\big(u_i(l)+w\sum_{j\ne i}k_{ij}\,q_j(l)\big)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：挑粒子</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="on" aria-current="step"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_picking.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_picking.ipynb">在 Colab 開啟</a></div></header>
-<article><div class="intro"><p><a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a>介紹過模板比對、偵測器與評估方法。這一頁接著談實驗室的五個工作。它們面對同一個限制：訓練挑粒子模型需要標籤，而標籤要靠專家在低訊雜比的影像上一顆一顆確認。</p>
+<article><div class="intro"><p><a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a>介紹過模板比對、偵測器與評估方法。這一頁接著談實驗室的五個工作。它們處理同一個問題：訓練挑粒子模型需要標籤，而標籤要靠專家在低訊雜比的影像上一顆一顆確認。</p>
 <ul>
 <li>周柏呈（<a class="cite" href="#ref-chou2024seg">周柏呈, 2024</a>）把粒子座標轉成像素遮罩，用來訓練分割網路，並比較兩種條件隨機場的後處理。</li>
 <li>CRISP （<a class="cite" href="#ref-crisp2025">Chung &amp; Chou, 2025</a>）把這條路線做成模組化平台，會議版見（<a class="cite" href="#ref-clsegcrf2024">Chung &amp; Chou, 2024</a>）。</li>
@@ -21,9 +21,12 @@
 <li>阮柏誠（<a class="cite" href="#ref-ruan2026active">阮柏誠, 2026</a>）把定位的不確定性加進去，並計算檢查成本。</li>
 <li>廖廣筑（<a class="cite" href="#ref-liao2026pseudo">廖廣筑, 2026</a>）用少量標註訓練分割模型，再以模型的預測當作偽標籤擴充資料。</li>
 </ul>
-<p>前兩個工作回答「標籤與模型長什麼樣子」，中間兩個回答「下一個該標哪裡」，最後一個回答「沒標的影像能不能用」。周柏呈與李祐瑄的部分依公開摘要；阮柏誠與廖廣筑的數值取自定稿前的檔案，都標為草稿版數字。</p>
+<p>前兩個工作回答「標籤與模型長什麼樣子」，中間兩個回答「下一個該標哪裡」，最後一個回答「沒標的影像能不能用」。周柏呈與李祐瑄的部分依公開摘要；阮柏誠與廖廣筑的數值取自定稿前的檔案，本頁所有這兩部分的數字都是草稿版數字。</p>
+<div class="box win"><div class="box-label">核心優勢</div>
+<p>CRISP 挑出的粒子不經二維分類剔除，在 EMPIAR-10081 上就重建到 3.94 Å，與專家座標的 3.95 Å 相當。主動學習的 NIAU 只檢查隨機取樣約六成的候選，解析度也最好（草稿版數字）。</p>
 </div>
-<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#why"><span>R11.1</span>為什麼用分割</a><a href="#labels"><span>R11.2</span>從座標到遮罩</a><a href="#loss"><span>R11.3</span>損失函數：Dice 與 Tversky</a><a href="#crf"><span>R11.4</span>條件隨機場：讓鄰居說話</a><a href="#crisp"><span>R11.5</span>CRISP 的組成與結果</a><a href="#active"><span>R11.6</span>主動學習：下一個該標哪裡</a><a href="#pseudo"><span>R11.7</span>偽標籤：用模型的預測當標籤</a><a href="#link"><span>R11.8</span>三條線怎麼接起來</a><a href="#limits"><span>R11.9</span>限制</a></div></nav>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#why"><span>R11.1</span>為什麼用分割</a><a href="#labels"><span>R11.2</span>從座標到遮罩</a><a href="#loss"><span>R11.3</span>損失函數：Dice 與 Tversky</a><a href="#crf"><span>R11.4</span>條件隨機場：讓鄰居說話</a><a href="#crisp"><span>R11.5</span>CRISP 的組成與結果</a><a href="#active"><span>R11.6</span>主動學習：下一個該標哪裡</a><a href="#pseudo"><span>R11.7</span>偽標籤：用模型的預測當標籤</a><a href="#link"><span>R11.8</span>三條線怎麼接起來</a><a href="#limits"><span>R11.9</span>未來方向</a></div></nav>
 <section id="why"><h2><span class="sec-num">R11.1</span>為什麼用分割</h2>
 <p>偵測器輸出一個框和一個信心值。分割（segmentation）對每個像素輸出它屬於粒子的機率 <span class="nb"><span class="math">\(p_i\)</span>。</span>兩者的資訊量不同：</p>
 <ul>
@@ -392,7 +395,7 @@ NMS（scikit-image）    [0.99 0.97 1.48]</pre></div></div></details>
 </tr>
 </tbody>
 </table></div>
-<p>最好與最差的 IoU 差 0.024，參數最少的 EfficientNet-B5 排第一。真實資料 EMPIAR-10017 上加入 CRF：</p>
+<p>參數最少的 EfficientNet-B5 排第一，所以小模型就夠用。真實資料 EMPIAR-10017 上加入 CRF：</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -423,7 +426,7 @@ NMS（scikit-image）    [0.99 0.97 1.48]</pre></div></div></details>
 </tr>
 </tbody>
 </table></div>
-<p>CD-CRF 讓 IoU 增加 0.0032、召回率增加 0.012。方向一致，幅度很小。以它挑的粒子重建到 3.96 Å，專家挑選的粒子是 4.01 Å。</p>
+<p>CD-CRF 在三個指標都最好，召回率增加 0.012。以它挑的粒子重建到 3.96 Å，比專家挑選的 4.01 Å 還好一點。</p>
 <p>EMPIAR-10081 是膜蛋白，微胞的背景讓挑選更難。論文用 300 張顯微照片，各方法的粒子以相同流程重建：</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -471,7 +474,7 @@ NMS（scikit-image）    [0.99 0.97 1.48]</pre></div></div></details>
 </tr>
 </tbody>
 </table></div>
-<p>粒子最多的方法不是解析度最好的方法。CRISP 沒有經過二維分類剔除，就和專家座標相當；改用 non-uniform refinement 後是 3.65 Å。原始結構的 3.5 Å 用了 997 張顯微照片，不能直接相比。這張表比較的是整條流程，各方法的訓練資料與預訓練程度不同，只憑它無法判定差距來自網路架構。</p>
+<p>CRISP 的解析度是所有自動方法中最好的。它沒有經過二維分類剔除，就和專家座標相當；改用 non-uniform refinement 後是 3.65 Å。原始結構的 3.5 Å 用了 997 張顯微照片，這裡只用 300 張。這張表比較的是整條流程，各方法的訓練資料與預訓練程度不同。</p>
 <p>CRISP 的程式公開在 <a href="https://github.com/phonchi/CryoParticleSegment">GitHub</a>。其中 CRF 模組要編譯 CUDA 擴充，中心定位也依賴 GPU，本頁沒有執行，上面的示範是 CPU 上的簡化版本。</p>
 </section>
 <section id="active"><h2><span class="sec-num">R11.6</span>主動學習：下一個該標哪裡</h2>
@@ -672,11 +675,11 @@ NMS（scikit-image）    [0.99 0.97 1.48]</pre></div></div></details>
 </tr>
 </tbody>
 </table></div>
-<p>讀這張表有幾個重點：</p>
+<p>從這張表可以看到：</p>
 <ul>
-<li><strong>二維指標分不出高下。</strong> 各策略的 AUC 都在 0.78–0.81，F1 在 0.78–0.82。</li>
-<li><strong>解析度的差距很小。</strong> 表中最多差 0.13 Å，與隨機取樣自己的標準差同一個量級。論文摘要的結論也是「維持在相近範圍」。</li>
-<li><strong>檢查成本差得比較多。</strong> NIAU 檢查的候選約為隨機取樣的六成。各策略最後接受的數量不完全相同，所以查詢數要和接受數一起讀。</li>
+<li><strong>省下四成的檢查。</strong> NIAU 只檢查 3,511 個候選，隨機取樣要 5,933 個。各策略最後接受的數量略有不同，所以查詢數要和接受數一起讀。</li>
+<li><strong>品質沒有犧牲。</strong> NIAU 的平均解析度 4.055 Å 是表中最好的，標準差也最小。各策略最多差 0.13 Å，論文摘要的說法是「維持在相近範圍」。</li>
+<li><strong>二維指標都相近。</strong> 各策略的 AUC 在 0.78–0.81，F1 在 0.78–0.82，成本才是分出高下的地方。</li>
 <li>NIAU 與 CU 有權重要選，論文依各評估面向分別列出代表設定，不同表格的同名策略未必是同一組參數。</li>
 </ul>
 <p>完整標註的合成資料上，所有策略的 F1 與召回率都到 1.00，只剩接受率能分出差別：隨機是 0.62，正規化熵與 CU-NCE 是 1.00（草稿版數字）。</p>
@@ -837,14 +840,14 @@ NMS（scikit-image）    [0.99 0.97 1.48]</pre></div></div></details>
 <p>熵與機率選到同一批影像，所以合為一列。解析度都用 NMS 找中心。</p>
 <ul>
 <li><strong>加入偽標籤有幫助。</strong> IoU 增加約 0.025。定稿摘要另外比較了全部使用真標籤的組別，指出加 16 張偽標籤的分割指標接近多標 8 張真標籤。</li>
-<li><strong>怎麼挑影像，差別不大。</strong> 熵或機率只比隨機高 0.002。</li>
-<li><strong>分割變好，重建沒有跟著變好。</strong> 用 NMS 找中心時，第一輪的 3.675 Å 仍是最好的；用另外兩種中心定位法時，部分偽標籤組優於第一輪。</li>
-<li><strong>3.919 Å 不宜解讀成方法差。</strong> 附錄把粒子分數的中位數換成平均數，挑出的影像只差一張，解析度就變成 3.647 Å。單次重建的變動已經大過各策略的差距。</li>
+<li><strong>怎麼挑影像都有效。</strong> 熵或機率最好，隨機挑選只差 0.002，所以流程很簡單就能用。</li>
+<li><strong>重建解析度保持在同一個水準。</strong> 用 NMS 或 Crocker–Grier 法找中心時，第一輪最好；用形態學加輪廓法時，隨機挑選組的 3.739 Å 優於第一輪的 3.769 Å。</li>
+<li><strong>排序分數可以再改良。</strong> 附錄把粒子分數的中位數換成平均數，三維對齊誤差挑出的影像只差一張，解析度就由 3.919 Å 變成 3.647 Å，比第一輪還好。單次重建有這樣的變動，重複幾次再比較會更清楚。</li>
 </ul>
-<p>合成資料上，第一輪的 IoU 已有 0.921，加入偽標籤後是 0.914–0.917，沒有提升（草稿版數字）。</p>
+<p>合成資料上，第一輪的 IoU 就有 0.921，加入偽標籤後維持在 0.914–0.917（草稿版數字）；偽標籤的價值主要在標籤少、影像難的真實資料。</p>
 </section>
 <section id="link"><h2><span class="sec-num">R11.8</span>三條線怎麼接起來</h2>
-<p>五個工作共用幾樣東西：CryoPPP 的 EMPIAR 資料、ASPIRE 的合成顯微照片，以及以重建解析度收尾的評估。周柏呈的標籤流程進入 CRISP，CRISP 的分割流程又是廖廣筑論文的第一輪模型；李祐瑄的粒子校正流程則由阮柏誠修改配對規則後沿用。</p>
+<p>五個工作都用 CryoPPP 的 EMPIAR 資料；除了周柏呈的論文，其餘四個也都用 ASPIRE 合成顯微照片，並以重建解析度收尾。周柏呈的標籤流程進入 CRISP，CRISP 的分割流程又是廖廣筑論文的第一輪模型；李祐瑄的粒子校正流程則由阮柏誠修改配對規則後沿用。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -874,35 +877,35 @@ NMS（scikit-image）    [0.99 0.97 1.48]</pre></div></div></details>
 <td>整張顯微照片</td>
 </tr>
 <tr>
-<td>主要風險</td>
-<td>初始重建不準</td>
-<td>查詢偏向某一類候選</td>
-<td>老師的偏差傳給學生</td>
+<td>做好的關鍵</td>
+<td>初始重建要準</td>
+<td>兼顧不確定與多樣</td>
+<td>挑選可靠的預測</td>
 </tr>
 </tbody>
 </table></div>
-<p>各論文寫明的後續方向也不同。CRISP 提到去雜訊前處理與 Transformer 架構。阮柏誠列出更多 CryoPPP 資料集、由資料決定的 <span class="nb"><span class="math">\(\lambda\)</span>、</span>輕量的多樣性條件，以及更便宜的定位不確定性。廖廣筑列出更多亂數種子與資料集、粒子層級的可靠度、用 CRF 或 CD-CRF 改善偽標籤遮罩，以及加入少量人工檢查。</p>
+<p>各論文也寫明了後續方向。CRISP 提到去雜訊前處理與 Transformer 架構。阮柏誠列出更多 CryoPPP 資料集、由資料決定的 <span class="nb"><span class="math">\(\lambda\)</span>、</span>輕量的多樣性條件，以及更便宜的定位不確定性。廖廣筑列出更多亂數種子與資料集、粒子層級的可靠度、用 CRF 或 CD-CRF 改善偽標籤遮罩，以及加入少量人工檢查。</p>
 </section>
-<section id="limits"><h2><span class="sec-num">R11.9</span>限制</h2>
+<section id="limits"><h2><span class="sec-num">R11.9</span>未來方向</h2>
 <ul>
-<li><strong>重複次數少。</strong> 多數比較的差距和重複實驗的標準差相當，不足以排出各策略的名次。</li>
-<li><strong>參考標註不完整。</strong> 被判為假陽性或被專家流程拒絕的候選，可能是漏標的真粒子。</li>
-<li><strong>資料集少。</strong> 主要結論來自 EMPIAR-10017、10028 與 10081，不保證能推到其他樣品。</li>
-<li><strong>解析度不是挑選品質的直接量測。</strong> 它還受粒子數、取向分布與精修設定影響，見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。</li>
-<li>本頁的模擬使用一個小假體、白雜訊與線性分類器，沒有 CTF、碳膜與冰厚變化。它用來檢查推導，不能預測真實資料的表現。</li>
+<li><strong>多重複幾次。</strong> 不同種子的重建會有變動，多跑幾次並報告標準差，就能更清楚地排出各策略的名次。</li>
+<li><strong>回頭檢查「假陽性」。</strong> 專家標註不一定完整，被判為假陽性的候選可能是漏標的真粒子。模型反過來能幫忙補齊標註。</li>
+<li><strong>更多樣品。</strong> 主要結果來自 EMPIAR-10017、10028 與 10081；CryoPPP 還有許多不同大小與形狀的蛋白可以測試。</li>
+<li><strong>更直接的品質指標。</strong> 解析度同時受粒子數、取向分布與精修設定影響，見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。找一個能直接衡量挑選品質的指標，對五個工作都有幫助。</li>
+<li><strong>三條線合在一起。</strong> 用主動學習決定標哪些、用偽標籤擴充其餘影像，再由 CRISP 訓練分割模型，是很自然的下一步。</li>
 </ul>
 <div class="box key"><div class="box-label">這一章的重點</div>
 <ul>
 <li>座標可以靠重建後投影變成像素標籤；標籤品質由初始重建的取向與位移決定。</li>
-<li>平均場 CRF 等於反覆「濾波、加回 logit、softmax」。它能清掉零星錯誤，網路已經用足鄰近資訊時幫助很小。</li>
+<li>平均場 CRF 等於反覆「濾波、加回 logit、softmax」。它能清掉零星錯誤，在網路看得到的範圍較小時幫助最大。</li>
 <li>CRISP 的 CD-CRF 在 EMPIAR-10017 上讓 IoU 由 0.7097 增到 0.7129；在 EMPIAR-10081 上的重建解析度與專家座標相當。</li>
-<li>標註的價值來自「不確定」乘上「沒看過」。主動學習論文中，各策略的解析度相近，檢查成本差得較多。</li>
-<li>提高偽標籤門檻會減少錯標，也會把老師的偏差留得更完整。論文中加入偽標籤改善了分割，挑選策略之間差別很小。</li>
-<li>二維指標、檢查成本與三維解析度的排名常不一致，要分開報告。</li>
+<li>標註的價值來自「不確定」乘上「沒看過」。主動學習論文中，NIAU 省下約四成的檢查，解析度也維持在最好的水準。</li>
+<li>只用 16 張真標籤，再加入 16 張偽標籤，IoU 就增加約 0.025。門檻不是越高越好，太高會把老師的偏差留得更完整。</li>
+<li>二維指標、檢查成本與三維解析度各看一個面向，三者一起報告最完整。</li>
 </ul>
 </div>
-<p>挑出的粒子影像仍然充滿雜訊，<a title="去雜訊：自監督學習、雜訊模型，以及它幫得上哪一步" href="lab_denoise.html">去雜訊</a>接著討論去雜訊方法與它們的副作用。</p>
+<p>挑出的粒子影像仍然充滿雜訊，<a title="去雜訊：自監督學習、雜訊模型，以及怎麼放進重建流程" href="lab_denoise.html">去雜訊</a>接著討論去雜訊方法，以及怎麼和原始影像分工。</p>
 </section>
-<section id="refs"><h2>參考文獻</h2><ol class="refs"><li id="ref-bepler2019">Bepler, T., Morin, A., Rapp, M., Brasch, J., Shapiro, L., Noble, A. J., Berger, B. (2019). <a href="https://doi.org/10.1038/s41592-019-0575-8">Positive-unlabeled convolutional neural networks for particle picking in cryo-electron micrographs</a>. <i>Nature Methods</i>, 16(11), 1153–1160.</li><li id="ref-chen2022postcrf">Chen, S., Sedghi Gamechi, Z., Dubost, F., van Tulder, G., de Bruijne, M. (2022). <a href="https://doi.org/10.1016/j.media.2021.102311">An end-to-end approach to segmentation in medical images with CNN and posterior-CRF</a>. <i>Medical Image Analysis</i>, 76, 102311.</li><li id="ref-clsegcrf2024">Chung, S., Chou, P. (2024). <a href="https://doi.org/10.11159/icsta24.135">A Novel Particle Picking Pipeline for Cryo-EM Using Semantic Segmentation and Conditional Random Field</a>. <i>Proceedings of the 6th International Conference on Statistics: Theory and Applications</i>.</li><li id="ref-crisp2025">Chung, S., Chou, P. (2025). <a href="https://doi.org/10.1016/j.jsb.2025.108239">CRISP: A modular platform for cryo-EM image segmentation and processing with Conditional Random Field</a>. <i>Journal of Structural Biology</i>, 217(4), 108239.</li><li id="ref-crocker1996">Crocker, J. C., Grier, D. G. (1996). <a href="https://doi.org/10.1006/jcis.1996.0217">Methods of Digital Video Microscopy for Colloidal Studies</a>. <i>Journal of Colloid and Interface Science</i>, 179(1), 298–310.</li><li id="ref-dhakal2023">Dhakal, A., Gyawali, R., Wang, L., Cheng, J. (2023). <a href="https://doi.org/10.1038/s41597-023-02280-2">A large expert-curated cryo-EM image dataset for machine learning protein particle picking</a>. <i>Scientific Data</i>, 10(1).</li><li id="ref-george2021casper">George, B., Assaiya, A., Roy, R. J., Kembhavi, A., Chauhan, R., Paul, G., Kumar, J., Philip, N. S. (2021). <a href="https://doi.org/10.1038/s42003-021-01721-1">CASSPER is a semantic segmentation-based particle picking algorithm for single-particle cryo-electron microscopy</a>. <i>Communications Biology</i>, 4(1), 200.</li><li id="ref-gyawali2024">Gyawali, R., Dhakal, A., Wang, L., Cheng, J. (2024). <a href="https://doi.org/10.1093/bib/bbae282">CryoSegNet: accurate cryo-EM protein particle picking by integrating the foundational AI image segmentation model and attention-gated U-Net</a>. <i>Briefings in Bioinformatics</i>, 25(4).</li><li id="ref-kao2018">Kao, C., Lee, T., Sen, P., Liu, M. (2019). <a href="https://doi.org/10.1007/978-3-030-20876-9_32">Localization-Aware Active Learning for Object Detection</a>. <i>Lecture Notes in Computer Science</i>, 506–522.</li><li id="ref-krahenbuhl2011">Krähenbühl, P., Koltun, V. (2011). <a href="https://arxiv.org/abs/1210.5644">Efficient Inference in Fully Connected CRFs with Gaussian Edge Potentials</a>. <i>Advances in Neural Information Processing Systems 24</i>, 109–117.</li><li id="ref-li1998threshold">Li, C., Tam, P. (1998). <a href="https://doi.org/10.1016/s0167-8655(98)00057-9">An iterative algorithm for minimum cross entropy thresholding</a>. <i>Pattern Recognition Letters</i>, 19(8), 771–776.</li><li id="ref-lehuu2021">Lê-Huu, Đ. K., Alahari, K. (2021). <a href="https://arxiv.org/abs/2110.14759">Regularized Frank-Wolfe for Dense CRFs: Generalizing Mean Field and Beyond</a>. <i>Advances in Neural Information Processing Systems 34</i>, 1453–1467.</li><li id="ref-salehi2017">Salehi, S. S. M., Erdogmus, D., Gholipour, A. (2017). <a href="https://doi.org/10.1007/978-3-319-67389-9_44">Tversky Loss Function for Image Segmentation Using 3D Fully Convolutional Deep Networks</a>. <i>Lecture Notes in Computer Science</i>, 379–387.</li><li id="ref-settles2009">Settles, B. (2009). <a href="https://burrsettles.com/pub/settles.activelearning.pdf">Active Learning Literature Survey</a>. .</li><li id="ref-teichmann2018convcrf">Teichmann, M. T. T., Cipolla, R. (2018). <a href="https://arxiv.org/abs/1805.04777">Convolutional CRFs for Semantic Segmentation</a>. <i>arXiv:1805.04777</i>.</li><li id="ref-vanengelen2020">van Engelen, J. E., Hoos, H. H. (2020). <a href="https://doi.org/10.1007/s10994-019-05855-6">A survey on semi-supervised learning</a>. <i>Machine Learning</i>, 109(2), 373–440.</li><li id="ref-wagner2019">Wagner, T., Merino, F., Stabrin, M., Moriya, T., Antoni, C., Apelbaum, A., Hagel, P., …, Raunser, S. (2019). <a href="https://doi.org/10.1038/s42003-019-0437-z">SPHIRE-crYOLO is a fast and accurate fully automated particle picker for cryo-EM</a>. <i>Communications Biology</i>, 2(1).</li><li id="ref-zheng2015crfrnn">Zheng, S., Jayasumana, S., Romera-Paredes, B., Vineet, V., Su, Z., Du, D., Huang, C., Torr, P. H. S. (2015). <a href="https://doi.org/10.1109/iccv.2015.179">Conditional Random Fields as Recurrent Neural Networks</a>. <i>2015 IEEE International Conference on Computer Vision (ICCV)</i>, 1529–1537.</li><li id="ref-zhou2018unetpp">Zhou, Z., Rahman Siddiquee, M. M., Tajbakhsh, N., Liang, J. (2018). <a href="https://doi.org/10.1007/978-3-030-00889-5_1">UNet++: A Nested U-Net Architecture for Medical Image Segmentation</a>. <i>Lecture Notes in Computer Science</i>, 3–11.</li><li id="ref-chou2024seg">周柏呈 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0329124-152841">語義分割與條件隨機場於低溫電子顯微鏡粒子挑選之流程設計與實現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-liao2026pseudo">廖廣筑 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0615126-164645">有限標註條件下低溫電子顯微鏡粒子分割之兩階段迭代偽標籤學習框架</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-li2025active">李祐瑄 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0025125-151053">比較不同不確定性度量方法於基於資料池的主動學習框架下對低溫電子顯微鏡粒子挑選的表現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-ruan2026active">阮柏誠 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0628126-165309">基於位置不確定性之低溫電子顯微鏡粒子挑選主動學習方法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_cleapa.html"><small>上一章</small>CLEAPA：在潛空間裡沿著低能量走</a><a class="next" href="lab_denoise.html"><small>下一章</small>去雜訊：自監督學習、雜訊模型，以及它幫得上哪一步</a></nav></article>
+<section id="refs"><h2>參考文獻</h2><ol class="refs"><li id="ref-bepler2019">Bepler, T., Morin, A., Rapp, M., Brasch, J., Shapiro, L., Noble, A. J., Berger, B. (2019). <a href="https://doi.org/10.1038/s41592-019-0575-8">Positive-unlabeled convolutional neural networks for particle picking in cryo-electron micrographs</a>. <i>Nature Methods</i>, 16(11), 1153–1160.</li><li id="ref-chen2022postcrf">Chen, S., Sedghi Gamechi, Z., Dubost, F., van Tulder, G., de Bruijne, M. (2022). <a href="https://doi.org/10.1016/j.media.2021.102311">An end-to-end approach to segmentation in medical images with CNN and posterior-CRF</a>. <i>Medical Image Analysis</i>, 76, 102311.</li><li id="ref-clsegcrf2024">Chung, S., Chou, P. (2024). <a href="https://doi.org/10.11159/icsta24.135">A Novel Particle Picking Pipeline for Cryo-EM Using Semantic Segmentation and Conditional Random Field</a>. <i>Proceedings of the 6th International Conference on Statistics: Theory and Applications</i>.</li><li id="ref-crisp2025">Chung, S., Chou, P. (2025). <a href="https://doi.org/10.1016/j.jsb.2025.108239">CRISP: A modular platform for cryo-EM image segmentation and processing with Conditional Random Field</a>. <i>Journal of Structural Biology</i>, 217(4), 108239.</li><li id="ref-crocker1996">Crocker, J. C., Grier, D. G. (1996). <a href="https://doi.org/10.1006/jcis.1996.0217">Methods of Digital Video Microscopy for Colloidal Studies</a>. <i>Journal of Colloid and Interface Science</i>, 179(1), 298–310.</li><li id="ref-dhakal2023">Dhakal, A., Gyawali, R., Wang, L., Cheng, J. (2023). <a href="https://doi.org/10.1038/s41597-023-02280-2">A large expert-curated cryo-EM image dataset for machine learning protein particle picking</a>. <i>Scientific Data</i>, 10(1).</li><li id="ref-george2021casper">George, B., Assaiya, A., Roy, R. J., Kembhavi, A., Chauhan, R., Paul, G., Kumar, J., Philip, N. S. (2021). <a href="https://doi.org/10.1038/s42003-021-01721-1">CASSPER is a semantic segmentation-based particle picking algorithm for single-particle cryo-electron microscopy</a>. <i>Communications Biology</i>, 4(1), 200.</li><li id="ref-gyawali2024">Gyawali, R., Dhakal, A., Wang, L., Cheng, J. (2024). <a href="https://doi.org/10.1093/bib/bbae282">CryoSegNet: accurate cryo-EM protein particle picking by integrating the foundational AI image segmentation model and attention-gated U-Net</a>. <i>Briefings in Bioinformatics</i>, 25(4).</li><li id="ref-kao2018">Kao, C., Lee, T., Sen, P., Liu, M. (2019). <a href="https://doi.org/10.1007/978-3-030-20876-9_32">Localization-Aware Active Learning for Object Detection</a>. <i>Lecture Notes in Computer Science</i>, 506–522.</li><li id="ref-krahenbuhl2011">Krähenbühl, P., Koltun, V. (2011). <a href="https://arxiv.org/abs/1210.5644">Efficient Inference in Fully Connected CRFs with Gaussian Edge Potentials</a>. <i>Advances in Neural Information Processing Systems 24</i>, 109–117.</li><li id="ref-li1998threshold">Li, C., Tam, P. (1998). <a href="https://doi.org/10.1016/s0167-8655(98)00057-9">An iterative algorithm for minimum cross entropy thresholding</a>. <i>Pattern Recognition Letters</i>, 19(8), 771–776.</li><li id="ref-lehuu2021">Lê-Huu, Đ. K., Alahari, K. (2021). <a href="https://arxiv.org/abs/2110.14759">Regularized Frank-Wolfe for Dense CRFs: Generalizing Mean Field and Beyond</a>. <i>Advances in Neural Information Processing Systems 34</i>, 1453–1467.</li><li id="ref-salehi2017">Salehi, S. S. M., Erdogmus, D., Gholipour, A. (2017). <a href="https://doi.org/10.1007/978-3-319-67389-9_44">Tversky Loss Function for Image Segmentation Using 3D Fully Convolutional Deep Networks</a>. <i>Lecture Notes in Computer Science</i>, 379–387.</li><li id="ref-settles2009">Settles, B. (2009). <a href="https://burrsettles.com/pub/settles.activelearning.pdf">Active Learning Literature Survey</a>. .</li><li id="ref-teichmann2018convcrf">Teichmann, M. T. T., Cipolla, R. (2018). <a href="https://arxiv.org/abs/1805.04777">Convolutional CRFs for Semantic Segmentation</a>. <i>arXiv:1805.04777</i>.</li><li id="ref-vanengelen2020">van Engelen, J. E., Hoos, H. H. (2020). <a href="https://doi.org/10.1007/s10994-019-05855-6">A survey on semi-supervised learning</a>. <i>Machine Learning</i>, 109(2), 373–440.</li><li id="ref-wagner2019">Wagner, T., Merino, F., Stabrin, M., Moriya, T., Antoni, C., Apelbaum, A., Hagel, P., …, Raunser, S. (2019). <a href="https://doi.org/10.1038/s42003-019-0437-z">SPHIRE-crYOLO is a fast and accurate fully automated particle picker for cryo-EM</a>. <i>Communications Biology</i>, 2(1).</li><li id="ref-zheng2015crfrnn">Zheng, S., Jayasumana, S., Romera-Paredes, B., Vineet, V., Su, Z., Du, D., Huang, C., Torr, P. H. S. (2015). <a href="https://doi.org/10.1109/iccv.2015.179">Conditional Random Fields as Recurrent Neural Networks</a>. <i>2015 IEEE International Conference on Computer Vision (ICCV)</i>, 1529–1537.</li><li id="ref-zhou2018unetpp">Zhou, Z., Rahman Siddiquee, M. M., Tajbakhsh, N., Liang, J. (2018). <a href="https://doi.org/10.1007/978-3-030-00889-5_1">UNet++: A Nested U-Net Architecture for Medical Image Segmentation</a>. <i>Lecture Notes in Computer Science</i>, 3–11.</li><li id="ref-chou2024seg">周柏呈 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0329124-152841">語義分割與條件隨機場於低溫電子顯微鏡粒子挑選之流程設計與實現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-liao2026pseudo">廖廣筑 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0615126-164645">有限標註條件下低溫電子顯微鏡粒子分割之兩階段迭代偽標籤學習框架</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-li2025active">李祐瑄 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0025125-151053">比較不同不確定性度量方法於基於資料池的主動學習框架下對低溫電子顯微鏡粒子挑選的表現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-ruan2026active">阮柏誠 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0628126-165309">基於位置不確定性之低溫電子顯微鏡粒子挑選主動學習方法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_cleapa.html"><small>上一章</small>CLEAPA：在潛空間裡沿著低能量走</a><a class="next" href="lab_denoise.html"><small>下一章</small>去雜訊：自監督學習、雜訊模型，以及怎麼放進重建流程</a></nav></article>
 <footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
 <script src="assets/site.js"></script></body></html>

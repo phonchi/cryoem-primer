@@ -405,3 +405,29 @@ def warp():
     s = svg("".join(ln(X(a), 62, X(b), 138, LINE, 1.4) for a, b in zip(z, u)), S(55, z, Z, "z"), S(145, u, Z, "u"), tx(200, 24, "均勻", Z), tx(74, 182, "看起來很擠", BAD), tx(300, 182, "看起來很疏", BAD), h=196, w=410)
     return [(s, "上下兩排是同一批粒子，只換了座標 $u=h(z)$。解碼器也跟著換，影像的概似完全相同。"),
             ('<ul class="cp-list"><li><b>會變的</b>兩點的距離、疏密、由疏密算出的能量高低。</li><li><b>不變的</b>粒子的先後次序、誰在誰旁邊、每個點解碼出來的體積。</li></ul>', "")]
+
+
+# ── 研究地圖：可以點的 HTML ──────────────────────────────────────────────
+@fig()
+def researchmap():
+    card = lambda page, name, year, what, cls="", c=INK: (f'<a class="rm-c {cls}" style="--c:{c}" href="{page}.html"><b>{name}</b>'
+                                                          f'<span class="rm-y">{year}</span><span class="rm-w">{what}</span></a>')
+    ar = lambda cls, c: f'<i class="rm-a {cls}" style="--c:{c}" aria-hidden="true"></i>'
+    lines = "".join((
+        card("lab_mpca", "MPCA", "2012", "把影像當矩陣降維", "r13 c1", V), ar("r13 c2", V),
+        card("lab_2sdr", "2SDR", "2020", "再壓係數，自動選維度", "r13 c3", V), ar("r1 c4", V), ar("r2 c4", V), ar("r3 c4", V),
+        card("lab_em2sdr", "EM-2SDR", "2025", "直接由投影估計三維變化", "r1 c5", V),
+        card("lab_2sdr", "Pre-Pro", "2020", "分類前去雜訊與初始對位", "r2 c5", V),
+        card("lab_gamma_sup", "γ-SUP", "2014", "不給類別數的穩健分群", "r4 c1", H), ar("r4 c24", H),
+        card("lab_alignment", "RE2DC", "2022 起", "降維、分群、對位合成一個迴圈", "r34 c5", H)))
+    steps = (("影像與粒子", NOISE, (("lab_picking", "CRISP", "2024 起", "分割挑粒子"), ("lab_picking", "主動學習", "2025 起", "決定先標哪些"),
+                              ("lab_picking", "偽標籤", "2026", "用沒標的影像"), ("lab_denoise", "去雜訊", "2023 起", "不需乾淨影像"))),
+             ("對位與分類", H, (("lab_alignment", "Cryo-RALib", "2021", "GPU 對位"), ("lab_alignment", "rAMI", "2021", "慣性矩讀角度"),
+                          ("lab_gamma_sup", "γ-EM", "2023", "加速穩健 EM"))),
+             ("取向與重建", POSE, (("lab_cryoforum", "Cryo-forum", "2024", "取向附可信度"), ("lab_em2sdr", "動態重建 UQ", "2023", "可信區間"))),
+             ("異質性", Z, (("lab_network", "網路分析", "2020 起", "不估取向分構形"), ("lab_heterogeneity", "GMM 與流形", "2023 起", "連續構形"),
+                         ("lab_cleapa", "CLEAPA", "2023 起", "找構形路徑"), ("lab_intrinsic_dim", "本徵維度", "2026", "數自由度"))),
+             ("建模", INK, (("lab_modeling", "銳化評估", "2025", "選對指標"), ("lab_modeling", "原子定位", "2026", "候選點變原子"))))
+    grid = "".join(f'<div class="rm-g"><p style="--c:{c}">{t}</p>{"".join(card(*a, c=c) for a in cs)}</div>' for t, c, cs in steps)
+    return (f'<div class="rm"><p class="rm-h">兩條方法主線</p><div class="rm-l">{lines}</div>'
+            f'<p class="rm-h">各分析步驟的工作</p><div class="rm-s">{grid}</div></div>')

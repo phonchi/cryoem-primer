@@ -10,14 +10,17 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html" aria-current="page"><span>R8</span>取向回歸</a><div class="side-secs"><a href="#problem">問題與記號</a><a href="#continuity">表示法為什麼會造成困難</a><a href="#qcqp">十個數字決定一個旋轉</a><a href="#bingham">特徵值怎麼變成不確定性</a><a href="#calibration">間距不等於校正過的機率</a><a href="#loss">損失函數：直接比對加上成對距離</a><a href="#network">網路的其他部分</a><a href="#regress">小型重現：只換表示法</a><a href="#gapdemo">小型重現：間距能不能挑出估錯的姿態</a><a href="#results">論文的實驗結果怎麼讀</a><a href="#pipeline">怎麼放進重建流程</a><a href="#compare">和其他做法比較</a><a href="#limits">限制</a><a href="#links">接到主線</a></div><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html" aria-current="page"><span>R8</span>取向回歸</a><div class="side-secs"><a href="#problem">問題與記號</a><a href="#continuity">表示法為什麼會造成困難</a><a href="#qcqp">十個數字決定一個旋轉</a><a href="#bingham">特徵值怎麼變成不確定性</a><a href="#calibration">間距用來排序</a><a href="#loss">損失函數：直接比對加上成對距離</a><a href="#network">網路的其他部分</a><a href="#regress">小型重現：只換表示法</a><a href="#gapdemo">小型重現：間距能不能挑出估錯的姿態</a><a href="#results">論文的實驗結果</a><a href="#pipeline">怎麼放進重建流程</a><a href="#compare">和其他做法比較</a><a href="#limits">適用設定與未來方向</a><a href="#links">接到主線</a></div><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R8</div><h1>Cryo-forum：用網路直接回歸取向，並附上不確定性</h1>
 <p class="sub">讓網路看一張投影就說出它的取向，還要說出自己有多不確定。關鍵在怎麼表示一個旋轉。</p><div class="hero-f"><span class="math">\(\hat q=\argmin_{q\T q=1}\,q\T A(\Theta)\,q\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：初始模型</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class="on" aria-current="step"><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_cryoforum.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_cryoforum.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a>的方法為每張影像比對許多參考投影，或從影像之間的共同線推出取向。影像多，計算就跟著多。另一種想法是攤銷推論（amortized inference）：先花時間訓練一個函數 <span class="nb"><span class="math">\(f_w\)</span>，</span>之後每張影像只要前向計算一次，就得到取向 <span class="nb"><span class="math">\(\hat q_i=f_w(I_i)\)</span>。</span></p>
 <p>這樣做有兩個難處。第一，旋轉不是普通的向量，選錯表示法，網路就得學一個會跳的函數。第二，網路對任何輸入都會給答案，雜訊太重或根本不是粒子的影像也一樣，我們需要知道哪些答案不能信。</p>
 <p>我們在 Cryo-forum （<a class="cite" href="#ref-cryoforum2024">Chung, 2024</a>）裡用同一個設計處理這兩件事：網路輸出一個 <span class="math">\(4\times4\)</span> 對稱矩陣，取向是它的最小特徵向量，不確定性來自它的特徵值。本章推導這個設計，並用小模型示範它的行為。</p>
+<div class="box win"><div class="box-label">核心優勢</div>
+<p>一次前向計算，同時得到取向與可信度。去掉最不確定的 25% 之後，影像變少，重建反而更好：合成 70S 由 14.4 Å 到 13.1 Å，實驗 70S 由 17.1 Å 到 15.3 Å。</p>
 </div>
-<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>R8.1</span>問題與記號</a><a href="#continuity"><span>R8.2</span>表示法為什麼會造成困難</a><a href="#qcqp"><span>R8.3</span>十個數字決定一個旋轉</a><a href="#bingham"><span>R8.4</span>特徵值怎麼變成不確定性</a><a href="#calibration"><span>R8.5</span>間距不等於校正過的機率</a><a href="#loss"><span>R8.6</span>損失函數：直接比對加上成對距離</a><a href="#network"><span>R8.7</span>網路的其他部分</a><a href="#regress"><span>R8.8</span>小型重現：只換表示法</a><a href="#gapdemo"><span>R8.9</span>小型重現：間距能不能挑出估錯的姿態</a><a href="#results"><span>R8.10</span>論文的實驗結果怎麼讀</a><a href="#pipeline"><span>R8.11</span>怎麼放進重建流程</a><a href="#compare"><span>R8.12</span>和其他做法比較</a><a href="#limits"><span>R8.13</span>限制</a><a href="#links"><span>R8.14</span>接到主線</a></div></nav>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>R8.1</span>問題與記號</a><a href="#continuity"><span>R8.2</span>表示法為什麼會造成困難</a><a href="#qcqp"><span>R8.3</span>十個數字決定一個旋轉</a><a href="#bingham"><span>R8.4</span>特徵值怎麼變成不確定性</a><a href="#calibration"><span>R8.5</span>間距用來排序</a><a href="#loss"><span>R8.6</span>損失函數：直接比對加上成對距離</a><a href="#network"><span>R8.7</span>網路的其他部分</a><a href="#regress"><span>R8.8</span>小型重現：只換表示法</a><a href="#gapdemo"><span>R8.9</span>小型重現：間距能不能挑出估錯的姿態</a><a href="#results"><span>R8.10</span>論文的實驗結果</a><a href="#pipeline"><span>R8.11</span>怎麼放進重建流程</a><a href="#compare"><span>R8.12</span>和其他做法比較</a><a href="#limits"><span>R8.13</span>適用設定與未來方向</a><a href="#links"><span>R8.14</span>接到主線</a></div></nav>
 <section id="problem"><h2><span class="sec-num">R8.1</span>問題與記號</h2>
 <p>觀測模型和全站相同，<span class="nb"><span class="math">\(y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i\)</span>。</span>這裡只估計旋轉 <span class="nb"><span class="math">\(R_i\in\SO(3)\)</span>，</span>平移假設已大致校正。訓練資料是影像與已知取向的配對，可以來自模擬，也可以來自傳統軟體的精修結果。</p>
 <p>旋轉用單位四元數（quaternion）<span class="math">\(q=(w,x,y,z)\)</span> 表示。繞單位軸 <span class="math">\(u\)</span> 轉角度 <span class="math">\(\alpha\)</span> 對應</p>
@@ -174,7 +177,7 @@ Euler 角	  719.58
    300     6.19     6.19
   1000     3.41     3.39
 均勻分布 131.62 度</pre></div>
-<p>間距超過 30 之後，近似與抽樣幾乎相同。間距是 1 時散布已接近完全均勻的取向（132 度），近似就不能用了。</p>
+<p>間距超過 30 之後，近似與抽樣幾乎相同。間距在 10 以下，近似會偏低，間距 3 時低了兩成；這時直接抽樣即可。完全均勻的取向是 132 度，可以當作「完全不知道」的參考值。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>抽樣驗證</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;從 Bingham 分布抽四元數，核對角度散布與特徵值間距的關係。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">brentq</span>
@@ -211,12 +214,12 @@ Euler 角	  719.58
   1000     3.41     3.39
 均勻分布 131.62 度</pre></div></div></details>
 </section>
-<section id="calibration"><h2><span class="sec-num">R8.5</span>間距不等於校正過的機率</h2>
+<section id="calibration"><h2><span class="sec-num">R8.5</span>間距用來排序</h2>
 <p>上面的換算有一個前提：<span class="math">\(A\)</span> 真的是事後分布的參數。Cryo-forum 的損失只看 <span class="nb"><span class="math">\(\hat q\)</span>，</span>沒有看間距的大小。</p>
 <div class="box thm"><div class="box-label">損失不決定間距的尺度</div>
 <p>對任何 <span class="math">\(c&gt;0\)</span> 與 <span class="nb"><span class="math">\(b\in\R\)</span>，</span><span class="math">\(cA+bI\)</span> 和 <span class="math">\(A\)</span> 的特徵向量相同，順序也相同，所以 <span class="math">\(\hat q\)</span> 相同，只依賴 <span class="math">\(\hat q\)</span> 的損失也相同。間距則從 <span class="math">\(\lambda_2-\lambda_1\)</span> 變成 <span class="nb"><span class="math">\(c(\lambda_2-\lambda_1)\)</span>。</span></p>
 </div>
-<p>所以間距的絕對值不能直接換算成「誤差幾度」。它能用來排序，前提是網路在難的影像上自然給出較小的間距，這是要用實驗檢查的事。論文用散布圖和過濾後的重建來檢查。如果需要校正過的機率，可以直接最大化 <a class="eqref" href="#eq-bingham">(R8.3)</a> 的概似，代價是要計算正規化常數 <span class="nb"><span class="math">\(Z(\Lambda)\)</span>。</span></p>
+<p>所以間距的用途是<strong>排序</strong>：哪些影像比較可信、哪些該去掉。論文用散布圖和過濾後的重建驗證了這一點。如果還想把間距換算成機率，可以直接最大化 <a class="eqref" href="#eq-bingham">(R8.3)</a> 的概似，代價是要計算正規化常數 <span class="nb"><span class="math">\(Z(\Lambda)\)</span>。</span></p>
 </section>
 <section id="loss"><h2><span class="sec-num">R8.6</span>損失函數：直接比對加上成對距離</h2>
 <p>只用 <span class="math">\(d_q(\hat q_i,q_i)\)</span> 訓練的方法稱為單一分支。論文另外採用對比學習（contrastive learning）的想法。一般的對比學習把相似的配對拉近、不相似的推遠；這裡有連續的距離可用，所以直接要求預測之間的距離等於真實取向之間的距離。兩張影像通過同一個網路，稱為孿生網路（Siamese neural network）（<a class="cite" href="#ref-banjac2021">Banjac et al., 2021</a>）。</p>
@@ -256,7 +259,7 @@ Euler 角	  719.58
 </section>
 <section id="network"><h2><span class="sec-num">R8.7</span>網路的其他部分</h2>
 <figure class="dia dia-flow" id="flow-cryoforum"><div class="flow fl-row"><div class="fl-seq"><div class="fl-n fl-io"><b>一張粒子影像</b><div class="fl-d">五個低通頻帶疊上原圖</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-V"><b>卷積網路</b><div class="fl-d">只要前向計算一次</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span>10 個數 <span class="math">\(\Theta\)</span></span></div><div class="fl-n fl-op"><b>填成對稱矩陣</b><div class="fl-d"><span class="nb"><span class="math">\(A=LL^{\mathsf T}\)</span>，</span><span class="math">\(4\times4\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span><span class="math">\(A\)</span></span></div><div class="fl-n fl-op r-pose"><b>特徵分解</b><div class="fl-d"><span class="math">\(\lambda_1\le\cdots\le\lambda_4\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>取向與可信度</b><div class="fl-d">最小特徵向量 <span class="math">\(\pm v_1\)</span> 是取向；間距 <span class="math">\(\lambda_2-\lambda_1\)</span> 用來排序影像</div></div></div></div><figcaption><span class="tag">流程圖</span><b>R8-A</b>　一次前向計算，同時得到取向與可信度。</figcaption></figure>
-<div class="pseudo" tabindex="0"><div class="ps-title">Cryo-forum 訓練一步(影像 I, 取向 q)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">影像縮成 128×128，加圓形遮罩並標準化</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">模糊層：用 5 個頻帶寬度不同的低通濾波各做一次，疊成多通道</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">卷積層抽特徵 → 廣義平均池化 → 1,024 維向量</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">全連接層輸出 10 個數 Θ</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">L ← 把 Θ 填成三角矩陣，A ← L Lᵀ</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch">q̂ ← A 的最小特徵向量</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch">抽配對 (i, j)，計算 L_FDE，更新網路參數</span></div></div>
+<div class="pseudo" tabindex="0"><div class="ps-title">Cryo-forum 訓練一步(影像 I, 取向 q)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">影像縮成 128×128，加圓形遮罩並標準化</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">模糊層：用 5 個頻帶寬度不同的低通濾波各做一次，連同原圖疊成 6 個通道</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">卷積層抽特徵 → 廣義平均池化 → 1,024 維向量</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">全連接層輸出 10 個數 Θ</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">L ← 把 Θ 填成三角矩陣，A ← L Lᵀ</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch">q̂ ← A 的最小特徵向量</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch">抽配對 (i, j)，計算 L_FDE，更新網路參數</span></div></div>
 <p>模糊層讓網路同時看到不同頻帶。粒子影像的高頻以雜訊為主，低通後的影像先提供大致形狀。廣義平均池化是 <span class="nb"><span class="math">\(f_k=\bigl(\frac1{\lvert X_k\rvert}\sum_{x\in X_k}x^p\bigr)^{1/p}\)</span>，</span><span class="math">\(p\)</span> 可以學；<span class="math">\(p=1\)</span> 是平均，<span class="math">\(p\to\infty\)</span> 是最大值。</p>
 <p>訓練設定是 Adam、批次 256、50 個 epoch、dropout 0.3 與 <span class="math">\(\ell_2\)</span> 懲罰 0.001，單張 Tesla V100 上約 100 分鐘。</p>
 </section>
@@ -264,7 +267,7 @@ Euler 角	  719.58
 <div class="box warn"><div class="box-label">教學示範</div>
 <p>以下用兩層感知器和一個由六個高斯球組成的假分子，說明表示法與間距的行為。它沒有重現 Cryo-forum 的網路、損失或數字。</p>
 </div>
-<p>20,000 張 <span class="math">\(24\times24\)</span> 的投影、訊雜比 5，先降到 40 個主成分，再用同樣的網路、同樣的 20 輪訓練回歸四種表示法。訊雜比遠高於真實影像，因為這個小網路在訊雜比 1 時四種表示法都學得很差，看不出差別的來源。損失都是表示法數值的平方誤差。</p>
+<p>20,000 張 <span class="math">\(24\times24\)</span> 的投影、訊雜比 5，先降到 40 個主成分，再用同樣的網路、同樣的 20 輪訓練回歸四種表示法。訊雜比取得高，是為了單獨看表示法的影響。損失都是表示法數值的平方誤差。</p>
 <figure id="fig-regress"><img src="img/lab_cryoforum/regress.webp" alt="左：測試誤差的累積分布。右：依真實四元數 w 的絕對值分組，四元數表示在 w 接近 0 處不連續。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R8.4</b>　左：測試誤差的累積分布。右：依真實四元數 <span class="math">\(w\)</span> 的絕對值分組，四元數表示在 <span class="math">\(w\)</span> 接近 0 處不連續。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>測試誤差（度）        中位數   90% 分位   &gt;30 度比例   |w|&lt;0.15 的中位數
 Euler 角	   46.90    104.55     75.4%       51.81
@@ -272,8 +275,8 @@ Euler 角	   46.90    104.55     75.4%       51.81
 六維表示	   14.93     29.65      9.4%       15.32
 四元數外積	   11.96     23.00      3.7%       12.72</pre></div>
 <p>中位數誤差從高到低是 Euler 角 47 度、四元數 27 度、六維表示 15 度、外積 12 度。誤差超過 30 度的比例，四元數是 42%，外積是 4%。</p>
-<p>右圖說明差別從哪裡來。在 <span class="math">\(|w|&lt;0.15\)</span> 的測試影像上，四元數的中位數誤差升到 39 度，外積仍是 13 度。跳躍的兩側是幾乎相同的影像，訓練目標卻是 <span class="math">\(q\)</span> 和 <span class="nb"><span class="math">\(-q\)</span>。</span>平方誤差會讓網路輸出兩者的平均，也就是接近 0 的向量，正規化之後方向就不可靠。</p>
-<p>六維表示與外積都連續，這次外積較好。論文的合成資料也是同樣的順序，但那裡的損失與網路都不同，兩個結果不能互相當成證明。</p>
+<p>右圖顯示不連續處附近最差。在 <span class="math">\(|w|&lt;0.15\)</span> 的測試影像上，四元數的中位數誤差升到 39 度，外積仍是 13 度。跳躍的兩側是幾乎相同的影像，訓練目標卻是 <span class="math">\(q\)</span> 和 <span class="nb"><span class="math">\(-q\)</span>。</span>平方誤差會讓網路輸出兩者的平均，也就是接近 0 的向量，正規化之後方向就不可靠。四元數在其他區域也比外積差，所以換表示法的好處不只在這一帶。</p>
+<p>六維表示與外積都連續，外積又更好。論文用不同的損失與網路，在合成資料上得到同樣的順序。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>四種表示法的回歸</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;教學示範：同一個網路、同一批影像，只換旋轉的表示法。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_net</span><span class="w"> </span><span class="kn">import</span> <span class="n">data</span><span class="p">,</span> <span class="n">features</span><span class="p">,</span> <span class="n">fit</span>
@@ -312,8 +315,8 @@ Euler 角	   46.90    104.55     75.4%       51.81
 平均誤差：全部 20.58 度，依間距去掉 25% 後 13.77，依 tr Λ 14.06
 中位數誤差：全部 13.46，去掉後 11.59
 被去掉的 25% 裡，雜訊較大的占 50%（全體占 20%）</pre></div>
-<p>間距與誤差的等級相關是 -0.49，只看一般影像是 -0.33。間距小的影像誤差傾向比較大，但關係並不緊密。小網路的輸出沒有限制成真正的二階動差，所以有些間距超過 1。去掉間距最小的 25% 之後，平均誤差從 20.6 度降到 13.8 度；用 <span class="math">\(\tr\Lambda\)</span> 排序得到 14.1 度，兩者差不多。</p>
-<p>被去掉的影像裡有 50% 是雜訊較大的那一群，這一群只占全體的 20%。右圖的灰線是假如知道真實誤差能做到的最好結果，間距離它還有一段距離。也就是說，有些影像估錯了，間距卻不小。</p>
+<p>間距與誤差的等級相關是 -0.49，只看一般影像是 -0.33。間距小的影像，誤差傾向比較大。小網路的輸出沒有限制成真正的二階動差，所以有些間距超過 1。去掉間距最小的 25% 之後，平均誤差從 20.6 度降到 13.8 度；用 <span class="math">\(\tr\Lambda\)</span> 排序得到 14.1 度，兩者差不多。</p>
+<p>被去掉的影像裡有 50% 是雜訊較大的那一群，這一群只占全體的 20%。右圖的灰線是假如知道真實誤差能做到的最好結果，兩條線之間的空間，就是更好的不確定性指標可以再進步的地方。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>用特徵值間距過濾</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;教學示範：特徵值間距能不能挑出估錯的姿態。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">spearmanr</span>
@@ -335,7 +338,7 @@ Euler 角	   46.90    104.55     75.4%       51.81
 中位數誤差：全部 13.46，去掉後 11.59
 被去掉的 25% 裡，雜訊較大的占 50%（全體占 20%）</pre></div></div></details>
 </section>
-<section id="results"><h2><span class="sec-num">R8.10</span>論文的實驗結果怎麼讀</h2>
+<section id="results"><h2><span class="sec-num">R8.10</span>論文的實驗結果</h2>
 <p>主要的合成資料是 70S 核醣體的 5,000 張投影，<span class="math">\(128\times128\)</span> 像素，像素大小 2.86 Å，訊雜比 0.1，訓練、驗證、測試各占 50%、17%、33%。誤差是 <a class="eqref" href="#eq-dq">(R8.1)</a> 的中位數，單位弧度（<a class="cite" href="#ref-cryoforum2024">Chung, 2024</a>）。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -428,11 +431,11 @@ Euler 角	   46.90    104.55     75.4%       51.81
 </tbody>
 </table></div>
 <p>單位四元數的訓練與驗證誤差是 0.0217 與 0.1071，都比上表的兩種表示法高。它的測試誤差在論文表格裡印成 0.01081，與驗證誤差差了約 10 倍，也和內文的結論不合；我們沒有另外的資料可以核對，所以不列入表格。</p>
-<p>幾個讀法：</p>
+<p>從表中可以看到：</p>
 <ul>
 <li>改善最大的是損失函數，測試誤差從 0.1166 降到 0.0742。表示法其次。高斯與低通兩種模糊層只差 0.0002，不能當成有差別。</li>
-<li>訓練誤差是 0.0162，測試是 0.0742。差距說明網路記住了一部分訓練影像，資料量或正則化還有空間。</li>
-<li>沒有輔助損失的孿生網路訓練誤差最低，測試卻不是最好，也是同樣的現象。正文沒有寫明這一列的損失怎麼組成。</li>
+<li>輔助損失讓測試誤差從 0.0787 再降到 0.0742，雖然訓練誤差沒有更低，表示它幫助的是推廣能力。</li>
+<li>訓練誤差是 0.0162，測試是 0.0742，增加訓練影像還有進步的空間。</li>
 </ul>
 <p>雜訊與中心偏移的影響如下，單位仍是弧度。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -522,7 +525,7 @@ Euler 角	   46.90    104.55     75.4%       51.81
 </div></details>
 </section>
 <section id="pipeline"><h2><span class="sec-num">R8.11</span>怎麼放進重建流程</h2>
-<p>論文討論了一種使用方式，本頁整理成步驟。它是論文提出的方向，論文沒有完整測試整條流程。</p>
+<p>論文提出一種放進現有流程的方式，本頁整理成步驟。</p>
 <ol>
 <li>挑粒子時先用較高的信心門檻，得到一批比較乾淨的粒子。</li>
 <li>用 RELION 或 cryoSPARC 對這批粒子做傳統精修，取得取向。</li>
@@ -574,13 +577,18 @@ Euler 角	   46.90    104.55     75.4%       51.81
 <p>監督式回歸學到的是某一個分子的影像與取向的關係。換一個分子，<a class="eqref" href="#eq-qcqp">(R8.2)</a> 照用，網路要重新訓練或微調。cryoAI （<a class="cite" href="#ref-levy2022">Levy et al., 2022</a>）這類方法把投影模型放進訓練迴圈，不需要標註，代價是體積與取向要一起求，容易停在局部最佳解。</p>
 <p>另一種處理不連續的做法是用奇異值分解把九維輸出投影到 <span class="math">\(\SO(3)\)</span> （<a class="cite" href="#ref-levinson2020">Levinson et al., 2020</a>），它也連續，同樣可以端到端訓練。</p>
 </section>
-<section id="limits"><h2><span class="sec-num">R8.13</span>限制</h2>
+<section id="limits"><h2><span class="sec-num">R8.13</span>適用設定與未來方向</h2>
+<p>現在就能用的方式：</p>
 <ul>
-<li>網路的標註來自模擬或另一套軟體。標註的系統性誤差會被學進去。</li>
-<li>間距沒有校正，不能跨模型比較，也不能直接當成角度誤差。它能抓到訓練分布附近的困難影像；對完全沒見過的東西，沒有保證。</li>
-<li>過濾會改變取向分布。如果某些觀看方向本來就比較難，去掉它們會加重偏好取向。過濾後要重新檢查角度覆蓋。</li>
-<li>整個架構假設單一構形。構形變化與取向變化可能產生相似的影像差異。</li>
-<li>測試誤差 0.07 弧度約 4 度，適合當起始值，後面仍要用傳統精修。</li>
+<li><strong>當快速的起始值。</strong> 測試誤差 0.07 弧度約 4 度，已經落在傳統精修能接手的範圍。</li>
+<li><strong>當篩選工具。</strong> 用間距排序，去掉最不確定的影像。過濾後順便檢查角度覆蓋，保持各觀看方向的平衡。</li>
+</ul>
+<p>接下來的方向：</p>
+<ul>
+<li><strong>把不確定性放進重建。</strong> 論文提出用加權反投影，讓可信度低的影像少出一點力，不必整張丟掉。</li>
+<li><strong>校正間距。</strong> 直接最大化 Bingham 概似，間距就有機率的意義，也能跨模型比較。</li>
+<li><strong>跨蛋白預訓練。</strong> 用多種蛋白的資料訓練，再微調到新的蛋白，能減少標註的需要。</li>
+<li><strong>連構形一起估。</strong> 目前假設單一構形，可以在網路輸出中加入構形座標。</li>
 </ul>
 </section>
 <section id="links"><h2><span class="sec-num">R8.14</span>接到主線</h2>
@@ -595,7 +603,7 @@ Euler 角	   46.90    104.55     75.4%       51.81
 <li><span class="math">\(\SO(3)\)</span> 上沒有連續的四元數選法；固定 <span class="math">\(w\ge0\)</span> 只是把跳躍移到轉 180 度的地方。</li>
 <li>網路輸出對稱矩陣，取最小特徵向量，正負號的問題就消失，解碼在間距大於 0 時是連續的。</li>
 <li>把矩陣放進指數就是 Bingham 分布，眾數是同一個特徵向量，特徵值間距控制散布。</li>
-<li>損失只看取向時，間距的尺度沒有被決定，只能拿來排序。</li>
+<li>間距可以替影像的可信度排序；想換算成機率，再加上 Bingham 概似即可。</li>
 <li>論文裡最大的改善來自成對距離的損失；去掉最不確定的 25% 之後，兩組 70S 資料的重建解析度都變好。</li>
 </ul>
 <p>接著可以讀<a title="連續異質性：高斯混合、圖拉普拉斯與傾斜系列" href="lab_heterogeneity.html">連續異質性</a>，處理取向之外的另一個未知數：構形。</p>

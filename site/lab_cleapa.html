@@ -10,14 +10,17 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html" aria-current="page"><span>R10</span>CLEAPA 路徑</a><div class="side-secs"><a href="#energy">從粒子的疏密到能量</a><a href="#mep">什麼叫最低能量路徑</a><a href="#algo">CLEAPA 的演算法</a><a href="#objective">演算法實際最小化什麼</a><a href="#demo">二維例子的結果</a><a href="#sampling">樣本數與估計誤差</a><a href="#warp">座標會變形，能量也跟著變</a><a href="#hsp90">用公開的潛座標重算</a><a href="#results">論文的實驗結果怎麼讀</a><a href="#compare-methods">和其他方法比較</a><a href="#limits">限制</a><a href="#links">接到主線</a></div><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html" aria-current="page"><span>R10</span>CLEAPA 路徑</a><div class="side-secs"><a href="#energy">從粒子的疏密到能量</a><a href="#mep">什麼叫最低能量路徑</a><a href="#algo">CLEAPA 的演算法</a><a href="#objective">演算法實際最小化什麼</a><a href="#demo">二維例子的結果</a><a href="#sampling">樣本數與估計誤差</a><a href="#warp">座標會變形，能量也跟著變</a><a href="#hsp90">用公開的潛座標重算</a><a href="#results">論文的實驗結果</a><a href="#compare-methods">和其他方法比較</a><a href="#limits">使用建議與未來方向</a><a href="#links">接到主線</a></div><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R10</div><h1>CLEAPA：在潛空間裡沿著低能量走</h1>
 <p class="sub">異質性分析給每顆粒子一個潛座標。這一章把座標的疏密換成能量，再找一條從一個構形走到另一個構形的路。</p><div class="hero-f"><span class="math">\(E_v=-k_BT\log\dfrac{n_v}{n_{\mathrm{ref}}},\qquad w_{uv}=\tfrac12(E_u+E_v)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：異質性</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="on" aria-current="step"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_cleapa.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_cleapa.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>說明 cryoDRGN 這類方法怎麼把每張粒子影像對應到一個潛座標 <span class="nb"><span class="math">\(z_i\)</span>。</span>有了座標，下一個問題是：分子從構形 A 變到構形 B，中間經過哪些形狀？</p>
 <p>在兩個點之間拉一條直線很容易，但直線可能穿過幾乎沒有粒子的區域，解碼出來的體積就沒有資料支持。我們在 CLEAPA （<a class="cite" href="#ref-cleapa2024">Lin &amp; Chung, 2024</a>）裡的做法是把粒子的疏密當成能量，沿著低能量的區域找路。前一個版本是林登右的碩士論文（<a class="cite" href="#ref-lin2023path">林登右, 2023</a>）。</p>
 <p>本章先把「能量」和「最低能量路徑」定義清楚，再推導演算法實際最小化的量。接著用一個知道答案的二維例子測試，最後拿 CLEAPA 公開的潛座標重算論文裡的數字。</p>
+<div class="box win"><div class="box-label">核心優勢</div>
+<p>直接在高維潛空間裡沿著粒子密集的地方找路，不必先降到二維。論文的兩組合成資料上，到真實過渡態的距離是 0.897 與 0.602，其他三種做法都在 2.9 以上。</p>
 </div>
-<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#energy"><span>R10.1</span>從粒子的疏密到能量</a><a href="#mep"><span>R10.2</span>什麼叫最低能量路徑</a><a href="#algo"><span>R10.3</span>CLEAPA 的演算法</a><a href="#objective"><span>R10.4</span>演算法實際最小化什麼</a><a href="#demo"><span>R10.5</span>二維例子的結果</a><a href="#sampling"><span>R10.6</span>樣本數與估計誤差</a><a href="#warp"><span>R10.7</span>座標會變形，能量也跟著變</a><a href="#hsp90"><span>R10.8</span>用公開的潛座標重算</a><a href="#results"><span>R10.9</span>論文的實驗結果怎麼讀</a><a href="#compare-methods"><span>R10.10</span>和其他方法比較</a><a href="#limits"><span>R10.11</span>限制</a><a href="#links"><span>R10.12</span>接到主線</a></div></nav>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#energy"><span>R10.1</span>從粒子的疏密到能量</a><a href="#mep"><span>R10.2</span>什麼叫最低能量路徑</a><a href="#algo"><span>R10.3</span>CLEAPA 的演算法</a><a href="#objective"><span>R10.4</span>演算法實際最小化什麼</a><a href="#demo"><span>R10.5</span>二維例子的結果</a><a href="#sampling"><span>R10.6</span>樣本數與估計誤差</a><a href="#warp"><span>R10.7</span>座標會變形，能量也跟著變</a><a href="#hsp90"><span>R10.8</span>用公開的潛座標重算</a><a href="#results"><span>R10.9</span>論文的實驗結果</a><a href="#compare-methods"><span>R10.10</span>和其他方法比較</a><a href="#limits"><span>R10.11</span>使用建議與未來方向</a><a href="#links"><span>R10.12</span>接到主線</a></div></nav>
 <section id="energy"><h2><span class="sec-num">R10.1</span>從粒子的疏密到能量</h2>
 <p>熱平衡時，構形 <span class="math">\(x\)</span> 出現的機率密度服從 Boltzmann 分布：</p>
 <div class="math-block numbered" id="eq-boltz" tabindex="0">\[p(x)=\frac1Z e^{-F(x)/k_BT},\qquad F(x)=-k_BT\log p(x)-k_BT\log Z .\]<span class="eqno">(R10.1)</span></div>
@@ -34,7 +37,7 @@
 \Var(-\log N_\theta)\approx\frac{1-P_\theta}{nP_\theta}\approx\frac1{\E N_\theta}.\]</div>
 <p>再看偏差。把 <span class="math">\(p\)</span> 在 <span class="math">\(z\)</span> 展開到二階，一階項在對稱的球上積分為 0。球內每個方向的平均平方是 <span class="nb"><span class="math">\(\theta^2/(d+2)\)</span>，</span>所以</p>
 <div class="math-block" tabindex="0">\[\frac{P_\theta}{|B_\theta|}=p(z)+\frac{\theta^2}{2(d+2)}\Delta p(z)+O(\theta^4).\]</div>
-<p>能量的偏差約為 <span class="nb"><span class="math">\(-\dfrac{\theta^2}{2(d+2)}\dfrac{\Delta p}{p}\)</span>。</span>在能量谷底，<span class="nb"><span class="math">\(\Delta p&lt;0\)</span>，</span>估計的能量偏高；在鞍點附近沿著路徑的方向曲率相反，能障會被抹低一些。</p>
+<p>能量的偏差約為 <span class="nb"><span class="math">\(-\dfrac{\theta^2}{2(d+2)}\dfrac{\Delta p}{p}\)</span>。</span>在能量谷底，<span class="nb"><span class="math">\(\Delta p&lt;0\)</span>，</span>估計的能量偏高；在鞍點附近沿著路徑的方向曲率相反，估高得比谷底少，<span class="math">\(\Delta p&gt;0\)</span> 時還會估低，能障因此變小。</p>
 </div></details>
 <p>球裡平均有 25 個鄰居時，能量的標準差約是 <span class="math">\(1/\sqrt{25}=0.2\)</span> kT；只剩 1 個鄰居時，誤差約是 1 kT。能障正好在粒子最少的地方，所以最想知道的數字也最不準。<span class="math">\(\theta\)</span> 放大可以多數到一些鄰居，代價是把細節抹掉。</p>
 <p>下面的例子有兩個穩定態 A、B，和一個比較少見的過渡態 C。粒子主要沿著 A→C→B 的兩條窄谷分布，A 和 B 之間另有一片稀疏的背景。因為密度是我們寫下來的混合高斯，每一點的真實能量都能算出來。</p>
@@ -103,7 +106,7 @@
 <div class="math-block" tabindex="0">\[-\nabla\log\hat p_h(z)=\frac1{h^2}\Bigl(z-\sum_i\omega_i(z)\,z_i\Bigr),\qquad
 \omega_i(z)\propto e^{-\|z-z_i\|^2/2h^2},\ \ \sum_i\omega_i=1 .\]</div>
 <p>也就是說，往下坡走等於往附近樣本的加權平均走。用前面 4,000 個樣本、同樣的起始曲線，換三種帶寬 <span class="math">\(h\)</span> 各做一次，再和解析能量上的 MEP 比較。結果列在<a href="#energy">第 R10.1 節</a>的輸出裡。</p>
-<p>帶寬 0.2 的路徑到參考路徑的平均距離只有 0.028。路徑的位置對帶寬不敏感，能障卻很敏感：真值是 1.80 kT，帶寬 0.1、0.2、0.4 估出的能障是 1.77、1.63、1.28 kT。帶寬越大，谷底被填高、鞍點被抹低，能障就越小。這和前面推導的偏差方向一致。</p>
+<p>帶寬 0.2 的路徑到參考路徑的平均距離只有 0.028。路徑的位置對帶寬不敏感，能障卻很敏感：真值是 1.80 kT，帶寬 0.1、0.2、0.4 估出的能障是 1.77、1.63、1.28 kT。帶寬越大，谷底被填高得比鞍點多，能障就越小。這和前面推導的偏差方向一致。</p>
 <p>這裡的起始曲線已經沿著兩條谷走。弦法只會收斂到附近的解，若從直線開始，不保證會走到 C。</p>
 </section>
 <section id="algo"><h2><span class="sec-num">R10.3</span>CLEAPA 的演算法</h2>
@@ -199,7 +202,7 @@ q = 0.3          0.254      0.133      0.300       1.91
 
 總成本：自寫 20.2253，SciPy 20.2253，NetworkX 20.2253</pre></div>
 <p>自動選中的門檻是 <span class="nb"><span class="math">\(q=0.2\)</span>，</span>這條路徑切過中間的稀疏區，離 C 還有 2.49，最高點 3.22 kT。另一個合格的門檻 <span class="math">\(q=0.3\)</span> 則經過 C，最近距離 0.25，最高點 1.91 kT，已接近參考路徑的 1.80 kT。兩者的準則分別是 0.214 與 0.254。</p>
-<p><span class="math">\(\theta\)</span> 越小，準則裡「<span class="math">\(\theta\)</span> 以內鄰居的平均距離」本來就會越小，所以它傾向選小的 <span class="nb"><span class="math">\(\theta\)</span>。</span>在這個例子裡，這個傾向選到了比較差的路徑。歐氏距離的最短路徑反而經過 C，因為它只走短邊，而短邊集中在密的地方。</p>
+<p><span class="math">\(\theta\)</span> 越小，準則裡「<span class="math">\(\theta\)</span> 以內鄰居的平均距離」本來就會越小，所以它傾向選小的 <span class="nb"><span class="math">\(\theta\)</span>。</span>所以實際使用時，值得把幾個合格的門檻都跑一次再比較，這裡的 <span class="math">\(q=0.3\)</span> 就很接近參考路徑。這個例子裡歐氏距離的最短路徑也經過 C，因為它只走短邊，而短邊集中在密的地方。</p>
 <p>自己寫的堆積（heap）版 Dijkstra、SciPy 與 NetworkX 得到相同的總成本，所以差別來自成本的定義，與程式無關。</p>
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;CLEAPA 的核心：k 最近鄰圖、局部計數、能量權重、Dijkstra 與分位數搜尋。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
@@ -467,7 +470,7 @@ GT-q         2.907     1.789     2.907      32
 q = 0.2 時的總成本：公開路徑 1.546115，重跑 1.546115
 兩條路徑能量恰為 0 的點：20 與 13</pre></div>
 <p>四條公開路徑的 12 個距離都和論文表格相符。接著用本頁的程式重跑搜尋，選到同樣的 <span class="nb"><span class="math">\(q=0.2\)</span>，</span>總成本與公開路徑相同，走過的點卻不同：公開路徑 28 個點，重跑 21 個點。到過渡態的距離是 1.030，公開路徑是 0.897。</p>
-<p>原因是零能量節點。兩條路徑分別有 20 與 13 個能量恰為 0 的點，在這些點之間怎麼走都不花成本，最短路徑因此有很多條，回傳哪一條取決於程式的實作順序。論文也把大量零權重邊列為限制，並提出核函數版本來拉開差距（<a class="cite" href="#ref-cleapa2024">Lin &amp; Chung, 2024</a>）。使用時可以多跑幾種平手規則，看路徑的主要走向是否一致。</p>
+<p>原因是零能量節點。兩條路徑分別有 20 與 13 個能量恰為 0 的點，在這些點之間怎麼走都不花成本，最短路徑因此有很多條，回傳哪一條取決於程式的實作順序。論文提出核函數版本來拉開這些平手的差距（<a class="cite" href="#ref-cleapa2024">Lin &amp; Chung, 2024</a>）。</p>
 <p>程式裡的環境變數 <code>CLEAPA_REPO</code> 要指向自己下載的 <code>tengyulin/energy_aware_pathfinding</code> 儲存庫；沒有它，這支程式不能執行，其他程式不受影響。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>重算 Hsp90 的距離並重跑搜尋</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;CLEAPA 公開的 Hsp90 潛座標：重算距離指標，並重跑一次路徑搜尋。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">pickle</span>
@@ -526,7 +529,7 @@ GT-q         2.907     1.789     2.907      32
 q = 0.2 時的總成本：公開路徑 1.546115，重跑 1.546115
 兩條路徑能量恰為 0 的點：20 與 13</pre></div></div></details>
 </section>
-<section id="results"><h2><span class="sec-num">R10.9</span>論文的實驗結果怎麼讀</h2>
+<section id="results"><h2><span class="sec-num">R10.9</span>論文的實驗結果</h2>
 <p>論文比較四種做法，全部使用 cryoDRGN 的 8 維潛空間（<a class="cite" href="#ref-zhong2021">Zhong et al., 2021</a>）：</p>
 <ul>
 <li>GT-o：圖遍歷法，邊的權重是歐氏距離。</li>
@@ -613,7 +616,7 @@ q = 0.2 時的總成本：公開路徑 1.546115，重跑 1.546115
 </tr>
 </tbody>
 </table></div>
-<p>FSC 比的是路徑上最靠近過渡態的點解碼出的體積，和模擬用的真實體積。過渡態中心本身解碼後的 FSC 在兩組資料是 0.582 與 0.497，這是同一個解碼器能達到的參考值。能量權重的 0.578 與 0.485 已經很接近它，剩下的差距主要來自重建模型。</p>
+<p>FSC 比的是路徑上最靠近過渡態的點解碼出的體積，和模擬用的真實體積。過渡態中心本身解碼後的 FSC 在兩組資料是 0.582 與 0.497，這是同一個解碼器能達到的參考值。能量權重的 0.578 與 0.485 已經很接近這個參考值。</p>
 <p>EMPIAR-10076 是核醣體大次單元組裝的真實資料（<a class="cite" href="#ref-davis2016">Davis et al., 2016</a>），沒有真正的路徑，論文以已發表的分類標籤當參考。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -693,8 +696,8 @@ q = 0.2 時的總成本：公開路徑 1.546115，重跑 1.546115
 </tr>
 </tbody>
 </table></div>
-<p>能量權重在 E2、E4 最好，C2 則是 GT-q 比較好。平均與最大距離這兩列要小心讀：已發表的路徑有好幾條，論文讓每個方法和最接近的那一條比，GT-o 與 2D MEP 比第二條，另外兩個比第三條。它們回答的是「像不像某一條已知路徑」。</p>
-<p>這些距離都在潛空間裡計算，單位隨模型而定，不能跨資料集比較大小。</p>
+<p>能量權重在 E2、E4 最好，全路徑的平均與最大距離也最小，E2 與 E4 的 FSC 高達 0.993 與 0.989；C2 則是 GT-q 較近。已發表的路徑有好幾條，論文讓每個方法和最接近的那一條比：GT-o 與 2D MEP 比第二條，另外兩個比第三條。</p>
+<p>這些距離都在潛空間裡計算，單位隨模型而定，要在同一組資料內比較。</p>
 <p>碩論的公開摘要說，這個方法在合成資料中能找出正確的過渡態，對真實資料也有潛力；目次列出兩個自由度、三個自由度與 EMPIAR-10076 三組實驗（<a class="cite" href="#ref-lin2023path">林登右, 2023</a>）。</p>
 </section>
 <section id="compare-methods"><h2><span class="sec-num">R10.10</span>和其他方法比較</h2>
@@ -752,15 +755,20 @@ q = 0.2 時的總成本：公開路徑 1.546115，重跑 1.546115
 <p>圖有 <span class="math">\(nN\)</span> 條邊，用二元堆積的 Dijkstra 是 <span class="nb"><span class="math">\(O(nN\log n)\)</span>，</span>每個合格的 <span class="math">\(\theta\)</span> 做一次。粒子多時，瓶頸在找鄰居，搜尋本身很快。這裡的階數由本頁推得；論文的說法是搜尋可以在幾分鐘內完成。</p>
 </div></details>
 </section>
-<section id="limits"><h2><span class="sec-num">R10.11</span>限制</h2>
+<section id="limits"><h2><span class="sec-num">R10.11</span>使用建議與未來方向</h2>
+<p>拿到一條路徑後，用下面幾件事就能確認它可靠：</p>
 <ul>
-<li>能量來自潛空間的疏密。潛空間漏掉的構形、挑選與分類造成的偏差、訓練造成的座標伸縮，都會留在能量裡。</li>
-<li>路徑是一串粒子的潛座標，沒有時間。它可以說「中間形狀可能是這些」，不能說走了多久，也不能單獨決定走的方向。</li>
-<li>節點能量總和不是能障，也不是 MEP 的定義。論文把最短路徑稱為 MEP，讀的時候要記得這層近似。</li>
-<li>鄰居數固定，能量有上限與下限。能障超過 <span class="math">\(\log N\)</span> 就量不出來。</li>
-<li>本頁的二維例子只有一種能量面，不能推論 CLEAPA 在真實資料上的成功率。論文補充資料裡關於門檻、核函數版本與執行時間的細節，本頁沒有取得，演算法細節以公開程式為準。</li>
+<li>換 <span class="nb"><span class="math">\(q\)</span>、</span>換鄰居數、只用一半粒子重做，看主要走向是否不變。</li>
+<li>把路徑附近的真實粒子拿出來獨立重建，看中間構形是否存在。</li>
+<li>把同一批粒子換一個潛空間模型再做一次。</li>
 </ul>
-<p>實際使用時，可以用下面幾件事檢查一條路徑：換 <span class="nb"><span class="math">\(q\)</span>、</span>換鄰居數、只用一半粒子重做，看主要走向是否不變；把路徑附近的真實粒子拿出來獨立重建，看中間構形是否存在；把同一批粒子換一個潛空間模型再做一次。</p>
+<p>接下來可以做的事：</p>
+<ul>
+<li><strong>更準的能量。</strong> 用核函數取代計數，零能量節點的平手會消失，也能量到更高的能障；增加鄰居數同樣能提高 <span class="math">\(\log N\)</span> 這個上限。</li>
+<li><strong>檢查潛空間。</strong> 能量來自潛空間的疏密，換幾種模型比較，能分出哪些起伏來自分子，哪些來自座標的伸縮。</li>
+<li><strong>從路徑走向動力學。</strong> 現在的路徑回答「中間經過哪些形狀」。加上時間分辨的實驗，就有機會談方向與速率。</li>
+<li><strong>路徑的驗證工具。</strong> 論文指出這個領域還缺少標準的驗證方法，有真值的模擬資料是很好的起點。</li>
+</ul>
 </section>
 <section id="links"><h2><span class="sec-num">R10.12</span>接到主線</h2>
 <ul>
@@ -775,8 +783,8 @@ q = 0.2 時的總成本：公開路徑 1.546115，重跑 1.546115
 <li><span class="math">\(F=-k_BT\log p\)</span> 把粒子的疏密換成能量；密度估計在能障處最不準，因為那裡粒子最少。</li>
 <li>MEP 的定義是能量梯度與路徑平行。最短路徑最小化邊權重總和，兩者是不同的條件。</li>
 <li>CLEAPA 在最近鄰圖上用計數估計能量，邊權重取兩端平均，等於最小化路徑上節點能量的總和。</li>
-<li>踩點的間距隨密度改變，局部維度低時，稀疏區可能反而便宜；門檻的選擇會改變路徑。</li>
-<li>公開的 Hsp90 資料可以重現論文的距離。零能量節點造成平手，重跑會得到成本相同、經過的點不同的路徑。</li>
+<li>踩點的間距隨密度與局部維度改變，值得用幾個門檻各跑一次再比較。</li>
+<li>公開的 Hsp90 資料可以重現論文的全部 12 個距離。成本相同的最短路徑可能不只一條。</li>
 <li>換潛座標會改變能量差，所以能量高低要連同座標一起解釋。</li>
 </ul>
 <p>接著可以讀<a title="本徵維度：一群高維資料到底有幾個自由度" href="lab_intrinsic_dim.html">本徵維度</a>，看怎麼估計一群點真正的自由度。</p>

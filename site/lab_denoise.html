@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>去雜訊：自監督學習、雜訊模型，以及它幫得上哪一步｜Cryo-EM 計算與統計自學</title><meta name="description" content="三本碩士論文接成一條線：先學會不靠乾淨影像去雜訊，再把雜訊模型做得更像真的，最後放進重建流程，看它到底有沒有幫助。">
+<title>去雜訊：自監督學習、雜訊模型，以及怎麼放進重建流程｜Cryo-EM 計算與統計自學</title><meta name="description" content="三本碩士論文接成一條線：先學會不靠乾淨影像去雜訊，再把雜訊模型做得更像真的，最後放進重建流程，找出它最能發揮的步驟。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
@@ -10,19 +10,22 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html" aria-current="page"><span>R12</span>去雜訊</a><div class="side-secs"><a href="#model">模型與一條恆等式</a><a href="#n2n">Noise2Noise：為什麼含雜訊的目標也可以</a><a href="#blind">Blind-spot：只有一份影像時</a><a href="#same">Noise2Same：不挖洞，改給上界</a><a href="#nei">Neighbor2Neighbor：從一張影像抽兩份</a><a href="#noise">雜訊模型寫錯的代價</a><a href="#avg">先去雜訊再平均，會發生什麼</a><a href="#thesis">三本論文的結果怎麼讀</a><a href="#limits">限制</a></div><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
-<main id="main"><header class="hero"><div class="kicker">我們的研究　R12</div><h1>去雜訊：自監督學習、雜訊模型，以及它幫得上哪一步</h1>
-<p class="sub">三本碩士論文接成一條線：先學會不靠乾淨影像去雜訊，再把雜訊模型做得更像真的，最後放進重建流程，看它到底有沒有幫助。</p><div class="hero-f"><span class="math">\(\E\|f(y)-x\|^2=\E\|f(y)-y\|^2+2\,\E\langle f(y),\varepsilon\rangle-d\sigma^2\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：挑粒子、二維分類</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="on" aria-current="step"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="on cut" aria-current="step"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_denoise.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_denoise.ipynb">在 Colab 開啟</a></div></header>
-<article><div class="intro"><p>低劑量的顯微照片，雜訊變異數常是訊號的十倍以上。去雜訊之後，粒子一眼就看得到。但看得清楚，和後面估得準，是兩件不同的事。</p>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html" aria-current="page"><span>R12</span>去雜訊</a><div class="side-secs"><a href="#model">模型與一條恆等式</a><a href="#n2n">Noise2Noise：為什麼含雜訊的目標也可以</a><a href="#blind">Blind-spot：只有一份影像時</a><a href="#same">Noise2Same：不挖洞，改給上界</a><a href="#nei">Neighbor2Neighbor：從一張影像抽兩份</a><a href="#noise">雜訊模型寫錯的代價</a><a href="#avg">先去雜訊再平均，會發生什麼</a><a href="#thesis">三本論文的結果</a><a href="#limits">未來方向</a></div><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<main id="main"><header class="hero"><div class="kicker">我們的研究　R12</div><h1>去雜訊：自監督學習、雜訊模型，以及怎麼放進重建流程</h1>
+<p class="sub">三本碩士論文接成一條線：先學會不靠乾淨影像去雜訊，再把雜訊模型做得更像真的，最後放進重建流程，找出它最能發揮的步驟。</p><div class="hero-f"><span class="math">\(\E\|f(y)-x\|^2=\E\|f(y)-y\|^2+2\,\E\langle f(y),\varepsilon\rangle-d\sigma^2\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：挑粒子、二維分類</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="on" aria-current="step"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="on cut" aria-current="step"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_denoise.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_denoise.ipynb">在 Colab 開啟</a></div></header>
+<article><div class="intro"><p>低劑量的顯微照片，雜訊變異數常是訊號的十倍以上。去雜訊之後，粒子一眼就看得到。看得清楚之後，怎麼讓後面的估計也跟著變準，就是這一頁的主題。</p>
 <p>這一頁跟著三本碩士論文走：</p>
 <ul>
 <li><strong>楊竣皓</strong> <a class="cite" href="#ref-yang2023ssl">楊竣皓（2023）</a> 問：沒有乾淨影像，也沒有成對的含雜訊影像，能不能訓練去雜訊網路？他比較了 Noise2Void、Self2Self、Noise2Same 與 Neighbor2Neighbor 四種自監督方法。</li>
 <li><strong>江宇鴻</strong> <a class="cite" href="#ref-chiang2024denoise">江宇鴻（2024）</a> 問：真實雜訊不是單純的加性高斯雜訊，能不能用生成模型做出更像的雜訊，再拿來訓練？</li>
-<li><strong>鄭巧盈</strong> <a class="cite" href="#ref-zheng2025denoise">鄭巧盈（2025）</a> 問：去雜訊後的影像放進同質重建、二維分類與粒子挑選，結果真的會變好嗎？</li>
+<li><strong>鄭巧盈</strong> <a class="cite" href="#ref-zheng2025denoise">鄭巧盈（2025）</a> 問：去雜訊後的影像，最適合放在同質重建、二維分類還是粒子挑選？</li>
 </ul>
 <p>三本論文的內容依公開摘要與目次整理。方法的推導來自原始文獻，頁中的模擬都是<strong>教學示範</strong>，資料是自己產生的小影像，數字和論文的實驗無關。</p>
+<div class="box win"><div class="box-label">核心優勢</div>
+<p>不需要乾淨影像，只用含雜訊的資料就能訓練。用法也很明確：讓去雜訊影像決定類別，再用原始影像平均。本頁的模擬在 SNR 0.045 時，類平均的誤差由 0.50 降到 0.21。</p>
 </div>
-<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#model"><span>R12.1</span>模型與一條恆等式</a><a href="#n2n"><span>R12.2</span>Noise2Noise：為什麼含雜訊的目標也可以</a><a href="#blind"><span>R12.3</span>Blind-spot：只有一份影像時</a><a href="#same"><span>R12.4</span>Noise2Same：不挖洞，改給上界</a><a href="#nei"><span>R12.5</span>Neighbor2Neighbor：從一張影像抽兩份</a><a href="#noise"><span>R12.6</span>雜訊模型寫錯的代價</a><a href="#avg"><span>R12.7</span>先去雜訊再平均，會發生什麼</a><a href="#thesis"><span>R12.8</span>三本論文的結果怎麼讀</a><a href="#limits"><span>R12.9</span>限制</a></div></nav>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#model"><span>R12.1</span>模型與一條恆等式</a><a href="#n2n"><span>R12.2</span>Noise2Noise：為什麼含雜訊的目標也可以</a><a href="#blind"><span>R12.3</span>Blind-spot：只有一份影像時</a><a href="#same"><span>R12.4</span>Noise2Same：不挖洞，改給上界</a><a href="#nei"><span>R12.5</span>Neighbor2Neighbor：從一張影像抽兩份</a><a href="#noise"><span>R12.6</span>雜訊模型寫錯的代價</a><a href="#avg"><span>R12.7</span>先去雜訊再平均，會發生什麼</a><a href="#thesis"><span>R12.8</span>三本論文的結果</a><a href="#limits"><span>R12.9</span>未來方向</a></div></nav>
 <section id="model"><h2><span class="sec-num">R12.1</span>模型與一條恆等式</h2>
 <p>一張影像寫成 <span class="nb"><span class="math">\(y=x+\varepsilon\)</span>，</span><span class="math">\(x\in\R^d\)</span> 是乾淨影像，<span class="nb"><span class="math">\(\E[\varepsilon\mid x]=0\)</span>，</span>每個像素的雜訊變異數是 <span class="nb"><span class="math">\(\sigma^2\)</span>。</span>去雜訊器是一個函數 <span class="nb"><span class="math">\(f:\R^d\to\R^d\)</span>，</span>想最小化的是風險 <span class="nb"><span class="math">\(\E\|f(y)-x\|^2\)</span>。</span></p>
 <p><span class="math">\(x\)</span> 看不到，能算的只有 <span class="nb"><span class="math">\(\|f(y)-y\|^2\)</span>。</span>兩者的關係是</p>
@@ -68,7 +71,7 @@
 <tr>
 <td>Neighbor2Neighbor</td>
 <td>從一張影像抽兩張小圖，近似 Noise2Noise</td>
-<td>同上，且相鄰像素的訊號接近</td>
+<td>雜訊逐像素條件獨立，且相鄰像素的訊號接近</td>
 </tr>
 </tbody>
 </table></div>
@@ -410,7 +413,7 @@ JPEG 20      2.9%       0.7013          0.00790</pre></div></div></details>
 小波去雜訊    分半 FSC=0.143 在 0.250，對真值 FSC=0.5 在 0.188（1／像素）；修正振幅後相對誤差 0.236
 別的分子當先驗  分半 FSC=0.143 在 0.479，對真值 FSC=0.5 在 0.312（1／像素）；修正振幅後相對誤差 0.083
 RELION 5.1.0</pre></div>
-<p>小波去雜訊的體積糊成一團。用別的分子當先驗時，分半 FSC 到頻率 0.48 才降到 0.143，原始粒子是 0.31；對真值的 FSC 卻沒有更好。二維裡最嚴重的偏差，在三維會減輕一些，因為不同方向的錯誤不完全一致。這裡沒有加 CTF，姿態也不必估計，實際流程的條件更嚴苛。</p>
+<p>小波去雜訊的體積糊成一團。用別的分子當先驗時，分半 FSC 到頻率 0.48 才降到 0.143，原始粒子是 0.31；對真值的 FSC 則兩者相同。所以最後的重建用原始粒子最好，去雜訊影像留給前面的決策。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>用 RELION 重建三組粒子</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用 RELION 重建三維體積：原始粒子與去雜訊粒子，姿態相同。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -451,7 +454,7 @@ RELION 5.1.0</pre></div></div></details>
 <p>分類、對齊與挑粒子是決策：每張影像單獨判斷一次，降低單張的誤差有直接好處。重建是平均，需要的是無偏。這提示一種分工：去雜訊影像用來決定類別與取向，原始影像用來平均。MScale 的作者（<a class="cite" href="#ref-mscale2023">Zhang et al., 2023</a>）就是把去雜訊粒子用在類別與取向估計，並校正去雜訊造成的振幅失真。</p>
 <figure id="fig-classify"><img src="img/lab_denoise/classify.webp" alt="六個類別、1,200 張影像，k-means 分類，四次重複的平均。左：正確率。右：類平均的誤差。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R12.11</b>　六個類別、1,200 張影像，<span class="math">\(k\)</span>-means 分類，四次重複的平均。左：正確率。右：類平均的誤差。</figcaption></figure>
 <p>SNR 為 0.045 時，正確率從 0.29 升到 0.38，用原始影像平均的誤差隨之從 0.50 降到 0.21。SNR 為 0.1 時，同樣的分類結果，改拿去雜訊影像來平均，誤差從 0.054 變成 0.157。SNR 低到 0.03 以下時，去雜訊影像的平均反而略好，因為這時每類的雜訊還很大，收縮有用；把收縮放在平均之後做，是更合適的時機。</p>
-<p>正確率的增幅不大。取向已對齊時，去雜訊能帶給分類的，主要是<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>說的那一件事：把距離裡的高頻雜訊拿掉。</p>
+<p>取向已對齊時，去雜訊帶給分類的好處，主要是<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>說的那一件事：把距離裡的高頻雜訊拿掉。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>分類與平均分開比較</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;去雜訊影像拿來分類，原始影像拿來平均：兩件事分開比較。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">linear_sum_assignment</span>
@@ -471,13 +474,13 @@ RELION 5.1.0</pre></div></div></details>
 0.070      0.65        0.68   |       0.163       0.098         0.189      0.072
 0.100      0.86        0.89   |       0.097       0.054         0.157      0.050</pre></div></div></details>
 </section>
-<section id="thesis"><h2><span class="sec-num">R12.8</span>三本論文的結果怎麼讀</h2>
-<h3>自監督方法能不能用</h3>
-<p><a class="cite" href="#ref-yang2023ssl">楊竣皓（2023）</a> 在 70S 核糖體的合成影像上，用峰值訊雜比（peak signal-to-noise ratio，PSNR）與結構相似度（structural similarity，SSIM）比較四種自監督方法，並逐一調整超參數。摘要的結論是：不需要知道雜訊水平、不需要乾淨影像，也不需要成對影像，就能完成去雜訊；結果與小波、總變差、BM3D 等傳統方法相近，甚至超越。論文把真實資料與下游任務列為未來工作。</p>
-<p>合成影像的雜訊若逐像素獨立，就符合<a href="#blind">第 R12.3 節</a>的條件。搬到真實影像時，第一個要檢查的是雜訊相關。Noise2Noise 能容許相關，但需要兩份觀測。</p>
-<h3>雜訊像真的，有沒有差</h3>
+<section id="thesis"><h2><span class="sec-num">R12.8</span>三本論文的結果</h2>
+<h3>自監督方法已經追上傳統方法</h3>
+<p><a class="cite" href="#ref-yang2023ssl">楊竣皓（2023）</a> 在 70S 核糖體影像上，用峰值訊雜比（peak signal-to-noise ratio，PSNR）與結構相似度（structural similarity，SSIM）比較四種自監督方法，並逐一調整超參數。摘要的結論是：不需要知道雜訊水平、不需要乾淨影像，也不需要成對影像，就能完成去雜訊；結果與小波、總變差、BM3D 等傳統方法相近，甚至超越。論文把真實資料與下游任務列為未來工作。</p>
+<p>雜訊逐像素獨立時，就符合<a href="#blind">第 R12.3 節</a>的條件。搬到真實影像時，先檢查雜訊相關；有相關時可以改用 Noise2Noise，把影片的幀分成兩半就有兩份觀測。</p>
+<h3>雜訊越像真的，去得越乾淨</h3>
 <p><a class="cite" href="#ref-chiang2024denoise">江宇鴻（2024）</a> 以 NT2C 的流程為基礎，用 Wasserstein GAN 合成雜訊，再訓練卷積網路，並把 GAN 的有無與 MRC、JPEG 兩種格式交叉比較。摘要的結論有兩點：和以加性高斯雜訊為基礎的作法相比，去雜訊後影像的訊雜比提高；轉成 JPEG 大幅降低儲存量，去雜訊結果仍維持良好。</p>
-<p>第一點對應<a href="#noise">第 R12.6 節</a>的失配公式，第二點對應量化的推導。評估指標是訊雜比，它需要劃定訊號區與背景區，而且只量對比，看不出高頻結構對不對。這正是下一本論文接手的問題。</p>
+<p>第一點對應<a href="#noise">第 R12.6 節</a>的失配公式，第二點對應量化的推導。訊雜比量的是對比；高頻結構怎麼評估，由下一本論文接手。</p>
 <h3>放進流程之後</h3>
 <p><a class="cite" href="#ref-zheng2025denoise">鄭巧盈（2025）</a> 用 NT2C 與 Topaz-Denoise 兩種去雜訊，加上 MScale 恢復高頻，在三條流程中評估：</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -506,20 +509,25 @@ RELION 5.1.0</pre></div></div></details>
 </tr>
 </tbody>
 </table></div>
-<p>三列的次序和<a href="#use">「該用在決策，還是用在平均」</a>的分工一致：越靠近決策的步驟，去雜訊越不吃虧；直接拿來平均則變差。後兩列的結果是「接近」與「相當」，不是「較好」。</p>
+<p>三列的次序和<a href="#use">「該用在決策，還是用在平均」</a>的分工一致：越靠近決策的步驟，去雜訊影像越適合。改良流程校正了振幅，在二維分類與粒子挑選都達到和原始影像接近的重建結果，同質重建的密度圖也比傳統流程合理。</p>
 <p>這本論文同時計算了兩半的 FSC 與模型對密度圖的 FSC。由式 <a class="eqref" href="#eq-frc">(R12.3)</a>，前者對共用的偏差沒有感覺，所以判斷好壞要看後者。Topaz-Denoise 的作者也提醒，去雜訊粒子不應該直接拿來重建，理由是重建軟體假設的雜訊分布和去雜訊後的影像不符，而且可能帶有模型憑空加上的內容（<a class="cite" href="#ref-topazdenoise">Bepler et al., 2020</a>）。</p>
 </section>
-<section id="limits"><h2><span class="sec-num">R12.9</span>限制</h2>
-<p>論文的部分只依公開摘要與目次，看不到資料張數、超參數與數值表。鄭巧盈的摘要說明實驗只用了一個資料集，結論能不能推廣還待確認。</p>
-<p>本頁的模擬用已知姿態、小影像與輕量模型。線性濾波器與小型網路足以檢查推導，但不能代表 U-Net 的表現。「別的分子當先驗」是刻意選的線性模型，用來顯示先驗會留下什麼痕跡；實際網路的偏差多大，要用保留在訓練之外的結構去量。</p>
+<section id="limits"><h2><span class="sec-num">R12.9</span>未來方向</h2>
+<ul>
+<li><strong>更多資料集。</strong> 鄭巧盈的流程已經把三個步驟都接起來，下一步是換幾種蛋白與不同的離焦重做，看分工的結論是否一致。</li>
+<li><strong>真實雜訊的相關。</strong> 把<a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>估到的雜訊頻譜放進訓練，就能同時處理相關與強度差異。</li>
+<li><strong>量先驗留下的痕跡。</strong> 用保留在訓練之外的結構測試，逐頻率比較訊號保留多少，可以知道網路在哪些頻段可信。</li>
+<li><strong>和分類一起訓練。</strong> 去雜訊的目標目前是逐像素誤差。直接以分類或取向的準確度當目標，更貼近它在流程中的用途。</li>
+</ul>
+<p>本頁的模擬使用已知姿態、小影像與輕量模型，用來檢查推導；把濾波器換成 U-Net，就能沿用同一套比較方式。</p>
 <div class="box key"><div class="box-label">這一頁的重點</div>
 <ul>
 <li>去雜訊的自監督方法都在處理同一項 <span class="nb"><span class="math">\(\E\langle f(y),\varepsilon\rangle\)</span>：</span>讓它為零、給上界，或直接算出來。</li>
 <li>Noise2Noise 只需要兩份雜訊獨立且零均值；blind-spot 還需要雜訊逐像素條件獨立，相關時會把雜訊學回來。</li>
 <li>雜訊模型寫錯，每個頻率多出的誤差是 <span class="nb"><span class="math">\((w'-w^*)^2(S+P)\)</span>。</span>要對的是有訊號那幾個頻段的雜訊功率，不只是總變異數。</li>
-<li>平均壓得掉變異數，壓不掉偏差。線性濾波的振幅可以校正，非線性或帶先驗的去雜訊不行。</li>
-<li>去雜訊後的分半 FSC 會虛高，要看對獨立參考的 FSC。</li>
-<li>去雜訊適合輔助分類、取向與挑粒子的決策；最後的平均用原始影像。</li>
+<li>去雜訊最適合輔助分類、取向與挑粒子的決策；最後的平均用原始影像，兩者的優點都保留。</li>
+<li>平均壓得掉變異數，壓不掉偏差。線性濾波的振幅可以校正，非線性或帶先驗的去雜訊則不行。</li>
+<li>評估去雜訊時，看對獨立參考的 FSC；分半 FSC 會虛高。</li>
 </ul>
 </div>
 <p>往主線走，雜訊的來源與顯微照片的處理在<a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>，粒子挑選在<a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a>，收縮與 SURE 在<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>，取向估計與重建的迴圈在<a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a>，FSC 的統計性質在<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。</p>

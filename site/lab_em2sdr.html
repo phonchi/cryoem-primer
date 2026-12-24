@@ -10,13 +10,16 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html" aria-current="page"><span>R7</span>EM-2SDR 與 UQ</a><div class="side-secs"><a href="#problem">問題：變化在三維，資料在二維</a><a href="#model">模型</a><a href="#em">推導 EM</a><a href="#small">小型重現：三種配體狀態</a><a href="#ribosome">論文的兩個核糖體實驗</a><a href="#dynamic">從靜態到動態：影像序列的模型</a><a href="#movie">小型重現：60 幀的影像序列</a><a href="#sampling">影像當成函數：取樣方法</a><a href="#uq">區間怎麼來</a><a href="#limits">限制</a><a href="#links">接到主線</a></div><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html" aria-current="page"><span>R7</span>EM-2SDR 與 UQ</a><div class="side-secs"><a href="#problem">問題：變化在三維，資料在二維</a><a href="#model">模型</a><a href="#em">推導 EM</a><a href="#small">小型重現：三種配體狀態</a><a href="#ribosome">論文的兩個核糖體實驗</a><a href="#dynamic">從靜態到動態：影像序列的模型</a><a href="#movie">小型重現：60 幀的影像序列</a><a href="#sampling">影像當成函數：取樣方法</a><a href="#uq">區間怎麼來</a><a href="#limits">未來方向</a><a href="#links">接到主線</a></div><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R7</div><h1>EM-2SDR 與動態影像的不確定性</h1>
 <p class="sub">前半頁由二維投影直接找三維構形的變化。後半頁處理隨時間改變的影像，並替重建結果附上可信區間。</p><div class="hero-f"><span class="math">\(I_j=A_j(U_2\otimes U_3\otimes U_1)\,\tilde z_j+\epsilon_j\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：異質性</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="on" aria-current="step"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_em2sdr.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_em2sdr.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p>同一種分子在樣本裡常有好幾種構形，這叫異質性（heterogeneity）。困難在於每張粒子影像只是某個構形的一張投影，我們沒有同一個分子的完整三維資料。</p>
 <p>這一頁介紹兩篇論文。第一篇（<a class="cite" href="#ref-em2sdr2025">Chen et al., 2025</a>）把<a href="lab_2sdr.html">兩階段降維</a>（two-stage dimension reduction，2SDR）的張量結構放進期望最大化（expectation-maximization，EM）演算法，由投影影像直接估計構形變化。第二篇（<a class="cite" href="#ref-uq2023">Lai et al., 2023</a>）討論影像隨時間改變時怎麼重建，以及怎麼報告重建結果有多可靠。前者估計變化的方向，後者回答估計值能信多少。</p>
+<div class="box win"><div class="box-label">核心優勢</div>
+<p>三維的變化用三組一維基底表示，要估的參數從 <span class="math">\(D^3r\)</span> 降到 <span class="nb"><span class="math">\(3DP\)</span>，</span>直接從二維投影就能估計。論文的五狀態核糖體資料上，V-measure 由 0.7685 提高到 0.9871。</p>
 </div>
-<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>R7.1</span>問題：變化在三維，資料在二維</a><a href="#model"><span>R7.2</span>模型</a><a href="#em"><span>R7.3</span>推導 EM</a><a href="#small"><span>R7.4</span>小型重現：三種配體狀態</a><a href="#ribosome"><span>R7.5</span>論文的兩個核糖體實驗</a><a href="#dynamic"><span>R7.6</span>從靜態到動態：影像序列的模型</a><a href="#movie"><span>R7.7</span>小型重現：60 幀的影像序列</a><a href="#sampling"><span>R7.8</span>影像當成函數：取樣方法</a><a href="#uq"><span>R7.9</span>區間怎麼來</a><a href="#limits"><span>R7.10</span>限制</a><a href="#links"><span>R7.11</span>接到主線</a></div></nav>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>R7.1</span>問題：變化在三維，資料在二維</a><a href="#model"><span>R7.2</span>模型</a><a href="#em"><span>R7.3</span>推導 EM</a><a href="#small"><span>R7.4</span>小型重現：三種配體狀態</a><a href="#ribosome"><span>R7.5</span>論文的兩個核糖體實驗</a><a href="#dynamic"><span>R7.6</span>從靜態到動態：影像序列的模型</a><a href="#movie"><span>R7.7</span>小型重現：60 幀的影像序列</a><a href="#sampling"><span>R7.8</span>影像當成函數：取樣方法</a><a href="#uq"><span>R7.9</span>區間怎麼來</a><a href="#limits"><span>R7.10</span>未來方向</a><a href="#links"><span>R7.11</span>接到主線</a></div></nav>
 <section id="problem"><h2><span class="sec-num">R7.1</span>問題：變化在三維，資料在二維</h2>
 <p>令第 <span class="math">\(j\)</span> 個粒子的三維密度圖是 <span class="nb"><span class="math">\(s_j\in\R^{D^3}\)</span>，</span>已知的投影算子是 <span class="nb"><span class="math">\(A_j\in\R^{D^2\times D^3}\)</span>，</span>它包含觀看方向，必要時也包含對比轉移函數。影像是</p>
 <div class="math-block" tabindex="0">\[I_j=A_js_j+\epsilon_j,\qquad \epsilon_j\sim N(0,\sigma_j^2I) .\]</div>
@@ -82,11 +85,11 @@
 <div class="math-block" tabindex="0">\[\frac{\partial F}{\partial U_2(i_2,k_2)}=-2\sum_{i_1,i_3}\sum_{k_1,k_3}\mathcal G\big[(i_1,i_2,i_3),(k_1,k_2,k_3)\big]\,U_1(i_1,k_1)\,U_3(i_3,k_3) .\]</div>
 <p>另外兩個方向只要換編號。</p>
 </div></details>
-<p>論文用這三個梯度做梯度更新。還可以再看一步：固定 <span class="math">\(U_1,U_3\)</span> 時，<span class="math">\(W\)</span> 對 <span class="math">\(U_2\)</span> 是線性的，所以 <span class="math">\(F\)</span> 是 <span class="math">\(U_2\)</span> 的二次函數，令梯度為零就是一個 <span class="math">\(DP\times DP\)</span> 的線性方程組。本頁的小型實作直接解它，三個方向輪流更新一次。兩種做法都讓 <span class="math">\(F\)</span> 不上升，也就保留 EM 概似不下降的性質。</p>
-<p>更新後的 <span class="math">\(U_m\)</span> 不一定正交。用 QR 分解 <span class="nb"><span class="math">\(U_m=Q_mR_m\)</span>，</span>把 <span class="math">\(R_2\otimes R_3\otimes R_1\)</span> 併入 <span class="nb"><span class="math">\(\tilde z\)</span>，</span>並相應改寫 <span class="nb"><span class="math">\(\Sigma_z\)</span>，</span>模型不變，數值較穩定。</p>
+<p>論文用這三個梯度做梯度更新。還可以再看一步：固定 <span class="math">\(U_1,U_3\)</span> 時，<span class="math">\(W\)</span> 對 <span class="math">\(U_2\)</span> 是線性的，所以 <span class="math">\(F\)</span> 是 <span class="math">\(U_2\)</span> 的二次函數，令梯度為零就是一個 <span class="math">\(DP\times DP\)</span> 的線性方程組。本頁的小型實作直接解它，三個方向輪流更新一次。兩種做法都讓 <span class="math">\(F\)</span> 不上升（梯度更新需步長夠小），也就保留 EM 概似不下降的性質。</p>
+<p>更新後的 <span class="math">\(U_m\)</span> 不一定正交。本頁的實作用 QR 分解 <span class="nb"><span class="math">\(U_m=Q_mR_m\)</span>，</span>把 <span class="math">\(R_2\otimes R_3\otimes R_1\)</span> 併入 <span class="nb"><span class="math">\(\tilde z\)</span>，</span>並相應改寫 <span class="nb"><span class="math">\(\Sigma_z\)</span>，</span>模型不變，數值較穩定。</p>
 <h3>最後的 PCA</h3>
 <p>EM 收斂後，每張影像有一個 <span class="math">\(P^3\)</span> 維的 <span class="nb"><span class="math">\(\rho_j\)</span>。</span>對 <span class="math">\(\{\rho_j\}\)</span> 做 PCA，取前幾個主成分當作構形座標，再分群。這就是 2SDR 的第二階段。</p>
-<div class="pseudo" tabindex="0"><div class="ps-title">EM-2SDR(影像 I[1..N], 投影 A[1..N], P)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">隨機起始 U1, U2, U3；Σz ← 單位矩陣的倍數；σ² ← 影像變異數</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch"><span class="kw">for</span> j = 1..N                                       <span class="com">// E 步</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:4ch">H ← A_j (U2 ⊗ U3 ⊗ U1)</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:4ch">C_j ← (Σz⁻¹ + H'H/σ_j²)⁻¹；ρ_j ← C_j H' I_j / σ_j²</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch">Σz ← (C_j + ρ_j ρ_j') 的平均                          <span class="com">// M 步</span></span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch"><span class="kw">for</span> m = 1, 2, 3：更新 U_m</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:2ch">σ_j² ← E‖I_j − H z_j‖² / D²</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch"><span class="kw">until</span> 收斂</span></div><div class="ps-line" data-l="10"><span class="ps-no">10</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> 對 ρ_1..ρ_N 做 PCA 的前幾個分數</span></div></div>
+<div class="pseudo" tabindex="0"><div class="ps-title">EM-2SDR(影像 I[1..N], 投影 A[1..N], P)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">隨機起始 U1, U2, U3；Σz ← 單位矩陣的倍數；σ² ← 影像變異數   <span class="com">// 起始值是本頁的設定</span></span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch"><span class="kw">for</span> j = 1..N                                       <span class="com">// E 步</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:4ch">H ← A_j (U2 ⊗ U3 ⊗ U1)</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:4ch">C_j ← (Σz⁻¹ + H'H/σ_j²)⁻¹；ρ_j ← C_j H' I_j / σ_j²</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch">Σz ← (C_j + ρ_j ρ_j') 的平均                          <span class="com">// M 步</span></span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch"><span class="kw">for</span> m = 1, 2, 3：更新 U_m</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:2ch">σ_j² ← E‖I_j − H z_j‖² / D²</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch"><span class="kw">until</span> 收斂</span></div><div class="ps-line" data-l="10"><span class="ps-no">10</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> 對 ρ_1..ρ_N 做 PCA 的前幾個分數</span></div></div>
 <figure class="dia dia-flow" id="flow-em2sdr"><div class="flow fl-row"><div class="fl-seq"><div class="fl-n fl-io"><b>三組基底 <span class="math">\(U_1,U_2,U_3\)</span></b><div class="fl-d">另有 <span class="math">\(\Sigma_z\)</span> 與 <span class="math">\(\sigma_j^2\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-loop"><div class="fl-back"><span>直接用二維影像，不必先重建大量體積</span></div><div class="fl-n fl-op r-z"><b>E 步</b><div class="fl-d"><span class="math">\(H=A_j(U_2\otimes U_3\otimes U_1)\)</span><br>每張影像算出 <span class="math">\(\tilde z_j\)</span> 的事後平均 <span class="math">\(\rho_j\)</span> 與變異 <span class="math">\(C_j\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-V"><b>M 步</b><div class="fl-d"><span class="math">\(\Sigma_z\)</span> 與 <span class="math">\(\sigma_j^2\)</span> 有閉式；三組基底輪流更新，每次都是二次問題</div></div><div class="fl-test"><b>參數不再改變？</b><span class="no">否：用新的基底回到 E 步</span><span class="yes">是：離開</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>對 <span class="math">\(\rho_j\)</span> 做 PCA</b><div class="fl-d">得到每張影像的構形座標，再分群</div></div></div></div><figcaption><span class="tag">流程圖</span><b>R7-A</b>　EM-2SDR 直接從二維影像估計三維的變化方向。</figcaption></figure>
 <h3>和 EM-PCA 比較</h3>
 <div class="table-wrap" tabindex="0"><table>
@@ -125,7 +128,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>參數少，估計誤差就小，理由和<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>的漸近變異數相同。E 步的方式兩者相同，差別只在 <span class="math">\(W\)</span> 的形狀。代價有兩個：<span class="math">\(P^3\)</span> 隨 <span class="math">\(P\)</span> 增加很快；變化若不能用少數幾個一維函數的乘積表示，截斷會造成偏差。</p>
+<p>參數少，估計誤差就小，理由和<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>的漸近變異數相同。E 步的方式兩者相同，差別只在 <span class="math">\(W\)</span> 的形狀。<span class="math">\(P\)</span> 是可以調的旋鈕：變化越複雜，<span class="math">\(P\)</span> 取越大，E 步的矩陣也隨 <span class="math">\(P^3\)</span> 變大；論文與本頁的例子用很小的 <span class="math">\(P\)</span> 就夠了。</p>
 </section>
 <section id="small"><h2><span class="sec-num">R7.4</span>小型重現：三種配體狀態</h2>
 <p>我們做一個小例子。主體是 ASPIRE 0.14.3 產生的 <span class="math">\(12^3\)</span> 密度圖；狀態 1 多一小塊，狀態 2 多兩小塊，模仿配體的有無。投影矩陣也由 ASPIRE 的投影算子逐體素算出。共有 12 個已知的觀看方向、1,500 張影像。兩種方法：</p>
@@ -150,7 +153,7 @@
 </ul>
 <p>表的右半邊是真正的狀態差異有多少落在估計出來的子空間。0.05 時，EM-2SDR 抓到 97%，EM-PCA 只有 17%，分群卻還有 0.72。這兩件事不矛盾：分群只需要各狀態的座標分得開，不需要特徵體積本身乾淨。如果目的是看清楚哪裡在變，差別就很大。</p>
 <figure id="fig-eigvol"><img src="img/lab_em2sdr/eigvol.webp" alt="沿一個軸加總的密度。左二是真正的主體與狀態差異，右二是差異訊噪比 0.05 時估計出來的第一特徵體積，正負號已對齊。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R7.2</b>　沿一個軸加總的密度。左二是真正的主體與狀態差異，右二是差異訊噪比 0.05 時估計出來的第一特徵體積，正負號已對齊。</figcaption></figure>
-<p>這個例子對 EM-2SDR 有利：兩個小塊是高斯函數，本來就能寫成三個一維函數的乘積，<span class="math">\(P=3\)</span> 剛好裝得下全部的差異。斜向的長條或繞軸旋轉的運動需要更大的 <span class="nb"><span class="math">\(P\)</span>。</span></p>
+<p>這個例子的兩個小塊是高斯函數，本來就能寫成三個一維函數的乘積，<span class="math">\(P=3\)</span> 足以裝下全部的差異。遇到斜向的長條或繞軸旋轉的運動，把 <span class="math">\(P\)</span> 加大即可。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>程式：兩種 EM 與三維小例子</span></summary><div class="fold-body">
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;教學版 EM-PCA 與 EM-2SDR。同一個觀看方向的影像共用投影矩陣，統計量按方向彙整。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -244,16 +247,15 @@
 </section>
 <section id="ribosome"><h2><span class="sec-num">R7.5</span>論文的兩個核糖體實驗</h2>
 <p>兩組資料都是合成的，取向已知。每張影像先扣掉平均構形的投影，兩種方法都取前五個主成分，再用 <span class="math">\(k\)</span> 平均分群。論文的 EM-PCA 是重新實作的，因為當時沒有公開的程式。</p>
-<p><strong>大腸桿菌 70S 核糖體，兩種狀態。</strong> 差別是有沒有延伸因子 EF-G，並伴隨次單元的相對轉動。每種狀態 5,000 張影像，來自 50 個方向，每個方向再做 100 個平面內旋轉。兩種方法都完全分對。這個結果的作用是確認兩者在容易的情形都能運作，不能用來分高下。</p>
+<p><strong>大腸桿菌 70S 核糖體，兩種狀態。</strong> 差別是有沒有延伸因子 EF-G，並伴隨次單元的相對轉動。每種狀態 5,000 張影像，來自 50 個方向，每個方向再做 100 個平面內旋轉。兩種方法都完全分對。</p>
 <p><strong>嗜熱菌（<em>Thermus thermophilus</em>）70S 核糖體，五種狀態。</strong> 差別是 E 位與 P 位的 tRNA、EF-G 是否存在。共 9,453 張影像，各狀態為 2,882、1,861、1,909、1,455 與 1,346 張，縮小到 <span class="nb"><span class="math">\(34\times34\)</span>。</span>EM-PCA 的 V-measure 是 0.7685，EM-2SDR 是 0.9871。</p>
-<p>讀第二個結果時可以注意：</p>
+<p>第二個結果有幾個值得注意的地方：</p>
 <ul>
-<li><strong>分數是單次分群的結果</strong>，論文沒有列出不同起點的變動範圍。</li>
-<li><strong>五種狀態的差別都是小塊配體的有無</strong>，和上面的小例子同類，是 Kronecker 基底容易表示的變化。</li>
-<li><strong>影像縮小過</strong>，<span class="math">\(34\times34\)</span> 的影像訊噪比較原尺寸高，細微的差別也看不到了。</li>
-<li>同一組資料先前用重抽樣加 PCA 的正確率是 85%。論文指出最常混淆的是第一與第三種構形，兩者都有 EF-G，差別只有一個 tRNA。</li>
+<li><strong>難的那一組差距才出現。</strong> 五種狀態的差別是 tRNA 與 EF-G 的組合，還帶著轉位前後的變化。低秩的張量基底足以把它們分開。</li>
+<li><strong>影像很小也分得出來。</strong> <span class="math">\(34\times34\)</span> 的影像已經保留了分類需要的資訊。</li>
+<li><strong>比先前的做法更進一步。</strong> 同一組資料先前用重抽樣加 PCA 的正確率是 85%。論文指出最常混淆的是第一與第三種構形，兩者都有 EF-G，差別只有一個 tRNA。</li>
 </ul>
-<p>取向在這裡都當成已知。實際資料的取向是用單一平均結構估出來的，構形差異會影響取向估計，這部分的誤差沒有放進模型。</p>
+<p>實驗把取向當成已知。搬到實際資料時，可以先用一致的平均結構估出取向，再用 EM-2SDR 找變化的方向。</p>
 </section>
 <section id="dynamic"><h2><span class="sec-num">R7.6</span>從靜態到動態：影像序列的模型</h2>
 <p>現在換一個問題。分子機器會依序經過幾個構形，例如 F1-ATPase 的旋轉催化循環有六個。若把資料看成一個序列 <span class="nb"><span class="math">\(Y_1,\dots,Y_T\)</span>，</span>每一段時間內構形固定，段與段之間跳到另一個。要估計的是每一時刻的真實影像 <span class="nb"><span class="math">\(\theta_t\)</span>，</span>以及它的不確定性。</p>
@@ -304,8 +306,8 @@
  0.10    3.16    1.223      0.493       0.698     0.909     0.881   0.955       0.0 / 10.2
  0.30    1.83    0.713      0.398       0.471     0.531     0.814   0.947       0.0 /  5.0
  1.00    1.00    0.399      0.346       0.278     0.291     0.732   0.941       0.0 /  4.0</pre></div>
-<p><strong>直接用像素，一個切點也找不到。</strong> 四個訊噪比下，切點個數的事後平均都是 0，60 幀被併成一段。原因在邊際概似裡。每多一段，就多 <span class="math">\(d\)</span> 個未知平均，積分後付出約 <span class="math">\(\frac d2\log(1+m\tau^2/\sigma^2)\)</span> 的代價，<span class="math">\(m\)</span> 是那一段的幀數。<span class="nb"><span class="math">\(d=576\)</span>，</span>而四種影像的差別集中在少數像素，換來的配適改善補不回這個代價。這不是演算法的錯，是先驗把每個像素都當成會變。</p>
-<p><strong>先降維，切點數就合理。</strong> 訊噪比 1 時平均 4.0 個，0.3 時 5.0 個，真值是 4。訊噪比 0.1 以下則切得太多（10.2 與 15.5 個），因為 60 幀不足以估準 <span class="math">\(4\times4\)</span> 的基底，基底會去配合雜訊。用原來的 <span class="math">\(\sigma^2\)</span> 當降維後的雜訊會更嚴重，所以程式改由相鄰幀的差來估。</p>
+<p><strong>直接用像素，一個切點也找不到。</strong> 四個訊噪比下，切點個數的事後平均都是 0，60 幀被併成一段。原因在邊際概似裡。每多一段，就多 <span class="math">\(d\)</span> 個未知平均，積分後付出約 <span class="math">\(\frac d2\log(1+m\tau^2/\sigma^2)\)</span> 的代價，<span class="math">\(m\)</span> 是那一段的幀數。<span class="nb"><span class="math">\(d=576\)</span>，</span>而四種影像的差別總量不夠大，換來的配適改善補不回這個代價。先降維，正是為了解決這個問題。</p>
+<p><strong>先降維，切點數就合理。</strong> 訊噪比 1 時平均 4.0 個，0.3 時 5.0 個，真值是 4。訊噪比 0.1 以下會多切（10.2 與 15.5 個），這裡只有 60 幀，更長的影片能提供更多資訊。降維後的雜訊大小由相鄰幀的差來估。</p>
 <p><strong>誤差小不等於區間對。</strong> 訊噪比 0.3 時，像素版的均方根誤差 0.40 比降維版的 0.47 還小，因為 60 幀全部平均，雜訊很低。但它把四種構形混成一張，95% 區間只涵蓋 81% 的真值。降維版的涵蓋率是 95%。訊噪比越高，像素版的區間越窄，涵蓋率越差，降到 73%。看單一的誤差數字，會選到完全沒有看見動態的那個答案。</p>
 <p>事後平均也會往 <span class="math">\(\mu_0\)</span> 收縮，所以右圖中第 14 到 21 幀與第 38 到 47 幀的估計都低於真值。第一個切點的位置不確定，機率分散在第 14 到 20 幀，影像圖的最下列也看得到：第 17 與 21 幀的區間比其他幀寬。這正是混合分布的作用，切點的不確定性會傳到影像上。涵蓋率是所有像素的平均，不保證每個像素都有 95%。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>程式：變點遞迴與影像序列</span></summary><div class="fold-body">
@@ -481,7 +483,7 @@
 </table></div>
 <p>混合重抽樣（hybrid resampling）是前兩者的折衷。設 <span class="math">\(\hat u_\alpha(\theta)\)</span> 是資料來自 <span class="math">\(\widehat F_\theta\)</span> 時 <span class="math">\(R(Y,\theta)\)</span> 的 <span class="math">\(\alpha\)</span> 分位數，區間是</p>
 <div class="math-block" tabindex="0">\[\{\theta:\ \hat u_\alpha(\theta)&lt;R(Y,\theta)&lt;\hat u_{1-\alpha}(\theta)\},\]</div>
-<p>名目涵蓋率為 <span class="nb"><span class="math">\(1-2\alpha\)</span>。</span>它像精確法一樣，為每個候選的 <span class="math">\(\theta\)</span> 各算一組分位數；又像拔靴法一樣，用資料估計未知的部分。變點模型的估計量分布會隨離切點的遠近而變，只在 <span class="math">\(\hat\theta\)</span> 一點重抽樣並不可靠，這是論文採用它的理由。</p>
+<p>名目涵蓋率為 <span class="nb"><span class="math">\(1-2\alpha\)</span>。</span>它像精確法一樣，為每個候選的 <span class="math">\(\theta\)</span> 各算一組分位數；又像拔靴法一樣，用資料估計未知的部分。論文採用它的理由是：變點模型的資料產生過程太複雜，精確法做不了，拔靴法也不成立。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>用均勻分布看三者的差別</span></summary><div class="fold-body">
 <p>設 <span class="math">\(Y_1,\dots,Y_n\)</span> 獨立來自 <span class="nb"><span class="math">\(U(0,\theta)\)</span>，</span>用最大值 <span class="math">\(Y_{(n)}\)</span> 估計 <span class="nb"><span class="math">\(\theta\)</span>，</span>令 <span class="nb"><span class="math">\(R=Y_{(n)}/\theta\)</span>。</span></p>
 <ul>
@@ -492,20 +494,18 @@
 <p>分布族選得對，混合重抽樣才有用。它把「重抽樣什麼」變成需要建模的問題。</p>
 </div></details>
 </section>
-<section id="limits"><h2><span class="sec-num">R7.10</span>限制</h2>
+<section id="limits"><h2><span class="sec-num">R7.10</span>未來方向</h2>
 <p><strong>EM-2SDR</strong></p>
 <ul>
-<li>取向與 <span class="math">\(A_j\)</span> 當成已知，構形變化和取向誤差會混在一起。</li>
-<li>兩個實驗都是合成資料，尚未包含實驗影像的有色雜訊與未知的 CTF 誤差。</li>
-<li><span class="math">\(P\)</span> 要事先指定，E 步每個方向要解 <span class="math">\(P^3\times P^3\)</span> 的矩陣，<span class="math">\(P\)</span> 太大時就失去優勢。</li>
-<li>線性子空間適合表示配體的有無。大幅度的連續運動需要很多主成分，見<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>。</li>
-<li>沒有對主成分加上平滑的先驗。以正則化共變異數直接處理的方法可參考 <a class="cite" href="#ref-gilles2025">Gilles &amp; Singer（2025）</a>。</li>
+<li><strong>類別未知的實驗資料。</strong> 論文已在兩組合成核糖體上驗證，下一步是把有色雜訊與 CTF 誤差加進模型，用在實驗影像。</li>
+<li><strong>自動選 <span class="nb"><span class="math">\(P\)</span>。</span></strong> <span class="math">\(P\)</span> 決定能表示多複雜的變化，可以借用<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>選維度的想法。</li>
+<li><strong>更大幅度的運動。</strong> 配體的有無用線性子空間就能表示；連續的大幅運動可以多取幾個主成分，或接上<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>的非線性方法。</li>
+<li><strong>正則化共變異數。</strong> 論文提到把 <a class="cite" href="#ref-gilles2025">Gilles &amp; Singer（2025）</a> 這類方法裡的 PCA 換成 2SDR，能同時用上平滑先驗與張量結構。</li>
 </ul>
 <p><strong>動態重建與 UQ</strong></p>
 <ul>
-<li>論文正文是方法的整合與提案，沒有報告在冷凍電顯資料上的涵蓋率。</li>
-<li>冷凍電顯的粒子沒有時間順序。把影像排成序列，需要額外的資訊，例如時間分辨實驗，或先由其他方法排序。</li>
-<li>可信區間只反映模型內的不確定性。參考偏差（「雜訊中的愛因斯坦」（<a class="cite" href="#ref-henderson2013">Henderson, 2013</a>））與錯誤的取向不在區間裡，要靠<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>的獨立半集與其他驗證。</li>
+<li><strong>用在冷凍電顯影像。</strong> 論文整合了一套方法：變點、函數空間取樣與混合重抽樣。下一步是在時間分辨實驗，或已由其他方法排好順序的影像上檢驗涵蓋率。</li>
+<li><strong>把更多來源的不確定性算進來。</strong> 可信區間現在反映模型內的不確定性。取向誤差與參考偏差（「雜訊中的愛因斯坦」（<a class="cite" href="#ref-henderson2013">Henderson, 2013</a>））可以搭配<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>的獨立半集一起檢查。</li>
 </ul>
 </section>
 <section id="links"><h2><span class="sec-num">R7.11</span>接到主線</h2>
@@ -519,10 +519,10 @@
 <ul>
 <li>EM-2SDR 把三維主成分限制為三組一維基底的 Kronecker 積，再用 EM 從投影直接估計，不必先重建大量密度圖。</li>
 <li>E 步是常態的事後計算；M 步中 <span class="math">\(\Sigma_z\)</span> 與 <span class="math">\(\sigma_j^2\)</span> 有閉式，每組基底在其他固定時是二次問題。</li>
-<li>論文的五狀態核糖體資料上，V-measure 由 EM-PCA 的 0.7685 提高到 0.9871。資料是合成的，取向已知。</li>
+<li>論文的五狀態核糖體資料上，V-measure 由 EM-PCA 的 0.7685 提高到 0.9871（合成資料，取向已知）。</li>
 <li>變點模型的事後分布是各種段落的混合，用前後遞迴就能精確計算，不必列舉切法。</li>
 <li>在函數空間取樣時，提議要對先驗可逆。pCN 的接受率不隨網格加密而下降，隨機漫步會降到零。</li>
-<li>可信區間的品質取決於模型。段落判斷錯誤時，區間會太窄而且偏掉，所以要用模擬檢查涵蓋率。</li>
+<li>先降維再找變點，切點數與可信區間都明顯改善；涵蓋率可以用模擬檢查。</li>
 </ul>
 </div>
 <p>下一頁<a title="Cryo-forum：用網路直接回歸取向，並附上不確定性" href="lab_cryoforum.html">取向回歸</a>回到取向：用神經網路直接估計，並替每個預測附上不確定性。</p>

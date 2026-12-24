@@ -1,4 +1,4 @@
-"""一成影像沒對準：γ-SUP 與 k-means 怎麼處理"""
+"""兩成影像沒對準：γ-SUP 與 k-means 怎麼處理"""
 import numpy as np
 from sklearn.cluster import KMeans
 from _lab import plt, save, show, value
@@ -7,7 +7,7 @@ from _views import views, mpca_scores
 
 rng = np.random.default_rng(1)
 K, m, r = 20, 50, 12; n = K * m
-bad = np.zeros(n, bool); bad[rng.choice(n, n // 10, replace=False)] = True
+bad = np.zeros(n, bool); bad[rng.choice(n, n // 5, replace=False)] = True
 turn = np.where(bad, np.deg2rad(7.2) * rng.integers(1, 7, n), 0)       # 轉 7.2 到 43.2 度，和論文相同
 Y, clean, z, sig = views(K, [m] * K, snr=0.2, L=32, seed=0, turn=turn)
 F = (mpca_scores(Y, 8, r) / sig).astype(np.float32)

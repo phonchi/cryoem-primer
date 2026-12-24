@@ -98,7 +98,7 @@ BY = {p.stem: p for p in PAGES}
 
 # ── Markdown ────────────────────────────────────────────────────────────
 KINDS = {"proof": ("details", "推導"), "detail": ("details", ""), "thm": ("box", ""),
-         "info": ("box", ""), "key": ("box", ""), "warn": ("box", "")}
+         "info": ("box", ""), "win": ("box", ""), "key": ("box", ""), "warn": ("box", "")}
 
 
 def _container(md, kind):

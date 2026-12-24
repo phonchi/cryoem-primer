@@ -10,13 +10,16 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html" aria-current="page"><span>R2</span>MPCA 理論</a><div class="side-secs"><a href="#model">模型：包住主成分的最小矩陣子空間</a><a href="#population">母體解：MPCA 找的是什麼</a><a href="#algorithm">演算法與計算量</a><a href="#asymptotic">漸近分布</a><a href="#efficiency">和另外兩種 PCA 比效率</a><a href="#test">解釋變異與維度檢定</a><a href="#olivetti">Olivetti 人臉實驗怎麼讀</a><a href="#limits">使用時的限制</a><a href="#links">接到主線</a></div><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html" aria-current="page"><span>R2</span>MPCA 理論</a><div class="side-secs"><a href="#model">模型：包住主成分的最小矩陣子空間</a><a href="#population">母體解：MPCA 找的是什麼</a><a href="#algorithm">演算法與計算量</a><a href="#asymptotic">漸近分布</a><a href="#efficiency">和另外兩種 PCA 比效率</a><a href="#test">解釋變異與維度檢定</a><a href="#olivetti">Olivetti 人臉：100 張影像學出 576 個基底</a><a href="#limits">適用設定與未來方向</a><a href="#links">接到主線</a></div><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R2</div><h1>MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定</h1>
 <p class="sub">影像本來是矩陣。這一頁說明多線性主成分分析在母體上找的是什麼、樣本估計有多準，以及為什麼它比另外兩種 PCA 省資料。</p><div class="hero-f"><span class="math">\(\vec(X)=\vec(M)+(B_0\otimes A_0)\vec(U)+\vec(E)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：二維分類</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="on cut" aria-current="step"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_mpca.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_mpca.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>介紹過多線性主成分分析（multilinear principal component analysis，MPCA）的交替更新，也看到它在影像很少時比主成分分析（principal component analysis，PCA）準。那裡留下兩個沒有回答的問題：它估計的母體量到底是什麼？準多少，能不能算出來？</p>
 <p>本頁依 <a class="cite" href="#ref-hung2012">Hung et al.（2012）</a> 發表在 <em>Biometrika</em> 的論文回答這兩個問題。演算法本身由 <a class="cite" href="#ref-ye2005">Ye（2005）</a> 提出，這篇論文補上統計理論：模型、母體解、漸近分布、效率比較與維度檢定。</p>
+<div class="box win"><div class="box-label">核心優勢</div>
+<p>估計的參數從 <span class="math">\(pq\)</span> 的量級降到 <span class="math">\(p+q\)</span> 的量級，而且省多少可以精確算出來。<span class="math">\(64\times64\)</span> 的影像、訊噪比 0.1 時，把子空間誤差壓到 5%，MPCA 只要 51 張影像，向量化 PCA 要 14,569 張。</p>
 </div>
-<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#model"><span>R2.1</span>模型：包住主成分的最小矩陣子空間</a><a href="#population"><span>R2.2</span>母體解：MPCA 找的是什麼</a><a href="#algorithm"><span>R2.3</span>演算法與計算量</a><a href="#asymptotic"><span>R2.4</span>漸近分布</a><a href="#efficiency"><span>R2.5</span>和另外兩種 PCA 比效率</a><a href="#test"><span>R2.6</span>解釋變異與維度檢定</a><a href="#olivetti"><span>R2.7</span>Olivetti 人臉實驗怎麼讀</a><a href="#limits"><span>R2.8</span>使用時的限制</a><a href="#links"><span>R2.9</span>接到主線</a></div></nav>
+</div>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#model"><span>R2.1</span>模型：包住主成分的最小矩陣子空間</a><a href="#population"><span>R2.2</span>母體解：MPCA 找的是什麼</a><a href="#algorithm"><span>R2.3</span>演算法與計算量</a><a href="#asymptotic"><span>R2.4</span>漸近分布</a><a href="#efficiency"><span>R2.5</span>和另外兩種 PCA 比效率</a><a href="#test"><span>R2.6</span>解釋變異與維度檢定</a><a href="#olivetti"><span>R2.7</span>Olivetti 人臉：100 張影像學出 576 個基底</a><a href="#limits"><span>R2.8</span>適用設定與未來方向</a><a href="#links"><span>R2.9</span>接到主線</a></div></nav>
 <section id="model"><h2><span class="sec-num">R2.1</span>模型：包住主成分的最小矩陣子空間</h2>
 <p>令 <span class="math">\(X\in\R^{p\times q}\)</span> 是一張影像，像素數 <span class="nb"><span class="math">\(d=pq\)</span>。</span>向量化 PCA 的模型是</p>
 <div class="math-block numbered" id="eq-pcamodel" tabindex="0">\[\vec(X-M)=\Gamma\nu+\vec(E),\qquad \Gamma\T\Gamma=I_{r_0},\quad \E\nu=0,\quad \Cov(\vec E)=\sigma^2I_{pq},\]<span class="eqno">(R2.1)</span></div>
@@ -95,7 +98,7 @@ G_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix}.\]</
 <p>在模型 <a class="eqref" href="#eq-mpcamodel">(R2.2)</a> 與上述條件下，母體解 <span class="math">\((A,B)\)</span> 滿足：</p>
 <ul>
 <li>維度給夠（<span class="nb"><span class="math">\(\tilde p\ge p_0\)</span>、</span><span class="nb"><span class="math">\(\tilde q\ge q_0\)</span>）</span>：<span class="nb"><span class="math">\(\operatorname{span}(A)\supseteq\operatorname{span}(A_0)\)</span>，</span><span class="nb"><span class="math">\(\operatorname{span}(B)\supseteq\operatorname{span}(B_0)\)</span>。</span></li>
-<li>維度給少：不足的那一側落在真實子空間裡面，是它的真子空間；給夠的那一側仍然包住真實子空間。</li>
+<li>維度給少，而且母體解唯一時：不足的那一側落在真實子空間裡面，是它的真子空間；給夠的那一側仍然包住真實子空間。</li>
 </ul>
 <p>所以 <span class="math">\((\tilde p,\tilde q)=(p_0,q_0)\)</span> 時，MPCA 找到的正是 Kronecker 包絡。</p>
 </div>
@@ -271,7 +274,7 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 <div class="math-block" tabindex="0">\[n\,\E(\gamma_\ell\T\widehat\gamma_j)^2\to\frac{\sigma^2(\kappa_j+\sigma^2)}{\kappa_j^2} .\]</div>
 <p>對 <span class="math">\(p_0q_0\)</span> 個 <span class="math">\(j\)</span> 與 <span class="math">\(pq-p_0q_0\)</span> 個 <span class="math">\(\ell\)</span> 加總，再乘上投影矩陣距離的係數 2。</p>
 </div></details>
-<p>單一方向的變異數沒有比較差，雜訊乘雜訊的項甚至只有 <span class="nb"><span class="math">\(\sigma^4\)</span>。</span>差別在於要避開的方向有 <span class="math">\(pq-p_0q_0\)</span> 個。</p>
+<p>每個 <span class="math">\(\gamma_j\)</span> 要避開的方向有 <span class="math">\(pq-p_0q_0\)</span> 個，這是向量化 PCA 誤差大的來源。</p>
 <p>取 <span class="math">\(T=\tau I\)</span> 可以把三者放在同一條式子裡比較。這時 <span class="nb"><span class="math">\(d_i=q_0\tau\)</span>、</span><span class="nb"><span class="math">\(e_j=p_0\tau\)</span>，</span>式 <a class="eqref" href="#eq-mse">(R2.6)</a> 與 <a class="eqref" href="#eq-pcamse">(R2.8)</a> 相除，<span class="math">\(\tau\)</span> 與 <span class="math">\(\sigma^2\)</span> 完全消掉：</p>
 <div class="math-block" tabindex="0">\[\frac{\text{PCA 的誤差}}{\text{MPCA 的誤差}}=\frac{p_0q_0(pq-p_0q_0)}{p_0(p-p_0)+q_0(q-q_0)} .\]</div>
 <p>右邊就是兩種子空間的自由參數個數之比。參數少幾倍，誤差就小幾倍，和訊噪比無關。以 <span class="nb"><span class="math">\(p=q=64\)</span>、</span><span class="math">\(p_0=q_0=8\)</span> 為例，比值是 <span class="nb"><span class="math">\(64\times4032/896=288\)</span>。</span></p>
@@ -286,8 +289,8 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
   0.10       51        98     14569
   0.05      115       306     33075
   0.01     1121      5906    322875</pre></div>
-<p>訊噪比 0.1 時，MPCA 只要 51 張，PCA 要 14569 張。訊噪比降到 0.01，MPCA 要 1121 張，(2D)²PCA 要 5906 張，差 5.3 倍；PCA 則要三十多萬張。訊噪比低的時候，曲線的斜率接近 <span class="nb"><span class="math">\(-2\)</span>：</span>雜訊加倍，影像要四倍。</p>
-<p>這張表假設 Kronecker 模型成立，而且 <span class="math">\(p_0,q_0\)</span> 已知。模型不成立時，MPCA 還有截斷造成的偏差，影像再多也不會消失。</p>
+<p>訊噪比 0.1 時，MPCA 只要 51 張，PCA 要 14569 張。訊噪比降到 0.01，MPCA 要 1121 張，(2D)²PCA 要 5906 張，差 5.3 倍；PCA 則要三十多萬張。曲線的斜率介於 <span class="math">\(-1\)</span> 與 <span class="math">\(-2\)</span> 之間，訊噪比越低越陡；圖中最低處 MPCA 約為 <span class="nb"><span class="math">\(-1.7\)</span>。</span></p>
+<p>這張表的設定是 Kronecker 模型成立、<span class="math">\(p_0,q_0\)</span> 已知。訊號有一部分落在包絡之外時，把 <span class="math">\((p_0,q_0)\)</span> 取大一些就能減少截斷偏差，參數仍遠少於向量化 PCA。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>程式：由公式反推張數</span></summary><div class="fold-body">
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;由漸近公式反推：要把子空間誤差壓到 5% 需要幾張影像。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -427,7 +430,7 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 <p><span class="math">\(s\)</span> 是訊噪比。冷凍電顯影像的 <span class="math">\(s\)</span> 常在 0.1 以下，<span class="math">\(p_0q_0/(pq)\)</span> 又很小，<span class="math">\(\rho\)</span> 連 0.2 都不到，設 <span class="math">\(\rho_0=0.95\)</span> 只會把雜訊全部留下。這個檢定適合人臉這類雜訊小的影像。低訊噪比的情形改用風險準則選維度，見<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>。</p>
 </div>
 </section>
-<section id="olivetti"><h2><span class="sec-num">R2.7</span>Olivetti 人臉實驗怎麼讀</h2>
+<section id="olivetti"><h2><span class="sec-num">R2.7</span>Olivetti 人臉：100 張影像學出 576 個基底</h2>
 <p>論文用 Olivetti 人臉資料示範：400 張 <span class="math">\(64\times64\)</span> 的灰階影像。先以 <span class="nb"><span class="math">\(\alpha=0.05\)</span>、</span><span class="math">\(\rho_0=0.95\)</span> 依序檢定，選出 <span class="nb"><span class="math">\((24,24)\)</span>。</span>再隨機取 100 張訓練、300 張測試，比較 MPCA 的 <span class="math">\(24\times24=576\)</span> 個基底與 PCA 的 576 個主成分，重複 500 次。</p>
 <p>資料可以由 scikit-learn 下載，我們重算了一次。</p>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>(k,k)     ρ̂      臨界值
@@ -446,7 +449,7 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 <li><strong>基底個數相同而且不多時，PCA 比較好。</strong> 64 個基底時，PCA 的誤差是 1043，MPCA 是 1126。這很合理：PCA 的基底不受 Kronecker 結構限制，每一個都能表達更多。</li>
 <li><strong>PCA 停在 99 個。</strong> 100 張影像扣掉平均，樣本共變異數的秩最多 99。再多的主成分對應零特徵值，方向是任意的。MPCA 的 576 個基底只用到 <span class="math">\(2\times24\times40=1920\)</span> 個自由參數，100 張影像提供的 <span class="math">\(100\times64\)</span> 個列與行足夠估計它們，誤差可以繼續下降。</li>
 </ol>
-<p>所以 MPCA 的優勢來自能用更多基底而不過度擬合，不是每個基底比較有效率。論文把這個現象描述為 MPCA 將資訊分散到較多的基底，有利於局部修正。</p>
+<p>所以 MPCA 的優勢是能用更多基底而不過度擬合。論文把這個現象描述為 MPCA 將資訊分散到較多的基底，有利於局部修正。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>程式：檢定與重建誤差的重算</span></summary><div class="fold-body">
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;Olivetti 人臉：維度檢定與重建誤差（資料由 scikit-learn 下載）。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -472,16 +475,16 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 </code></pre></div>
 </div></details>
 </section>
-<section id="limits"><h2><span class="sec-num">R2.8</span>使用時的限制</h2>
+<section id="limits"><h2><span class="sec-num">R2.8</span>適用設定與未來方向</h2>
+<p>使用 MPCA 時，下面幾件事能讓它發揮得最好：</p>
 <ul>
-<li><strong>漸近是 <span class="nb"><span class="math">\(n\to\infty\)</span>、</span><span class="math">\(p,q\)</span> 固定。</strong> 模擬顯示 MPCA 在幾十張影像時已經接近理論，因為每張影像對列方向提供 <span class="math">\(q_0\)</span> 行資料。向量化 PCA 就需要<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的隨機矩陣理論。</li>
-<li><strong>訊號要在每個方向上都有。</strong> 條件要求 <span class="math">\(\E(UU\T)\)</span> 與 <span class="math">\(\E(U\T U)\)</span> 可逆。某個方向的 <span class="math">\(d_i\)</span> 很小時，式 <a class="eqref" href="#eq-angle">(R2.5)</a> 的分母 <span class="math">\(d_i^2\)</span> 會讓變異數急遽變大，那個方向就等於估不到。</li>
-<li><strong>特徵值太接近時，看子空間就好。</strong> <span class="math">\(d_1\approx d_2\)</span> 時，<span class="math">\(\widehat a_1\)</span> 與 <span class="math">\(\widehat a_2\)</span> 會互相混合，但兩者張成的平面仍然穩定，因為式 <a class="eqref" href="#eq-mse">(R2.6)</a> 只牽涉訊號與雜訊之間的間距 <span class="nb"><span class="math">\(d_i\)</span>，</span>沒有訊號彼此的間距。</li>
-<li><strong>雜訊必須是白的。</strong> 式 <a class="eqref" href="#eq-noisefloor">(R2.4)</a> 的雜訊項是單位矩陣的倍數，才不會改變特徵向量。有色雜訊要先白化。</li>
-<li><strong>交替更新只保證到駐點。</strong> 可以從 (2D)²PCA 的解出發，它在母體上已經是正確答案，也可以多試幾個隨機起點。</li>
-<li><strong>不同維度的解不一定巢狀。</strong> 樣本的 <span class="math">\((5,5)\)</span> 解不保證包含 <span class="math">\((4,4)\)</span> 解，這和 PCA 不同；母體上才有前面的包含關係。</li>
-<li><strong>包絡可能很大。</strong> 訊號繞圓轉或沿對角線變化時，<span class="math">\((p_0,q_0)\)</span> 會接近 <span class="nb"><span class="math">\((p,q)\)</span>，</span>好處隨之消失。</li>
+<li><strong>幾十張影像就能用。</strong> 每張影像對列方向提供 <span class="math">\(q_0\)</span> 行資料，所以模擬中 <span class="math">\(n\)</span> 只有幾十，MPCA 就已接近 <span class="math">\(n\to\infty\)</span> 的理論。</li>
+<li><strong>先白化。</strong> 雜訊是白的，式 <a class="eqref" href="#eq-noisefloor">(R2.4)</a> 的雜訊項才是單位矩陣的倍數，不改變特徵向量。</li>
+<li><strong>特徵值接近時，看子空間。</strong> <span class="math">\(d_1\approx d_2\)</span> 時，<span class="math">\(\widehat a_1\)</span> 與 <span class="math">\(\widehat a_2\)</span> 會互相混合，兩者張成的平面仍然穩定，因為式 <a class="eqref" href="#eq-mse">(R2.6)</a> 只牽涉訊號與雜訊之間的間距 <span class="nb"><span class="math">\(d_i\)</span>。</span></li>
+<li><strong>從 (2D)²PCA 出發。</strong> 交替更新收斂到駐點，而 (2D)²PCA 在母體上已經是正確答案，是現成的好起點。</li>
+<li><strong>每個維度各配適一次。</strong> 樣本的 <span class="math">\((5,5)\)</span> 解不保證包含 <span class="math">\((4,4)\)</span> 解，換維度時重新配適即可。</li>
 </ul>
+<p>接下來可以往兩個方向延伸。一是<strong>很弱的方向</strong>：<span class="math">\(d_i\)</span> 很小時，式 <a class="eqref" href="#eq-angle">(R2.5)</a> 的分母 <span class="math">\(d_i^2\)</span> 會讓變異數變大，低訊噪比下怎麼選維度是下一個問題，<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>給了一個答案。二是<strong>包絡很大的訊號</strong>：訊號繞圓轉或沿對角線變化時，<span class="math">\((p_0,q_0)\)</span> 會接近 <span class="nb"><span class="math">\((p,q)\)</span>，</span>在包絡裡再做一次降維就能把多餘的方向去掉，這也是 2SDR 的第二階段。</p>
 </section>
 <section id="links"><h2><span class="sec-num">R2.9</span>接到主線</h2>
 <p>這一頁補的是<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的理論：那裡看到 MPCA 用較少影像就能估準子空間，這裡算出準多少、需要幾張。</p>
@@ -496,7 +499,7 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 <li>維度給夠時，母體解一定包住真實子空間；維度給少時，解落在真實子空間裡面。</li>
 <li>夾角的漸近變異數是 <span class="nb"><span class="math">\(\sigma^2(d_i+q_0\sigma^2)/d_i^2\)</span>。</span>(2D)²PCA 把 <span class="math">\(q_0\)</span> 換成 <span class="nb"><span class="math">\(q\)</span>，</span>雜訊大時差很多。</li>
 <li>對向量化 PCA 的優勢來自參數個數：要避開的方向由 <span class="math">\(pq\)</span> 的量級降到 <span class="math">\(p+q\)</span> 的量級。</li>
-<li>解釋變異的檢定很容易算，但影像少時會偏向拒絕，而且比例裡包含雜訊，不適合直接用在低訊噪比的粒子影像。</li>
+<li>解釋變異的檢定很容易算，適合訊號強、影像夠多的資料；粒子影像的訊噪比低，改用<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>的 SURE 選維度。</li>
 </ul>
 </div>
 <p>下一頁<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>接著處理這裡留下的兩件事：包絡裡多餘的方向，以及低訊噪比下怎麼選維度。</p>
