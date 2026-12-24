@@ -12,6 +12,12 @@ groups:
   - id: spa
     name: 單粒子分析
     desc: 從一個觀測模型出發，逐章放掉「取向已知」「結構只有一種」這些假設，把整條流程寫成統計估計與計算問題。
+    parts:
+      - {name: 模型與推論, pages: [spa_overview, image_formation, likelihood]}
+      - {name: 顯微照片, pages: [preprocessing, particle_picking]}
+      - {name: 二維影像, pages: [em_inference, alignment_2d, dimension_reduction, classification_2d]}
+      - {name: 三維重建, pages: [reconstruction, orientation, refinement, resolution]}
+      - {name: 構形、建模與驗證, pages: [heterogeneity_discrete, heterogeneity_continuous, model_building, synthetic_data]}
     pages:
       - {stem: spa_overview, num: 1}
       - {stem: image_formation, num: 2}
@@ -33,6 +39,12 @@ groups:
   - id: lab
     name: 我們的研究
     desc: 實驗室已公開的成果與歷年碩士論文。每篇都從問題講起，推導核心式子，再用小型程式重現關鍵現象。
+    parts:
+      - {name: 地圖, pages: [lab_map]}
+      - {name: 降維與分群的統計方法, pages: [lab_mpca, lab_2sdr, lab_gamma_sup, lab_alignment]}
+      - {name: 三維構形與取向, pages: [lab_network, lab_em2sdr, lab_cryoforum, lab_heterogeneity, lab_cleapa]}
+      - {name: 影像、模型與資料的維度, pages: [lab_picking, lab_denoise, lab_modeling, lab_intrinsic_dim]}
+      - {name: 接下來, pages: [lab_next]}
     pages:
       - {stem: lab_map, num: R1}
       - {stem: lab_mpca, num: R2}

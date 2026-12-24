@@ -236,6 +236,8 @@ $$
 
 由 Fourier 切片定理，一張影像只碰到切面上的頻率，$\widehat y_i(k)=H_i(k)e^{-2\pi ik\cdot t_i}\,\widehat V(R_i\T(k_x,k_y,0);z_i)$。每張影像只要算 $D^2$ 個座標，不必產生 $D^3$ 的體積。
 
+{{flow cryodrgn | cryoDRGN 的一步訓練。}}
+
 ### 為什麼用 Hartley 變換
 
 Fourier 係數是複數，網路要輸出兩個值，還得滿足 Friedel 對稱。cryoDRGN 改用 Hartley 變換，也就是 Fourier 變換的實部減虛部。
@@ -373,6 +375,8 @@ $$
 
 則 $(\widetilde D,\widetilde p)$ 與 $(D,p)$ 對所有影像給出相同的概似。
 :::
+
+{{concept warp | 換一個座標，疏密就變了，資料的概似卻不變。}}
 
 ::: proof 換座標後概似不變
 $$

@@ -8,16 +8,16 @@
 <link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 </head>
-<body><a class="skip" href="#main">跳到內容</a>
+<body class="z-spa"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html" aria-current="page"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html" aria-current="page"><span>5</span>挑粒子</a><div class="side-secs"><a href="#problem">把挑粒子寫成偵測問題</a><a href="#log">不用模板：找對的大小</a><a href="#ncc">用模板：正規化互相關與它的快速算法</a><a href="#steps">一步一步挑出來</a><a href="#threshold">門檻與多重檢定</a><a href="#bias">模板偏差：雜訊裡的愛因斯坦</a><a href="#klt">從資料學模板：KLT 與概似比</a><a href="#apple">讓資料自己提供訓練樣本：APPLE</a><a href="#pu">只有正例的標記：PU learning</a><a href="#nets">偵測網路與分割網路</a><a href="#eval">評估：分數怎麼算，能信多少</a><a href="#active">標記的成本：主動學習與偽標籤</a><a href="#tools">選哪一個工具</a></div><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">單粒子分析　5</div><h1>挑粒子：從匹配濾波到偵測網路</h1>
-<p class="sub">一張顯微照片有幾百萬個可能的位置，只有幾百個是粒子。這一章把挑粒子寫成大量檢定的問題，說明各種方法各自假設了什麼，以及它們會怎麼出錯。</p><div class="hero-f"><span class="math">\(S(r)=\max_{q}\ \mathrm{NCC}(y,\tau_q)(r),\qquad \widehat R_{\rm pu}=\pi\widehat R_p^++\max\{0,\widehat R_u^--\pi\widehat R_p^-\}\)</span></div><div class="btns"><a class="btn" href="notebooks/particle_picking.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/particle_picking.ipynb">在 Colab 開啟</a></div></header>
+<p class="sub">一張顯微照片有幾百萬個可能的位置，只有幾百個是粒子。這一章把挑粒子寫成大量檢定的問題，說明各種方法各自假設了什麼，以及它們會怎麼出錯。</p><div class="hero-f"><span class="math">\(S(r)=\max_{q}\ \mathrm{NCC}(y,\tau_q)(r),\qquad \widehat R_{\rm pu}=\pi\widehat R_p^++\max\{0,\widehat R_u^--\pi\widehat R_p^-\}\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>你在這一步：挑粒子</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="on" aria-current="step"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/particle_picking.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/particle_picking.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>把影片變成乾淨的顯微照片。下一步要找出粒子在哪裡，裁成一張張影像。後面的分類與重建都把這批影像當成模型 <span class="math">\(y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i\)</span> 的樣本，但挑進來的東西不一定符合這個模型：可能是冰塊、碳膜邊緣、碎片，或純粹的雜訊。</p>
 <p>挑錯有兩種代價。漏掉粒子，訊號變少，若漏掉的剛好都是某個方向，重建就會有缺角。挑進垃圾，會稀釋訊號，而且垃圾若是照著模板挑的，還會自己長成模板的樣子。</p>
 </div>
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>5.1</span>把挑粒子寫成偵測問題</a><a href="#log"><span>5.2</span>不用模板：找對的大小</a><a href="#ncc"><span>5.3</span>用模板：正規化互相關與它的快速算法</a><a href="#steps"><span>5.4</span>一步一步挑出來</a><a href="#threshold"><span>5.5</span>門檻與多重檢定</a><a href="#bias"><span>5.6</span>模板偏差：雜訊裡的愛因斯坦</a><a href="#klt"><span>5.7</span>從資料學模板：KLT 與概似比</a><a href="#apple"><span>5.8</span>讓資料自己提供訓練樣本：APPLE</a><a href="#pu"><span>5.9</span>只有正例的標記：PU learning</a><a href="#nets"><span>5.10</span>偵測網路與分割網路</a><a href="#eval"><span>5.11</span>評估：分數怎麼算，能信多少</a><a href="#active"><span>5.12</span>標記的成本：主動學習與偽標籤</a><a href="#tools"><span>5.13</span>選哪一個工具</a></div></nav>
-<section id="problem"><div class="sec-num">5.1</div><h2>把挑粒子寫成偵測問題</h2>
+<section id="problem"><h2><span class="sec-num">5.1</span>把挑粒子寫成偵測問題</h2>
 <p>令 <span class="math">\(y\)</span> 是整張顯微照片，<span class="math">\(r\)</span> 是候選的中心。每個位置問同一個問題：</p>
 <div class="math-block numbered" id="eq-detect" tabindex="0">\[\begin{aligned}
 H_0(r):&amp;\quad y(r+\cdot)=\varepsilon,\\
@@ -32,16 +32,16 @@ H_1(r):&amp;\quad y(r+\cdot)=a\,\tau+\varepsilon,\quad \tau\in\mathcal T,
 </ul>
 <p>所有方法都有同樣的三段：算一張分數圖 <span class="nb"><span class="math">\(S(r)\)</span>；</span>設門檻；把擠在一起的候選合併成一個。差別幾乎都在第一段。</p>
 </section>
-<section id="log"><div class="sec-num">5.2</div><h2>不用模板：找對的大小</h2>
+<section id="log"><h2><span class="sec-num">5.2</span>不用模板：找對的大小</h2>
 <p>最弱的假設是「粒子是一團比背景亮的東西，直徑大約知道」。對應的濾波器是高斯的拉普拉斯（Laplacian of Gaussian，LoG）。令 <span class="math">\(G_\sigma\)</span> 是標準差 <span class="math">\(\sigma\)</span> 的二維高斯，尺度正規化的分數（<a class="cite" href="#ref-lindeberg1998">Lindeberg, 1998</a>）為</p>
 <div class="math-block numbered" id="eq-log" tabindex="0">\[S_\sigma(r)=-\sigma^2\,(\nabla^2G_\sigma*y)(r).\]<span class="eqno">(5.2)</span></div>
-<details class="fold proof"><summary>推導：半徑 <span class="math">\(\rho\)</span> 的圓盤，最佳尺度是 <span class="math">\(\sigma=\rho/\sqrt2\)</span></summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>半徑 <span class="math">\(\rho\)</span> 的圓盤，最佳尺度是 <span class="math">\(\sigma=\rho/\sqrt2\)</span></span></summary><div class="fold-body">
 <p>設 <span class="math">\(y\)</span> 是半徑 <span class="nb"><span class="math">\(\rho\)</span>、</span>高度 1 的圓盤，看圓心的分數。摺積在圓心等於把核在圓盤內積分，再用散度定理換成邊界積分：</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 S_\sigma(0)&amp;=-\sigma^2\int_{\lvert u\rvert&lt;\rho}\nabla^2G_\sigma(u)\,du
 =-\sigma^2\cdot2\pi\rho\,\frac{\partial G_\sigma}{\partial\lvert u\rvert}\bigg\rvert_{\lvert u\rvert=\rho}.
 \end{aligned}\]</div>
-<p><span class="math">\(G_\sigma(u)=\frac1{2\pi\sigma^2}e^{-\lvert u\rvert^2/2\sigma^2}\)</span>，徑向導數是 <span class="nb"><span class="math">\(-\frac{\lvert u\rvert}{\sigma^2}G_\sigma\)</span>，</span>所以</p>
+<p><span class="nb"><span class="math">\(G_\sigma(u)=\frac1{2\pi\sigma^2}e^{-\lvert u\rvert^2/2\sigma^2}\)</span>，</span>徑向導數是 <span class="nb"><span class="math">\(-\frac{\lvert u\rvert}{\sigma^2}G_\sigma\)</span>，</span>所以</p>
 <div class="math-block" tabindex="0">\[S_\sigma(0)=2\pi\rho^2G_\sigma(\rho)=\frac{\rho^2}{\sigma^2}e^{-\rho^2/2\sigma^2}=2ue^{-u},\qquad u=\frac{\rho^2}{2\sigma^2}.\]</div>
 <p>對 <span class="math">\(u\)</span> 微分得 <span class="nb"><span class="math">\(2(1-u)e^{-u}=0\)</span>，</span><span class="nb"><span class="math">\(u=1\)</span>，</span>即 <span class="nb"><span class="math">\(\sigma=\rho/\sqrt2\)</span>。</span>最大值 <span class="math">\(2/e\)</span> 和 <span class="math">\(\rho\)</span> 無關，所以不同大小的圓盤可以公平比較。這是前面要乘 <span class="math">\(\sigma^2\)</span> 的原因。</p>
 </div></details>
@@ -50,7 +50,7 @@ S_\sigma(0)&amp;=-\sigma^2\int_{\lvert u\rvert&lt;\rho}\nabla^2G_\sigma(u)\,du
 <div class="math-block" tabindex="0">\[G_{\kappa\sigma}-G_\sigma\approx(\kappa-1)\sigma\,\frac{\partial G_\sigma}{\partial\sigma}=(\kappa-1)\sigma^2\nabla^2G_\sigma .\]</div>
 <p>兩次高斯濾波相減就夠了。DoG Picker （<a class="cite" href="#ref-voss2009">Voss et al., 2009</a>）用的就是這個方法。它不需要參考結構，所以常拿來挑第一批粒子，做出二維類平均，再當作下一輪的模板。</p>
 <p>下面的顯微照片有 180 顆粒子與 12 塊污染，自寫的 LoG 和 RELION 的 <code>relion_autopick --LoG</code> 用同樣的直徑範圍。</p>
-<figure id="fig-blob"><img src="img/particle_picking/blob.webp" alt="綠圈是正確、紅圈是錯誤。左：低通後的影像。中：LoG 分數與自寫版的結果。右：RELION 依分數取同樣個數的結果。" loading="lazy"><figcaption><b>圖 5.1</b>　綠圈是正確、紅圈是錯誤。左：低通後的影像。中：LoG 分數與自寫版的結果。右：RELION 依分數取同樣個數的結果。</figcaption></figure>
+<figure id="fig-blob"><img src="img/particle_picking/blob.webp" alt="綠圈是正確、紅圈是錯誤。左：低通後的影像。中：LoG 分數與自寫版的結果。右：RELION 依分數取同樣個數的結果。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.1</b>　綠圈是正確、紅圈是錯誤。左：低通後的影像。中：LoG 分數與自寫版的結果。右：RELION 依分數取同樣個數的結果。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>RELION 5.1.0；真實粒子 180 顆，污染 12 塊，對位容差 8 像素（32 Å）
                       挑出   precision   recall      F1
 自寫 LoG               206      0.85      0.98      0.91
@@ -61,7 +61,7 @@ RELION，門檻 +3           7      0.57      0.02      0.04
 RELION，前 206 名       206      0.74      0.84      0.79</pre></div>
 <p>自寫版的門檻是「分數的中位數加 3 倍穩健標準差」，在這張影像得到 precision 0.85、recall 0.98。RELION 用預設門檻挑了 915 個，precision 只有 0.17；把 <code>--LoG_adjust_threshold</code> 調成 1，precision 升到 0.86、recall 是 0.81。這個參數調到 2，就漏掉一大半。兩邊用同一組直徑時，對結果影響最大的是門檻，所以換一批資料就要先在幾張影像上重調。</p>
 <p>LoG 分不清粒子和大小相近的冰塊，因為它只看大小。圖中的紅圈有一部分就是污染。</p>
-<details class="fold codefold"><summary>程式：多尺度 LoG 與 RELION</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;LoG 挑粒子：自寫版與 RELION 的 relion_autopick --LoG。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>多尺度 LoG 與 RELION</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;LoG 挑粒子：自寫版與 RELION 的 relion_autopick --LoG。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">mrcfile</span>
@@ -78,14 +78,14 @@ RELION，門檻 +2          75      0.89      0.37      0.53
 RELION，門檻 +3           7      0.57      0.02      0.04
 RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></details>
 </section>
-<section id="ncc"><div class="sec-num">5.3</div><h2>用模板：正規化互相關與它的快速算法</h2>
+<section id="ncc"><h2><span class="sec-num">5.3</span>用模板：正規化互相關與它的快速算法</h2>
 <p>有參考結構時，把它投影到一組方向、轉一組平面角、乘上 CTF，得到模板 <span class="nb"><span class="math">\(\tau_1,\dots,\tau_Q\)</span>。</span>直接用互相關 <span class="math">\(\langle y,\tau_q\rangle\)</span> 會遇到一個問題：模板的總和若是正的，背景亮的地方分數一律偏高。局部正規化互相關（normalized cross-correlation，NCC）（<a class="cite" href="#ref-roseman2003">Roseman, 2003</a>）在每個位置先扣掉視窗內的平均，再除以視窗內的標準差。</p>
 <p>令 <span class="math">\(m(u)\in\{0,1\}\)</span> 是圓形遮罩，<span class="nb"><span class="math">\(M=\sum_um(u)\)</span>，</span><span class="nb"><span class="math">\(y_r(u)=y(r+u)\)</span>，</span></p>
 <div class="math-block numbered" id="eq-ncc" tabindex="0">\[\mathrm{NCC}(r)=\frac{\sum_um(u)\,[y_r(u)-\bar y_r]\,[\tau(u)-\bar\tau]}{\sqrt{\sum_um\,[y_r-\bar y_r]^2}\ \sqrt{\sum_um\,[\tau-\bar\tau]^2}},\qquad
 \bar y_r=\frac1M\sum_um(u)y_r(u).\]<span class="eqno">(5.3)</span></div>
 <p>它就是遮罩內的樣本相關係數，介於 <span class="math">\(-1\)</span> 與 1 之間。照定義算，<span class="math">\(N\)</span> 個位置、每個 <span class="math">\(M\)</span> 次運算，一共 <span class="nb"><span class="math">\(NMQ\)</span>。</span></p>
-<details class="fold proof"><summary>推導：NCC 可以全部用 FFT 計算</summary><div class="fold-body">
-<p>先把模板處理好：<span class="math">\(\widetilde\tau(u)=m(u)(\tau(u)-\bar\tau)\big/\sqrt{\sum_um(\tau-\bar\tau)^2}\)</span>，它在遮罩外是 0，總和為 0，長度為 1。</p>
+<details class="fold proof"><summary><span class="ftag">推導</span><span>NCC 可以全部用 FFT 計算</span></summary><div class="fold-body">
+<p>先把模板處理好：<span class="nb"><span class="math">\(\widetilde\tau(u)=m(u)(\tau(u)-\bar\tau)\big/\sqrt{\sum_um(\tau-\bar\tau)^2}\)</span>，</span>它在遮罩外是 0，總和為 0，長度為 1。</p>
 <p>分子。因為 <span class="nb"><span class="math">\(\sum_u\widetilde\tau(u)=0\)</span>，</span>減去 <span class="math">\(\bar y_r\)</span> 不影響結果：</p>
 <div class="math-block" tabindex="0">\[\sum_u[y_r(u)-\bar y_r]\,\widetilde\tau(u)=\sum_uy(r+u)\widetilde\tau(u)-\bar y_r\cdot0=(y\star\widetilde\tau)(r),\]</div>
 <p><span class="math">\(\star\)</span> 是互相關，一次 FFT 乘法。</p>
@@ -122,7 +122,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
         <span class="n">best</span><span class="p">,</span> <span class="n">arg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">c</span> <span class="o">&gt;</span> <span class="n">best</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">arg</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">best</span><span class="p">,</span> <span class="n">arg</span>
 </code></pre></div>
-<figure id="fig-ncc"><img src="img/particle_picking/ncc.webp" alt="背景由左到右變亮，右側有一塊起伏特別大的碳膜。圈出分數最高的 60 個位置，綠色正確、紅色錯誤。" loading="lazy"><figcaption><b>圖 5.2</b>　背景由左到右變亮，右側有一塊起伏特別大的碳膜。圈出分數最高的 60 個位置，綠色正確、紅色錯誤。</figcaption></figure>
+<figure id="fig-ncc"><img src="img/particle_picking/ncc.webp" alt="背景由左到右變亮，右側有一塊起伏特別大的碳膜。圈出分數最高的 60 個位置，綠色正確、紅色錯誤。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.2</b>　背景由左到右變亮，右側有一塊起伏特別大的碳膜。圈出分數最高的 60 個位置，綠色正確、紅色錯誤。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>快速算法與定義式在 300 個位置的最大差距：4.7e-16
 120 個模板；取分數最高的 60 個，正確的個數
                       只有亮度梯度   再加上碳膜
@@ -131,7 +131,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 局部正規化互相關              53             8</pre></div>
 <p>快速算法和定義式的差距在 <span class="math">\(10^{-15}\)</span> 的量級。有亮度梯度和幾塊冰、還沒有碳膜時，直接互相關對了 15 個，全部擠在亮的那一側；模板先扣掉平均，就對了 53 個，和局部正規化的 53 個一樣。所以對付亮度，去平均就夠了。</p>
 <p>加上碳膜之後，三種分數都失敗：去平均的互相關剩 6 個，局部正規化也只有 8 個。除以局部標準差，可以消掉起伏的<strong>強度</strong>，由圖中看得出碳膜與冰的分數已經在同一個量級。它消不掉起伏的<strong>形狀</strong>：碳膜的雜訊在相鄰像素之間相關，成團的明暗和模板的低頻部分很像，遮罩裡獨立的像素變少，相關係數的波動就比 <span class="math">\(1/\sqrt M\)</span> 大得多。要處理它，得先依局部的功率譜白化，或直接把碳膜區域遮掉。局部正規化還有一個反向的代價：很平的區域標準差小，一點點起伏也會得到偏高的分數。</p>
-<details class="fold codefold"><summary>程式：快速 NCC 與定義式核對</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;局部正規化互相關：核對快速算法，並和未正規化的互相關比較。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>快速 NCC 與定義式核對</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;局部正規化互相關：核對快速算法，並和未正規化的互相關比較。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">gaussian_filter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BOX</span><span class="p">,</span> <span class="n">RAD</span><span class="p">,</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">prf</span><span class="p">,</span> <span class="n">templates</span>
@@ -153,7 +153,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 \frac{p(y_r\mid\tau)}{p(y_r\mid0)}=\exp\Big(\langle z_r,\tau\rangle-\frac{\|\tau\|^2}2\Big),\quad z_r=\frac{y_r-\mu}\sigma ,\]</div>
 <p><span class="math">\(\tau\)</span> 以雜訊標準差為單位，<span class="math">\(w_q\)</span> 是各取向的先驗權重。這是<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>的邊際化。概似比的尺度隨粒子大小劇烈變化，門檻不好設，所以再除以「真的有粒子時的期望值」，讓粒子的分數平均為 1。這個分布很偏，多數粒子的分數其實遠小於 1，所以論文建議先用小部分影像調門檻，再套用到全部。</p>
 </section>
-<section id="steps"><div class="sec-num">5.4</div><h2>一步一步挑出來</h2>
+<section id="steps"><h2><span class="sec-num">5.4</span>一步一步挑出來</h2>
 <div class="steps" id="st-picksteps" role="group" aria-label="模板匹配到非極大值抑制">
 <div class="st-title">模板匹配到非極大值抑制</div>
 <div class="st-main"><div class="st-stage"><img src="img/particle_picking/picksteps-00.webp" alt="輸入是一張顯微照片與一組模板。模板有 10 個投影方向，每個再轉 12 個平面角，共 120 張。"></div><div class="pseudo" tabindex="0" id="st-picksteps-ps"><div class="ps-title">PickByTemplate(影像 y, 模板 τ₁…τ_Q, 門檻 c, 半徑 R)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> q = 1 … Q</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:2ch">S_q ← NCC(y, τ_q)                    <span class="com">// FFT，式 (fast)</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">S ← max_q S_q</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">M ← {r : S(r) ≥ c}</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">C ← M 中的局部極大值，依 S 由大到小</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> r <span class="kw">in</span> C</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch"><span class="kw">if</span> r 與已選的點距離都 ≥ R</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:4ch">選 r</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> 選到的點</span></div></div></div>
@@ -162,13 +162,13 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <input type="range" min="0" max="6" value="0" aria-label="步驟"><span class="st-count">1 / 7</span></div>
 <script type="application/json">[{"img": "img/particle_picking/picksteps-00.webp", "text": "輸入是一張顯微照片與一組模板。模板有 10 個投影方向，每個再轉 12 個平面角，共 120 張。", "line": [1]}, {"img": "img/particle_picking/picksteps-01.webp", "text": "每張模板掃過整張影像，得到一張分數圖。取向不合的粒子分數不高。", "line": [2, 3]}, {"img": "img/particle_picking/picksteps-02.webp", "text": "對所有模板取最大值。粒子變亮了，但雜訊的最大值也跟著升高。", "line": [4]}, {"img": "img/particle_picking/picksteps-03.webp", "text": "設門檻。留下的不是一個個點，而是一團團的像素，共 241 個。", "line": [5]}, {"img": "img/particle_picking/picksteps-04.webp", "text": "每一團裡找局部極大值。同一顆粒子可能有好幾個。", "line": [6]}, {"img": "img/particle_picking/picksteps-05.webp", "text": "非極大值抑制：從最高分開始選，把 22 像素內的其他候選刪掉，再選下一個。", "line": [7, 8, 9]}, {"img": "img/particle_picking/picksteps-06.webp", "text": "和真實位置（左）比較：precision 0.75，recall 0.35。", "line": [10]}]</script></div>
 <p>非極大值抑制（non-maximum suppression，NMS）是一個貪婪演算法：依分數由高到低，只要和已選的點夠遠就收下。半徑 <span class="math">\(R\)</span> 設得比粒子直徑略小。太小，一顆粒子會被挑兩次，兩份影像共用同樣的雜訊，後面的分半驗證就不再獨立；太大，密集處的真粒子會被刪掉。</p>
-<details class="fold detail"><summary>挑到的中心偏了一點，要緊嗎</summary><div class="fold-body">
+<details class="fold detail"><summary><span class="ftag">補充</span><span>挑到的中心偏了一點，要緊嗎</span></summary><div class="fold-body">
 <p>分數圖的峰值有誤差，粒子不會剛好置中。這個偏移就是模型裡的 <span class="nb"><span class="math">\(t_i\)</span>，</span>後面的對齊會估計它，所以偏幾個像素沒有關係。要注意的是上限：偏移大過對齊的搜尋範圍，這顆粒子就永遠對不好。常見的補救是二維分類之後，用估到的位移重新置中、重新裁切。</p>
 </div></details>
 </section>
-<section id="threshold"><div class="sec-num">5.5</div><h2>門檻與多重檢定</h2>
+<section id="threshold"><h2><span class="sec-num">5.5</span>門檻與多重檢定</h2>
 <p>NCC 在純雜訊中服從什麼分布？遮罩內 <span class="math">\(M\)</span> 個獨立同分布的常態像素和一個固定模板的樣本相關係數，平均為 0，標準差約 <span class="nb"><span class="math">\(1/\sqrt M\)</span>。</span>這裡的遮罩有 797 個像素，標準差是 0.035。單看一個位置、一個模板，門檻 0.2 的偽陽性機率只有 8.2e-09。</p>
-<details class="fold proof"><summary>推導：最大值的上界，以及它為什麼太保守</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>最大值的上界，以及它為什麼太保守</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(S(r)=\max_{q\le Q}\mathrm{NCC}_q(r)\)</span>。</span>由聯集上界，</p>
 <div class="math-block" tabindex="0">\[P\big(S(r)\ge c\big)\le\sum_{q=1}^QP(\mathrm{NCC}_q(r)\ge c)\approx Q\,\overline\Phi(c\sqrt M),\]</div>
 <p><span class="math">\(\overline\Phi\)</span> 是標準常態的右尾機率。每張影像有 <span class="math">\(N\)</span> 個位置，偽陽性位置數的期望值</p>
@@ -176,7 +176,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <p>期望值的線性不需要獨立，所以位置之間相關也沒有影響；唯一的近似是用 <span class="math">\(\overline\Phi\)</span> 代替精確的尾機率。這個上界太保守，有兩個原因：相近取向的模板高度相關，把 <span class="math">\(Q\)</span> 個機率直接相加會高估；一團過門檻的像素經過 NMS 只算一個。</p>
 </div></details>
 <p>實務上更好的做法是直接校準：產生（或從影像的空白區取得）沒有粒子的資料，跑同一套流程，數每張影像出現幾個峰。</p>
-<figure id="fig-threshold"><img src="img/particle_picking/threshold.webp" alt="左：純雜訊中一個位置過門檻的機率。中：純雜訊影像與真實粒子的峰值分布。右：BH 程序設定的比例與實際結果，12 張影像的平均。" loading="lazy"><figcaption><b>圖 5.3</b>　左：純雜訊中一個位置過門檻的機率。中：純雜訊影像與真實粒子的峰值分布。右：BH 程序設定的比例與實際結果，12 張影像的平均。</figcaption></figure>
+<figure id="fig-threshold"><img src="img/particle_picking/threshold.webp" alt="左：純雜訊中一個位置過門檻的機率。中：純雜訊影像與真實粒子的峰值分布。右：BH 程序設定的比例與實際結果，12 張影像的平均。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.3</b>　左：純雜訊中一個位置過門檻的機率。中：純雜訊影像與真實粒子的峰值分布。右：BH 程序設定的比例與實際結果，12 張影像的平均。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>純雜訊影像：每張平均 294 個峰；單一模板、單一位置的標準差 1/√m = 0.035
 門檻 0.15：單一檢定的機率 1.1e-05；每張影像的假陽性  26.12 個
 門檻 0.20：單一檢定的機率 8.2e-09；每張影像的假陽性   0.19 個
@@ -192,7 +192,7 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <div class="math-block numbered" id="eq-bh" tabindex="0">\[p_{(k)}\le\frac{q\,k}{m},\]<span class="eqno">(5.5)</span></div>
 <p>接受前 <span class="math">\(k\)</span> 個。檢定獨立時，期望的錯誤比例不超過 <span class="nb"><span class="math">\(q\,m_0/m\)</span>，</span><span class="math">\(m_0\)</span> 是真正沒有粒子的候選數。</p>
 <p>這裡的候選是 NMS 之後的峰，p 值用純雜訊影像的峰值分布計算。設 <span class="nb"><span class="math">\(q=0.1\)</span>，</span>實際的錯誤比例是 0.09，recall 是 0.83；<span class="math">\(q=0.2\)</span> 時是 0.17 與 0.87。</p>
-<details class="fold codefold"><summary>程式：校準與 Benjamini–Hochberg</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;門檻：純雜訊會給多少假陽性，以及用 Benjamini–Hochberg 控制錯誤比例。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>校準與 Benjamini–Hochberg</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;門檻：純雜訊會給多少假陽性，以及用 Benjamini–Hochberg 控制錯誤比例。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">templates</span>
@@ -213,9 +213,9 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
    0.40        0.324      0.92</pre></div></div></details>
 <p>這組模擬的錯誤比例都低於設定值。理論上的保證還需要 p 值有效、彼此的相關符合條件，NMS 選出來的峰並沒有證明滿足。就算滿足，保證也只對「雜訊」有效。冰塊不是從 <span class="math">\(H_0\)</span> 抽出來的，它的 p 值會非常小，程序會把它當成發現。FDR 回答的是「有沒有東西」，不是「是不是粒子」。</p>
 </section>
-<section id="bias"><div class="sec-num">5.6</div><h2>模板偏差：雜訊裡的愛因斯坦</h2>
+<section id="bias"><h2><span class="sec-num">5.6</span>模板偏差：雜訊裡的愛因斯坦</h2>
 <p>照著模板去找，一定會找到像模板的東西。在完全沒有粒子的影像上也一樣。</p>
-<details class="fold proof"><summary>推導：挑出來的雜訊，平均是模板的倍數</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>挑出來的雜訊，平均是模板的倍數</span></summary><div class="fold-body">
 <p>設視窗 <span class="math">\(w\sim N(0,I_d)\)</span> 是純雜訊，<span class="math">\(\tau\)</span> 是長度為 1 的模板，分數 <span class="nb"><span class="math">\(z=\langle w,\tau\rangle\)</span>，</span>挑選規則是 <span class="nb"><span class="math">\(z\ge c\)</span>。</span>把 <span class="math">\(w\)</span> 拆成沿 <span class="math">\(\tau\)</span> 與垂直 <span class="math">\(\tau\)</span> 的兩部分：</p>
 <div class="math-block" tabindex="0">\[w=z\tau+w_\perp,\qquad w_\perp=(I-\tau\tau\T)w .\]</div>
 <p><span class="nb"><span class="math">\(\Cov(z,w_\perp)=\tau\T(I-\tau\tau\T)=0\)</span>，</span>兩者聯合常態，所以獨立。挑選只看 <span class="nb"><span class="math">\(z\)</span>，</span><span class="nb"><span class="math">\(\E[w_\perp\mid z\ge c]=\E w_\perp=0\)</span>。</span>於是</p>
@@ -226,14 +226,14 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 </div></details>
 <div class="math-block numbered" id="eq-efn" tabindex="0">\[\E[\text{平均影像}]=\frac{\varphi(c)}{\overline\Phi(c)}\,\tau,\qquad \frac{\varphi(c)}{\overline\Phi(c)}&gt;c .\]<span class="eqno">(5.6)</span></div>
 <p>門檻越嚴格，每個假粒子越像模板。這和直覺相反：提高門檻會減少假粒子的數量，卻不會減輕剩下那些的偏差。<a class="cite" href="#ref-balanov2026">Balanov et al.（2026）</a> 分析了先對齊再平均的版本，證明平均影像的 Fourier 相位會收斂到模板的相位。</p>
-<figure id="fig-einstein"><img src="img/particle_picking/einstein.webp" alt="全部是純雜訊。同一批雜訊用模板 A 挑，平均起來是 A；用模板 B 挑，平均起來是 B。最右：把模板先低通到虛線處，更高頻率就不再出現模板的特徵。" loading="lazy"><figcaption><b>圖 5.4</b>　全部是純雜訊。同一批雜訊用模板 A 挑，平均起來是 A；用模板 B 挑，平均起來是 B。最右：把模板先低通到虛線處，更高頻率就不再出現模板的特徵。</figcaption></figure>
+<figure id="fig-einstein"><img src="img/particle_picking/einstein.webp" alt="全部是純雜訊。同一批雜訊用模板 A 挑，平均起來是 A；用模板 B 挑，平均起來是 B。最右：把模板先低通到虛線處，更高頻率就不再出現模板的特徵。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.4</b>　全部是純雜訊。同一批雜訊用模板 A 挑，平均起來是 A；用模板 B 挑，平均起來是 B。最右：把模板先低通到虛線處，更高頻率就不再出現模板的特徵。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>門檻 3σ；挑到的視窗數：A 2998，B 1170，低通後的 A 1195
 模板 A：平均影像與模板的相關 0.965，與另一個模板 0.426；沿模板方向的分量 3.35σ，分數平均 3.35σ
 模板 B：平均影像與模板的相關 0.948，與另一個模板 0.443；沿模板方向的分量 3.33σ，分數平均 3.33σ
 模板 低通後的 A：平均影像與模板的相關 0.952，與另一個模板 0.757；沿模板方向的分量 3.33σ，分數平均 3.33σ
 只看門檻的理論值 φ(c)/Φ̄(c) = 3.28σ</pre></div>
 <p>用模板 A 挑到 2998 個視窗，平均影像和 A 的相關係數是 0.97。單一視窗裡什麼都看不出來。只看門檻的理論值是 3.28σ，模擬得到 3.35σ。模擬略高，因為我們還取了局部極大值，等於在附近的位置裡再挑一次最大的。</p>
-<details class="fold codefold"><summary>程式：純雜訊中的模板偏差</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;模板偏差：在純雜訊裡挑粒子，平均起來就是模板。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>純雜訊中的模板偏差</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;模板偏差：在純雜訊裡挑粒子，平均起來就是模板。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BOX</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">templates</span>
@@ -262,12 +262,12 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <li><strong>在空白處跑一次。</strong> 同樣的門檻在沒有粒子的影像挑到多少，就是假粒子的底線。</li>
 </ul>
 </section>
-<section id="klt"><div class="sec-num">5.7</div><h2>從資料學模板：KLT 與概似比</h2>
+<section id="klt"><h2><span class="sec-num">5.7</span>從資料學模板：KLT 與概似比</h2>
 <p>不給模板，也可以不用猜形狀。KLT picker （<a class="cite" href="#ref-eldar2020">Eldar et al., 2020</a>）假設粒子的投影是一個隨機場，從顯微照片估計它的共變異數，再對每個位置做概似比檢定。</p>
 <p><span class="math">\(H_0\)</span> 是 <span class="nb"><span class="math">\(y\sim N(0,\sigma^2I)\)</span>，</span><span class="math">\(H_1\)</span> 是 <span class="nb"><span class="math">\(y\sim N(0,\Sigma)\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\Sigma=\Psi\Lambda\Psi\T+\sigma^2I ,\]</div>
 <p><span class="math">\(\Psi=(\psi_1,\dots,\psi_J)\)</span> 是訊號共變異數的特徵向量，<span class="nb"><span class="math">\(\Lambda=\diag(\lambda_j)\)</span>。</span>影像用它自己的共變異數特徵基底展開，叫 Karhunen–Loève 轉換（KLT），和主成分分析是同一件事，只是這裡的共變異數來自模型。</p>
-<details class="fold proof"><summary>推導：概似比是加權的能量</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>概似比是加權的能量</span></summary><div class="fold-body">
 <p>兩個零均值常態的對數概似比：</p>
 <div class="math-block" tabindex="0">\[\ell(y)=\log\frac{p_1(y)}{p_0(y)}=\frac12y\T(\sigma^{-2}I-\Sigma^{-1})y-\frac12\log\frac{\det\Sigma}{\sigma^{2d}} .\]</div>
 <p><span class="math">\(\Sigma\)</span> 的特徵向量是 <span class="math">\(\psi_j\)</span>（特徵值 <span class="nb"><span class="math">\(\lambda_j+\sigma^2\)</span>）</span>以及和它們垂直的方向（特徵值 <span class="nb"><span class="math">\(\sigma^2\)</span>）</span>。垂直方向上 <span class="nb"><span class="math">\(\sigma^{-2}-\sigma^{-2}=0\)</span>，</span>不貢獻。沿 <span class="nb"><span class="math">\(\psi_j\)</span>，</span></p>
@@ -280,13 +280,13 @@ RELION，前 206 名       206      0.74      0.84      0.79</pre></div></div></
 <p>剩下的問題是 <span class="math">\(\Lambda,\Psi\)</span> 從哪裡來。投影方向與平面角均勻分布時，共變異數在旋轉下不變；再假設粒子內部是平穩的，它就由一條徑向功率譜 <span class="math">\(G(\rho)\)</span> 決定。這時特徵函數可以分離變數：</p>
 <div class="math-block" tabindex="0">\[\psi_{m,k}(r,\theta)=\frac1{\sqrt{2\pi}}R_{m,k}(r)\,e^{im\theta},\]</div>
 <p><span class="math">\(R_{m,k}\)</span> 是一維積分方程的解，核函數由 <span class="math">\(G\)</span> 與 Bessel 函數組成。原論文把每個小塊的功率譜寫成 <span class="nb"><span class="math">\(S_i\approx\nu+\alpha_i\gamma\)</span>：</span>共同的雜訊譜 <span class="nb"><span class="math">\(\nu\)</span>，</span>加上這一塊含有多少粒子 <span class="math">\(\alpha_i\)</span> 乘粒子的譜 <span class="nb"><span class="math">\(\gamma\)</span>，</span>用非負矩陣分解求解。<span class="math">\(\alpha_i\)</span> 接近 0 的塊是背景。</p>
-<figure id="fig-klt"><img src="img/particle_picking/klt.webp" alt="從 6 張顯微照片估計。左：訊號譜與雜訊譜的比。中：前 12 個特徵函數與一張分數圖。右：三種方法的 precision–recall。" loading="lazy"><figcaption><b>圖 5.5</b>　從 6 張顯微照片估計。左：訊號譜與雜訊譜的比。中：前 12 個特徵函數與一張分數圖。右：三種方法的 precision–recall。</figcaption></figure>
+<figure id="fig-klt"><img src="img/particle_picking/klt.webp" alt="從 6 張顯微照片估計。左：訊號譜與雜訊譜的比。中：前 12 個特徵函數與一張分數圖。右：三種方法的 precision–recall。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.5</b>　從 6 張顯微照片估計。左：訊號譜與雜訊譜的比。中：前 12 個特徵函數與一張分數圖。右：三種方法的 precision–recall。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>估計的雜訊變異數 0.987（真值 1）；保留 173 個特徵函數
 平均 precision：KLT 概似比 0.45，模板 NCC 0.92，LoG 0.89
 KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div>
 <p>這是簡化版：把低頻變異最小的一半小塊當背景、最大的 5% 當粒子，沒有做矩陣分解，特徵函數用數值方法求。平均 precision（AP）分別是 KLT 0.45、模板 NCC 0.92、LoG 0.89。模板來自真正的結構，KLT 則完全沒看過它。這個差距可能有兩個來源。模板只比對粒子的形狀；KLT 的 173 個特徵函數張開的空間大得多，任何能量偏高的區域都會得分，雜訊的起伏也算在內。另外，共變異數只從 6 張影像估計，粒子的小塊裡還混著背景。</p>
 <p>用理論門檻 <span class="nb"><span class="math">\(\ell&gt;0\)</span>，</span>precision 是 0.23，recall 是 0.62。理論門檻的前提是兩個模型都正確；共變異數估得不準時，分數整體偏移，門檻仍要用空白影像校準。原論文用了更多資料與更仔細的估計，這裡的數字只反映簡化版。</p>
-<details class="fold codefold"><summary>程式：共變異數估計、KLT 與概似比</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;不用模板：從顯微照片估共變異數，用特徵函數做概似比檢定。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>共變異數估計、KLT 與概似比</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;不用模板：從顯微照片估共變異數，用特徵函數做概似比檢定。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">templates</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_ncc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MASK</span><span class="p">,</span> <span class="n">conv</span><span class="p">,</span> <span class="n">fast_ncc</span>
@@ -319,7 +319,7 @@ KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div>
 平均 precision：KLT 概似比 0.45，模板 NCC 0.92，LoG 0.89
 KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div></div></details>
 </section>
-<section id="apple"><div class="sec-num">5.8</div><h2>讓資料自己提供訓練樣本：APPLE</h2>
+<section id="apple"><h2><span class="sec-num">5.8</span>讓資料自己提供訓練樣本：APPLE</h2>
 <p>APPLE picker （<a class="cite" href="#ref-heimowitz2018">Heimowitz et al., 2018</a>）的想法是：不知道哪裡有粒子，但可以找出<strong>很可能</strong>有粒子和<strong>很可能</strong>沒有的地方，拿這兩群訓練分類器，再判斷中間地帶。</p>
 <ol>
 <li>把影像分成許多小區（container），每區各找幾個代表視窗：平均最亮、最暗的，變異最大、最小的。這些參考視窗裡有粒子也有雜訊。</li>
@@ -328,13 +328,13 @@ KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div></div></details>
 <li>用 SVM 判斷每個視窗，得到分割圖，依大小去掉過大過小的連通區。</li>
 </ol>
 <p>ASPIRE 內建這個方法。預設參數針對約四千像素見方的影像，小影像要自己指定區塊大小與訓練比例。</p>
-<figure id="fig-apple_pick"><img src="img/particle_picking/apple_pick.webp" alt="左：低通後的顯微照片。右：APPLE 的結果，綠圈正確、紅圈錯誤。" loading="lazy"><figcaption><b>圖 5.6</b>　左：低通後的顯微照片。右：APPLE 的結果，綠圈正確、紅圈錯誤。</figcaption></figure>
+<figure id="fig-apple_pick"><img src="img/particle_picking/apple_pick.webp" alt="左：低通後的顯微照片。右：APPLE 的結果，綠圈正確、紅圈錯誤。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.6</b>　左：低通後的顯微照片。右：APPLE 的結果，綠圈正確、紅圈錯誤。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>當作粒子／雜訊的比例　挑選數　precision　recall
   前 3%，後 70%　　　　 142　　0.94　　　0.89
   前 8%，後 50%　　　　 158　　0.92　　　0.97</pre></div>
 <p>把 <span class="math">\(k\)</span> 最高的 3% 視窗當粒子、最低的 70% 當雜訊來訓練，precision 0.94、recall 0.89；改成 8% 與 50%，recall 升到 0.97，precision 是 0.92。這張影像的對比偏高（粒子振幅 4.0，KLT 的例子是 2.6），兩個例子的數字不能直接比較方法的好壞。</p>
 <p>第 3 步其實是偽標籤（pseudo-label）：用一個粗糙的規則產生標記，再訓練一個分類器。它能不能成功，看第 2 步的極端值夠不夠純。</p>
-<details class="fold codefold"><summary>程式：用 ASPIRE 執行 APPLE</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ASPIRE 的 APPLE picker：不給模板，也不給標記。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>用 ASPIRE 執行 APPLE</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ASPIRE 的 APPLE picker：不給模板，也不給標記。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">logging</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">mrcfile</span>
@@ -361,10 +361,10 @@ KLT 用理論門檻 0：precision 0.23，recall 0.62</pre></div></div></details>
   前 3%，後 70%　　　　 142　　0.94　　　0.89
   前 8%，後 50%　　　　 158　　0.92　　　0.97</pre></div></div></details>
 </section>
-<section id="pu"><div class="sec-num">5.9</div><h2>只有正例的標記：PU learning</h2>
+<section id="pu"><h2><span class="sec-num">5.9</span>只有正例的標記：PU learning</h2>
 <p>人工標記有個特徵：圈起來的多半是粒子，沒圈的卻不代表不是。圈滿一張影像很花時間，所以常常只圈幾十顆。這種資料叫正例與未標記資料（positive–unlabeled，PU）。</p>
 <p>把沒圈的都當負例，會發生什麼事？</p>
-<details class="fold proof"><summary>推導：未標記當負例，學到的機率差一個常數</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>未標記當負例，學到的機率差一個常數</span></summary><div class="fold-body">
 <p>令 <span class="math">\(o\in\{0,1\}\)</span> 表示有沒有被標記。假設只有正例會被標記，而且標記的機率 <span class="math">\(c=P(o=1\mid y=1)\)</span> 和外觀 <span class="math">\(x\)</span> 無關（完全隨機選取）。則</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
@@ -377,7 +377,7 @@ P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
 <p>令 <span class="math">\(g(x)\)</span> 是分類器的分數，<span class="math">\(\ell(z)\)</span> 是損失，<span class="math">\(\pi=P(y=1)\)</span> 是粒子的比例。想最小化的風險是</p>
 <div class="math-block numbered" id="eq-pn" tabindex="0">\[R(g)=\pi\,\E_p[\ell(g(x))]+(1-\pi)\,\E_n[\ell(-g(x))] .\]<span class="eqno">(5.8)</span></div>
 <p>第二項需要負例的分布 <span class="nb"><span class="math">\(p_n\)</span>，</span>手上沒有。</p>
-<details class="fold proof"><summary>推導：用未標記資料改寫負例的風險</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>用未標記資料改寫負例的風險</span></summary><div class="fold-body">
 <p>以下改用另一種抽樣設計：標記的正例獨立抽自 <span class="nb"><span class="math">\(p_p\)</span>，</span>未標記的資料直接抽自母體的混合分布 <span class="nb"><span class="math">\(p_u(x)=\pi p_p(x)+(1-\pi)p_n(x)\)</span>，</span>移項得</p>
 <div class="math-block" tabindex="0">\[(1-\pi)p_n(x)=p_u(x)-\pi p_p(x).\]</div>
 <p>兩邊乘 <span class="math">\(\ell(-g(x))\)</span> 再積分：</p>
@@ -390,7 +390,7 @@ P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
 <p><span class="math">\(\widehat R_p^\pm\)</span> 是標記正例上 <span class="math">\(\ell(\pm g)\)</span> 的平均，<span class="math">\(\widehat R_u^-\)</span> 是未標記資料上 <span class="math">\(\ell(-g)\)</span> 的平均。</p>
 <p>「無偏」只對固定的 <span class="math">\(g\)</span> 成立。<span class="math">\(g\)</span> 是由同一批資料選出來的，就會鑽漏洞：後兩項的差在理論上是 <span class="nb"><span class="math">\((1-\pi)\E_n[\ell(-g)]\ge0\)</span>，</span>但樣本版可以是負的。模型夠大時，只要把那幾十個標記正例的分數推到很高，<span class="math">\(-\pi\widehat R_p^-\)</span> 就會越來越負，訓練風險一路下降，測試表現卻變差。非負版本（<a class="cite" href="#ref-kiryo2017">Kiryo et al., 2017</a>）直接把這個不可能發生的情況擋掉：</p>
 <div class="math-block numbered" id="eq-nnpu" tabindex="0">\[\widehat R_{\rm nnPU}(g)=\pi\widehat R_p^+(g)+\max\big\{0,\ \widehat R_u^-(g)-\pi\widehat R_p^-(g)\big\} .\]<span class="eqno">(5.10)</span></div>
-<details class="fold proof"><summary>推導：非負版本有偏，但偏差只往上，而且會消失</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>非負版本有偏，但偏差只往上，而且會消失</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(X=\widehat R_u^--\pi\widehat R_p^-\)</span>，</span><span class="nb"><span class="math">\(\mu=\E X=(1-\pi)\E_n[\ell(-g)]\ge0\)</span>。</span>因為 <span class="nb"><span class="math">\(\max\{0,X\}\ge X\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\E\widehat R_{\rm nnPU}\ge\E\widehat R_{\rm uPU}=R(g).\]</div>
 <p>偏差是 <span class="nb"><span class="math">\(\E[\max\{0,X\}-X]=\E[(-X)\mathbf 1_{X&lt;0}]\)</span>，</span>只有 <span class="math">\(X&lt;0\)</span> 時才有。設 <span class="nb"><span class="math">\(0\le\ell\le C\)</span>，</span>則 <span class="nb"><span class="math">\(\lvert X\rvert\le C\)</span>，</span>偏差不超過 <span class="nb"><span class="math">\(C\cdot P(X&lt;0)\)</span>。</span><span class="math">\(X\)</span> 是兩個獨立平均的組合，換掉一筆未標記資料最多改變 <span class="nb"><span class="math">\(C/n_u\)</span>，</span>換掉一筆正例最多改變 <span class="nb"><span class="math">\(\pi C/n_p\)</span>。</span><span class="math">\(\mu&gt;0\)</span> 時，由 McDiarmid 不等式，</p>
@@ -400,7 +400,7 @@ P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
 <p>訓練時的細節也重要。<span class="math">\(X&lt;0\)</span> 時 <span class="math">\(\max\)</span> 的那一項梯度是 0，等於不處理；Kiryo 等人的演算法改成朝 <span class="math">\(-X\)</span> 的梯度更新，也就是主動退回去，把過度配適解開。</p>
 <h3>Topaz 的作法：對粒子的數量加約束</h3>
 <p>Topaz （<a class="cite" href="#ref-bepler2019">Bepler et al., 2019</a>）走另一條路。它不改寫風險，而是用 <span class="math">\(\operatorname{Binomial}(N,\pi)\)</span> 的對數機率，懲罰一個批次裡不合理的正例數，讓總數靠近 <span class="nb"><span class="math">\(N\pi\)</span>，</span>也讓每個預測更確定。</p>
-<details class="fold proof"><summary>推導：GE-binomial 罰則與它的近似閉式</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>GE-binomial 罰則與它的近似閉式</span></summary><div class="fold-body">
 <p>批次有 <span class="math">\(N\)</span> 個未標記視窗，分類器給每個的機率是 <span class="nb"><span class="math">\(s_i=\sigma(g(x_i))\)</span>。</span>若各自獨立地決定標記，正例數 <span class="math">\(k\)</span> 服從 Poisson–binomial 分布，論文用常態近似</p>
 <div class="math-block" tabindex="0">\[q(k)\approx N(\mu,v),\qquad \mu=\sum_is_i,\quad v=\sum_is_i(1-s_i) .\]</div>
 <p>目標分布 <span class="nb"><span class="math">\(p(k)=\operatorname{Binom}(k;N,\pi)\)</span>。</span>罰則是交叉熵 <span class="nb"><span class="math">\(-\sum_kq(k)\log p(k)\)</span>，</span>整體目標</p>
@@ -423,11 +423,11 @@ P(o=1\mid x)&amp;=P(o=1\mid y=1,x)\,P(y=1\mid x)\\
 非負 nnPU       0.62（0.04）    0.53（0.04）    0.07（0.02）
 GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div>
 <p>先看第一行，它是另外一個檢查：分類器固定，每次重抽 60 個正例與 400 個未標記，uPU 的平均是 0.4388，真實風險 0.4388，差距在標準誤 0.0002 的範圍內；未標記當負例則偏到 0.4485。</p>
-<figure id="fig-pu"><img src="img/particle_picking/pu.webp" alt="左：訓練時的風險估計（實線，都用沒有截斷的 uPU 公式計算）與測試風險（虛線）。中、右：8 次重複，橫線是平均。" loading="lazy"><figcaption><b>圖 5.7</b>　左：訓練時的風險估計（實線，都用沒有截斷的 uPU 公式計算）與測試風險（虛線）。中、右：8 次重複，橫線是平均。</figcaption></figure>
+<figure id="fig-pu"><img src="img/particle_picking/pu.webp" alt="左：訓練時的風險估計（實線，都用沒有截斷的 uPU 公式計算）與測試風險（虛線）。中、右：8 次重複，橫線是平均。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.7</b>　左：訓練時的風險估計（實線，都用沒有截斷的 uPU 公式計算）與測試風險（虛線）。中、右：8 次重複，橫線是平均。</figcaption></figure>
 <p>左圖說明「無偏」的漏洞。uPU 的訓練風險一路降到 0，測試風險卻停在 0.09 左右，訓練風險已經不能反映真實表現。nnPU 的訓練風險在 0.03 到 0.05 之間就不再下降，測試風險也略低。</p>
 <p>右邊兩張圖比較結果。全部標記時平均 precision 是 0.70，拿來當比較的基準。未標記當負例只有 0.37，而且門檻 0 之下只把 0.6% 的視窗判為粒子，遠低於真實的 10%，F1 只剩 0.08。前面證明了理想情況下排序不受影響，這裡排序也變差。一個可能的原因是這裡用的 sigmoid 損失並不估計機率：它只在乎決策邊界，而最佳邊界落在 <span class="math">\(P(y=1\mid x)&gt;0.9\)</span> 的地方，邊界以外的順序沒有直接受到約束。uPU 提高到 0.49，nnPU 與 GE-binomial 則是 0.62 與 0.63，兩者的差距在重複之間的波動以內。</p>
 <p>只用 60 個標記，就能追回大部分的差距。前提是 <span class="math">\(\pi\)</span> 給得對，而且標記的粒子要能代表全部。若人工只圈最明顯的那幾顆，「完全隨機選取」不成立，三種修正都會偏向容易的粒子。</p>
-<details class="fold codefold"><summary>程式：四種目標函數</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;PU learning：只有少量正例標記時的四種訓練目標。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>四種目標函數</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;PU learning：只有少量正例標記時的四種訓練目標。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">average_precision_score</span>
 
@@ -461,7 +461,7 @@ GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div>
 非負 nnPU       0.62（0.04）    0.53（0.04）    0.07（0.02）
 GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div></div></details>
 </section>
-<section id="nets"><div class="sec-num">5.10</div><h2>偵測網路與分割網路</h2>
+<section id="nets"><h2><span class="sec-num">5.10</span>偵測網路與分割網路</h2>
 <p>標記夠多時，可以直接訓練深度網路。輸出有兩種形式，對應兩種損失。</p>
 <p><strong>偵測</strong>：把影像分成格子，每格預測「有沒有物體、中心在哪、框多大」。crYOLO （<a class="cite" href="#ref-wagner2019">Wagner et al., 2019</a>）用的是 YOLO （<a class="cite" href="#ref-yolo2016">Redmon et al., 2016</a>）架構，整張影像一次算完，背景與污染的上下文都看得到。論文移除 80% 的訓練標記（1,100 個減到 205 個），precision–recall 曲線下面積從 0.95 降到 0.88。</p>
 <p>Warp 內建的 BoxNet （<a class="cite" href="#ref-tegunov2019">Tegunov &amp; Cramer, 2019</a>）則是 72 層的全卷積網路，除了粒子也學著遮掉高對比的污染。</p>
@@ -473,7 +473,7 @@ GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div></di
 <p>Dice loss （<a class="cite" href="#ref-vnet2016">Milletari et al., 2016</a>）直接最佳化重疊的比例：</p>
 <div class="math-block numbered" id="eq-dice" tabindex="0">\[D=\frac{2\sum_is_iy_i}{\sum_is_i+\sum_iy_i},\qquad
 \frac{\partial D}{\partial s_i}=\frac{2y_i-D}{\sum_js_j+\sum_jy_j} .\]<span class="eqno">(5.12)</span></div>
-<details class="fold proof"><summary>推導：Dice 的導數，以及最佳門檻是 <span class="math">\(D^*/2\)</span></summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>Dice 的導數，以及最佳門檻是 <span class="math">\(D^*/2\)</span></span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(I=\sum_is_iy_i\)</span>、</span><span class="nb"><span class="math">\(W=\sum_is_i+\sum_iy_i\)</span>，</span><span class="nb"><span class="math">\(D=2I/W\)</span>。</span>由商的微分，</p>
 <div class="math-block" tabindex="0">\[\frac{\partial D}{\partial s_i}=\frac{2y_iW-2I}{W^2}=\frac{2y_i-D}{W}.\]</div>
 <p>前景像素的導數正比於 <span class="nb"><span class="math">\(2-D\)</span>，</span>背景像素是 <span class="nb"><span class="math">\(-D\)</span>。</span>模型還很差（<span class="nb"><span class="math">\(D\approx0\)</span>）</span>時，單一前景像素的導數遠大於單一背景像素。整體的更新還要看兩者的像素數，但類別不平衡的影響已經小得多。</p>
@@ -482,11 +482,11 @@ GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div></di
 <p>把一個像素 <span class="math">\(j\)</span> 加進 <span class="nb"><span class="math">\(A\)</span>，</span>比值變成 <span class="nb"><span class="math">\(\frac{a+2p_j}{b+1}\)</span>。</span>它大於 <span class="math">\(\frac ab\)</span> 若且唯若 <span class="nb"><span class="math">\(2p_j&gt;\frac ab=D\)</span>。</span>所以最佳的 <span class="math">\(A\)</span> 恰好包含所有 <span class="math">\(p_j&gt;D^*/2\)</span> 的像素。</p>
 </div></details>
 <p><span class="nb"><span class="math">\(D^*\le1\)</span>，</span>所以最佳門檻永遠不超過 0.5。訓練完把門檻固定在 0.5，通常會漏掉邊界與較暗的粒子。門檻應該在驗證資料上選。</p>
-<figure id="fig-losses"><img src="img/particle_picking/losses.webp" alt="左：梯度大小隨 p_t 的變化。中：門檻對 Dice 與像素正確率的影響，模擬 40 萬個校準過的像素。右：所有像素都輸出 0.1 時，前景像素占全部梯度的比例。" loading="lazy"><figcaption><b>圖 5.8</b>　左：梯度大小隨 <span class="math">\(p_t\)</span> 的變化。中：門檻對 Dice 與像素正確率的影響，模擬 40 萬個校準過的像素。右：所有像素都輸出 0.1 時，前景像素占全部梯度的比例。</figcaption></figure>
+<figure id="fig-losses"><img src="img/particle_picking/losses.webp" alt="左：梯度大小隨 p_t 的變化。中：門檻對 Dice 與像素正確率的影響，模擬 40 萬個校準過的像素。右：所有像素都輸出 0.1 時，前景像素占全部梯度的比例。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.8</b>　左：梯度大小隨 <span class="math">\(p_t\)</span> 的變化。中：門檻對 Dice 與像素正確率的影響，模擬 40 萬個校準過的像素。右：所有像素都輸出 0.1 時，前景像素占全部梯度的比例。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>Dice 導數與數值微分的最大差距：2.5e-11
 粒子像素占 10.4%；Dice 最大 0.619，門檻 0.315，D*/2 = 0.310；門檻 0.5 的 Dice 0.581</pre></div>
 <p>右圖是訓練初期的情況。前景占 1% 時，前景像素在交叉熵中只有 8% 的梯度，在 Dice 中有 52%。中圖的最佳門檻在 0.32，和 <span class="math">\(D^*/2=0.619/2\)</span> 一致；同一批機率用 0.5 當門檻，Dice 只有 0.58。</p>
-<details class="fold codefold"><summary>程式：三種損失與最佳門檻</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;分割損失：難易樣本的梯度，以及 Dice 的最佳門檻。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>三種損失與最佳門檻</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;分割損失：難易樣本的梯度，以及 Dice 的最佳門檻。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">dice</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
@@ -503,7 +503,7 @@ GE-binomial   0.63（0.03）    0.55（0.02）    0.07（0.01）</pre></div></di
 <div class="math-block numbered" id="eq-crf" tabindex="0">\[p(x)=\frac1Z\exp\{-E(x)\},\qquad
 E(x)=\sum_iU_i(x_i)+\sum_{i&lt;j}w_{ij}\mathbf 1[x_i\ne x_j] .\]<span class="eqno">(5.13)</span></div>
 <p><span class="math">\(U_i(l)=-\log s_i(l)\)</span> 來自網路，<span class="math">\(w_{ij}\ge0\)</span> 隨距離（以及灰階差）遞減。要對 <span class="math">\(2^n\)</span> 種標記加總才能得到邊際機率，算不出來。平均場（mean field）用互相獨立的分布 <span class="math">\(q(x)=\prod_iq_i(x_i)\)</span> 去逼近。</p>
-<details class="fold proof"><summary>推導：平均場的更新式</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>平均場的更新式</span></summary><div class="fold-body">
 <p>最小化 <span class="nb"><span class="math">\(\mathrm{KL}(q\Vert p)=\sum_xq(x)\log\frac{q(x)}{p(x)}\)</span>。</span>代入 <span class="nb"><span class="math">\(\log p(x)=-E(x)-\log Z\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\mathrm{KL}(q\Vert p)=\underbrace{\sum_i\sum_lq_i(l)\log q_i(l)+\E_q[E(x)]}_{F(q)}+\log Z .\]</div>
 <p><span class="math">\(\log Z\)</span> 和 <span class="math">\(q\)</span> 無關，所以最小化 <span class="nb"><span class="math">\(F\)</span>。</span>在 <span class="math">\(q\)</span> 之下不同像素獨立，</p>
@@ -517,7 +517,7 @@ e_i(l)=U_i(l)+\sum_{j\ne i}w_{ij}\,(1-q_j(l)).\]</div>
 </div></details>
 <div class="math-block numbered" id="eq-mf" tabindex="0">\[q_i(l)=\frac{\exp\{-U_i(l)-\sum_{j\ne i}w_{ij}(1-q_j(l))\}}{\sum_{l'}\exp\{-U_i(l')-\sum_{j\ne i}w_{ij}(1-q_j(l'))\}} .\]<span class="eqno">(5.14)</span></div>
 <p>讀法是：鄰居越不像標記 <span class="nb"><span class="math">\(l\)</span>，</span>選 <span class="math">\(l\)</span> 的代價越高。<span class="math">\(w_{ij}\)</span> 是高斯核時，對 <span class="math">\(j\)</span> 的加總就是一次高斯濾波，所有像素可以平行更新，這是全連接 CRF 能算得動的原因（<a class="cite" href="#ref-densecrf2011">Krähenbühl &amp; Koltun, 2012</a>）。平行更新不保證 <span class="math">\(F\)</span> 下降，但實務上多半收斂。把固定次數的更新展開成網路的層，就能和 U-Net 一起訓練（<a class="cite" href="#ref-crfrnn2015">Zheng et al., 2015</a>）。</p>
-<figure id="fig-crf"><img src="img/particle_picking/crf.webp" alt="每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件的像素召回率隨耦合強度的變化。" loading="lazy"><figcaption><b>圖 5.9</b>　每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件的像素召回率隨耦合強度的變化。</figcaption></figure>
+<figure id="fig-crf"><img src="img/particle_picking/crf.webp" alt="每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件的像素召回率隨耦合強度的變化。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.9</b>　每五個物件有一個特別小。由左到右：真實標記、逐點判斷、最佳耦合、過強的耦合，以及 Dice 與小物件的像素召回率隨耦合強度的變化。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>3×3 格子，和 512 種標記的窮舉結果比較
  耦合 w   邊際機率誤差（平均）  （最大）   KL(q‖p)
   0.05           0.000         0.000      0.0009
@@ -528,7 +528,7 @@ e_i(l)=U_i(l)+\sum_{j\ne i}w_{ij}\,(1-q_j(l)).\]</div>
 合成分割：逐點判斷 Dice 0.54；w = 0.20 時最高 0.79；w = 0.8 時 0.59，小物件的像素只留下 0%</pre></div>
 <p>小格子可以窮舉，拿來檢查近似的品質：每個小格子取九個像素中最大的邊際機率誤差，再對 40 個格子平均。耦合弱（<span class="nb"><span class="math">\(w=0.1\)</span>）</span>時平均 0.001；<span class="math">\(w=0.8\)</span> 時平均 0.08、最大 0.15。平均場忽略像素之間的相關，耦合越強，錯得越多，而且通常過度自信。</p>
 <p>大影像上，CRF 把 Dice 從 0.54 提高到 0.79。耦合太強時，小物件先消失。粒子的側面投影若比較小，CRF 就會系統性地刪掉某些方向，這是要特別檢查的地方。</p>
-<details class="fold codefold"><summary>程式：平均場更新、窮舉核對與分割</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;條件隨機場的平均場更新：小格子和窮舉比，大影像看效果。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>平均場更新、窮舉核對與分割</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;條件隨機場的平均場更新：小格子和窮舉比，大影像看效果。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">gaussian_filter</span>
@@ -588,7 +588,7 @@ e_i(l)=U_i(l)+\sum_{j\ne i}w_{ij}\,(1-q_j(l)).\]</div>
 </table></div>
 <p>三者的差距不大。下一節會說明這種表格該怎麼讀。</p>
 </section>
-<section id="eval"><div class="sec-num">5.11</div><h2>評估：分數怎麼算，能信多少</h2>
+<section id="eval"><h2><span class="sec-num">5.11</span>評估：分數怎麼算，能信多少</h2>
 <h3>指標</h3>
 <p>把挑到的點和標記做一對一配對，距離不超過容差才算對（一對一很重要，否則一顆粒子挑兩次會算兩次對）。令 <span class="math">\(\mathrm{TP}\)</span> 是配對成功的數目：</p>
 <div class="math-block" tabindex="0">\[\text{precision}=\frac{\mathrm{TP}}{\text{挑出的數目}},\qquad
@@ -599,7 +599,7 @@ F_1=\frac{2PR}{P+R} .\]</div>
 <div class="math-block" tabindex="0">\[\mathrm{IoU}=\frac{J}{2b^2-J},\qquad J=(b-\lvert\Delta_x\rvert)_+\,(b-\lvert\Delta_y\rvert)_+ .\]</div>
 <p><span class="math">\(\mathrm{IoU}&gt;0.6\)</span> 等價於 <span class="nb"><span class="math">\(J&gt;0.75b^2\)</span>：</span>只往一個方向偏時，偏移要小於 <span class="nb"><span class="math">\(0.25b\)</span>。</span>所以門檻的鬆緊和框的大小有關，不同論文的 precision 不能直接並排比較。</p>
 <h3>標記不完整時，分數偏向哪裡</h3>
-<details class="fold proof"><summary>推導：隨機漏標只壓低 precision</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>隨機漏標只壓低 precision</span></summary><div class="fold-body">
 <p>設真粒子中只有比例 <span class="math">\(\rho\)</span> 有標記，而且有沒有標記和會不會被挑到無關。挑出 <span class="math">\(m\)</span> 個，其中 <span class="math">\(t\)</span> 個是真粒子，真粒子共 <span class="math">\(n\)</span> 顆。挑中的真粒子各以機率 <span class="math">\(\rho\)</span> 有標記，所以</p>
 <div class="math-block" tabindex="0">\[\E[\mathrm{TP}_{\rm obs}]=\rho t .\]</div>
 <div class="math-block" tabindex="0">\[P_{\rm obs}\approx\frac{\rho t}m=\rho P,\qquad
@@ -607,7 +607,7 @@ R_{\rm obs}\approx\frac{\rho t}{\rho n}=R .\]</div>
 <p><span class="math">\(F_1\)</span> 介於中間：<span class="nb"><span class="math">\(F_{1,\rm obs}=2\rho PR/(\rho P+R)\)</span>。</span></p>
 </div></details>
 <p>漏標若和外觀有關，情況就不同。人眼容易漏掉暗的粒子，演算法也是。</p>
-<figure id="fig-labels"><img src="img/particle_picking/labels.webp" alt="固定一組挑選結果，只改變標記。左：隨機漏標。中：只漏掉較暗的粒子。右：完整標記下，分數隨容差改變。" loading="lazy"><figcaption><b>圖 5.10</b>　固定一組挑選結果，只改變標記。左：隨機漏標。中：只漏掉較暗的粒子。右：完整標記下，分數隨容差改變。</figcaption></figure>
+<figure id="fig-labels"><img src="img/particle_picking/labels.webp" alt="固定一組挑選結果，只改變標記。左：隨機漏標。中：只漏掉較暗的粒子。右：完整標記下，分數隨容差改變。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 5.10</b>　固定一組挑選結果，只改變標記。左：隨機漏標。中：只漏掉較暗的粒子。右：完整標記下，分數隨容差改變。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>標記比例   隨機漏標 P / R / F1        只漏掉較暗的粒子 P / R / F1
    1.0      0.85  0.56  0.67             0.85  0.56  0.67
    0.9      0.76  0.56  0.65             0.83  0.61  0.70
@@ -616,7 +616,7 @@ R_{\rm obs}\approx\frac{\rho t}{\rho n}=R .\]</div>
    0.6      0.48  0.54  0.51             0.71  0.78  0.74
    0.5      0.40  0.57  0.47             0.64  0.84  0.72</pre></div>
 <p>標記只剩七成時，precision 從 0.85 掉到 0.57（隨機漏標），挑選結果完全沒變。若漏掉的都是較暗的粒子，recall 反而從 0.56 升到 0.72，因為難的粒子從分母消失了。結論是：一個方法找到標記者漏掉的真粒子，會被扣分；和標記者有同樣盲點的方法，會被加分。</p>
-<details class="fold codefold"><summary>程式：標記不完整的影響</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;標記不完整時，precision、recall 與 F1 會偏到哪裡。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>標記不完整的影響</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;標記不完整時，precision、recall 與 F1 會偏到哪裡。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_mic</span><span class="w"> </span><span class="kn">import</span> <span class="n">match</span><span class="p">,</span> <span class="n">micrograph</span><span class="p">,</span> <span class="n">nms</span><span class="p">,</span> <span class="n">prf</span><span class="p">,</span> <span class="n">templates</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_ncc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MASK</span><span class="p">,</span> <span class="n">fast_ncc</span>
@@ -638,7 +638,7 @@ R_{\rm obs}\approx\frac{\rho t}{\rho n}=R .\]</div>
 <li>用同樣的後續流程做重建，比較解析度與取向分布，見<a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a>與<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。</li>
 </ol>
 </section>
-<section id="active"><div class="sec-num">5.12</div><h2>標記的成本：主動學習與偽標籤</h2>
+<section id="active"><h2><span class="sec-num">5.12</span>標記的成本：主動學習與偽標籤</h2>
 <p>標記是這個問題的瓶頸。除了 PU learning，還有兩個一般的方向。</p>
 <p><strong>主動學習</strong>（active learning）（<a class="cite" href="#ref-settles2012">Settles, 2012</a>）：讓模型選下一批要標什麼。最簡單的選法是標最不確定的，例如機率最接近 0.5、或熵最大的影像。問題是「不確定」有兩種來源：影像本身就模糊，標了也沒用；模型沒看過這種影像，標了很有用。令 <span class="math">\(\omega\)</span> 是模型參數，兩者可以分開：</p>
 <div class="math-block numbered" id="eq-bald" tabindex="0">\[\underbrace{\mathcal H\big[\E_\omega p(y\mid x,\omega)\big]}_{\text{總不確定性}}
@@ -648,7 +648,7 @@ R_{\rm obs}\approx\frac{\rho t}{\rho n}=R .\]</div>
 <p><strong>偽標籤</strong>：用目前的模型替未標記影像產生標記，再拿來訓練。只收有把握的預測，並要求影像做過擾動後答案不變（<a class="cite" href="#ref-fixmatch2020">Sohn et al., 2020</a>）。它的風險和模板偏差相同：模型在自己的輸出上訓練，錯誤會自我強化。需要一小批人工標記當作外部的檢查。</p>
 <p>實驗室的碩士論文在這兩個方向都做過，見<a title="挑粒子：分割、主動學習與偽標籤" href="lab_picking.html">挑粒子的方法</a>：U-Net 加 CRF 的流程（<a class="cite" href="#ref-chou2024seg">周柏呈, 2024</a>）、不確定性度量的比較（<a class="cite" href="#ref-li2025active">李祐瑄, 2025</a>）、基於位置不確定性的主動學習（<a class="cite" href="#ref-ruan2026active">阮柏誠, 2026</a>），以及兩階段的偽標籤（<a class="cite" href="#ref-liao2026pseudo">廖廣筑, 2026</a>）。</p>
 </section>
-<section id="tools"><div class="sec-num">5.13</div><h2>選哪一個工具</h2>
+<section id="tools"><h2><span class="sec-num">5.13</span>選哪一個工具</h2>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -704,6 +704,6 @@ R_{\rm obs}\approx\frac{\rho t}{\rho n}=R .\]</div>
 </div>
 <p>挑好、裁好的粒子影像，每一張的取向、位移與類別都還是未知數。<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>處理怎麼在這些未知數之下估計結構。</p>
 </section>
-<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-balanov2026">Balanov, A., Huleihel, W., Bendory, T. (2026). <a href="https://doi.org/10.1109/tsp.2026.3685712">Einstein From Noise: Statistical Analysis</a>. <i>IEEE Transactions on Signal Processing</i>, 74, 1751–1766.</li><li id="ref-benjamini1995">Benjamini, Y., Hochberg, Y. (1995). <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing</a>. <i>Journal of the Royal Statistical Society Series B: Statistical Methodology</i>, 57(1), 289–300.</li><li id="ref-bepler2019">Bepler, T., Morin, A., Rapp, M., Brasch, J., Shapiro, L., Noble, A. J., Berger, B. (2019). <a href="https://doi.org/10.1038/s41592-019-0575-8">Positive-unlabeled convolutional neural networks for particle picking in cryo-electron micrographs</a>. <i>Nature Methods</i>, 16(11), 1153–1160.</li><li id="ref-dhakal2023">Dhakal, A., Gyawali, R., Wang, L., Cheng, J. (2023). <a href="https://doi.org/10.1038/s41597-023-02280-2">A large expert-curated cryo-EM image dataset for machine learning protein particle picking</a>. <i>Scientific Data</i>, 10(1).</li><li id="ref-eldar2020">Eldar, A., Landa, B., Shkolnisky, Y. (2020). <a href="https://doi.org/10.1016/j.jsb.2020.107473">KLT picker: Particle picking using data-driven optimal templates</a>. <i>Journal of Structural Biology</i>, 210(2), 107473.</li><li id="ref-elkan2008">Elkan, C., Noto, K. (2008). <a href="https://doi.org/10.1145/1401890.1401920">Learning classifiers from only positive and unlabeled data</a>. <i>Proceedings of the 14th ACM SIGKDD international conference on Knowledge discovery and data mining</i>, 213–220.</li><li id="ref-gal2017">Gal, Y., Islam, R., Ghahramani, Z. (2017). <a href="https://doi.org/10.48550/ARXIV.1703.02910">Deep Bayesian Active Learning with Image Data</a>. <i>arXiv</i>.</li><li id="ref-gyawali2024">Gyawali, R., Dhakal, A., Wang, L., Cheng, J. (2024). <a href="https://doi.org/10.1093/bib/bbae282">CryoSegNet: accurate cryo-EM protein particle picking by integrating the foundational AI image segmentation model and attention-gated U-Net</a>. <i>Briefings in Bioinformatics</i>, 25(4).</li><li id="ref-heimowitz2018">Heimowitz, A., Andén, J., Singer, A. (2018). <a href="https://doi.org/10.1016/j.jsb.2018.08.012">APPLE picker: Automatic particle picking, a low-effort cryo-EM framework</a>. <i>Journal of Structural Biology</i>, 204(2), 215–227.</li><li id="ref-henderson2013">Henderson, R. (2013). <a href="https://doi.org/10.1073/pnas.1314449110">Avoiding the pitfalls of single particle cryo-electron microscopy: Einstein from noise</a>. <i>Proceedings of the National Academy of Sciences</i>, 110(45), 18037–18041.</li><li id="ref-sam2023">Kirillov, A., Mintun, E., Ravi, N., Mao, H., Rolland, C., Gustafson, L., Xiao, T., …, Girshick, R. (2023). <a href="https://doi.org/10.1109/iccv51070.2023.00371">Segment Anything</a>. <i>2023 IEEE/CVF International Conference on Computer Vision (ICCV)</i>, 3992–4003.</li><li id="ref-kiryo2017">Kiryo, R., Niu, G., Plessis, M. C. d., Sugiyama, M. (2017). <a href="https://doi.org/10.48550/ARXIV.1703.00593">Positive-Unlabeled Learning with Non-Negative Risk Estimator</a>. <i>arXiv</i>.</li><li id="ref-densecrf2011">Krähenbühl, P., Koltun, V. (2012). <a href="https://doi.org/10.48550/ARXIV.1210.5644">Efficient Inference in Fully Connected CRFs with Gaussian Edge Potentials</a>. <i>arXiv</i>.</li><li id="ref-focal2017">Lin, T., Goyal, P., Girshick, R., He, K., Dollar, P. (2017). <a href="https://doi.org/10.1109/iccv.2017.324">Focal Loss for Dense Object Detection</a>. <i>2017 IEEE International Conference on Computer Vision (ICCV)</i>, 2999–3007.</li><li id="ref-lindeberg1998">Lindeberg, T. (1998). <a href="https://doi.org/10.1023/a:1008045108935">Feature Detection with Automatic Scale Selection</a>. <i>International Journal of Computer Vision</i>, 30(2), 79–116.</li><li id="ref-vnet2016">Milletari, F., Navab, N., Ahmadi, S. (2016). <a href="https://doi.org/10.1109/3dv.2016.79">V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation</a>. <i>2016 Fourth International Conference on 3D Vision (3DV)</i>, 565–571.</li><li id="ref-yolo2016">Redmon, J., Divvala, S., Girshick, R., Farhadi, A. (2016). <a href="https://doi.org/10.1109/cvpr.2016.91">You Only Look Once: Unified, Real-Time Object Detection</a>. <i>2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 779–788.</li><li id="ref-unet2015">Ronneberger, O., Fischer, P., Brox, T. (2015). <a href="https://doi.org/10.1007/978-3-319-24574-4_28">U-Net: Convolutional Networks for Biomedical Image Segmentation</a>. <i>Lecture Notes in Computer Science</i>, 234–241.</li><li id="ref-roseman2003">Roseman, A. M. (2003). <a href="https://doi.org/10.1016/s0304-3991(02)00333-9">Particle finding in electron micrographs using a fast local correlation algorithm</a>. <i>Ultramicroscopy</i>, 94(3-4), 225–236.</li><li id="ref-scheres2015">Scheres, S. H. (2015). <a href="https://doi.org/10.1016/j.jsb.2014.11.010">Semi-automated selection of cryo-EM particles in RELION-1.3</a>. <i>Journal of Structural Biology</i>, 189(2), 114–122.</li><li id="ref-settles2012">Settles, B. (2012). <a href="https://doi.org/10.1007/978-3-031-01560-1">Active Learning</a>. <i>Synthesis Lectures on Artificial Intelligence and Machine Learning</i>.</li><li id="ref-fixmatch2020">Sohn, K., Berthelot, D., Li, C., Zhang, Z., Carlini, N., Cubuk, E. D., Kurakin, A., …, Raffel, C. (2020). <a href="https://doi.org/10.48550/ARXIV.2001.07685">FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence</a>. <i>arXiv</i>.</li><li id="ref-tegunov2019">Tegunov, D., Cramer, P. (2019). <a href="https://doi.org/10.1038/s41592-019-0580-y">Real-time cryo-electron microscopy data preprocessing with Warp</a>. <i>Nature Methods</i>, 16(11), 1146–1152.</li><li id="ref-voss2009">Voss, N., Yoshioka, C., Radermacher, M., Potter, C., Carragher, B. (2009). <a href="https://doi.org/10.1016/j.jsb.2009.01.004">DoG Picker and TiltPicker: Software tools to facilitate particle selection in single particle electron microscopy</a>. <i>Journal of Structural Biology</i>, 166(2), 205–213.</li><li id="ref-wagner2019">Wagner, T., Merino, F., Stabrin, M., Moriya, T., Antoni, C., Apelbaum, A., Hagel, P., …, Raunser, S. (2019). <a href="https://doi.org/10.1038/s42003-019-0437-z">SPHIRE-crYOLO is a fast and accurate fully automated particle picker for cryo-EM</a>. <i>Communications Biology</i>, 2(1).</li><li id="ref-crfrnn2015">Zheng, S., Jayasumana, S., Romera-Paredes, B., Vineet, V., Su, Z., Du, D., Huang, C., Torr, P. H. S. (2015). <a href="https://doi.org/10.1109/iccv.2015.179">Conditional Random Fields as Recurrent Neural Networks</a>. <i>2015 IEEE International Conference on Computer Vision (ICCV)</i>, 1529–1537.</li><li id="ref-chou2024seg">周柏呈 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0329124-152841">語義分割與條件隨機場於低溫電子顯微鏡粒子挑選之流程設計與實現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-liao2026pseudo">廖廣筑 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0615126-164645">有限標註條件下低溫電子顯微鏡粒子分割之兩階段迭代偽標籤學習框架</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-li2025active">李祐瑄 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0025125-151053">比較不同不確定性度量方法於基於資料池的主動學習框架下對低溫電子顯微鏡粒子挑選的表現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-ruan2026active">阮柏誠 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0628126-165309">基於位置不確定性之低溫電子顯微鏡粒子挑選主動學習方法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="preprocessing.html"><small>上一章</small>前處理：動作校正、劑量加權與 CTF 估計</a><a class="next" href="em_inference.html"><small>下一章</small>隱藏變數、EM 與 MAP</a></nav></article>
+<section id="refs"><h2>參考文獻</h2><ol class="refs"><li id="ref-balanov2026">Balanov, A., Huleihel, W., Bendory, T. (2026). <a href="https://doi.org/10.1109/tsp.2026.3685712">Einstein From Noise: Statistical Analysis</a>. <i>IEEE Transactions on Signal Processing</i>, 74, 1751–1766.</li><li id="ref-benjamini1995">Benjamini, Y., Hochberg, Y. (1995). <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing</a>. <i>Journal of the Royal Statistical Society Series B: Statistical Methodology</i>, 57(1), 289–300.</li><li id="ref-bepler2019">Bepler, T., Morin, A., Rapp, M., Brasch, J., Shapiro, L., Noble, A. J., Berger, B. (2019). <a href="https://doi.org/10.1038/s41592-019-0575-8">Positive-unlabeled convolutional neural networks for particle picking in cryo-electron micrographs</a>. <i>Nature Methods</i>, 16(11), 1153–1160.</li><li id="ref-dhakal2023">Dhakal, A., Gyawali, R., Wang, L., Cheng, J. (2023). <a href="https://doi.org/10.1038/s41597-023-02280-2">A large expert-curated cryo-EM image dataset for machine learning protein particle picking</a>. <i>Scientific Data</i>, 10(1).</li><li id="ref-eldar2020">Eldar, A., Landa, B., Shkolnisky, Y. (2020). <a href="https://doi.org/10.1016/j.jsb.2020.107473">KLT picker: Particle picking using data-driven optimal templates</a>. <i>Journal of Structural Biology</i>, 210(2), 107473.</li><li id="ref-elkan2008">Elkan, C., Noto, K. (2008). <a href="https://doi.org/10.1145/1401890.1401920">Learning classifiers from only positive and unlabeled data</a>. <i>Proceedings of the 14th ACM SIGKDD international conference on Knowledge discovery and data mining</i>, 213–220.</li><li id="ref-gal2017">Gal, Y., Islam, R., Ghahramani, Z. (2017). <a href="https://doi.org/10.48550/ARXIV.1703.02910">Deep Bayesian Active Learning with Image Data</a>. <i>arXiv</i>.</li><li id="ref-gyawali2024">Gyawali, R., Dhakal, A., Wang, L., Cheng, J. (2024). <a href="https://doi.org/10.1093/bib/bbae282">CryoSegNet: accurate cryo-EM protein particle picking by integrating the foundational AI image segmentation model and attention-gated U-Net</a>. <i>Briefings in Bioinformatics</i>, 25(4).</li><li id="ref-heimowitz2018">Heimowitz, A., Andén, J., Singer, A. (2018). <a href="https://doi.org/10.1016/j.jsb.2018.08.012">APPLE picker: Automatic particle picking, a low-effort cryo-EM framework</a>. <i>Journal of Structural Biology</i>, 204(2), 215–227.</li><li id="ref-henderson2013">Henderson, R. (2013). <a href="https://doi.org/10.1073/pnas.1314449110">Avoiding the pitfalls of single particle cryo-electron microscopy: Einstein from noise</a>. <i>Proceedings of the National Academy of Sciences</i>, 110(45), 18037–18041.</li><li id="ref-sam2023">Kirillov, A., Mintun, E., Ravi, N., Mao, H., Rolland, C., Gustafson, L., Xiao, T., …, Girshick, R. (2023). <a href="https://doi.org/10.1109/iccv51070.2023.00371">Segment Anything</a>. <i>2023 IEEE/CVF International Conference on Computer Vision (ICCV)</i>, 3992–4003.</li><li id="ref-kiryo2017">Kiryo, R., Niu, G., Plessis, M. C. d., Sugiyama, M. (2017). <a href="https://doi.org/10.48550/ARXIV.1703.00593">Positive-Unlabeled Learning with Non-Negative Risk Estimator</a>. <i>arXiv</i>.</li><li id="ref-densecrf2011">Krähenbühl, P., Koltun, V. (2012). <a href="https://doi.org/10.48550/ARXIV.1210.5644">Efficient Inference in Fully Connected CRFs with Gaussian Edge Potentials</a>. <i>arXiv</i>.</li><li id="ref-focal2017">Lin, T., Goyal, P., Girshick, R., He, K., Dollar, P. (2017). <a href="https://doi.org/10.1109/iccv.2017.324">Focal Loss for Dense Object Detection</a>. <i>2017 IEEE International Conference on Computer Vision (ICCV)</i>, 2999–3007.</li><li id="ref-lindeberg1998">Lindeberg, T. (1998). <a href="https://doi.org/10.1023/a:1008045108935">Feature Detection with Automatic Scale Selection</a>. <i>International Journal of Computer Vision</i>, 30(2), 79–116.</li><li id="ref-vnet2016">Milletari, F., Navab, N., Ahmadi, S. (2016). <a href="https://doi.org/10.1109/3dv.2016.79">V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation</a>. <i>2016 Fourth International Conference on 3D Vision (3DV)</i>, 565–571.</li><li id="ref-yolo2016">Redmon, J., Divvala, S., Girshick, R., Farhadi, A. (2016). <a href="https://doi.org/10.1109/cvpr.2016.91">You Only Look Once: Unified, Real-Time Object Detection</a>. <i>2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 779–788.</li><li id="ref-unet2015">Ronneberger, O., Fischer, P., Brox, T. (2015). <a href="https://doi.org/10.1007/978-3-319-24574-4_28">U-Net: Convolutional Networks for Biomedical Image Segmentation</a>. <i>Lecture Notes in Computer Science</i>, 234–241.</li><li id="ref-roseman2003">Roseman, A. M. (2003). <a href="https://doi.org/10.1016/s0304-3991(02)00333-9">Particle finding in electron micrographs using a fast local correlation algorithm</a>. <i>Ultramicroscopy</i>, 94(3-4), 225–236.</li><li id="ref-scheres2015">Scheres, S. H. (2015). <a href="https://doi.org/10.1016/j.jsb.2014.11.010">Semi-automated selection of cryo-EM particles in RELION-1.3</a>. <i>Journal of Structural Biology</i>, 189(2), 114–122.</li><li id="ref-settles2012">Settles, B. (2012). <a href="https://doi.org/10.1007/978-3-031-01560-1">Active Learning</a>. <i>Synthesis Lectures on Artificial Intelligence and Machine Learning</i>.</li><li id="ref-fixmatch2020">Sohn, K., Berthelot, D., Li, C., Zhang, Z., Carlini, N., Cubuk, E. D., Kurakin, A., …, Raffel, C. (2020). <a href="https://doi.org/10.48550/ARXIV.2001.07685">FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence</a>. <i>arXiv</i>.</li><li id="ref-tegunov2019">Tegunov, D., Cramer, P. (2019). <a href="https://doi.org/10.1038/s41592-019-0580-y">Real-time cryo-electron microscopy data preprocessing with Warp</a>. <i>Nature Methods</i>, 16(11), 1146–1152.</li><li id="ref-voss2009">Voss, N., Yoshioka, C., Radermacher, M., Potter, C., Carragher, B. (2009). <a href="https://doi.org/10.1016/j.jsb.2009.01.004">DoG Picker and TiltPicker: Software tools to facilitate particle selection in single particle electron microscopy</a>. <i>Journal of Structural Biology</i>, 166(2), 205–213.</li><li id="ref-wagner2019">Wagner, T., Merino, F., Stabrin, M., Moriya, T., Antoni, C., Apelbaum, A., Hagel, P., …, Raunser, S. (2019). <a href="https://doi.org/10.1038/s42003-019-0437-z">SPHIRE-crYOLO is a fast and accurate fully automated particle picker for cryo-EM</a>. <i>Communications Biology</i>, 2(1).</li><li id="ref-crfrnn2015">Zheng, S., Jayasumana, S., Romera-Paredes, B., Vineet, V., Su, Z., Du, D., Huang, C., Torr, P. H. S. (2015). <a href="https://doi.org/10.1109/iccv.2015.179">Conditional Random Fields as Recurrent Neural Networks</a>. <i>2015 IEEE International Conference on Computer Vision (ICCV)</i>, 1529–1537.</li><li id="ref-chou2024seg">周柏呈 (2024). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0329124-152841">語義分割與條件隨機場於低溫電子顯微鏡粒子挑選之流程設計與實現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-liao2026pseudo">廖廣筑 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0615126-164645">有限標註條件下低溫電子顯微鏡粒子分割之兩階段迭代偽標籤學習框架</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-li2025active">李祐瑄 (2025). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0025125-151053">比較不同不確定性度量方法於基於資料池的主動學習框架下對低溫電子顯微鏡粒子挑選的表現</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li><li id="ref-ruan2026active">阮柏誠 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0628126-165309">基於位置不確定性之低溫電子顯微鏡粒子挑選主動學習方法</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="preprocessing.html"><small>上一章</small>前處理：動作校正、劑量加權與 CTF 估計</a><a class="next" href="em_inference.html"><small>下一章</small>隱藏變數、EM 與 MAP</a></nav></article>
 <footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
 <script src="assets/site.js"></script></body></html>

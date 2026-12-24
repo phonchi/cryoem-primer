@@ -289,6 +289,8 @@ $a=1,b=2$ 時最後一項消失，化簡成 $\log(d_1/d_2)+d_2/d_1-1$。
 
 夾角的 KL 可以拆成兩塊，這是分開校正的起點。
 
+{{flow idcomp | 距離與夾角各自校正，再合起來選維度。}}
+
 ::: proof von Mises 的 KL 拆成集中度與位置
 令 $A(\tau)=I_1(\tau)/I_0(\tau)$。在 $q_{\nu_1,\tau_1}$ 下，$\E\cos(\theta-\nu_1)=A(\tau_1)$，$\E\sin(\theta-\nu_1)=0$，所以 $\E\cos(\theta-\nu_2)=A(\tau_1)\cos(\nu_2-\nu_1)$。代入得
 

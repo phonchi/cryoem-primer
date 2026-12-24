@@ -1,0 +1,245 @@
+# 演算法流程圖。節點：io 起訖、op 運算、pick 依準則選擇、wall 兩半交換的量；out 是到下一個節點的箭頭標籤
+em:
+  dir: row
+  items:
+    - {io: "起點 $\\theta^0$", d: "$V^0,\\ \\sigma^2,\\ p(\\phi)$"}
+    - loop:
+        label: 每一輪掃過全部影像一次
+        items:
+          - {op: E 步：算權重, c: pose, d: "$$w_{i\\phi}\\propto p(\\phi)\\,e^{-\\|y_i-A_\\phi V\\|^2/2\\sigma^2}$$ 對 $\\phi$ 正規化，每張影像的權重和是 1", out: "$w_{i\\phi}$"}
+          - {op: M 步：加權更新, c: V, d: "$V\\leftarrow$ 把 $y_i$ 依 $w_{i\\phi}$ 轉正後加權平均；再更新 $\\sigma^2$ 與 $p(\\phi)$"}
+        test: $\ell(\theta)$ 幾乎不再增加？
+        "no": 否：帶著新的 $V,\sigma^2$ 回到 E 步
+        "yes": "是：輸出"
+    - {io: "$\\widehat V$ 與每張影像的權重"}
+  note: "每一輪 $\\ell(\\theta)$ 都不會變小。把 E 步的權重換成只留最大的那一個，就是硬指派。"
+refine:
+  items:
+    - {io: 共同的低解析初始模型, d: 粒子隨機分成兩半}
+    - loop:
+        label: 每一輪
+        items:
+          - lanes:
+              - title: 半組 1
+                items:
+                  - {op: 姿態搜尋, c: pose, d: "拿 $y_i$ 比對自己的參考，只用到頻率 $k_{\\max}$"}
+                  - {op: 重建 $V_1$, c: V, d: "加權反投影，除以 $\\sum H^2$"}
+              - title: 半組 2
+                items:
+                  - {op: 姿態搜尋, c: pose, d: "拿 $y_i$ 比對自己的參考，只用到頻率 $k_{\\max}$"}
+                  - {op: 重建 $V_2$, c: V, d: "加權反投影，除以 $\\sum H^2$"}
+          - {wall: 兩半只在這裡交換資訊, d: "$F(k)=\\mathrm{FSC}(V_1,V_2)$。用它決定下一輪的 $k_{\\max}$，並把每半的參考乘上 $F$"}
+        test: "角度間隔已經夠細，$F$ 也不再改善？"
+        "no": 否：縮小角度間隔，由全域搜尋換成局部搜尋
+        "yes": "是：離開"
+    - {io: 合併兩半做最後的重建, d: "全圖的權重是 $2F/(1+F)$，不是 $F$"}
+cg:
+  dir: row
+  items:
+    - {op: 先算一次, d: "$b=A^*y$；$K=A^*A$ 的卷積核"}
+    - {io: "起點 $V=0$", d: "$r=b$<br>$z=C^{-1}r$<br>$p=z$"}
+    - loop:
+        label: 每輪一次卷積，不必再掃過影像
+        items:
+          - {op: 走一步, c: V, d: "$q=(K+\\lambda)p$，$\\alpha=\\dfrac{\\langle r,z\\rangle}{\\langle p,q\\rangle}$<br>$V\\mathrel{+}=\\alpha p$，$r\\mathrel{-}=\\alpha q$"}
+          - {op: 換方向, d: "$z=C^{-1}r$，$\\beta=\\dfrac{\\langle r,z\\rangle_{\\text{新}}}{\\langle r,z\\rangle_{\\text{舊}}}$<br>$p=z+\\beta p$"}
+        test: "$\\|r\\|<\\text{tol}\\,\\|b\\|$，或到輪數上限？"
+        "no": 否：沿新方向再走一步
+        "yes": "是：輸出 $V$"
+  note: 殘差小不等於離真值近。資料有雜訊時，誤差會先降後升，提早停止本身就是一種正則化。
+sdr:
+  dir: row
+  items:
+    - {io: "影像 $X_i$", d: 先減平均, out: "$p\\times q$"}
+    - {op: MPCA, c: V, d: "交替更新列、行兩組基底，先取寬鬆的 $p_u,q_u$", out: "$p_u\\times q_u$"}
+    - {pick: "SURE 選 $(p_0,q_0)$", d: 重建風險最小, out: "$U_i=A^{\\mathsf T}X_iB$"}
+    - {op: PCA, c: V, d: "對 $\\vec(U_i)$ 做，$p_0q_0$ 維", out: "$p_0q_0$ 維"}
+    - {pick: GIC 選 $r$, d: 概似減去懲罰, out: "$r$ 維"}
+    - {io: 每張影像 $r$ 個分數, d: 同時得到去雜訊的重建}
+gsup:
+  dir: row
+  items:
+    - {io: "只要給 $\\tau$ 與 $s$", d: "不必給群數。每張影像自成一群，$\\mu_i=x_i/\\tau$"}
+    - loop:
+        label: 所有點同時移動
+        items:
+          - {op: 算權重, c: pose, d: "$$w_{ij}=\\big(1-s\\|\\mu_i-\\mu_j\\|^2\\big)_+^{1/s}$$ 太遠的點恰好是 0"}
+          - {op: 移向鄰居, c: V, d: "$$\\mu_i\\leftarrow\\frac{\\sum_jw_{ij}\\mu_j}{\\sum_jw_{ij}}$$"}
+        test: 所有的點都不動了？
+        "no": "否：用新的位置重算權重"
+        "yes": "是：離開"
+    - {io: 停在同一處的點是一群, d: 群數由資料決定，離群影像自成小群}
+re2dc:
+  items:
+    - {op: Pre-Pro, d: 用去雜訊影像求對齊參數，套回原始影像}
+    - loop:
+        label: 每一輪影像都更正一些
+        items:
+          - {op: 2SDR 降到 $r$ 維, c: V, out: "分成 $N/n$ 份，平行處理"}
+          - {op: 每一份各自做動態 γ-SUP, c: z, d: 不必給群數，太小的群當成離群影像, out: 各份的類平均}
+          - {op: 再用 γ-SUP 合併成 $m$ 張參考圖, c: z, d: 太大的平均先拿掉, out: "$m$ 張參考圖"}
+          - {op: 全部影像對 $m$ 張參考圖對位, c: pose, d: 參考圖只負責轉正，不決定類別}
+        test: 已收斂，或到了最後一輪？
+        "no": 否：用轉正後的影像重新降維
+        "yes": 是：在分群之後離開
+    - {io: 類別與類平均, d: 需要時用 $k$-means 切開過大的群}
+cleapa:
+  items:
+    - {io: "潛座標 $z_1,\\dots,z_n$ 與兩端 $A,B$", d: 先建 $N$ 近鄰圖}
+    - loop:
+        label: 門檻 $q=0.1,0.2,\dots,0.9$ 各做一次
+        items:
+          - {op: 數鄰居，換成能量, c: z, d: "距離門檻 $\\theta$ 取第 $q$ 分位數，$E_v=-k_BT\\log(n_v/n_{\\rm ref})$"}
+          - {pick: 零能量的點占 1% 到 10%？, d: 不在範圍就換下一個 $q$}
+          - {op: Dijkstra 找 $A\to B$, c: pose, d: "邊權重 $w_{uv}=\\tfrac12(E_u+E_v)$"}
+          - {op: 評分, d: 路徑上每一點到鄰居的平均距離}
+        test: 九個門檻都試過？
+        "no": 否：換下一個 $q$
+        "yes": "是：離開"
+    - {io: 分數最小的那條路徑, d: 路上每一點都有真實粒子，可以解碼成體積}
+em2sdr:
+  dir: row
+  items:
+    - {io: "三組基底 $U_1,U_2,U_3$", d: 另有 $\Sigma_z$ 與 $\sigma_j^2$}
+    - loop:
+        label: 直接用二維影像，不必先重建大量體積
+        items:
+          - {op: E 步, c: z, d: "$H=A_j(U_2\\otimes U_3\\otimes U_1)$<br>每張影像算出 $\\tilde z_j$ 的事後平均 $\\rho_j$ 與變異 $C_j$"}
+          - {op: M 步, c: V, d: "$\\Sigma_z$ 與 $\\sigma_j^2$ 有閉式；三組基底輪流更新，每次都是二次問題"}
+        test: 參數不再改變？
+        "no": 否：用新的基底回到 E 步
+        "yes": "是：離開"
+    - {io: "對 $\\rho_j$ 做 PCA", d: 得到每張影像的構形座標，再分群}
+network:
+  items:
+    - lanes:
+        - title: 方法一：先平均
+          items:
+            - {op: 2SDR 去雜訊, c: V}
+            - {op: 交互相關建圖，社群偵測, c: pose, d: 找出方向與構形都相近的影像}
+            - {op: 每群取平均, d: SNR 提高約 $m$ 倍}
+            - {op: 平均影像的共通線建圖，社群偵測, c: z}
+            - {io: 社群就是構形}
+        - title: 方法二：先用一部分影像
+          items:
+            - {io: 取 $m$ 張影像}
+            - {op: 兩兩共通線距離, c: pose}
+            - {op: $k$ 近鄰圖，社群偵測, c: z}
+            - {op: 其餘影像指派到最近的社群, d: 比較次數由 $n^2$ 降到 $nm$}
+            - {io: 社群就是構形}
+ml2d:
+  dir: row
+  items:
+    - {io: "$K$ 個起始平均", d: 由隨機分組或挑幾張影像得到}
+    - loop:
+        label: 每一輪
+        items:
+          - {op: 和所有變換後的平均比對, d: "類別 $k$、角度與位移 $g$ 全部都試", out: 距離}
+          - {op: 換成權重, c: pose, d: "$w_{ikg}\\propto\\pi_k\\,e^{-\\|y_i-g A_k\\|^2/2\\sigma^2}$<br>對全部 $(k,g)$ 正規化", out: "$w_{ikg}$"}
+          - {op: 轉正後加權平均, c: V, d: "更新 $A_k$、$\\pi_k$ 與 $\\sigma^2$"}
+        test: 概似不再增加？
+        "no": 否：用新的平均再比一次
+        "yes": "是：輸出"
+    - {io: "類平均，以及每張影像屬於各類的機率"}
+  note: "$k$-means 只留權重最大的 $(k,g)$。RELION 在比對時加入 CTF 與有色雜訊，在平均時加入 $1/\\tau^2$ 的先驗。三者的骨架相同。"
+crisp:
+  dir: row
+  items:
+    - {io: 粒子座標, d: 公開資料庫就有, out: 投影}
+    - {op: 自動產生逐像素標籤, c: z, d: 先重建，再把三維結構投影回原位, out: 遮罩}
+    - {op: 分割網路, c: V, d: 架構、編碼器、損失函數都能替換, out: 機率圖}
+    - {op: CRF 修整邊界, c: pose, d: 讓鄰近像素互相參考, out: 乾淨的機率圖}
+    - {pick: 找中心, d: 輪廓、粒子追蹤或 NMS}
+    - {io: 粒子座標, d: 直接送進重建}
+cryoforum:
+  dir: row
+  items:
+    - {io: 一張粒子影像, d: 五個低通頻帶疊上原圖}
+    - {op: 卷積網路, c: V, d: 只要前向計算一次, out: "10 個數 $\\Theta$"}
+    - {op: 填成對稱矩陣, d: "$A=LL^{\\mathsf T}$，$4\\times4$", out: "$A$"}
+    - {op: 特徵分解, c: pose, d: "$\\lambda_1\\le\\cdots\\le\\lambda_4$"}
+    - {io: 取向與可信度, d: "最小特徵向量 $\\pm v_1$ 是取向；間距 $\\lambda_2-\\lambda_1$ 用來排序影像"}
+einstein:
+  dir: row
+  items:
+    - {io: 參考裡有一點雜訊, c: V}
+    - loop:
+        label: 每一輪都再放大一次
+        items:
+          - {op: 每張影像挑最像的姿態, c: pose, d: "$\\widehat\\phi_i=\\argmax_\\phi\\langle\\varepsilon_i,T_\\phi\\rangle$"}
+          - {op: 被挑中的影像平均起來像參考, c: V, d: "偏差約 $\\sigma\\sqrt{2\\ln M}$，不會隨影像數變小"}
+        test: 怎麼打斷它？
+        "no": 兩半各自用自己的參考，雜訊就不會同步
+        "yes": "把參考乘上 FSC，只用看得到訊號的頻率比對"
+    - {io: 看起來很細、其實是假的結構}
+attract:
+  dir: row
+  items:
+    - {io: 某一類剛好多幾張影像}
+    - loop:
+        label: 大類別越來越大
+        items:
+          - {op: 它的平均比較乾淨, c: V, d: "平均的雜訊是 $d\\sigma^2/M_k$"}
+          - {op: 每張影像到它的距離都小一點, c: pose, d: "小類影像到大類與到自己類的距離平方差，平均是<br>$\\Delta^2+d\\sigma^2(1/M_0-1/M_1)$"}
+        test: 訊號差距 $\Delta^2$ 夠大嗎？
+        "no": 不夠：別類的影像也被吸過來
+        "yes": 夠：類別維持穩定
+    - {io: 小類別消失，少見的方向不見了}
+leakage:
+  items:
+    - lanes:
+        - title: 共用一個參考
+          items:
+            - {op: 兩半影像對齊到同一個參考, c: pose}
+            - {op: 參考的雜訊同時印在兩張半圖上}
+            - {io: FSC 虛高, d: 兩半一致，但一致的是假的部分}
+        - title: 從一開始就分開
+          items:
+            - {op: 兩半各自對齊到自己的參考, c: pose}
+            - {op: 兩張半圖的雜訊互不相關}
+            - {io: FSC 反映真正的訊號, d: 只有兩半都看得到的結構才會相關}
+cryodrgn:
+  dir: row
+  items:
+    - {io: "影像 $y_i$", out: 編碼器}
+    - {op: 潛座標 $z_i$, c: z, d: 網路給出平均與寬度，再抽樣}
+    - {op: 解碼器逐點求值, c: V, d: "輸入頻率座標與 $z_i$，輸出那一點的係數", out: 乘上 CTF}
+    - {op: 和 $y_i$ 比較, d: 重建誤差加上 KL 項, c: data}
+    - {io: 更新兩個網路}
+  note: "切面的位置 $k=R_i^{\\mathsf T}(k_x,k_y,0)^{\\mathsf T}$ 來自共識精修，姿態與 CTF 都是給定的輸入。每張影像只需要算一片，不必產生整個體積。"
+spectral:
+  dir: row
+  items:
+    - {io: 影像與姿態}
+    - {op: 低解析度的線性座標, c: z, d: PCA 或 PPCA，每張影像一組座標, out: 座標}
+    - {op: 近鄰圖, d: 依密度調整權重, out: 圖拉普拉斯}
+    - {op: 特徵向量當成基底, c: pose, d: "$\\varphi_0,\\dots,\\varphi_{r-1}$ 沿著流形變化"}
+    - {op: 解 $r$ 個體積, c: V, d: 線性最小平方}
+    - {io: 每張影像自己的體積, d: "$V_i=\\sum_l\\alpha_l\\varphi_l(i)$"}
+nms:
+  dir: row
+  items:
+    - {io: 網路輸出的機率圖}
+    - {op: 由序列長度定門檻, c: V, d: "$N$ 個殘基就留下約 $\\lambda N$ 個最強的體素", out: 候選點}
+    - loop:
+        label: 最多五次
+        items:
+          - {op: NMS, d: "由強到弱保留，刪去半徑 $r_k$ 內的其他點"}
+          - {pick: 數量對嗎？, d: "太多就把 $r$ 乘 1.2，太少就乘 0.8"}
+        test: "數量落在 $0.7N_t$ 到 $1.5N_t$？"
+        "no": 否：換半徑再做
+        "yes": "是：輸出"
+    - {io: 候選原子, d: 再把 C、N 配給 Cα}
+idcomp:
+  items:
+    - {io: "每個點的 $k$ 個最近鄰"}
+    - lanes:
+        - title: 距離
+          items:
+            - {op: 最近鄰距離比, c: V}
+            - {op: 和相同樣本數的 $m$ 維球比較, d: "$\\Delta_{\\rm dist}(m)$"}
+        - title: 夾角
+          items:
+            - {op: 鄰居之間的夾角, c: pose}
+            - {op: 和相同樣本數的 $m$ 維球比較, d: "$\\Delta_{\\rm ang}(m)$"}
+    - {pick: "讓兩者相加最小的 $m$", d: "$\\hat d=\\argmin_m\\,[\\Delta_{\\rm dist}(m)+\\Delta_{\\rm ang}(m)]$"}

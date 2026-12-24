@@ -70,6 +70,8 @@ return 分數 G' vec(U_i)，重建影像 = 平均 + A mat(G G' vec(U_i)) B'
 
 以下是 1,000 張 $64\times64$ 粒子影像走一遍的過程。影像由 ASPIRE 0.14.3 的 `Simulation` 產生，30 個觀看方向，乘上七種離焦的對比轉移函數（contrast transfer function，CTF），再加白雜訊。
 
+{{flow sdr | 2SDR 的兩個階段。先利用矩陣結構縮小問題，再從小矩陣找出真正需要的方向。}}
+
 {{steps sdr-steps | 2SDR 的四個步驟。訊噪比 0.09，第一階段的上限是 (16,16)。}}
 
 步驟 1 的係數裡，雜訊還很多，相對誤差 {{v steps.e1:.2f}}。第一階段選到 $({{v steps.p0}},{{v steps.q0}})$ 後降到 {{v steps.e2:.2f}}，第二階段只留 {{v steps.r}} 個主成分，再降到 {{v steps.e3:.2f}}。相對誤差是均方誤差除以乾淨影像的變異數。

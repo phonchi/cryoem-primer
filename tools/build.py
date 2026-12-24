@@ -15,6 +15,9 @@ Markdown 之外可用的寫法：
   {{run 名稱 | 標題}}           收合的程式＋輸出
   {{fig 名稱 | 圖說}}           程式產生的圖
   {{steps 名稱 | 標題}}         逐步動畫
+  {{pipeline | 圖說}}            單粒子分析全流程（tools/pipeline.yml）
+  {{flow 名稱 | 圖說}}          演算法流程圖（content/figs/flows.yml）
+  {{concept 名稱 | 圖說}}       概念圖（tools/concepts.py）
   {{v 名稱.鍵:.2f}}             程式算出的數值，直接代入正文；陣列寫 {{v 名稱.鍵.0:.2f}}
 """
 from __future__ import annotations
@@ -37,6 +40,8 @@ from pygments.lexers import get_lexer_by_name
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bib import Bibliography  # noqa: E402
+import concepts  # noqa: E402
+import diagrams  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT, SRC, OUT, SITE, TPL = (ROOT / d for d in
@@ -105,7 +110,8 @@ def _container(md, kind):
         title = tokens[idx].info.strip()[len(kind):].strip()
         label = md.renderInline(title, env) if title else ""
         if mode == "details":
-            head = f"{prefix}：{label}" if prefix else label
+            tag = prefix or "補充"
+            head = f'<span class="ftag">{tag}</span><span>{label}</span>'
             return (f'<details class="fold {kind}"><summary>{head}</summary>'
                     f'<div class="fold-body">\n')
         lab = f'<div class="box-label">{label}</div>' if label else ""
@@ -241,7 +247,7 @@ def fig_src(stem, name):
 class Render:
     def __init__(self, page):
         self.p, self.md = page, make_md()
-        self.slots, self.cited, self.figno = [], [], 0
+        self.slots, self.cited, self.figno, self.diano = [], [], 0, 0
         self.env = {"eqs": {}}
         self.sections = []
         self.suffix = self.disambiguate()
@@ -258,7 +264,7 @@ class Render:
         return BIB.year(k) + self.suffix.get(k, "")
 
     def slot(self, h, block=True):
-        self.slots.append(h)
+        self.slots.append(self.polish(h) if 'class="dia ' in h else h)
         k = f"SLOT{len(self.slots) - 1}TOLS"
         return f"\n\n<div>{k}</div>\n\n" if block else k
 
@@ -318,7 +324,7 @@ class Render:
             body = code_html(visible_code(script_text(st, name)))
             if (OUT / st / f"{name}.txt").exists() and (OUT / st / f"{name}.txt").read_text().strip():
                 body += out_html(st, name)
-            return self.slot(f'<details class="fold codefold"><summary>程式：{self.inline(cap or name)}'
+            return self.slot(f'<details class="fold codefold"><summary><span class="ftag">程式</span><span>{self.inline(cap or name)}</span>'
                              f'</summary><div class="fold-body">{body}</div></details>')
         if kind == "fig":
             self.figno += 1
@@ -326,9 +332,17 @@ class Render:
             alt = re.sub(r"[$\\*`{}]|<[^>]+>", "", cap)
             alt = re.sub(r"\[-?@[^\]]+\]", "", alt)
             return self.slot(f'<figure id="fig-{name}"><img src="{src}" alt="{html.escape(alt)}" loading="lazy">'
-                             f'<figcaption><b>圖 {self.p.num}.{self.figno}</b>　{self.inline(cap)}</figcaption></figure>')
+                             f'<figcaption><span class="tag solid">計算結果</span><b>圖 {self.p.num}.{self.figno}</b>　{self.inline(cap)}</figcaption></figure>')
         if kind == "steps":
             return self.slot(self.steps(name, cap))
+        if kind == "pipeline":
+            return self.slot(diagrams.pipeline_html(self, SITE, BY, cap or name))
+        if kind in ("flow", "concept"):
+            self.diano += 1
+            what = "流程圖" if kind == "flow" else "示意圖"
+            body = diagrams.flow_html(self, name) if kind == "flow" else concepts.html(self, name)
+            return self.slot(f'<figure class="dia dia-{kind}" id="{kind}-{name}">{body}<figcaption><span class="tag">{what}</span>'
+                             f'<b>{self.p.num}-{chr(64 + self.diano)}</b>　{self.inline(cap)}</figcaption></figure>')
         raise BuildError(f"{st}: 不認得 {kind}")
 
     def steps(self, name, cap):
@@ -369,9 +383,9 @@ class Render:
             if m.group(1) in self.env["eqs"]:
                 raise BuildError(f"{self.p.stem}: 公式標籤重複 {m.group(1)}")
             self.env["eqs"][m.group(1)] = f"{self.p.num}.{n}"
-        text = re.sub(r"^\{\{(code|out|run|fig|steps) (.*?)\}\}\s*$", self.directive, text, flags=re.M)
+        text = re.sub(r"^\{\{(code|out|run|fig|steps|pipeline|flow|concept) (.*?)\}\}\s*$", self.directive, text, flags=re.M)
         text = self.pre_inline(text)
-        left = re.search(r"\{\{(?:code|out|run|fig|steps|v)\b[^}]*", text)
+        left = re.search(r"\{\{(?:code|out|run|fig|steps|pipeline|flow|concept|v)\b[^}]*", text)
         if left:
             raise BuildError(f"{self.p.stem}: 未處理的指令 {left.group(0)}")
 
@@ -388,14 +402,14 @@ class Render:
             t = self.md.renderInline(title, self.env)
             self.sections.append((sid, num, t))
             h = self.md.render(re.sub(r"^### (.+?) \{#([\w-]+)\}\s*$", r'<h3 id="\2">\1</h3>' + "\n", src, flags=re.M), self.env)
-            body.append(f'<section id="{sid}"><div class="sec-num">{num}</div><h2>{t}</h2>\n{h}</section>')
+            body.append(f'<section id="{sid}"><h2><span class="sec-num">{num}</span>{t}</h2>\n{h}</section>')
         out = intro, "\n".join(body)
         return tuple(self.fill(self.polish(x)) for x in out)
 
     @staticmethod
     def polish(h):
         """公式與緊接的標點不分行；中文與全形括號之間不留空白。"""
-        h = re.sub(r'(<span class="math">[^<]{1,60}</span>)([，。、；：）」])', r'<span class="nb">\1\2</span>', h)
+        h = re.sub(r'(<span class="math">[^<]{1,90}</span>)([，。、；：）」])', r'<span class="nb">\1\2</span>', h)
         return re.sub(r"(?<=[\u4e00-\u9fff，。」]) (?=（)|(?<=）) (?=[\u4e00-\u9fff])", "", h)
 
     def fill(self, h):
@@ -408,7 +422,7 @@ class Render:
             return ""
         keys = sorted(self.cited, key=lambda k: (BIB.author(k).lower(), self.year(k)))
         li = "".join(f'<li id="ref-{k}">{BIB.entry(k).replace(f"({BIB.year(k)})", f"({self.year(k)})", 1)}</li>' for k in keys)
-        return f'<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs">{li}</ol></section>'
+        return f'<section id="refs"><h2>參考文獻</h2><ol class="refs">{li}</ol></section>'
 
 
 # ── 版面 ────────────────────────────────────────────────────────────────
@@ -424,17 +438,19 @@ def head(title, desc, mathjax=True):
 </head>"""
 
 
-def sidebar(cur):
+def sidebar(cur, secs=()):
     out = ['<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a>']
     for g in CFG["groups"]:
         items = [BY[i["stem"]] for i in g["pages"] if BY[i["stem"]].exists]
         if not items:
             continue
-        op = " open" if cur in items or cur is None else ""
+        op = " open" if cur in items or (cur is None and g["id"] == "spa") else ""
         out.append(f'<details{op}><summary>{g["name"]}</summary>')
         for q in items:
             a = ' aria-current="page"' if q is cur else ""
             out.append(f'<a href="{q.file}"{a}><span>{q.num}</span>{html.escape(q.meta.get("short", q.title))}</a>')
+            if q is cur and secs:
+                out.append('<div class="side-secs">' + "".join(f'<a href="#{s}">{t}</a>' for s, _, t in secs) + "</div>")
         out.append("</details>")
     return "".join(out) + "</nav>"
 
@@ -448,13 +464,13 @@ def pager(p):
     return f'<nav class="pager" aria-label="上一章與下一章">{cell(a, "prev", "上一章")}{cell(b, "next", "下一章")}</nav>'
 
 
-def layout(p, title, inner, desc):
+def layout(p, title, inner, desc, secs=()):
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 {head(title, desc)}
-<body><a class="skip" href="#main">跳到內容</a>
+<body class="z-{p.group['id'] if p else 'home'}"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-{sidebar(p)}
+{sidebar(p, secs)}
 <main id="main">{inner}
 <footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
 <script src="assets/site.js"></script></body></html>
@@ -488,17 +504,37 @@ def build(p):
     label = f'{p.group["name"]}　{p.num}'
     nb = notebook_link(p) + "".join(f'<a class="btn" href="{u}">{t}</a>' for t, u in (m.get("links") or {}).items())
     inner = f"""<header class="hero"><div class="kicker">{label}</div><h1>{html.escape(p.title)}</h1>
-<p class="sub">{r.fill(r.inline(m.get('subtitle', '')))}</p>{hero_f}{f'<div class="btns">{nb}</div>' if nb else ''}</header>
+<p class="sub">{r.fill(r.inline(m.get('subtitle', '')))}</p>{hero_f}{diagrams.locator_html(p, BY)}{f'<div class="btns">{nb}</div>' if nb else ''}</header>
 <article>{f'<div class="intro">{intro}</div>' if intro.strip() else ''}
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div>{toc}</div></nav>
 {body}
 {refs}{pager(p)}</article>"""
     desc = re.sub(r"[$\\{}*]", "", m.get("subtitle", p.title))
-    page = layout(p, f"{p.title}｜Cryo-EM 計算與統計自學", inner, desc)
+    page = layout(p, f"{p.title}｜Cryo-EM 計算與統計自學", inner, desc, r.sections)
     (SITE / p.file).write_text(page, encoding="utf-8")
     n = len(re.findall(r"[\u4e00-\u9fff]", re.sub(r"<script.*?</script>|<[^>]+>", "", body, flags=re.S)))
     print(f"  {p.file:34s} {n:6d} 字  {len(r.sections):2d} 節  圖 {r.figno}")
     return n
+
+
+def home(r, meta, intro, body):
+    """首頁：觀測模型、全流程圖、分階段的章節列表、研究專區。"""
+    m = lambda s: r.fill(r.inline(s))
+    out = []
+    for g in CFG["groups"]:
+        have = {i["stem"] for i in g["pages"] if BY[i["stem"]].exists}
+        row = lambda q: (f'<a class="row" href="{q.file}"><span class="n">{q.num}</span><span><b>{html.escape(q.title)}</b>'
+                         f'<small>{m(q.meta.get("card", q.meta.get("subtitle", "")))}</small></span></a>')
+        parts = g.get("parts") or [{"name": "", "pages": [i["stem"] for i in g["pages"]]}]
+        assert sum((q["pages"] for q in parts), []) == [i["stem"] for i in g["pages"]], g["id"]
+        blocks = "".join('<div class="part">' + (f'<h3>{q["name"]}</h3>' if q["name"] else "") + '<div class="rows">'
+                         + "".join(row(BY[s]) for s in q["pages"] if s in have) + "</div></div>" for q in parts)
+        out.append(f'<section class="deck d-{g["id"]}" id="g-{g["id"]}"><h2>{g["name"]}</h2><p>{g["desc"]}</p>{blocks}</section>')
+    term = "".join(f'<li class="r-{c}"><b>{m(s)}</b>{t}</li>' for s, t, c in meta["terms"])
+    return f"""<header class="hero home"><div class="home-l"><div class="kicker">{meta['kicker']}</div><h1>{html.escape(meta['title'])}</h1>
+<p class="sub">{m(meta['subtitle'])}</p><div class="btns"><a class="btn main" href="spa_overview.html">從第 1 章開始</a><a class="btn" href="prereq_stats.html">先補統計</a><a class="btn" href="lab_map.html">看我們的研究</a></div></div>
+<div class="home-r"><div class="hero-f">{m(meta['formula'])}</div><ul class="terms">{term}</ul></div></header>
+<article class="wide">{diagrams.pipeline_html(r, SITE, BY, meta['pipeline'])}<div class="intro">{intro}</div>{body}{''.join(out[k] for k in (1, 2, 0, 3))}</article>"""
 
 
 def build_index():
@@ -510,16 +546,7 @@ def build_index():
     p.stem, p.num, p.group, p.meta, p.text, p.legacy, p.path = "index", "0", {"name": ""}, meta, raw[m.end():], None, idx
     r = Render(p)
     intro, body = r.run()
-    cards = []
-    for g in CFG["groups"]:
-        items = [BY[i["stem"]] for i in g["pages"] if BY[i["stem"]].exists]
-        if not items:
-            continue
-        li = "".join(f'<a class="card" href="{q.file}"><span class="n">{q.num}</span><b>{html.escape(q.title)}</b>'
-                     f'<p>{r.fill(r.inline(q.meta.get("card", q.meta.get("subtitle", ""))))}</p></a>' for q in items)
-        cards.append(f'<section class="deck" id="g-{g["id"]}"><h2>{g["name"]}</h2><p>{g["desc"]}</p><div class="cards">{li}</div></section>')
-    inner = f"""<header class="hero home"><div class="kicker">{meta['kicker']}</div><h1>{html.escape(meta['title'])}</h1>
-<p class="sub">{r.inline(meta['subtitle'])}</p></header><article class="wide"><div class="intro">{intro}</div>{body}{''.join(cards)}</article>"""
+    inner = home(r, meta, intro, body)
     (SITE / "index.html").write_text(layout(None, meta["title"], inner, meta["subtitle"]), encoding="utf-8")
 
 

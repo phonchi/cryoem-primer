@@ -17,6 +17,8 @@ card: 兩兩位移的最小平方、對總和迭代對齊、局部動作的多�
 
 設影片有 $T$ 格，第 $i$ 格在像素 $p$ 收到的電子數是
 
+{{concept movie | 一段影片怎麼變成一張照片：對齊、加權、相加。}}
+
 $$
 c_{ip}\sim\operatorname{Poisson}\big(g_p\,\lambda\,[1+x(r_p-s_i)]\big),\qquad i=1,\dots,T .
 $$ (eq:movie)

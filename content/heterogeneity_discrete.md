@@ -27,6 +27,8 @@ $z_i$ 描述第 $i$ 顆粒子的構形（conformation）或組成。它和姿態
 
 三者的差別在於 $V(z)$ 這個集合的形狀：幾個孤立的點、一個平面，或一個彎曲的曲面。
 
+{{concept hetmodels | 四種描述構形的方式，差別在 $z$ 是什麼。本章講前兩種，後兩種在[[heterogeneity_continuous]]。}}
+
 ### 全部平均會損失什麼
 
 先看不處理異質性的代價。假設分子有一塊區域 $D$ 會移動，兩種狀態相差平移 $\delta$，占比是 $\beta$ 與 $1-\beta$。角度已知時，一起重建得到兩者的加權平均。平移在 Fourier 空間只改變相位，所以這一塊的 Fourier 係數變成
@@ -74,6 +76,8 @@ $$
 $$
 \Cov(y)=\underbrace{\E_A[A\Sigma_VA\T]}_{\text{構形}}+\underbrace{\Cov_A(A\mu)}_{\text{觀看方向與 CTF}}+\underbrace{\sigma^2I}_{\text{雜訊}} .
 $$ (eq:total)
+
+{{concept variance | 影像變異的三個來源。}}
 
 第二項和異質性無關。就算 $\Sigma_V=0$，它仍然存在，而且通常比第一項大得多。下面讓六顆球組成的分子有兩顆擺動 $\pm34$ 度，從 400 個方向看，不加雜訊。
 

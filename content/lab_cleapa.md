@@ -149,6 +149,8 @@ $r_0$ 是零能量節點的比例。$\theta$ 太小時，幾乎沒有節點數�
 
 下面把 Dijkstra 拆開看。圖上只留 60 個點，方便看清每一步。
 
+{{flow cleapa | CLEAPA 的搜尋。門檻由資料自己選，路徑一定經過真實的粒子。}}
+
 {{steps dijkstra-steps | 能量權重的 Dijkstra：每次確定一個點}}
 
 這張小圖的最短路徑沒有經過 C，最近的距離是 {{v dijkstra.via:.2f}}。強迫它經過 C，總成本會從 {{v dijkstra.cost:.2f}} 升到 {{v dijkstra.viaC:.2f}}，所以 Dijkstra 沒有找錯，它給的就是總成本最小的路。60 個點太稀疏，谷裡沒有足夠的點可走。樣本多了以後走不走得到谷裡，還要看成本是怎麼定義的。

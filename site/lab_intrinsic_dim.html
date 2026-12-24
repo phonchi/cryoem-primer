@@ -8,16 +8,16 @@
 <link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 </head>
-<body><a class="skip" href="#main">跳到內容</a>
+<body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html" aria-current="page"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html" aria-current="page"><span>R14</span>本徵維度</a><div class="side-secs"><a href="#why">和選秩有什麼不同</a><a href="#ratio">只靠距離的比</a><a href="#angle">夾角也帶有維度的資訊</a><a href="#bias">維度高時，估計會偏低</a><a href="#danco">DANCo：用相同樣本數的球來校正</a><a href="#componentwise">把距離與角度分開校正</a><a href="#package">用公開套件實跑</a><a href="#results">論文的實驗結果怎麼讀</a><a href="#cryoem">對 cryo-EM 有什麼意義</a><a href="#practice">實際使用的步驟</a><a href="#limits">限制</a><a href="#links">接到主線</a></div><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R14</div><h1>本徵維度：一群高維資料到底有幾個自由度</h1>
-<p class="sub">資料可能存成上萬個數字，真正能自由改變的方向只有幾個。這一章用最近鄰的距離與夾角數出它們，並說明數字為什麼常常偏低。</p><div class="hero-f"><span class="math">\(J(m)=\Delta_{\mathrm{dist}}(m)+\Delta_{\mathrm{ang}}(m),\qquad \hat d=\argmin_m J(m)\)</span></div><div class="btns"><a class="btn" href="notebooks/lab_intrinsic_dim.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_intrinsic_dim.ipynb">在 Colab 開啟</a></div></header>
+<p class="sub">資料可能存成上萬個數字，真正能自由改變的方向只有幾個。這一章用最近鄰的距離與夾角數出它們，並說明數字為什麼常常偏低。</p><div class="hero-f"><span class="math">\(J(m)=\Delta_{\mathrm{dist}}(m)+\Delta_{\mathrm{ang}}(m),\qquad \hat d=\argmin_m J(m)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：異質性</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="on" aria-current="step"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_intrinsic_dim.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_intrinsic_dim.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p>一張 <span class="math">\(128\times128\)</span> 的影像有 16,384 個像素。如果影像只隨一個角度改變，這些像素其實由一個數字決定。資料能自由改變的方向數，叫做本徵維度（intrinsic dimension，ID）。</p>
 <p>我們在（<a class="cite" href="#ref-idcryo">Huang et al., 2026</a>）裡研究怎麼估計本徵維度，做法是把距離與角度兩種線索分開校正。它與黃祉瑄的碩士論文（<a class="cite" href="#ref-huang2026id">黃祉瑄, 2026</a>）屬於同一個主題，碩論從同樣的 DANCo 演算法出發。本章推導每一種線索從哪裡來，並用已知維度的例子看它們偏多少。</p>
 </div>
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#why"><span>R14.1</span>和選秩有什麼不同</a><a href="#ratio"><span>R14.2</span>只靠距離的比</a><a href="#angle"><span>R14.3</span>夾角也帶有維度的資訊</a><a href="#bias"><span>R14.4</span>維度高時，估計會偏低</a><a href="#danco"><span>R14.5</span>DANCo：用相同樣本數的球來校正</a><a href="#componentwise"><span>R14.6</span>把距離與角度分開校正</a><a href="#package"><span>R14.7</span>用公開套件實跑</a><a href="#results"><span>R14.8</span>論文的實驗結果怎麼讀</a><a href="#cryoem"><span>R14.9</span>對 cryo-EM 有什麼意義</a><a href="#practice"><span>R14.10</span>實際使用的步驟</a><a href="#limits"><span>R14.11</span>限制</a><a href="#links"><span>R14.12</span>接到主線</a></div></nav>
-<section id="why"><div class="sec-num">R14.1</div><h2>和選秩有什麼不同</h2>
+<section id="why"><h2><span class="sec-num">R14.1</span>和選秩有什麼不同</h2>
 <p><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的秩問的是：要幾個線性方向，才能把訊號張開？本徵維度問的是：在一個點附近，資料能往幾個方向動？</p>
 <p>平面上的圓是最簡單的對照。圓上的點只有角度一個自由度，本徵維度是 1，但它張開整個平面，秩是 2。瑞士捲（swiss roll）是一張捲起來的紙，本徵維度 2，秩是 3。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -53,7 +53,7 @@
 </table></div>
 <p>數學上，假設資料 <span class="math">\(x_1,\dots,x_n\in\R^D\)</span> 是從一個 <span class="math">\(d\)</span> 維流形上的密度抽出來的，<span class="nb"><span class="math">\(d\le D\)</span>，</span>目標是由資料估計 <span class="nb"><span class="math">\(d\)</span>。</span>各種方法的整理見（<a class="cite" href="#ref-campadelli2015">Campadelli et al., 2015</a>）。</p>
 </section>
-<section id="ratio"><div class="sec-num">R14.2</div><h2>只靠距離的比</h2>
+<section id="ratio"><h2><span class="sec-num">R14.2</span>只靠距離的比</h2>
 <p>在 <span class="math">\(d\)</span> 維空間裡，半徑 <span class="math">\(r\)</span> 的球體積正比於 <span class="nb"><span class="math">\(r^d\)</span>。</span>維度越高，點越容易落在球的外緣，最近的幾個鄰居距離就越接近。這就是距離的線索。</p>
 <p>令 <span class="math">\(r_1\le r_2\le\cdots\)</span> 是某點到各個鄰居的距離，取 <span class="nb"><span class="math">\(a&lt;b\)</span>。</span></p>
 <div class="box thm"><div class="box-label">距離比的分布</div>
@@ -61,7 +61,7 @@
 <div class="math-block" tabindex="0">\[\Bigl(\frac{r_a}{r_b}\Bigr)^d\sim\mathrm{Beta}(a,\,b-a),\]</div>
 <p>而且這個分布與密度的大小無關。</p>
 </div>
-<details class="fold proof"><summary>推導：為什麼是 Beta 分布</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>為什麼是 Beta 分布</span></summary><div class="fold-body">
 <p>固定 <span class="nb"><span class="math">\(r_b\)</span>。</span>比第 <span class="math">\(b\)</span> 個鄰居更近的 <span class="math">\(b-1\)</span> 個點，在半徑 <span class="math">\(r_b\)</span> 的球內獨立且均勻分布。</p>
 <p>其中一點距離不超過 <span class="math">\(r\)</span> 的機率是體積比 <span class="nb"><span class="math">\((r/r_b)^d\)</span>。</span>所以 <span class="math">\(U=(r/r_b)^d\)</span> 在 <span class="math">\([0,1]\)</span> 上均勻。</p>
 <p><span class="math">\(r_a\)</span> 是這 <span class="math">\(b-1\)</span> 個距離中第 <span class="math">\(a\)</span> 小的，所以 <span class="math">\((r_a/r_b)^d\)</span> 是 <span class="math">\(b-1\)</span> 個均勻變數的第 <span class="math">\(a\)</span> 個順序統計量。它的密度是</p>
@@ -71,7 +71,7 @@
 <p>換成 <span class="nb"><span class="math">\(\mu=r_b/r_a\ge1\)</span>，</span>密度是</p>
 <div class="math-block numbered" id="eq-gride" tabindex="0">\[f_d(\mu)=\frac{d\,(\mu^d-1)^{b-a-1}}{\mathrm B(b-a,a)\;\mu^{d(b-1)+1}} .\]<span class="eqno">(R14.1)</span></div>
 <p>這是 Gride 的一般形式（<a class="cite" href="#ref-gride2022">Denti et al., 2022</a>）。幾種常用方法都是它的特例，或把多個比值合併。</p>
-<details class="fold proof"><summary>推導：TWO-NN 與 MLE</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>TWO-NN 與 MLE</span></summary><div class="fold-body">
 <p>取 <span class="nb"><span class="math">\(a=1\)</span>、</span><span class="nb"><span class="math">\(b=2\)</span>，</span><a class="eqref" href="#eq-gride">(R14.1)</a> 變成 <span class="nb"><span class="math">\(f_d(\mu)=d\,\mu^{-(d+1)}\)</span>，</span>是 Pareto 分布。<span class="math">\(n\)</span> 個點的對數概似是</p>
 <div class="math-block" tabindex="0">\[\ell(d)=n\log d-(d+1)\sum_i\log\mu_i ,\]</div>
 <p>微分得 <span class="nb"><span class="math">\(n/d=\sum_i\log\mu_i\)</span>，</span>所以</p>
@@ -80,7 +80,7 @@
 <div class="math-block" tabindex="0">\[\hat d_k(x)=\Bigl[\frac1{k-1}\sum_{j=1}^{k-1}\log\frac{r_k}{r_j}\Bigr]^{-1} .\]</div>
 </div></details>
 <p>TWO-NN 只用兩個最近的鄰居（<a class="cite" href="#ref-twonn2017">Facco et al., 2017</a>），MLE 用到 <span class="math">\(k\)</span> 個（<a class="cite" href="#ref-levina2004">Levina &amp; Bickel, 2004</a>）。MiND 用最近與第 <span class="math">\(k+1\)</span> 個鄰居的比 <span class="math">\(\rho=r_1/r_{k+1}\)</span> （<a class="cite" href="#ref-mind2011">Lombardi et al., 2011</a>），密度是 <span class="nb"><span class="math">\(k\,d\,\rho^{d-1}(1-\rho^d)^{k-1}\)</span>，</span>也就是 <span class="nb"><span class="math">\(\rho^d\sim\mathrm{Beta}(1,k)\)</span>。</span></p>
-<details class="fold proof"><summary>推導：平均的方式與抽樣誤差</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>平均的方式與抽樣誤差</span></summary><div class="fold-body">
 <p>由上面的推導，<span class="math">\(d/\hat d_k(x)\)</span> 等於 <span class="math">\(k-1\)</span> 個標準指數變數的平均，也就是 <span class="nb"><span class="math">\(G/(k-1)\)</span>，</span><span class="nb"><span class="math">\(G\sim\mathrm{Gamma}(k-1,1)\)</span>。</span>因此</p>
 <div class="math-block" tabindex="0">\[\E\frac1{\hat d_k}=\frac1d,\qquad
 \E\,\hat d_k=(k-1)\,d\;\E\frac1G=\frac{k-1}{k-2}\,d .\]</div>
@@ -88,10 +88,10 @@
 <p>若 <span class="math">\(n\)</span> 個點近似獨立，合併後共有 <span class="math">\(n(k-1)\)</span> 個指數變數，標準差約為 <span class="nb"><span class="math">\(d/\sqrt{n(k-1)}\)</span>。</span>取 <span class="nb"><span class="math">\(d=20\)</span>、</span><span class="nb"><span class="math">\(n=1000\)</span>、</span><span class="nb"><span class="math">\(k=10\)</span>，</span>約 0.21。</p>
 </div></details>
 <p>這個數字之後會用到：如果估計值離真值差了 4 或 5，那就不是抽樣誤差，而是假設不成立。</p>
-<details class="fold detail"><summary>用幾個鄰居</summary><div class="fold-body">
+<details class="fold detail"><summary><span class="ftag">補充</span><span>用幾個鄰居</span></summary><div class="fold-body">
 <p><a class="eqref" href="#eq-gride">(R14.1)</a> 只用到局部的假設：在 <span class="math">\(r_b\)</span> 的範圍內密度大致固定、流形大致平坦。<span class="math">\(b\)</span> 小，這個假設較容易成立，但比值容易被雜訊影響，因為最近的距離可能和雜訊一樣大。<span class="math">\(b\)</span> 大，雜訊的影響變小，曲率與邊界的影響變大。選鄰居數就是在這兩邊取捨。</p>
 </div></details>
-<figure id="fig-ratio"><img src="img/lab_intrinsic_dim/ratio.webp" alt="左、中：五維立方體內部的點，直方圖是模擬，曲線是理論密度。右：方向均勻時，兩個鄰居夾角的密度。" loading="lazy"><figcaption><b>圖 R14.1</b>　左、中：五維立方體內部的點，直方圖是模擬，曲線是理論密度。右：方向均勻時，兩個鄰居夾角的密度。</figcaption></figure>
+<figure id="fig-ratio"><img src="img/lab_intrinsic_dim/ratio.webp" alt="左、中：五維立方體內部的點，直方圖是模擬，曲線是理論密度。右：方向均勻時，兩個鄰居夾角的密度。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R14.1</b>　左、中：五維立方體內部的點，直方圖是模擬，曲線是理論密度。右：方向均勻時，兩個鄰居夾角的密度。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>KL 散度       封閉式      數值積分
 r2/r1       0.09453489  0.09453489
 r10/r5      0.44689681  0.44689681
@@ -100,9 +100,9 @@ von Mises   0.32321235  0.32321235
 
 內部點 1535 個，TWO-NN 估計 5.089（真值 5）；ρ⁵ 的平均 0.0923，Beta(1,10) 的平均 0.0909</pre></div>
 </section>
-<section id="angle"><div class="sec-num">R14.3</div><h2>夾角也帶有維度的資訊</h2>
+<section id="angle"><h2><span class="sec-num">R14.3</span>夾角也帶有維度的資訊</h2>
 <p>第二個線索是方向。從一點看出去，兩個鄰居的夾角 <span class="math">\(\theta\)</span> 在高維空間裡會集中在 90 度附近。</p>
-<details class="fold proof"><summary>推導：夾角的密度</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>夾角的密度</span></summary><div class="fold-body">
 <p>方向在 <span class="math">\(d\)</span> 維單位球面上均勻。固定第一個方向當作北極，第二個方向與它夾角在 <span class="math">\([\theta,\theta+d\theta]\)</span> 的機率，正比於該緯度圈的面積。緯度圈是半徑 <span class="math">\(\sin\theta\)</span> 的 <span class="math">\(d-2\)</span> 維球面，所以</p>
 <div class="math-block" tabindex="0">\[h_d(\theta)=\frac{\Gamma(d/2)}{\sqrt\pi\,\Gamma((d-1)/2)}\sin^{d-2}\theta,\qquad 0\le\theta\le\pi .\]</div>
 <p>它對 <span class="math">\(\pi/2\)</span> 對稱，平均是 <span class="nb"><span class="math">\(\pi/2\)</span>。</span>令 <span class="nb"><span class="math">\(\theta=\pi/2+t\)</span>，</span><span class="nb"><span class="math">\(\log\sin^{d-2}\theta=(d-2)\log\cos t\approx-(d-2)t^2/2\)</span>，</span>所以 <span class="math">\(d\)</span> 大時接近變異數 <span class="math">\(1/(d-2)\approx1/d\)</span> 的常態。</p>
@@ -110,7 +110,7 @@ von Mises   0.32321235  0.32321235
 <p>維度不改變中心，只改變寬窄。所以集中的程度可以拿來估計 <span class="nb"><span class="math">\(d\)</span>。</span>DANCo （<a class="cite" href="#ref-danco2014">Ceruti et al., 2014</a>）用 von Mises 分布描述夾角：</p>
 <div class="math-block numbered" id="eq-vm" tabindex="0">\[q(\theta;\nu,\tau)=\frac{e^{\tau\cos(\theta-\nu)}}{2\pi I_0(\tau)},\]<span class="eqno">(R14.2)</span></div>
 <p><span class="math">\(\nu\)</span> 是中心，<span class="math">\(\tau\)</span> 是集中度，<span class="math">\(I_0\)</span> 是修正 Bessel 函數。<span class="math">\(\tau\)</span> 大時它接近變異數 <span class="math">\(1/\tau\)</span> 的常態，所以 <span class="math">\(\tau\)</span> 大約隨 <span class="math">\(d\)</span> 成長。每一點用自己 <span class="math">\(k\)</span> 個鄰居的 <span class="math">\(M=k(k-1)/2\)</span> 個夾角估計 <span class="nb"><span class="math">\(\hat\nu_i\)</span>、</span><span class="nb"><span class="math">\(\hat\tau_i\)</span>，</span>再對所有點取平均。</p>
-<details class="fold proof"><summary>推導：兩個參數的最大概似估計</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>兩個參數的最大概似估計</span></summary><div class="fold-body">
 <p><span class="math">\(M\)</span> 個夾角的對數概似是 <span class="nb"><span class="math">\(\tau\sum_r\cos(\theta_r-\nu)-M\log I_0(\tau)\)</span>，</span>常數略去。令 <span class="nb"><span class="math">\(C=\sum_r\cos\theta_r\)</span>、</span><span class="nb"><span class="math">\(S=\sum_r\sin\theta_r\)</span>，</span>則</p>
 <div class="math-block" tabindex="0">\[\sum_r\cos(\theta_r-\nu)=C\cos\nu+S\sin\nu .\]</div>
 <p>它在 <span class="math">\((\cos\nu,\sin\nu)\)</span> 與 <span class="math">\((C,S)\)</span> 同方向時最大，所以 <span class="nb"><span class="math">\(\hat\nu=\mathrm{atan2}(S,C)\)</span>，</span>最大值是 <span class="nb"><span class="math">\(\sqrt{C^2+S^2}=M\eta\)</span>。</span><span class="math">\(\eta\in[0,1]\)</span> 是單位向量平均後的長度，越接近 1 表示夾角越集中。</p>
@@ -127,7 +127,7 @@ von Mises   0.32321235  0.32321235
 <p>維度高時夾角很集中，<span class="math">\(\eta\)</span> 靠近 1，用的是第三段。分母是 <span class="nb"><span class="math">\(\eta(1-\eta)(3-\eta)\)</span>，</span><span class="math">\(\eta\to1\)</span> 時約為 <span class="nb"><span class="math">\(2(1-\eta)\)</span>，</span>所以 <span class="nb"><span class="math">\(\hat\tau\approx1/\{2(1-\eta)\}\)</span>，</span>與 <span class="math">\(A(\tau)\approx1-1/(2\tau)\)</span> 相符。</p>
 <p>各點取平均時，<span class="math">\(\hat\nu_i\)</span> 用角度的向量平均，<span class="math">\(\hat\tau_i\)</span> 用一般平均。參考球用完全相同的步驟計算，近似造成的小偏差也會一起抵消。</p>
 <p>真實資料的點數有限，維度高時「附近」並不近。這時夾角的中心也會移動。</p>
-<details class="fold proof"><summary>推導：高維、有限點數時，中心移向 60 度</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>高維、有限點數時，中心移向 60 度</span></summary><div class="fold-body">
 <p>設 <span class="math">\(X_i,X_j,X_\ell\)</span> 是獨立的高維向量，經過適當縮放後，<span class="nb"><span class="math">\(\|X_s\|^2\to R_s^2\)</span>，</span>不同向量的內積趨近 0。兩個位移的內積與長度是</p>
 <div class="math-block" tabindex="0">\[\langle X_j-X_i,\ X_\ell-X_i\rangle\to R_i^2,\qquad
 \|X_j-X_i\|^2\to R_i^2+R_j^2 .\]</div>
@@ -137,7 +137,7 @@ von Mises   0.32321235  0.32321235
 <p>若中心點比兩個鄰居都長，分母的每個因子都小於 <span class="nb"><span class="math">\(2R_i^2\)</span>，</span><span class="nb"><span class="math">\(\cos\theta&gt;1/2\)</span>，</span>夾角小於 60 度。</p>
 </div></details>
 <p>高維、少樣本的資料會呈現這種幾何，先前已有系統的研究（<a class="cite" href="#ref-hall2005hdlss">Hall et al., 2005</a>）。<a class="eqref" href="#eq-cos">(R14.3)</a> 的後半段對影像很重要：每張影像的對比不同，等於把向量乘上不同的倍率。短的向量離大家都近，容易被選成鄰居，中心點因此常常比鄰居長，夾角就被壓低。振幅改變了角度，自由度卻沒有因此改變那麼多。</p>
-<figure id="fig-angle"><img src="img/lab_intrinsic_dim/angle.webp" alt="左：均勻球的平均夾角隨維度從 90 度移向 60 度。中：夾角的寬度。右：維度固定 20，只改變每個點的振幅。" loading="lazy"><figcaption><b>圖 R14.2</b>　左：均勻球的平均夾角隨維度從 90 度移向 60 度。中：夾角的寬度。右：維度固定 20，只改變每個點的振幅。</figcaption></figure>
+<figure id="fig-angle"><img src="img/lab_intrinsic_dim/angle.webp" alt="左：均勻球的平均夾角隨維度從 90 度移向 60 度。中：夾角的寬度。右：維度固定 20，只改變每個點的振幅。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R14.2</b>　左：均勻球的平均夾角隨維度從 90 度移向 60 度。中：夾角的寬度。右：維度固定 20，只改變每個點的振幅。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>維度   平均夾角   標準差（度）
    2      88.5      50.9
    5      84.6      27.0
@@ -155,7 +155,7 @@ von Mises   0.32321235  0.32321235
      0.3         57.2
      0.4         52.6
      0.5         50.1</pre></div>
-<details class="fold codefold"><summary>程式：距離比、夾角與 KL 的核對</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;核對距離比的分布、夾角分布，以及兩種 KL 的封閉式。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>距離比、夾角與 KL 的核對</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;核對距離比的分布、夾角分布，以及兩種 KL 的封閉式。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">comb</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.integrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">quad</span>
@@ -199,7 +199,7 @@ r11/r1      0.49408333  0.49408333
 von Mises   0.32321235  0.32321235
 
 內部點 1535 個，TWO-NN 估計 5.089（真值 5）；ρ⁵ 的平均 0.0923，Beta(1,10) 的平均 0.0909</pre></div></div></details>
-<details class="fold codefold"><summary>程式：夾角的兩個極限</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;夾角中心怎麼從 90 度移到 60 度，振幅不齊時又會更低。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>夾角的兩個極限</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;夾角中心怎麼從 90 度移到 60 度，振幅不齊時又會更低。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_est</span><span class="w"> </span><span class="kn">import</span> <span class="n">angles</span><span class="p">,</span> <span class="n">ball</span>
 
@@ -227,10 +227,10 @@ von Mises   0.32321235  0.32321235
      0.4         52.6
      0.5         50.1</pre></div></div></details>
 </section>
-<section id="bias"><div class="sec-num">R14.4</div><h2>維度高時，估計會偏低</h2>
+<section id="bias"><h2><span class="sec-num">R14.4</span>維度高時，估計會偏低</h2>
 <p>前面的推導要求鄰居夠近。<span class="math">\(n\)</span> 個點、密度固定時，第 <span class="math">\(k\)</span> 個鄰居的距離約為 <span class="math">\((k/n)^{1/d}\)</span> 的量級。要把它縮小一半，樣本數得變成 <span class="math">\(2^d\)</span> 倍；<span class="math">\(d=20\)</span> 時是一百萬倍。</p>
 <p>鄰居一遠，球就會伸出資料的邊界，或跨過彎曲的地方。遠處的點比「<span class="math">\(d\)</span> 維均勻」預期的少，距離比看起來像較低維的資料，估計值因此偏低。下面在已知維度的流形上測試四個估計量，每種設定重複 5 次取平均。</p>
-<figure id="fig-bias"><img src="img/lab_intrinsic_dim/bias.webp" alt="左：1,000 個點的球面，維度從 2 到 50。中：維度 20，增加樣本數。右：三維球面放進二十維空間後，每個座標加上獨立雜訊。紅色虛線是真值。" loading="lazy"><figcaption><b>圖 R14.3</b>　左：1,000 個點的球面，維度從 2 到 50。中：維度 20，增加樣本數。右：三維球面放進二十維空間後，每個座標加上獨立雜訊。紅色虛線是真值。</figcaption></figure>
+<figure id="fig-bias"><img src="img/lab_intrinsic_dim/bias.webp" alt="左：1,000 個點的球面，維度從 2 到 50。中：維度 20，增加樣本數。右：三維球面放進二十維空間後，每個座標加上獨立雜訊。紅色虛線是真值。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R14.3</b>　左：1,000 個點的球面，維度從 2 到 50。中：維度 20，增加樣本數。右：三維球面放進二十維空間後，每個座標加上獨立雜訊。紅色虛線是真值。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>球面維度   局部 PCA      MLE   TWO-NN     MiND
        2      2.00      2.00      2.00      2.00
        5      5.00      4.88      5.01      4.92
@@ -256,7 +256,7 @@ von Mises   0.32321235  0.32321235
 <p>維度 2 與 5 時各方法都接近真值，瑞士捲也沒有因為彎曲而算錯。維度 20 時，MLE 得到 15.6、TWO-NN 得到 16.5；維度 50 時分別是 29.1 與 32.2。樣本數從 250 增加到 4,000，也就是 16 倍，MLE 只從 14.6 升到 16.3，還不到 20。局部 PCA 用 30 個鄰居，最多只能看到 30 個方向，低估更明顯，增加樣本也沒有幫助。</p>
 <p>這麼大的差距遠超過前面算的抽樣誤差 0.21，所以主要是系統性的偏差。</p>
 <p>雜訊的方向相反。雜訊往所有座標散開，在小尺度上資料看起來就是二十維的。</p>
-<details class="fold detail"><summary>多小的雜訊就會有影響</summary><div class="fold-body">
+<details class="fold detail"><summary><span class="ftag">補充</span><span>多小的雜訊就會有影響</span></summary><div class="fold-body">
 <p>兩點各加上獨立雜訊 <span class="nb"><span class="math">\(N(0,\sigma^2I_D)\)</span>，</span>差向量多出一個長度約 <span class="math">\(\sigma\sqrt{2D}\)</span> 的隨機向量。它和最近鄰的距離相當時，鄰居的排序就由雜訊決定。</p>
 <p>三維球面的面積是 <span class="nb"><span class="math">\(2\pi^2\)</span>，</span>1,000 個點時，最近鄰的距離約是 <span class="nb"><span class="math">\(\{2\pi^2/(1000\cdot\tfrac43\pi)\}^{1/3}\approx0.17\)</span>。</span><span class="nb"><span class="math">\(D=20\)</span>、</span><span class="math">\(\sigma=0.05\)</span> 時，雜訊的長度約 <span class="nb"><span class="math">\(0.05\sqrt{40}\approx0.32\)</span>，</span>已經比它大。</p>
 <p>半徑是 1、每個座標的雜訊只有 0.05，從原始資料看來很乾淨，對最近鄰方法卻不然。樣本越多，最近鄰越近，能容忍的雜訊反而越小。</p>
@@ -311,7 +311,7 @@ von Mises   0.32321235  0.32321235
 </tr>
 </tbody>
 </table></div>
-<details class="fold codefold"><summary>程式：四個估計量的偏差</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;四個估計量在已知維度的流形上差多少。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>四個估計量的偏差</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;四個估計量在已知維度的流形上差多少。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_est</span><span class="w"> </span><span class="kn">import</span> <span class="n">ESTIMATORS</span><span class="p">,</span> <span class="n">ball</span><span class="p">,</span> <span class="n">sphere</span><span class="p">,</span> <span class="n">swiss</span>
 
@@ -350,13 +350,13 @@ von Mises   0.32321235  0.32321235
     2000     14.89     15.94     16.63     16.09
     4000     14.87     16.25     17.13     16.45</pre></div></div></details>
 </section>
-<section id="danco"><div class="sec-num">R14.5</div><h2>DANCo：用相同樣本數的球來校正</h2>
+<section id="danco"><h2><span class="sec-num">R14.5</span>DANCo：用相同樣本數的球來校正</h2>
 <p>低估的程度取決於 <span class="math">\(n\)</span> 和 <span class="nb"><span class="math">\(d\)</span>。</span>DANCo 的想法是不去推導偏差，直接模擬它：對每個候選維度 <span class="nb"><span class="math">\(m\)</span>，</span>產生 <span class="math">\(n\)</span> 個 <span class="math">\(m\)</span> 維單位球內的均勻點，用同樣的程式算同樣的統計量。觀測資料像哪一個 <span class="nb"><span class="math">\(m\)</span>，</span>就選哪一個。</p>
 <p>「像不像」用 KL 散度衡量，距離與夾角各算一個，加起來：</p>
 <div class="math-block numbered" id="eq-J" tabindex="0">\[J(m)=\underbrace{\mathrm{KL}\bigl(g_{\hat d}\,\|\,g_{\hat d_m}\bigr)}_{\Delta_{\mathrm{dist}}(m)}
 +\underbrace{\mathrm{KL}\bigl(q_{\hat\nu,\hat\tau}\,\|\,q_{\hat\nu_m,\hat\tau_m}\bigr)}_{\Delta_{\mathrm{ang}}(m)} .\]<span class="eqno">(R14.4)</span></div>
 <p><span class="math">\(g_d\)</span> 是 <span class="math">\(\rho\)</span> 的密度，<span class="math">\(\hat d\)</span> 是觀測資料未校正的距離估計，<span class="math">\(\hat d_m\)</span> 是參考球得到的估計。兩者都有偏差，但偏差相近，比較時會抵消大半。</p>
-<details class="fold proof"><summary>推導：距離比的 KL 有封閉式</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>距離比的 KL 有封閉式</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(u=\mu^{-d_1}\)</span>。</span>在維度 <span class="math">\(d_1\)</span> 下 <span class="nb"><span class="math">\(u\sim\mathrm{Beta}(a,b-a)\)</span>，</span>且 <span class="nb"><span class="math">\(\log\mu=-\log u/d_1\)</span>。</span>設 <span class="nb"><span class="math">\(\gamma=d_2/d_1\)</span>，</span><span class="math">\(\Psi\)</span> 是 digamma 函數。由 <a class="eqref" href="#eq-gride">(R14.1)</a>，</p>
 <div class="math-block" tabindex="0">\[\log\frac{f_{d_1}}{f_{d_2}}=\log\frac{d_1}{d_2}
 +(b-a-1)\log\frac{\mu^{d_1}-1}{\mu^{d_2}-1}
@@ -378,9 +378,10 @@ von Mises   0.32321235  0.32321235
 </div></details>
 <p>前面的輸出把這個式子和數值積分比較，三組 <span class="math">\((a,b)\)</span> 都到小數第八位一致。</p>
 </section>
-<section id="componentwise"><div class="sec-num">R14.6</div><h2>把距離與角度分開校正</h2>
+<section id="componentwise"><h2><span class="sec-num">R14.6</span>把距離與角度分開校正</h2>
 <p>夾角的 KL 可以拆成兩塊，這是分開校正的起點。</p>
-<details class="fold proof"><summary>推導：von Mises 的 KL 拆成集中度與位置</summary><div class="fold-body">
+<figure class="dia dia-flow" id="flow-idcomp"><div class="flow "><div class="fl-seq"><div class="fl-n fl-io"><b>每個點的 <span class="math">\(k\)</span> 個最近鄰</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-lanes"><div class="fl-lane"><div class="fl-ltitle">距離</div><div class="fl-n fl-op r-V"><b>最近鄰距離比</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op"><b>和相同樣本數的 <span class="math">\(m\)</span> 維球比較</b><div class="fl-d"><span class="math">\(\Delta_{\rm dist}(m)\)</span></div></div></div><div class="fl-lane"><div class="fl-ltitle">夾角</div><div class="fl-n fl-op r-pose"><b>鄰居之間的夾角</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op"><b>和相同樣本數的 <span class="math">\(m\)</span> 維球比較</b><div class="fl-d"><span class="math">\(\Delta_{\rm ang}(m)\)</span></div></div></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-pick"><b>讓兩者相加最小的 <span class="math">\(m\)</span></b><div class="fl-d"><span class="math">\(\hat d=\argmin_m\,[\Delta_{\rm dist}(m)+\Delta_{\rm ang}(m)]\)</span></div></div></div></div><figcaption><span class="tag">流程圖</span><b>R14-A</b>　距離與夾角各自校正，再合起來選維度。</figcaption></figure>
+<details class="fold proof"><summary><span class="ftag">推導</span><span>von Mises 的 KL 拆成集中度與位置</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(A(\tau)=I_1(\tau)/I_0(\tau)\)</span>。</span>在 <span class="math">\(q_{\nu_1,\tau_1}\)</span> 下，<span class="nb"><span class="math">\(\E\cos(\theta-\nu_1)=A(\tau_1)\)</span>，</span><span class="nb"><span class="math">\(\E\sin(\theta-\nu_1)=0\)</span>，</span>所以 <span class="nb"><span class="math">\(\E\cos(\theta-\nu_2)=A(\tau_1)\cos(\nu_2-\nu_1)\)</span>。</span>代入得</p>
 <div class="math-block" tabindex="0">\[\mathrm{KL}=\log\frac{I_0(\tau_2)}{I_0(\tau_1)}+A(\tau_1)\bigl[\tau_1-\tau_2\cos(\nu_2-\nu_1)\bigr] .\]</div>
 <p>把 <span class="math">\(\cos\)</span> 寫成 <span class="nb"><span class="math">\(1-(1-\cos)\)</span>：</span></p>
@@ -396,17 +397,17 @@ von Mises   0.32321235  0.32321235
 </ul>
 <p>這樣有四種組合，MiND–Full 就是原本的 DANCo。</p>
 <div class="pseudo" tabindex="0"><div class="ps-title">分開校正的 DANCo(X, k, 候選維度 1…M)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">每點找最近鄰，算距離比與 k(k−1)/2 個夾角</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">由距離比得 d̂，由夾角得平均的 ν̂、τ̂</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> m <span class="kw">in</span> 1, …, M</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">產生 n 個 m 維單位球內的均勻點</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch">用相同步驟算參考值 d̂m、ν̂m、τ̂m</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch">Δdist[m] ← 距離比的 KL(d̂, d̂m)</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch">Δang[m] ← Full：完整的 von Mises KL；Profiled：只留集中度</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:2ch">J[m] ← Δdist[m] + Δang[m]</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:0ch">m* ← 使 J 最小的 m，再用內插取得小數</span></div><div class="ps-line" data-l="10"><span class="ps-no">10</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> m*，以及兩條曲線 Δdist、Δang</span></div></div>
-<details class="fold detail"><summary>計算量與數值穩定</summary><div class="fold-body">
+<details class="fold detail"><summary><span class="ftag">補充</span><span>計算量與數值穩定</span></summary><div class="fold-body">
 <p>資料端直接找鄰居要 <span class="nb"><span class="math">\(O(n^2D)\)</span>，</span>夾角要 <span class="nb"><span class="math">\(O(nk^2D)\)</span>。</span>參考球對每個 <span class="math">\(m\)</span> 做一次，總共約 <span class="nb"><span class="math">\(O\bigl(n(n+k^2)M^2\bigr)\)</span>，</span><span class="math">\(M\)</span> 是最大候選維度。同樣的 <span class="math">\(n\)</span> 與 <span class="math">\(k\)</span> 可以重複使用參考值；論文另外提供預先算好的平滑曲面，省去模擬。</p>
 <p><span class="math">\(I_0(\tau)\)</span> 約以 <span class="math">\(e^\tau\)</span> 成長，<span class="math">\(\tau\)</span> 超過約 710 就會超出雙精度的範圍。改用縮放過的 <span class="nb"><span class="math">\(e^{-\tau}I_0(\tau)\)</span>，</span>在對數裡把 <span class="math">\(\tau\)</span> 加回來即可。論文在 <span class="math">\(n=500\)</span> 時，沒有縮放的版本算到候選維度 278 就溢位。</p>
 </div></details>
 <p>拆開之後可以看兩條曲線各自選哪個維度。距離與角度的答案接近，合併的數字比較可信。兩者差很多，表示參考球與資料的幾何不合，要先查原因。</p>
 </section>
-<section id="package"><div class="sec-num">R14.7</div><h2>用公開套件實跑</h2>
+<section id="package"><h2><span class="sec-num">R14.7</span>用公開套件實跑</h2>
 <p>我們用公開的 <code>componentwise-danco</code> 套件實跑。環境沒有安裝 numba，所以夾角迴圈以純 Python 執行，演算法沒有更動；套件說明文件裡的例子得到 19.999 與 20.004，和文件記載相同。</p>
 <p>程式裡的環境變數 <code>DANCO_REPO</code> 要指向下載的 <code>phonchi/componentwise-danco</code> 儲存庫；環境中已安裝 danco 套件時可以不設。</p>
 <p>接著產生四組 1,000 點、真實維度 20、放在 40 維空間的資料。後兩組把每個點乘上 <span class="nb"><span class="math">\(e^{\sigma g}\)</span>，</span><span class="math">\(g\)</span> 是標準常態，模擬每張影像的對比不同。每組只跑一次。</p>
-<figure id="fig-package"><img src="img/lab_intrinsic_dim/package.webp" alt="左：參考球的真實維度與未校正的距離估計，紅色虛線是相等。右：參考球的夾角中心，與四組資料的觀測值。" loading="lazy"><figcaption><b>圖 R14.4</b>　左：參考球的真實維度與未校正的距離估計，紅色虛線是相等。右：參考球的夾角中心，與四組資料的觀測值。</figcaption></figure>
+<figure id="fig-package"><img src="img/lab_intrinsic_dim/package.webp" alt="左：參考球的真實維度與未校正的距離估計，紅色虛線是相等。右：參考球的夾角中心，與四組資料的觀測值。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R14.4</b>　左：參考球的真實維度與未校正的距離估計，紅色虛線是相等。右：參考球的夾角中心，與四組資料的觀測值。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>套件說明的例子（真值 20）：Full 19.999，Profiled 20.004
 
 資料                 MLE   未校正    ν（度）   Full   Profiled
@@ -416,7 +417,7 @@ von Mises   0.32321235  0.32321235
 振幅不齊 σ=0.5    	  18.35   18.99      50.3    14.98    25.01</pre></div>
 <p>參考曲線說明校正怎麼運作：20 維的常態資料，未校正的估計是 15.8，兩項合計後，最像的參考球是 21 維。</p>
 <p>振幅不齊時，夾角中心從 70 度掉到 50 度，低於所有參考球。<span class="math">\(\sigma=0.5\)</span> 時 Full 給 15.0，偏低；Profiled 給 25.0，偏高。去掉位置項消除了低估，但沒有讓答案變正確，因為振幅也影響距離比。<span class="math">\(\sigma=0.25\)</span> 時兩者是 19.3 與 22.0，都離 20 不遠。</p>
-<details class="fold codefold"><summary>程式：執行 componentwise-danco</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用公開套件 componentwise-danco 比較 Full 與 Profiled。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>執行 componentwise-danco</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用公開套件 componentwise-danco 比較 Full 與 Profiled。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_danco</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_est</span><span class="w"> </span><span class="kn">import</span> <span class="n">mind_ml</span><span class="p">,</span> <span class="n">mle</span><span class="p">,</span> <span class="n">sphere</span>
@@ -442,14 +443,14 @@ von Mises   0.32321235  0.32321235
 振幅不齊 σ=0.25   	  16.18   16.74      60.3    19.27    22.00
 振幅不齊 σ=0.5    	  18.35   18.99      50.3    14.98    25.01</pre></div></div></details>
 <p>為什麼 Full 偏低、Profiled 偏高？把目標函數拆成三條曲線就看得出來。</p>
-<figure id="fig-curves"><img src="img/lab_intrinsic_dim/curves.webp" alt="套件輸出的三條 KL 曲線與總和，直線是真實維度 20。左：振幅相同。右：振幅不齊，σ = 0.5。" loading="lazy"><figcaption><b>圖 R14.5</b>　套件輸出的三條 KL 曲線與總和，直線是真實維度 20。左：振幅相同。右：振幅不齊，σ = 0.5。</figcaption></figure>
+<figure id="fig-curves"><img src="img/lab_intrinsic_dim/curves.webp" alt="套件輸出的三條 KL 曲線與總和，直線是真實維度 20。左：振幅相同。右：振幅不齊，σ = 0.5。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R14.5</b>　套件輸出的三條 KL 曲線與總和，直線是真實維度 20。左：振幅相同。右：振幅不齊，σ = 0.5。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>各曲線最小值所在的維度（真值 20）
 資料              距離  集中度  位置  距離+集中度  全部相加
 振幅相同        	     21     21     40     21     21
 振幅不齊 σ=0.5  	     26     20      6     25     15</pre></div>
 <p>振幅相同時，距離與集中度的最小值都在 21 維附近。位置項幾乎是平的，對結果沒有影響。</p>
 <p>振幅不齊時，集中度仍指向 20 維，距離指向 26 維，位置項的最小值卻在 6 維。三者相加，結果被拉到 15 維。去掉位置項得到 25 維，剩下的偏差來自距離。所以看到 Full 與 Profiled 差很多時，下一步是畫出這三條曲線，看是哪一項和其他項不合。</p>
-<details class="fold codefold"><summary>程式：拆開三條曲線</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;把目標函數拆成距離、集中度、位置三條曲線。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>拆開三條曲線</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;把目標函數拆成距離、集中度、位置三條曲線。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_danco</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span>
 
@@ -471,7 +472,7 @@ von Mises   0.32321235  0.32321235
 振幅相同        	     21     21     40     21     21
 振幅不齊 σ=0.5  	     26     20      6     25     15</pre></div></div></details>
 </section>
-<section id="results"><div class="sec-num">R14.8</div><h2>論文的實驗結果怎麼讀</h2>
+<section id="results"><h2><span class="sec-num">R14.8</span>論文的實驗結果怎麼讀</h2>
 <p>準確度用平均百分比誤差（mean percentage error，MPE）衡量：每個流形的 <span class="math">\(|\hat d-d|/d\)</span> 取平均，乘上 100。主要基準是 24 個已知維度的流形，每個 2,500 點（<a class="cite" href="#ref-idcryo">Huang et al., 2026</a>）。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -647,10 +648,10 @@ von Mises   0.32321235  0.32321235
 </table></div>
 <p>高斯雜訊下 DANCo_Gride 最低，均勻雜訊下仍是改寫後的 DANCo 最低。這與預印本「雜訊較大時 Gride 較好」的方向部分一致，但兩者的雜訊大小定義不同。原本的 DANCo 需要 18.069 秒，改寫後約為一半。</p>
 </section>
-<section id="cryoem"><div class="sec-num">R14.9</div><h2>對 cryo-EM 有什麼意義</h2>
+<section id="cryoem"><h2><span class="sec-num">R14.9</span>對 cryo-EM 有什麼意義</h2>
 <p>論文與碩論都沒有做 cryo-EM 的實驗，資料是合成流形、自然影像與卷積網路的特徵。上面的結果不能直接當成粒子影像或潛空間的結論。</p>
 </section>
-<section id="practice"><div class="sec-num">R14.10</div><h2>實際使用的步驟</h2>
+<section id="practice"><h2><span class="sec-num">R14.10</span>實際使用的步驟</h2>
 <ol>
 <li>先去掉完全重複的點。距離是 0 時，比值與夾角都沒有定義。</li>
 <li>決定前處理，例如是否做對比正規化，並且兩種都算。結果差很多，本身就是資訊。</li>
@@ -661,7 +662,7 @@ von Mises   0.32321235  0.32321235
 </ol>
 <p>最後一步最有用。它直接告訴你，在自己的樣本數與雜訊下，這個方法會偏多少。</p>
 </section>
-<section id="limits"><div class="sec-num">R14.11</div><h2>限制</h2>
+<section id="limits"><h2><span class="sec-num">R14.11</span>限制</h2>
 <ul>
 <li>參考是均勻的單位球。資料的密度、曲率、邊界或振幅與它差很多時，校正會失準。</li>
 <li>有多個流形、維度處處不同時，單一數字是混合後的結果。要改看各點或各群的估計。</li>
@@ -670,7 +671,7 @@ von Mises   0.32321235  0.32321235
 <li>本頁的模擬只到 50 維、4,000 點；套件的四組資料各跑一次，差一兩維可能只是抽樣變動。</li>
 </ul>
 </section>
-<section id="links"><div class="sec-num">R14.12</div><h2>接到主線</h2>
+<section id="links"><h2><span class="sec-num">R14.12</span>接到主線</h2>
 <ul>
 <li><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>：用特徵值選秩，回答線性張成的問題。</li>
 <li><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>：潛空間的維度與座標怎麼解釋。</li>
@@ -688,6 +689,6 @@ von Mises   0.32321235  0.32321235
 <p>接著可以讀<a title="接續研究" href="lab_next.html">接續研究</a>，看還有哪些問題沒有解決。</p>
 </div>
 </section>
-<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-ansuini2019">Ansuini, A., Laio, A., Macke, J. H., Zoccolan, D. (2019). <a href="https://doi.org/10.48550/ARXIV.1905.12784">Intrinsic dimension of data representations in deep neural networks</a>. <i>arXiv</i>.</li><li id="ref-skdim2021">Bac, J., Mirkes, E. M., Gorban, A. N., Tyukin, I., Zinovyev, A. (2021). <a href="https://doi.org/10.3390/e23101368">Scikit-Dimension: A Python Package for Intrinsic Dimension Estimation</a>. <i>Entropy</i>, 23(10), 1368.</li><li id="ref-campadelli2015">Campadelli, P., Casiraghi, E., Ceruti, C., Rozza, A. (2015). <a href="https://doi.org/10.1155/2015/759567">Intrinsic Dimension Estimation: Relevant Techniques and a Benchmark Framework</a>. <i>Mathematical Problems in Engineering</i>, 2015, 1–21.</li><li id="ref-danco2014">Ceruti, C., Bassis, S., Rozza, A., Lombardi, G., Casiraghi, E., Campadelli, P. (2014). <a href="https://doi.org/10.1016/j.patcog.2014.02.013">DANCo: An intrinsic dimensionality estimator exploiting angle and norm concentration</a>. <i>Pattern Recognition</i>, 47(8), 2569–2581.</li><li id="ref-gride2022">Denti, F., Doimo, D., Laio, A., Mira, A. (2022). <a href="https://doi.org/10.1038/s41598-022-20991-1">The generalized ratios intrinsic dimension estimator</a>. <i>Scientific Reports</i>, 12(1), 20005.</li><li id="ref-twonn2017">Facco, E., d’Errico, M., Rodriguez, A., Laio, A. (2017). <a href="https://doi.org/10.1038/s41598-017-11873-y">Estimating the intrinsic dimension of datasets by a minimal neighborhood information</a>. <i>Scientific Reports</i>, 7(1), 12140.</li><li id="ref-hall2005hdlss">Hall, P., Marron, J. S., Neeman, A. (2005). <a href="https://doi.org/10.1111/j.1467-9868.2005.00510.x">Geometric Representation of High Dimension, Low Sample Size Data</a>. <i>Journal of the Royal Statistical Society Series B: Statistical Methodology</i>, 67(3), 427–444.</li><li id="ref-idcryo">Huang, C., Chen, C., Chung, S. (2026). <a href="https://doi.org/10.48550/ARXIV.2609.37114">Interpretable intrinsic dimension estimation through componentwise calibration of distance and angle</a>. <i>arXiv</i>.</li><li id="ref-levina2004">Levina, E., Bickel, P. J. (2004). <a href="https://papers.nips.cc/paper/2577-maximum-likelihood-estimation-of-intrinsic-dimension">Maximum Likelihood Estimation of Intrinsic Dimension</a>. <i>Advances in Neural Information Processing Systems 17</i>.</li><li id="ref-mind2011">Lombardi, G., Rozza, A., Ceruti, C., Casiraghi, E., Campadelli, P. (2011). <a href="https://doi.org/10.1007/978-3-642-23783-6_24">Minimum Neighbor Distance Estimators of Intrinsic Dimension</a>. <i>Lecture Notes in Computer Science</i>, 374–389.</li><li id="ref-huang2026id">黃祉瑄 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0629126-163406">高維資料之最近鄰本徵維度估計演算法研究</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_modeling.html"><small>上一章</small>原子定位與建模：從密度圖到原子座標</a><a class="next" href="lab_next.html"><small>下一章</small>接續研究</a></nav></article>
+<section id="refs"><h2>參考文獻</h2><ol class="refs"><li id="ref-ansuini2019">Ansuini, A., Laio, A., Macke, J. H., Zoccolan, D. (2019). <a href="https://doi.org/10.48550/ARXIV.1905.12784">Intrinsic dimension of data representations in deep neural networks</a>. <i>arXiv</i>.</li><li id="ref-skdim2021">Bac, J., Mirkes, E. M., Gorban, A. N., Tyukin, I., Zinovyev, A. (2021). <a href="https://doi.org/10.3390/e23101368">Scikit-Dimension: A Python Package for Intrinsic Dimension Estimation</a>. <i>Entropy</i>, 23(10), 1368.</li><li id="ref-campadelli2015">Campadelli, P., Casiraghi, E., Ceruti, C., Rozza, A. (2015). <a href="https://doi.org/10.1155/2015/759567">Intrinsic Dimension Estimation: Relevant Techniques and a Benchmark Framework</a>. <i>Mathematical Problems in Engineering</i>, 2015, 1–21.</li><li id="ref-danco2014">Ceruti, C., Bassis, S., Rozza, A., Lombardi, G., Casiraghi, E., Campadelli, P. (2014). <a href="https://doi.org/10.1016/j.patcog.2014.02.013">DANCo: An intrinsic dimensionality estimator exploiting angle and norm concentration</a>. <i>Pattern Recognition</i>, 47(8), 2569–2581.</li><li id="ref-gride2022">Denti, F., Doimo, D., Laio, A., Mira, A. (2022). <a href="https://doi.org/10.1038/s41598-022-20991-1">The generalized ratios intrinsic dimension estimator</a>. <i>Scientific Reports</i>, 12(1), 20005.</li><li id="ref-twonn2017">Facco, E., d’Errico, M., Rodriguez, A., Laio, A. (2017). <a href="https://doi.org/10.1038/s41598-017-11873-y">Estimating the intrinsic dimension of datasets by a minimal neighborhood information</a>. <i>Scientific Reports</i>, 7(1), 12140.</li><li id="ref-hall2005hdlss">Hall, P., Marron, J. S., Neeman, A. (2005). <a href="https://doi.org/10.1111/j.1467-9868.2005.00510.x">Geometric Representation of High Dimension, Low Sample Size Data</a>. <i>Journal of the Royal Statistical Society Series B: Statistical Methodology</i>, 67(3), 427–444.</li><li id="ref-idcryo">Huang, C., Chen, C., Chung, S. (2026). <a href="https://doi.org/10.48550/ARXIV.2609.37114">Interpretable intrinsic dimension estimation through componentwise calibration of distance and angle</a>. <i>arXiv</i>.</li><li id="ref-levina2004">Levina, E., Bickel, P. J. (2004). <a href="https://papers.nips.cc/paper/2577-maximum-likelihood-estimation-of-intrinsic-dimension">Maximum Likelihood Estimation of Intrinsic Dimension</a>. <i>Advances in Neural Information Processing Systems 17</i>.</li><li id="ref-mind2011">Lombardi, G., Rozza, A., Ceruti, C., Casiraghi, E., Campadelli, P. (2011). <a href="https://doi.org/10.1007/978-3-642-23783-6_24">Minimum Neighbor Distance Estimators of Intrinsic Dimension</a>. <i>Lecture Notes in Computer Science</i>, 374–389.</li><li id="ref-huang2026id">黃祉瑄 (2026). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0629126-163406">高維資料之最近鄰本徵維度估計演算法研究</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_modeling.html"><small>上一章</small>原子定位與建模：從密度圖到原子座標</a><a class="next" href="lab_next.html"><small>下一章</small>接續研究</a></nav></article>
 <footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
 <script src="assets/site.js"></script></body></html>

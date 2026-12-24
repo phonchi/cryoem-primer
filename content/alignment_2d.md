@@ -124,6 +124,8 @@ $$ (eq:ccfft)
 
 旋轉不是直角座標上的摺積，但在極座標中，它就是角度方向的位移。以粒子中心為原點，寫 $a(r,\theta)$：
 
+{{concept polar | 同一個旋轉在兩種座標裡的樣子。}}
+
 $$
 (R_\psi\cdot a)(r,\theta)=a(r,\theta-\psi).
 $$

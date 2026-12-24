@@ -137,6 +137,8 @@ $$
 
 把中心化影像逐列排成 $Y\in\R^{n\times d}$，奇異值分解（singular value decomposition，SVD）為 $Y=LDU\T$。因為 $S=Y\T Y/n=U(D^2/n)U\T$，右奇異向量就是主成分方向，而 $L_rD_rU_r\T$ 是所有秩不超過 $r$ 的矩陣中離 $Y$ 最近的一個 [@eckart1936]。所以 PCA 也可以看成低秩矩陣近似，本章後半會用這個角度處理秩的選擇。
 
+{{concept pca | 變異最大與誤差最小是同一件事。}}
+
 ### 三、機率模型的最大概似
 
 前兩種推導只談資料的幾何，沒有說雜訊是什麼。機率主成分分析（probabilistic PCA，PPCA）[@tipping1999] 直接寫下生成模型：

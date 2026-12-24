@@ -54,6 +54,8 @@ $$
 X=M+A_0UB_0\T+E,\qquad U\in\R^{p_0\times q_0} .
 $$ (eq:mpcamodel)
 
+{{concept kron | 兩種模型要估的東西。MPCA 把一大塊長基底換成兩組短基底。}}
+
 所以 MPCA 模型不是額外的限制。任何 PCA 模型都有一個 Kronecker 包絡，差別只在它夠不夠小。最壞的情形是 $p_0=p$、$q_0=q$，這時摺成矩陣沒有任何好處。
 
 ### 有效維度與 Kronecker 維度

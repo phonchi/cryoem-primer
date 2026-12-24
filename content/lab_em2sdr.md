@@ -170,6 +170,8 @@ until 收斂
 return 對 ρ_1..ρ_N 做 PCA 的前幾個分數
 ```
 
+{{flow em2sdr | EM-2SDR 直接從二維影像估計三維的變化方向。}}
+
 ### 和 EM-PCA 比較
 
 | | EM-PCA | EM-2SDR |

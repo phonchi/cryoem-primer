@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 </head>
-<body><a class="skip" href="#main">跳到內容</a>
+<body class="z-spa"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html" aria-current="page"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html" aria-current="page"><span>3</span>概似與模板比對</a><div class="side-secs"><a href="#gauss">從雜訊分布到距離</a><a href="#whiten">有色雜訊與白化</a><a href="#psd">估計雜訊功率譜</a><a href="#matched">有沒有粒子：匹配濾波</a><a href="#ncc-null">亮度與雜訊大小都不知道</a><a href="#max">搜尋之後，最高分不再是常態</a><a href="#crb">姿態最多能估到多準</a><a href="#equiv">互相關、正規化互相關與最小平方</a><a href="#marginal">選一個，還是全部加權</a><a href="#misspec">模型寫錯會怎樣</a></div><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">單粒子分析　3</div><h1>概似、白化與模板比對的統計基礎</h1>
-<p class="sub">把「這張影像像不像那個模板」寫成機率，就知道該怎麼量距離、門檻設在哪裡、姿態最多能估到多準。</p><div class="hero-f"><span class="math">\(T=\dfrac{s\T\Sigma_\varepsilon^{-1}y}{\sqrt{s\T\Sigma_\varepsilon^{-1}s}}\)</span></div><div class="btns"><a class="btn" href="notebooks/likelihood.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/likelihood.ipynb">在 Colab 開啟</a></div></header>
+<p class="sub">把「這張影像像不像那個模板」寫成機率，就知道該怎麼量距離、門檻設在哪裡、姿態最多能估到多準。</p><div class="hero-f"><span class="math">\(T=\dfrac{s\T\Sigma_\varepsilon^{-1}y}{\sqrt{s\T\Sigma_\varepsilon^{-1}s}}\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>共用工具，用在：挑粒子、二維分類、精修</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="tool"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="tool cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class="tool"><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/likelihood.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/likelihood.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p>從挑粒子、二維對齊到三維精修，程式反覆做同一件事：拿一張影像和一個模板相比，給一個分數，再依分數做決定。分數可以是互相關、平方距離或概似。它們看起來相近，有時選出同一個答案，有時差很多。</p>
 <p>這一章假設模板已知，把比對寫成統計問題。先由雜訊的分布推出該用的距離，再問三件事：分數多高才算有粒子、姿態可以估得多準、幾種常見分數何時等價。模板未知時要一邊估模板一邊比對，那是<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>的主題。</p>
 <p>全章的模型是<a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>的簡化版。第 <span class="math">\(i\)</span> 張觀測影像排成向量 <span class="nb"><span class="math">\(y\in\R^d\)</span>，</span></p>
@@ -20,7 +20,7 @@
 <p><span class="math">\(\phi=(R,t)\)</span> 是姿態，<span class="math">\(s_\phi\)</span> 是這個姿態下的預測影像，也就是模板。<span class="math">\(H\)</span> 是已知的對比轉移函數（contrast transfer function，CTF）。需要的機率工具整理在<a title="統計、線代與最佳化工具箱" href="prereq_stats.html">統計與線代</a>。</p>
 </div>
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#gauss"><span>3.1</span>從雜訊分布到距離</a><a href="#whiten"><span>3.2</span>有色雜訊與白化</a><a href="#psd"><span>3.3</span>估計雜訊功率譜</a><a href="#matched"><span>3.4</span>有沒有粒子：匹配濾波</a><a href="#ncc-null"><span>3.5</span>亮度與雜訊大小都不知道</a><a href="#max"><span>3.6</span>搜尋之後，最高分不再是常態</a><a href="#crb"><span>3.7</span>姿態最多能估到多準</a><a href="#equiv"><span>3.8</span>互相關、正規化互相關與最小平方</a><a href="#marginal"><span>3.9</span>選一個，還是全部加權</a><a href="#misspec"><span>3.10</span>模型寫錯會怎樣</a></div></nav>
-<section id="gauss"><div class="sec-num">3.1</div><h2>從雜訊分布到距離</h2>
+<section id="gauss"><h2><span class="sec-num">3.1</span>從雜訊分布到距離</h2>
 <p>先假設雜訊是白的：每個像素獨立，變異數都是 <span class="nb"><span class="math">\(\sigma^2\)</span>。</span>給定姿態，像素值的機率密度是 <span class="math">\(d\)</span> 個常態密度相乘，</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-s_{\phi,j})^2}{2\sigma^2}\Big\}\\
@@ -41,7 +41,7 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 <p>代回去，對數概似變成 <span class="math">\(-\frac d2\log\|y-s_\phi\|^2\)</span> 加常數，對同一張影像選姿態的結果不變。但若不同候選使用不同的 <span class="nb"><span class="math">\(\sigma^2\)</span>，</span>式 <a class="eqref" href="#eq-loglik">(3.2)</a> 的第一項就不能省略，否則只要把 <span class="math">\(\sigma^2\)</span> 調大，任何模型的殘差項都會變小。</p>
 <h3>候選有多容易混淆</h3>
 <p>真相是 A 時，最小平方選錯成 B 的機率可以直接算。令 <span class="nb"><span class="math">\(\delta=s_B-s_A\)</span>，</span></p>
-<details class="fold proof"><summary>推導：兩個候選的混淆機率</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>兩個候選的混淆機率</span></summary><div class="fold-body">
 <p>真相是 A，所以 <span class="nb"><span class="math">\(y-s_A=\varepsilon\)</span>，</span><span class="nb"><span class="math">\(y-s_B=\varepsilon-\delta\)</span>。</span>選到 B 的條件是</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 \|\varepsilon-\delta\|^2&amp;&lt;\|\varepsilon\|^2\\
@@ -50,13 +50,13 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 \end{aligned}\]</div>
 <p>白雜訊下，<span class="nb"><span class="math">\(\delta\T\varepsilon\sim N(0,\sigma^2\|\delta\|^2)\)</span>，</span>標準化後</p>
 <div class="math-block" tabindex="0">\[\Pr(\text{選 B}\mid A)=\Pr\Big(Z&gt;\frac{\|\delta\|}{2\sigma}\Big)=\Phi\Big(-\frac{\|\delta\|}{2\sigma}\Big),\qquad Z\sim N(0,1) .\]</div>
-<p>若雜訊共變異數其實是 <span class="nb"><span class="math">\(\Sigma_\varepsilon\)</span>，</span>但仍用普通平方距離，則 <span class="math">\(\delta\T\varepsilon\sim N(0,\delta\T\Sigma_\varepsilon\delta)\)</span>，</p>
+<p>若雜訊共變異數其實是 <span class="nb"><span class="math">\(\Sigma_\varepsilon\)</span>，</span>但仍用普通平方距離，則 <span class="nb"><span class="math">\(\delta\T\varepsilon\sim N(0,\delta\T\Sigma_\varepsilon\delta)\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\Pr(\text{選 B}\mid A)=\Phi\Big(-\frac{\|\delta\|^2}{2\sqrt{\delta\T\Sigma_\varepsilon\delta}}\Big).\]</div>
 </div></details>
 <div class="math-block numbered" id="eq-pair" tabindex="0">\[\Pr(\text{選錯})=\Phi\Big(-\frac{\|\delta\|}{2\sigma}\Big) .\]<span class="eqno">(3.4)</span></div>
 <p>重要的是兩個模板<strong>相差</strong>多少，不是模板本身多亮。兩個觀看方向若只在高頻有差別，影像整體的訊雜比再高，也要靠高頻的那一點能量來分辨。</p>
 </section>
-<section id="whiten"><div class="sec-num">3.2</div><h2>有色雜訊與白化</h2>
+<section id="whiten"><h2><span class="sec-num">3.2</span>有色雜訊與白化</h2>
 <p>真實影像的雜訊不是白的。冰層與支撐膜的散射集中在低頻，偵測器的響應又讓高頻衰減，相鄰像素因此彼此相關。概似改成</p>
 <div class="math-block numbered" id="eq-color" tabindex="0">\[-2\log p(y\mid\phi)=(y-s_\phi)\T\Sigma_\varepsilon^{-1}(y-s_\phi)+\log\det\Sigma_\varepsilon+d\log2\pi .\]<span class="eqno">(3.5)</span></div>
 <p>第一項是 Mahalanobis 距離。用兩個像素看它的作用：雜訊變異數分別是 1 和 9，候選 A 的殘差是 <span class="nb"><span class="math">\((2,0)\)</span>，</span>候選 B 是 <span class="nb"><span class="math">\((0,3)\)</span>。</span>普通平方距離是 4 對 9，A 較好；除以變異數之後是 4 對 1，B 較好。第二個像素差 3 只是一個標準差，第一個像素差 2 已經是兩個標準差。</p>
@@ -66,7 +66,7 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 <h3>為什麼在頻率空間做</h3>
 <p><span class="math">\(\Sigma_\varepsilon\)</span> 有 <span class="math">\(d^2\)</span> 個元素，<span class="math">\(d=16{,}384\)</span> 時是 <span class="math">\(2.7\times10^8\)</span> 個，直接求反矩陣並不實際。平移不變性可以把它化簡成 <span class="math">\(d\)</span> 個數。</p>
 <p>平移不變的意思是，兩個像素的共變異數只跟相對位置有關：<span class="nb"><span class="math">\(\Cov(\varepsilon_a,\varepsilon_b)=c(a-b)\)</span>。</span>再假設影像邊界是週期的，<span class="math">\(a-b\)</span> 取模 <span class="nb"><span class="math">\(L\)</span>。</span>這樣的矩陣叫循環矩陣（circulant matrix）。</p>
-<details class="fold proof"><summary>推導：平移不變的共變異數被 DFT 對角化</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>平移不變的共變異數被 DFT 對角化</span></summary><div class="fold-body">
 <p>先看一維，像素 <span class="nb"><span class="math">\(a,b\in\{0,\dots,L-1\}\)</span>，</span><span class="nb"><span class="math">\(\Sigma_{ab}=c\big((a-b)\bmod L\big)\)</span>。</span>取離散 Fourier 轉換（discrete Fourier transform，DFT）的基底向量</p>
 <div class="math-block" tabindex="0">\[f_k(b)=\frac1{\sqrt L}e^{2\pi ikb/L},\qquad k=0,\dots,L-1 .\]</div>
 <p>乘上 <span class="nb"><span class="math">\(\Sigma\)</span>，</span>並換元 <span class="nb"><span class="math">\(m=a-b\)</span>：</span></p>
@@ -90,12 +90,12 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 <div class="math-block" tabindex="0">\[\|\delta\|^4=\big\langle\Sigma_\varepsilon^{1/2}\delta,\ \Sigma_\varepsilon^{-1/2}\delta\big\rangle^2\le(\delta\T\Sigma_\varepsilon\delta)(\delta\T\Sigma_\varepsilon^{-1}\delta)
 \ \Rightarrow\ \frac{\|\delta\|^2}{\sqrt{\delta\T\Sigma_\varepsilon\delta}}\le\sqrt{\delta\T\Sigma_\varepsilon^{-1}\delta} .\]</div>
 <p>白化永遠不會比較差，等號只在 <span class="math">\(\delta\)</span> 的能量全落在雜訊大小相同的頻率時成立。</p>
-<figure id="fig-whiten"><img src="img/likelihood/whiten.webp" alt="模板 A 與旋轉 0.2 弧度的 B。最右圖：兩個候選的差異（藍）在中低頻最大，那裡的雜訊（橘）也比較強；白化後雜訊在每個頻率都是 1（灰）。" loading="lazy"><figcaption><b>圖 3.1</b>　模板 A 與旋轉 0.2 弧度的 B。最右圖：兩個候選的差異（藍）在中低頻最大，那裡的雜訊（橘）也比較強；白化後雜訊在每個頻率都是 1（灰）。</figcaption></figure>
+<figure id="fig-whiten"><img src="img/likelihood/whiten.webp" alt="模板 A 與旋轉 0.2 弧度的 B。最右圖：兩個候選的差異（藍）在中低頻最大，那裡的雜訊（橘）也比較強；白化後雜訊在每個頻率都是 1（灰）。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.1</b>　模板 A 與旋轉 0.2 弧度的 B。最右圖：兩個候選的差異（藍）在中低頻最大，那裡的雜訊（橘）也比較強；白化後雜訊在每個頻率都是 1（灰）。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>普通平方距離選對 0.931；白化後選對 0.952
 公式預測：0.929 與 0.952</pre></div>
 <p>這個例子中，選對的比例由 0.931 升到 0.952，和公式預測的 0.929、0.952 相符。差距不大，因為 A 與 B 的差異本來就集中在一小段頻率。若差異分散在雜訊很不一樣的頻率，白化的好處會更明顯。<a class="cite" href="#ref-rickgauer2017">Rickgauer et al.（2017）</a> 在顯微照片中偵測單一蛋白質時，背景裡有其他蛋白質，模擬顯示白化濾波器與高頻資訊都不可缺。</p>
 <p>白化後的影像粒子變淡，肉眼看起來比較差。這很正常：眼睛依賴的低頻被壓低了，統計上的資訊卻沒有少，因為 <span class="math">\(W\)</span> 可逆。</p>
-<details class="fold codefold"><summary>程式：白化與混淆機率</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;同樣的殘差平方和，在有色雜訊下代表的意思不同。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>白化與混淆機率</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;同樣的殘差平方和，在有色雜訊下代表的意思不同。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">color</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">ice_psd</span><span class="p">,</span> <span class="n">idft</span><span class="p">,</span> <span class="n">view</span>
 
@@ -114,12 +114,12 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 </code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>普通平方距離選對 0.931；白化後選對 0.952
 公式預測：0.929 與 0.952</pre></div></div></details>
 </section>
-<section id="psd"><div class="sec-num">3.3</div><h2>估計雜訊功率譜</h2>
+<section id="psd"><h2><span class="sec-num">3.3</span>估計雜訊功率譜</h2>
 <p><span class="math">\(\sigma^2(k)\)</span> 要從資料估。最直接的做法是取一塊只有雜訊的影像，算它的 Fourier 係數平方，稱為週期圖（periodogram）：</p>
 <div class="math-block" tabindex="0">\[I(k)=\frac1d\Big|\sum_ay_ae^{-2\pi ik\cdot a/L}\Big|^2 .\]</div>
 <p>它有兩個問題。一個是變異很大，而且不會因為影像變大而改善；另一個是有限視窗造成的偏差。</p>
 <h3>變異：單一頻率永遠估不準</h3>
-<details class="fold proof"><summary>推導：週期圖服從指數分布</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>週期圖服從指數分布</span></summary><div class="fold-body">
 <p>設雜訊為週期平穩的常態雜訊。<span class="math">\(k\)</span> 不等於 <span class="math">\(-k\)</span> 時，<span class="nb"><span class="math">\(Y_k=A+iB\)</span>。</span>由 <span class="math">\(\E[Y_kY_k]=\E[Y_k\overline{Y_{-k}}]=0\)</span>（<span class="math">\(k\ne-k\)</span> 是不同頻率）展開得</p>
 <div class="math-block" tabindex="0">\[\E[A^2]-\E[B^2]+2i\,\E[AB]=0 ,\]</div>
 <p>所以 <span class="math">\(A,B\)</span> 不相關、變異數相同；加上 <span class="nb"><span class="math">\(\E|Y_k|^2=\sigma^2(k)\)</span>，</span>兩者各為 <span class="nb"><span class="math">\(\sigma^2(k)/2\)</span>，</span>而且是獨立的常態變數。於是</p>
@@ -136,7 +136,7 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 </ul>
 <h3>偏差：視窗把強的頻率漏到弱的地方</h3>
 <p>從大畫面裁出 <span class="math">\(L\)</span> 個像素，等於乘上一個方框。方框以外的相關被切掉了。</p>
-<details class="fold proof"><summary>推導：期望週期圖與視窗</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>期望週期圖與視窗</span></summary><div class="fold-body">
 <p>一維、平均為 0 的平穩過程，<span class="nb"><span class="math">\(\Cov(y_a,y_b)=c(a-b)\)</span>，</span>不假設週期。加上視窗 <span class="nb"><span class="math">\(w_a\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[I_w(k)=\frac{\big|\sum_aw_ay_ae^{-2\pi ika/L}\big|^2}{\sum_aw_a^2} .\]</div>
 <p>展開平方並取期望值，令 <span class="nb"><span class="math">\(m=a-b\)</span>：</span></p>
@@ -150,11 +150,11 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 <p>旁瓣只以 <span class="math">\(1/f^2\)</span> 的速度下降。Hann 視窗在兩端平滑降到 0，旁瓣低得多。</p>
 </div></details>
 <p>雜訊低頻很強，方框的旁瓣會把低頻的能量漏到中高頻。下圖的真實功率譜下降得很快，用 <span class="math">\(48\times48\)</span> 的小塊估計。</p>
-<figure id="fig-psd"><img src="img/likelihood/psd.webp" alt="左：單張週期圖上下跳動，400 張平均才平滑。中：單一頻率的週期圖服從指數分布。右：直接裁切在中頻高估，和理論期望一致；加 Hann 視窗後接近真值。" loading="lazy"><figcaption><b>圖 3.2</b>　左：單張週期圖上下跳動，400 張平均才平滑。中：單一頻率的週期圖服從指數分布。右：直接裁切在中頻高估，和理論期望一致；加 Hann 視窗後接近真值。</figcaption></figure>
+<figure id="fig-psd"><img src="img/likelihood/psd.webp" alt="左：單張週期圖上下跳動，400 張平均才平滑。中：單一頻率的週期圖服從指數分布。右：直接裁切在中頻高估，和理論期望一致；加 Hann 視窗後接近真值。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.2</b>　左：單張週期圖上下跳動，400 張平均才平滑。中：單一頻率的週期圖服從指數分布。右：直接裁切在中頻高估，和理論期望一致；加 Hann 視窗後接近真值。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>單一頻率、單張的 標準差/平均 = 1.02；平均 400 張後 = 0.050
 中頻（0.15 週期／像素）估計/真值：方框 1.53（公式 1.50），Hann 1.02</pre></div>
 <p>單張的標準差與平均的比是 1.02，和理論的 1 相符。頻率 0.15 週期／像素附近，直接裁切的估計是真值的 1.53 倍（公式預測 1.50 倍），Hann 視窗是 1.02 倍。平均再多張影像也只會降低變異，這個偏差會留著。</p>
-<details class="fold codefold"><summary>程式：週期圖的變異與偏差</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;週期圖：單張不可靠，多張平均才行；視窗會造成洩漏。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>週期圖的變異與偏差</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;週期圖：單張不可靠，多張平均才行；視窗會造成洩漏。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">color</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">ice_psd</span>
 
@@ -174,7 +174,7 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 中頻（0.15 週期／像素）估計/真值：方框 1.53（公式 1.50），Hann 1.02</pre></div></div></details>
 <h3>哪些像素可以當雜訊</h3>
 <p>粒子影像的中央有訊號。常見做法是在粒子外圍取像素。ASPIRE 的 <code>WhiteNoiseEstimator</code> 與 <code>AnisotropicNoiseEstimator</code> 預設只用內切圓以外的四個角落，前者給一個變異數，後者給完整的二維功率譜；<code>src.whiten(...)</code> 再把濾波器接到影像管線上。下面把它們和自己寫的版本對照。</p>
-<figure id="fig-aspire_noise"><img src="img/likelihood/aspire_noise.webp" alt="左：拿整張影像估計會把粒子算進雜訊，低頻高估。右：用估計的功率譜白化之後，真正的雜訊剩下多少功率。理想值是 1。" loading="lazy"><figcaption><b>圖 3.3</b>　左：拿整張影像估計會把粒子算進雜訊，低頻高估。右：用估計的功率譜白化之後，真正的雜訊剩下多少功率。理想值是 1。</figcaption></figure>
+<figure id="fig-aspire_noise"><img src="img/likelihood/aspire_noise.webp" alt="左：拿整張影像估計會把粒子算進雜訊，低頻高估。右：用估計的功率譜白化之後，真正的雜訊剩下多少功率。理想值是 1。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.3</b>　左：拿整張影像估計會把粒子算進雜訊，低頻高估。右：用估計的功率譜白化之後，真正的雜訊剩下多少功率。理想值是 1。</figcaption></figure>
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ASPIRE 的雜訊估計與白化，和自己寫的週期圖對照。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -212,11 +212,11 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 </ul>
 <p>精修程式通常不只估一次。RELION 在每輪迭代用殘差重新估計各組影像的 <span class="math">\(\sigma^2(\lvert k\rvert)\)</span> （<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012</a>），因為減掉預測影像之後，中央的像素也能用，做法見<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>。</p>
 </section>
-<section id="matched"><div class="sec-num">3.4</div><h2>有沒有粒子：匹配濾波</h2>
+<section id="matched"><h2><span class="sec-num">3.4</span>有沒有粒子：匹配濾波</h2>
 <p>現在問第一個決策問題。模板 <span class="math">\(s\)</span> 完全已知，要由 <span class="math">\(y\)</span> 判斷</p>
 <div class="math-block" tabindex="0">\[H_0:\ y=\varepsilon\qquad\text{對}\qquad H_1:\ y=as+\varepsilon,\quad a&gt;0 .\]</div>
 <p>檢定有兩種錯：沒有粒子卻說有（偽陽性，機率 <span class="nb"><span class="math">\(\alpha\)</span>）</span>，以及有粒子卻漏掉。給定 <span class="nb"><span class="math">\(\alpha\)</span>，</span>檢定力（power）最高的檢定由 Neyman–Pearson 引理（<a class="cite" href="#ref-neyman1933">Neyman &amp; Pearson, 1933</a>）決定：把概似比大的 <span class="math">\(y\)</span> 收進拒絕域。</p>
-<details class="fold proof"><summary>推導：Neyman–Pearson 引理</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>Neyman–Pearson 引理</span></summary><div class="fold-body">
 <p>令 <span class="math">\(p_0,p_1\)</span> 是兩個假設下的密度，<span class="math">\(\psi^*(y)=\mathbf 1\{p_1(y)&gt;\kappa p_0(y)\}\)</span> 的顯著水準為 <span class="nb"><span class="math">\(\alpha\)</span>。</span>任取另一個檢定 <span class="nb"><span class="math">\(\psi(y)\in[0,1]\)</span>，</span><span class="nb"><span class="math">\(\int\psi p_0\le\alpha\)</span>。</span></p>
 <p>看乘積 <span class="nb"><span class="math">\((\psi^*-\psi)(p_1-\kappa p_0)\)</span>。</span><span class="math">\(p_1&gt;\kappa p_0\)</span> 時 <span class="nb"><span class="math">\(\psi^*=1\ge\psi\)</span>，</span>兩個因子都非負；<span class="math">\(p_1\le\kappa p_0\)</span> 時 <span class="nb"><span class="math">\(\psi^*=0\le\psi\)</span>，</span>兩個因子都非正。所以乘積處處非負，</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
@@ -233,7 +233,7 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 \end{aligned}\]<span class="eqno">(3.7)</span></div>
 <p>資料只透過 <span class="math">\(s\T\Sigma_\varepsilon^{-1}y\)</span> 出現。把它除以標準差，</p>
 <div class="math-block numbered" id="eq-mf" tabindex="0">\[T=\frac{s\T\Sigma_\varepsilon^{-1}y}{\rho},\qquad \rho=\sqrt{s\T\Sigma_\varepsilon^{-1}s}=\Big(\sum_k\frac{|S_k|^2}{\sigma^2(k)}\Big)^{1/2} .\]<span class="eqno">(3.8)</span></div>
-<p><span class="math">\(T\)</span> 是 <span class="math">\(y\)</span> 的線性函數，仍是常態。<span class="math">\(H_0\)</span> 下平均為 0，變異數是 <span class="math">\(s\T\Sigma_\varepsilon^{-1}\Sigma_\varepsilon\Sigma_\varepsilon^{-1}s/\rho^2=1\)</span>；<span class="math">\(H_1\)</span> 下平均是 <span class="nb"><span class="math">\(a\rho\)</span>。</span>因此</p>
+<p><span class="math">\(T\)</span> 是 <span class="math">\(y\)</span> 的線性函數，仍是常態。<span class="math">\(H_0\)</span> 下平均為 0，變異數是 <span class="nb"><span class="math">\(s\T\Sigma_\varepsilon^{-1}\Sigma_\varepsilon\Sigma_\varepsilon^{-1}s/\rho^2=1\)</span>；</span><span class="math">\(H_1\)</span> 下平均是 <span class="nb"><span class="math">\(a\rho\)</span>。</span>因此</p>
 <div class="math-block numbered" id="eq-power" tabindex="0">\[T\mid H_0\sim N(0,1),\qquad T\mid H_1\sim N(a\rho,1),\qquad \text{檢定力}=\Phi(a\rho-z_\alpha) ,\]<span class="eqno">(3.9)</span></div>
 <p><span class="math">\(z_\alpha\)</span> 是標準常態的上 <span class="math">\(\alpha\)</span> 分位數。這個統計量就是匹配濾波（matched filter）（<a class="cite" href="#ref-turin1960">Turin, 1960</a>）：影像與模板都白化後的內積。<span class="math">\(\rho\)</span> 把訊號強度、影像大小和雜訊全部濃縮成一個數。白雜訊下 <span class="nb"><span class="math">\(\rho=\|s\|/\sigma=\sqrt{d\cdot\mathrm{SNR}}\)</span>，</span>所以 SNR 只有 0.01 的影像，只要有一萬個像素，<span class="math">\(\rho\)</span> 仍有 10。</p>
 <p>拒絕域 <span class="math">\(T&gt;z_\alpha\)</span> 不含 <span class="nb"><span class="math">\(a\)</span>。</span>振幅 <span class="math">\(a&gt;0\)</span> 未知時，同一個檢定對每個 <span class="math">\(a\)</span> 都是最佳的，不必先估亮度。</p>
@@ -241,13 +241,13 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 <p>不談機率分布，也會得到同一個濾波器。任取線性統計量 <span class="nb"><span class="math">\(g\T y\)</span>，</span>有訊號時的平均是 <span class="nb"><span class="math">\(a\,g\T s\)</span>，</span>標準差是 <span class="nb"><span class="math">\(\sqrt{g\T\Sigma_\varepsilon g}\)</span>。</span>由 Cauchy–Schwarz，</p>
 <div class="math-block" tabindex="0">\[\frac{(g\T s)^2}{g\T\Sigma_\varepsilon g}=\frac{\langle\Sigma_\varepsilon^{1/2}g,\Sigma_\varepsilon^{-1/2}s\rangle^2}{\|\Sigma_\varepsilon^{1/2}g\|^2}\le s\T\Sigma_\varepsilon^{-1}s=\rho^2 ,\]</div>
 <p>等號在 <span class="math">\(g\propto\Sigma_\varepsilon^{-1}s\)</span> 時成立。這個推導只用到共變異數，雜訊不是常態時，匹配濾波仍是最好的線性濾波。常態假設多給的是門檻與檢定力的精確分布。</p>
-<figure id="fig-matched"><img src="img/likelihood/matched.webp" alt="左：匹配濾波統計量在兩種假設下的分布，黑線是理論密度，虛線是顯著水準 0.01 的門檻。右：三種濾波器的檢定力。" loading="lazy"><figcaption><b>圖 3.4</b>　左：匹配濾波統計量在兩種假設下的分布，黑線是理論密度，虛線是顯著水準 0.01 的門檻。右：三種濾波器的檢定力。</figcaption></figure>
+<figure id="fig-matched"><img src="img/likelihood/matched.webp" alt="左：匹配濾波統計量在兩種假設下的分布，黑線是理論密度，虛線是顯著水準 0.01 的門檻。右：三種濾波器的檢定力。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.4</b>　左：匹配濾波統計量在兩種假設下的分布，黑線是理論密度，虛線是顯著水準 0.01 的門檻。右：三種濾波器的檢定力。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>ρ = 2.68，顯著水準 0.01 的理論檢定力 0.639
 匹配濾波 Σ⁻¹s：虛無 平均 -0.03 標準差 0.98；有粒子 平均 2.69；檢定力 0.645
 直接用模板 s：虛無 平均 -0.03 標準差 1.00；有粒子 平均 2.44；檢定力 0.550
 模板只剩低頻：虛無 平均 -0.03 標準差 1.00；有粒子 平均 2.40；檢定力 0.533</pre></div>
 <p><span class="math">\(\rho=2.68\)</span> 時，理論檢定力是 0.64，模擬是 0.65。直接用模板當濾波器，等於忘了白化，降到 0.55；只留下模板較強的頻率，也只有 0.53。高頻的訊號雖弱，那裡的雜訊也弱，丟掉就是損失。</p>
-<details class="fold codefold"><summary>程式：三種濾波器的虛無分布與檢定力</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;匹配濾波的虛無分布、檢定力與三種模板的比較。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>三種濾波器的虛無分布與檢定力</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;匹配濾波的虛無分布、檢定力與三種模板的比較。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">color</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">ice_psd</span><span class="p">,</span> <span class="n">view</span>
@@ -270,13 +270,13 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 直接用模板 s：虛無 平均 -0.03 標準差 1.00；有粒子 平均 2.44；檢定力 0.550
 模板只剩低頻：虛無 平均 -0.03 標準差 1.00；有粒子 平均 2.40；檢定力 0.533</pre></div></div></details>
 </section>
-<section id="ncc-null"><div class="sec-num">3.5</div><h2>亮度與雜訊大小都不知道</h2>
+<section id="ncc-null"><h2><span class="sec-num">3.5</span>亮度與雜訊大小都不知道</h2>
 <p>實際的顯微照片中，局部的平均亮度、雜訊大小與粒子對比都會變。模型擴充成</p>
 <div class="math-block" tabindex="0">\[y=b\mathbf 1+as+\varepsilon,\qquad\varepsilon\sim N(0,\sigma^2I_d),\]</div>
 <p><span class="math">\(a,b,\sigma^2\)</span> 都未知。這是一元線性迴歸，<span class="math">\(s\)</span> 是解釋變數。令 <span class="nb"><span class="math">\(\tilde y=y-\bar y\mathbf 1\)</span>、</span><span class="nb"><span class="math">\(\tilde s=s-\bar s\mathbf 1\)</span>，</span>樣本相關係數</p>
 <div class="math-block" tabindex="0">\[r=\frac{\tilde s\T\tilde y}{\|\tilde s\|\,\|\tilde y\|}\]</div>
 <p>正是影像處理裡的正規化互相關（normalized cross-correlation，NCC）。它的分子分母都來自同一塊影像，所以不是常態。虛無分布可以精確求出。</p>
-<details class="fold proof"><summary>推導：正規化互相關的虛無分布</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>正規化互相關的虛無分布</span></summary><div class="fold-body">
 <p><span class="math">\(H_0\)</span> 下 <span class="math">\(\tilde y\)</span> 是白雜訊投影到「總和為 0」的 <span class="math">\(d-1\)</span> 維子空間 <span class="nb"><span class="math">\(\mathcal S\)</span>，</span><span class="nb"><span class="math">\(\tilde s\in\mathcal S\)</span>。</span>在 <span class="math">\(\mathcal S\)</span> 裡取一組正交基底，第一個方向是 <span class="nb"><span class="math">\(\tilde s/\|\tilde s\|\)</span>，</span><span class="math">\(\tilde y/\sigma\)</span> 的座標 <span class="math">\(g_1,\dots,g_{d-1}\)</span> 是獨立的 <span class="nb"><span class="math">\(N(0,1)\)</span>。</span>於是</p>
 <div class="math-block" tabindex="0">\[r=\frac{g_1}{\sqrt{g_1^2+Q}},\qquad Q=\sum_{j=2}^{d-1}g_j^2\sim\chi^2_{d-2} .\]</div>
 <p>由此</p>
@@ -288,13 +288,13 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 <div class="math-block numbered" id="eq-nccnull" tabindex="0">\[\sqrt{d-2}\,\frac r{\sqrt{1-r^2}}\ \Big|\ H_0\ \sim\ t_{d-2} .\]<span class="eqno">(3.10)</span></div>
 <p><span class="math">\(d\)</span> 有幾百時 <span class="math">\(t\)</span> 分布和常態幾乎一樣，<span class="math">\(r\)</span> 的標準差約是 <span class="nb"><span class="math">\(1/\sqrt d\)</span>。</span>所以 NCC 的門檻要跟著模板大小走：<span class="math">\(23\times23\)</span> 的模板，<span class="math">\(r=0.15\)</span> 已經很顯著；<span class="math">\(8\times8\)</span> 的模板，同樣的 <span class="math">\(r\)</span> 隨處可見。</p>
 <p>scikit-image 的 <code>match_template</code> 用 FFT 計算每個位置的 <span class="nb"><span class="math">\(r\)</span>，</span>局部平均與變異數由累加和快速得到；<a class="cite" href="#ref-roseman2003">Roseman（2003）</a> 在電子顯微照片上用的是同樣的想法。</p>
-<figure id="fig-ncc_null"><img src="img/likelihood/ncc_null.webp" alt="左：純雜訊影像經 match_template 得到的 r，換算後與 t 分布重合。右三張：右側的冰較厚、雜訊較大。圓圈是分數最高的六個位置。" loading="lazy"><figcaption><b>圖 3.5</b>　左：純雜訊影像經 <code>match_template</code> 得到的 <span class="math">\(r\)</span>，換算後與 <span class="math">\(t\)</span> 分布重合。右三張：右側的冰較厚、雜訊較大。圓圈是分數最高的六個位置。</figcaption></figure>
+<figure id="fig-ncc_null"><img src="img/likelihood/ncc_null.webp" alt="左：純雜訊影像經 match_template 得到的 r，換算後與 t 分布重合。右三張：右側的冰較厚、雜訊較大。圓圈是分數最高的六個位置。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.5</b>　左：純雜訊影像經 <code>match_template</code> 得到的 <span class="math">\(r\)</span>，換算後與 <span class="math">\(t\)</span> 分布重合。右三張：右側的冰較厚、雜訊較大。圓圈是分數最高的六個位置。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>名目 1e-02：r 的門檻 0.101，實際超過的比例 1.00e-02
 名目 1e-03：r 的門檻 0.134，實際超過的比例 1.02e-03
 名目 1e-04：r 的門檻 0.161，實際超過的比例 8.22e-05</pre></div>
 <p>名目偽陽性率 0.001 的門檻，實際超過的比例是 1.02‰。右側的例子中，互相關前六名有 5 個是真粒子，正規化後是 6 個，因為雜訊大的區域不再占便宜。這裡互相關用的模板已經減去平均，單純的亮度差異影響不到它；差別來自局部雜訊大小。</p>
 <p>NCC 假設雜訊是白的。有色雜訊要先白化再做 NCC，否則有效的像素數比 <span class="math">\(d\)</span> 少，式 <a class="eqref" href="#eq-nccnull">(3.10)</a> 的門檻會太鬆。</p>
-<details class="fold codefold"><summary>程式：用 match_template 驗證虛無分布</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;正規化互相關的虛無分布，用 scikit-image 的 match_template 驗證。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>用 match_template 驗證虛無分布</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;正規化互相關的虛無分布，用 scikit-image 的 match_template 驗證。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">t</span> <span class="k">as</span> <span class="n">student</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">skimage.feature</span><span class="w"> </span><span class="kn">import</span> <span class="n">match_template</span>
@@ -311,11 +311,11 @@ p(y\mid\phi)&amp;=\prod_{j=1}^d\frac1{\sqrt{2\pi\sigma^2}}\exp\Big\{-\frac{(y_j-
 名目 1e-03：r 的門檻 0.134，實際超過的比例 1.02e-03
 名目 1e-04：r 的門檻 0.161，實際超過的比例 8.22e-05</pre></div></div></details>
 </section>
-<section id="max"><div class="sec-num">3.6</div><h2>搜尋之後，最高分不再是常態</h2>
+<section id="max"><h2><span class="sec-num">3.6</span>搜尋之後，最高分不再是常態</h2>
 <p>式 <a class="eqref" href="#eq-power">(3.9)</a> 說的是「只檢定一個位置、一個角度」。實際上，粒子可以在任何位置，也可以有任何角度。程式回報的是</p>
 <div class="math-block" tabindex="0">\[T_{\max}=\max_{u,\omega}T(u,\omega) ,\]</div>
 <p><span class="math">\(u\)</span> 是位置，<span class="math">\(\omega\)</span> 是角度。沒有粒子的影像，最大值也會很高。</p>
-<details class="fold proof"><summary>推導：雜訊最大值的上界</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>雜訊最大值的上界</span></summary><div class="fold-body">
 <p>設 <span class="math">\(T_1,\dots,T_N\)</span> 各自服從 <span class="nb"><span class="math">\(N(0,1)\)</span>，</span>不需要獨立。對任何 <span class="nb"><span class="math">\(\lambda&gt;0\)</span>，</span>由 Jensen 不等式，</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 e^{\lambda\E\max_jT_j}&amp;\le\E e^{\lambda\max_jT_j}=\E\max_je^{\lambda T_j}\\
@@ -334,7 +334,7 @@ e^{\lambda\E\max_jT_j}&amp;\le\E e^{\lambda\max_jT_j}=\E\max_je^{\lambda T_j}\\
 <p><span class="math">\(\Lambda\)</span> 可以由模板算出來。白化後的模板除以 <span class="nb"><span class="math">\(\rho\)</span>，</span>變成單位向量 <span class="nb"><span class="math">\(e_u\)</span>，</span><span class="nb"><span class="math">\(T(u)=\langle e_u,Wy\rangle\)</span>，</span>所以 <span class="nb"><span class="math">\(\Lambda_{ab}=\langle\partial_ae_u,\partial_be_u\rangle\)</span>，</span>在頻率空間是</p>
 <div class="math-block numbered" id="eq-lambda" tabindex="0">\[\Lambda=\frac{4\pi^2}{\rho^2}\sum_k\frac{|S_k|^2}{\sigma^2(k)}\,kk\T .\]<span class="eqno">(3.12)</span></div>
 <p>模板的高頻成分越多，<span class="math">\(\Lambda\)</span> 越大，等效的檢定次數也越多。同一個矩陣在<a href="#crb">第 3.7 節</a>會再出現一次，決定位置能估得多準。</p>
-<figure id="fig-maxsearch"><img src="img/likelihood/maxsearch.webp" alt="左：96times96 純雜訊影像的最大值超過門檻的機率。右：控制 5% 整體錯誤率時，搜尋範圍越大，需要的 rho 越大。" loading="lazy"><figcaption><b>圖 3.6</b>　左：<span class="math">\(96\times96\)</span> 純雜訊影像的最大值超過門檻的機率。右：控制 5% 整體錯誤率時，搜尋範圍越大，需要的 <span class="math">\(\rho\)</span> 越大。</figcaption></figure>
+<figure id="fig-maxsearch"><img src="img/likelihood/maxsearch.webp" alt="左：96times96 純雜訊影像的最大值超過門檻的機率。右：控制 5% 整體錯誤率時，搜尋範圍越大，需要的 rho 越大。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.6</b>　左：<span class="math">\(96\times96\)</span> 純雜訊影像的最大值超過門檻的機率。右：控制 5% 整體錯誤率時，搜尋範圍越大，需要的 <span class="math">\(\rho\)</span> 越大。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>5% 門檻，只搜位置：模擬 3.79，平滑場 3.82，Bonferroni 4.40
 5% 門檻，位置加角度：模擬 4.12，平滑場 4.42，Bonferroni 5.22
 平均最大值 2.99 與 3.33；有效檢定個數約 660（共 9216）與 2631（共 552960）</pre></div>
@@ -342,7 +342,7 @@ e^{\lambda\E\max_jT_j}&amp;\le\E e^{\lambda\max_jT_j}=\E\max_je^{\lambda T_j}\\
 <p>加上 60 個角度，檢定個數變成 60 倍，模擬的門檻只升到 4.12。這個投影接近圓形，轉一個角度，分數變化不大。平滑場公式給 4.42，偏高，原因也在這裡：雜訊在某個位置得到高分時，往往同時在好幾個角度超過門檻，公式算的是超過門檻的區塊數，比「至少有一塊」的機率大。門檻更高時，兩者才會接近。</p>
 <p>要用門檻而又不想依賴近似公式，可以直接模擬：產生同樣功率譜的純雜訊，跑同一套搜尋，記錄最大值的分布。這個做法自動考慮了模板形狀、角度間隔與內插，代價是要多跑幾百次搜尋。也可以用資料本身，把影像的 Fourier 相位隨機打亂後重搜一次，但影像裡若有粒子，打亂後的功率譜仍含粒子的能量，門檻會略為偏高。</p>
 <p>右圖的橫軸距離就是搜尋的代價。只檢定一次時 <span class="math">\(\rho=2\)</span> 已有一半以上的檢定力，搜尋位置與角度之後要到 <span class="nb"><span class="math">\(\rho\approx4.4\)</span>。</span>小分子的 <span class="math">\(\rho\)</span> 本來就小，搜尋範圍再加上三維取向，有些粒子在統計上就是偵測不到。</p>
-<details class="fold codefold"><summary>程式：雜訊最大值與平滑場近似</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;搜尋很多位置與角度時，雜訊的最大值有多高。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>雜訊最大值與平滑場近似</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;搜尋很多位置與角度時，雜訊的最大值有多高。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">brentq</span>
@@ -379,7 +379,7 @@ e^{\lambda\E\max_jT_j}&amp;\le\E e^{\lambda\max_jT_j}=\E\max_je^{\lambda T_j}\\
 <li>檢定力是 <span class="nb"><span class="math">\(\Phi(4.6-5.7)=\Phi(-1.1)\approx0.13\)</span>。</span></li>
 </ol>
 <p>八顆裡面大約只找得到一顆。若允許每張照片有十個偽陽性，門檻可以降到 <span class="nb"><span class="math">\(z_{10/10^7}=4.75\)</span>，</span>檢定力變成 <span class="nb"><span class="math">\(\Phi(-0.15)\approx0.44\)</span>。</span>多出來的假粒子留給二維分類剔除。這就是挑粒子時門檻寧可放寬的統計理由。</p>
-<details class="fold proof"><summary>推導：模板不準時，統計量少掉多少</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>模板不準時，統計量少掉多少</span></summary><div class="fold-body">
 <p>真訊號是 <span class="nb"><span class="math">\(s\)</span>，</span>使用的模板是 <span class="nb"><span class="math">\(\tilde s\)</span>，</span>兩者都已白化。統計量是 <span class="nb"><span class="math">\(T=\tilde s\T y/\|\tilde s\|\)</span>，</span>雜訊部分仍是 <span class="nb"><span class="math">\(N(0,1)\)</span>，</span>平均則為</p>
 <div class="math-block" tabindex="0">\[\E T=\frac{\tilde s\T s}{\|\tilde s\|}=\|s\|\cdot\frac{\tilde s\T s}{\|\tilde s\|\,\|s\|}=\rho\,c .\]</div>
 <p><span class="math">\(c\)</span> 是白化後的相關係數。它只看模板的形狀，模板亮度放大幾倍都沒有影響。取向偏了小角度 <span class="math">\(\Delta\)</span> 時，把 <span class="math">\(s_{\Delta}\)</span> 展開到二階，</p>
@@ -398,7 +398,7 @@ e^{\lambda\E\max_jT_j}&amp;\le\E e^{\lambda\max_jT_j}=\E\max_je^{\lambda T_j}\\
 <script type="application/json">[{"img": "img/likelihood/pick-steps-00.webp", "text": "低頻背景比粒子還強。直接用模板去比，分數的起伏會由背景決定。", "line": [1]}, {"img": "img/likelihood/pick-steps-01.webp", "text": "切成重疊小塊、加窗、平均週期圖，再沿環平均，得到平滑的雜訊功率譜。", "line": [2]}, {"img": "img/likelihood/pick-steps-02.webp", "text": "影像與模板都乘上 1/σ(k)。白化後雜訊變得均勻；粒子看起來變淡，因為它的能量集中在被壓低的低頻。", "line": [3, 4]}, {"img": "img/likelihood/pick-steps-03.webp", "text": "一次 FFT 得到所有位置的統計量。只用一個角度，方向不合的粒子分數偏低。", "line": [5, 6, 7]}, {"img": "img/likelihood/pick-steps-04.webp", "text": "取最大之後粒子更清楚，背景的分數也整體升高，所以門檻要跟著提高。最高分是 8.4。", "line": [8]}, {"img": "img/likelihood/pick-steps-05.webp", "text": "檢定次數取成像素總數，門檻是 4.69。由高到低取峰值，並清掉附近的格點。找到 6 個，6 個是真粒子。", "line": [9, 10, 11]}]</script></div>
 <p>動畫的功率譜是從同一張顯微照片估的，粒子也混在裡面，但只占一小部分面積。六顆粒子全部找到，最弱的一顆分數是 6.7，門檻是 4.69。</p>
 <p>一次 FFT 可以得到一個模板在所有位置的分數。<span class="math">\(K\)</span> 個觀看方向、<span class="math">\(A\)</span> 個平面內角度，總計算量是 <span class="nb"><span class="math">\(O(KA\,d\log d)\)</span>，</span>直接在空間域滑動則要 <span class="nb"><span class="math">\(O(KA\,d\,m)\)</span>，</span><span class="math">\(m\)</span> 是模板像素數。</p>
-<details class="fold codefold"><summary>程式：從功率譜到粒子座標</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;匹配濾波找粒子：估功率譜、白化、逐角度相關、取最大、訂門檻、去重複。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>從功率譜到粒子座標</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;匹配濾波找粒子：估功率譜、白化、逐角度相關、取最大、訂門檻、去重複。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">color</span><span class="p">,</span> <span class="n">ice_psd</span><span class="p">,</span> <span class="n">view</span><span class="p">,</span> <span class="n">freq</span>
@@ -430,11 +430,11 @@ e^{\lambda\E\max_jT_j}&amp;\le\E e^{\lambda\max_jT_j}=\E\max_je^{\lambda T_j}\\
 <p><span class="math">\(H_1\)</span> 寫的是「影像等於模板加雜訊」。碳膜邊緣、冰晶或聚集體既不是 <span class="math">\(H_0\)</span> 也不是 <span class="nb"><span class="math">\(H_1\)</span>，</span>它們也可能得到高分。更麻煩的是，把純雜訊中分數高的位置剪下來平均，會得到一張像模板的圖。這個現象叫 Einstein from noise，分析見<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>。</p>
 </div>
 </section>
-<section id="crb"><div class="sec-num">3.7</div><h2>姿態最多能估到多準</h2>
+<section id="crb"><h2><span class="sec-num">3.7</span>姿態最多能估到多準</h2>
 <p>知道有粒子之後，下一個問題是位置與角度。先不管用什麼演算法，資料本身就限制了精度。這個限制是 Cramér–Rao 下界（Cramér–Rao bound，CRB）：任何不偏估計量的共變異數都不小於 Fisher 資訊矩陣的反矩陣，</p>
 <div class="math-block" tabindex="0">\[\Cov(\widehat\phi)\succeq I(\phi)^{-1},\qquad I(\phi)=\E\big[\nabla\log p(y\mid\phi)\,\nabla\log p(y\mid\phi)\T\big] .\]</div>
 <p>一般證明在<a title="統計、線代與最佳化工具箱" href="prereq_stats.html">統計與線代</a>。這裡把 <span class="math">\(I\)</span> 算出來。</p>
-<details class="fold proof"><summary>推導：高斯模型的 Fisher 資訊</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>高斯模型的 Fisher 資訊</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(m=s_\phi\)</span>，</span><span class="math">\(\partial_a\)</span> 表示對第 <span class="math">\(a\)</span> 個姿態參數微分，<span class="math">\(\Sigma_\varepsilon\)</span> 已知且與 <span class="math">\(\phi\)</span> 無關。</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 \log p(y\mid\phi)&amp;=-\tfrac12(y-m)\T\Sigma_\varepsilon^{-1}(y-m)+\text{常數}\\
@@ -447,7 +447,7 @@ e^{\lambda\E\max_jT_j}&amp;\le\E e^{\lambda\max_jT_j}=\E\max_je^{\lambda T_j}\\
 <p>直覺很清楚：姿態動一點點，預測影像改變得越多（以雜訊為單位），姿態就估得越準。</p>
 <h3>位移</h3>
 <p>影像平移 <span class="nb"><span class="math">\(t\)</span>，</span>Fourier 係數乘上相位 <span class="nb"><span class="math">\(e^{-2\pi ik\cdot t}\)</span>，</span><span class="math">\(k\)</span> 以「週期／像素」為單位。</p>
-<details class="fold proof"><summary>推導：位移的資訊等於頻率平方的加權和</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>位移的資訊等於頻率平方的加權和</span></summary><div class="fold-body">
 <p><span class="nb"><span class="math">\(M_k(t)=H_kS_ke^{-2\pi ik\cdot t}\)</span>，</span><span class="math">\(H_k\)</span> 是 CTF，<span class="math">\(S_k\)</span> 是沒有 CTF 的投影。對 <span class="math">\(t_a\)</span> 微分，</p>
 <div class="math-block" tabindex="0">\[\frac{\partial M_k}{\partial t_a}=-2\pi ik_a\,H_kS_ke^{-2\pi ik\cdot t} .\]</div>
 <p>代入式 <a class="eqref" href="#eq-fisher">(3.13)</a> 的頻率空間形式，相位因子的絕對值是 1，</p>
@@ -476,14 +476,14 @@ I_{ab}&amp;=\sum_k\frac1{\sigma^2(k)}\overline{\frac{\partial M_k}{\partial t_a}
 <p><span class="math">\(m=0\)</span> 是影像中旋轉對稱的部分，能量再大也沒有貢獻。接近圓形的投影，偵測容易，定角度卻很難。</p>
 <h3>傾斜與頻率內容</h3>
 <p>離開影像平面的傾斜也用式 <a class="eqref" href="#eq-fisher">(3.13)</a>，只是導數換成 <span class="nb"><span class="math">\(\partial(P_RV)/\partial R\)</span>，</span>沒有這麼簡單的式子。做法是對體積的投影做數值微分，組成五個參數（兩個位移、兩個傾斜、一個平面內旋轉）的 <span class="math">\(5\times5\)</span> 資訊矩陣，再求反矩陣。取反矩陣這一步不能省：五個參數互相有關聯時，只看對角元素的倒數會低估誤差。</p>
-<figure id="fig-crb_freq"><img src="img/likelihood/crb_freq.webp" alt="只使用某個頻率以下的資料時，保留了多少資訊。同一個觀看方向，兩種離焦。階梯來自離散的頻率環。" loading="lazy"><figcaption><b>圖 3.7</b>　只使用某個頻率以下的資料時，保留了多少資訊。同一個觀看方向，兩種離焦。階梯來自離散的頻率環。</figcaption></figure>
+<figure id="fig-crb_freq"><img src="img/likelihood/crb_freq.webp" alt="只使用某個頻率以下的資料時，保留了多少資訊。同一個觀看方向，兩種離焦。階梯來自離散的頻率環。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.7</b>　只使用某個頻率以下的資料時，保留了多少資訊。同一個觀看方向，兩種離焦。階梯來自離散的頻率環。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>離焦 0.6 µm，ρ=20：位移 0.40 Å，傾斜 1.8 度，平面內旋轉 1.2 度
 離焦 2.4 µm，ρ=20：位移 0.51 Å，傾斜 2.7 度，平面內旋轉 1.8 度
 累積到一半資訊的解析度（Å）： {'hrho6': 44.8, 'ht6': 26.3, 'hw6': 24.4, 'hrho24': 47.4, 'ht24': 33.8, 'hw24': 32.5}</pre></div>
 <p>偵測的資訊集中在低頻，位移與旋轉的資訊往高頻移。以離焦 0.6 µm 為例，偵測用到 45 Å 就累積了一半，位移要到 26 Å，平面內旋轉要到 24 Å。</p>
 <p>表中的下界把兩種離焦的 <span class="math">\(\rho\)</span> 都調成 20，比較的是「同樣看得見的粒子」。離焦 0.6 µm 的位移下界是 0.40 Å、傾斜 1.8 度；2.4 µm 是 0.51 Å、2.7 度。大離焦的對比集中在低頻，粒子容易挑，定姿態卻較差。實際拍攝時 <span class="math">\(\rho\)</span> 不會相等，大離焦通常 <span class="math">\(\rho\)</span> 較高，所以挑粒子與精修各有偏好的離焦。</p>
 <p>這也解釋了對齊時常用的策略：先用低頻找到大致姿態，避免高頻雜訊製造假的峰值；姿態大致正確後再逐步加入高頻，把曲率用足。要注意高頻只有在模板的高頻可信時才有用。模板的高頻若是雜訊，加進來只會把影像往雜訊上對齊，這是<a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a>要處理的過擬合。</p>
-<details class="fold codefold"><summary>程式：五個姿態參數的下界與資訊的頻率分布</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;哪些頻率提供偵測、位移與旋轉的資訊；五個姿態參數的下界。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>五個姿態參數的下界與資訊的頻率分布</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;哪些頻率提供偵測、位移與旋轉的資訊；五個姿態參數的下界。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">ctf</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span>
 
@@ -515,7 +515,7 @@ I_{ab}&amp;=\sum_k\frac1{\sigma^2(k)}\overline{\frac{\partial M_k}{\partial t_a}
 累積到一半資訊的解析度（Å）： {'hrho6': 44.8, 'ht6': 26.3, 'hw6': 24.4, 'hrho24': 47.4, 'ht24': 33.8, 'hw24': 32.5}</pre></div></div></details>
 <h3>最大概似何時達到下界</h3>
 <p>下界是局部的：它只看概似在真值附近的曲率。最大概似則要在整個範圍找最高點。SNR 低的時候，最高點可能落在完全不同的地方。</p>
-<figure id="fig-crb"><img src="img/likelihood/crb.webp" alt="100 次重複的誤差。右邊 SNR 高的地方，最大概似貼著下界；SNR 降低後，先是角度、再是位移離開下界。" loading="lazy"><figcaption><b>圖 3.8</b>　100 次重複的誤差。右邊 SNR 高的地方，最大概似貼著下界；SNR 降低後，先是角度、再是位移離開下界。</figcaption></figure>
+<figure id="fig-crb"><img src="img/likelihood/crb.webp" alt="100 次重複的誤差。右邊 SNR 高的地方，最大概似貼著下界；SNR 降低後，先是角度、再是位移離開下界。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.8</b>　100 次重複的誤差。右邊 SNR 高的地方，最大概似貼著下界；SNR 降低後，先是角度、再是位移離開下界。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>位移資訊，空間域： [219.5  10.7  10.7 214.9]  頻率域： [219.5  10.7  10.7 214.9]
 SNR 0.004（ρ=3.0）：位移 RMSE 6.71 下界 1.72 像素；角度 RMSE 106.1 下界 18.9 度
 SNR 0.008（ρ=4.3）：位移 RMSE 2.37 下界 1.22 像素；角度 RMSE 101.4 下界 13.3 度
@@ -527,7 +527,7 @@ SNR 0.500（ρ=33.9）：位移 RMSE 0.15 下界 0.15 像素；角度 RMSE 1.9 �
 <p>SNR 為 0.5 時，位移誤差 0.15 像素，下界 0.15；角度誤差 1.9 度，下界 1.7。SNR 降到 0.06，位移仍接近下界，角度誤差已經是 53 度，下界卻還是 4.9 度。角度完全亂猜的均方根誤差是 <span class="math">\(360/\sqrt{12}\approx104\)</span> 度，SNR 0.004 時的 106 度和亂猜沒有差別，位移也開始失守。</p>
 <p>突然變差的現象叫門檻效應（threshold effect）。這個假體的投影有幾個角度彼此很像，式 <a class="eqref" href="#eq-pair">(3.4)</a> 的 <span class="math">\(\|\delta\|\)</span> 很小，雜訊稍大就會選到錯的那一個。錯誤不是小小的抖動，而是跳到另一個角度。CRB 描述不了這種錯誤。</p>
 <p>這對後面的章節有兩個含意。第一，拿 CRB 當作「可以達到的精度」只在 <span class="math">\(\rho\)</span> 夠大時合理。第二，<span class="math">\(\rho\)</span> 不夠大時，單張影像的姿態根本估不準，繼續逐張選最好的姿態並不明智，要改用整批影像的邊際概似。樣本數要多大才夠，見<a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>。</p>
-<details class="fold codefold"><summary>程式：Fisher 資訊與最大概似</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;位移與旋轉的 Cramér–Rao 下界，以及最大概似什麼時候達到它。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>Fisher 資訊與最大概似</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;位移與旋轉的 Cramér–Rao 下界，以及最大概似什麼時候達到它。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">freq</span><span class="p">,</span> <span class="n">view</span>
 
@@ -566,7 +566,7 @@ SNR 0.060（ρ=11.8）：位移 RMSE 0.52 下界 0.45 像素；角度 RMSE 53.5 
 SNR 0.150（ρ=18.6）：位移 RMSE 0.28 下界 0.28 像素；角度 RMSE 31.5 下界 3.1 度
 SNR 0.500（ρ=33.9）：位移 RMSE 0.15 下界 0.15 像素；角度 RMSE 1.9 下界 1.7 度</pre></div></div></details>
 </section>
-<section id="equiv"><div class="sec-num">3.8</div><h2>互相關、正規化互相關與最小平方</h2>
+<section id="equiv"><h2><span class="sec-num">3.8</span>互相關、正規化互相關與最小平方</h2>
 <p>三種分數來自同一個展開式。白化之後（或白雜訊時），</p>
 <div class="math-block numbered" id="eq-expand" tabindex="0">\[\|y-s_\phi\|^2=\|y\|^2-2\langle y,s_\phi\rangle+\|s_\phi\|^2 .\]<span class="eqno">(3.16)</span></div>
 <p><span class="math">\(\|y\|^2\)</span> 與候選無關。所以最小平方等於最大化 <span class="nb"><span class="math">\(\langle y,s_\phi\rangle-\frac12\|s_\phi\|^2\)</span>。</span></p>
@@ -574,7 +574,7 @@ SNR 0.500（ρ=33.9）：位移 RMSE 0.15 下界 0.15 像素；角度 RMSE 1.9 �
 <li><strong>互相關</strong>（cross-correlation，CC）只看 <span class="nb"><span class="math">\(\langle y,s_\phi\rangle\)</span>。</span>所有候選的範數 <span class="math">\(\|s_\phi\|\)</span> 都一樣時，和最小平方等價。</li>
 <li><strong>正規化互相關</strong>看 <span class="nb"><span class="math">\(\langle y,s_\phi\rangle/\|s_\phi\|\)</span>。</span>它對應的模型是每張影像有自己的未知亮度 <span class="nb"><span class="math">\(a&gt;0\)</span>。</span></li>
 </ul>
-<details class="fold proof"><summary>推導：亮度未知時，最小平方變成正規化互相關</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>亮度未知時，最小平方變成正規化互相關</span></summary><div class="fold-body">
 <p>模型 <span class="nb"><span class="math">\(y=as_\phi+\varepsilon\)</span>，</span>先對 <span class="math">\(a\)</span> 求最小：</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 \frac{\partial}{\partial a}\|y-as_\phi\|^2&amp;=-2\langle y,s_\phi\rangle+2a\|s_\phi\|^2=0
@@ -592,13 +592,13 @@ SNR 0.500（ρ=33.9）：位移 RMSE 0.15 下界 0.15 像素；角度 RMSE 1.9 �
 <li><strong>沒有白化或只用部分頻率。</strong> 範數要在同樣的權重下計算。</li>
 </ul>
 <p>下面用長條形的假體，150 個隨機觀看方向，SNR 0.06，看三種分數認出正確方向的比例。</p>
-<figure id="fig-ncc"><img src="img/likelihood/ncc.webp" alt="左：每個方向被選到的次數除以期望次數。互相關偏愛範數大的模板。右：三種情況下選對的比例。" loading="lazy"><figcaption><b>圖 3.9</b>　左：每個方向被選到的次數除以期望次數。互相關偏愛範數大的模板。右：三種情況下選對的比例。</figcaption></figure>
+<figure id="fig-ncc"><img src="img/likelihood/ncc.webp" alt="左：每個方向被選到的次數除以期望次數。互相關偏愛範數大的模板。右：三種情況下選對的比例。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.9</b>　左：每個方向被選到的次數除以期望次數。互相關偏愛範數大的模板。右：三種情況下選對的比例。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>無 CTF：選對的比例  互相關 0.286　正規化 0.793　最小平方 0.801
 有 CTF，模板也乘 CTF：選對的比例  互相關 0.594　正規化 0.936　最小平方 0.939
 亮度不固定：選對的比例  互相關 0.208　正規化 0.514　最小平方 0.479</pre></div>
 <p>這組投影的範數最大與最小相差 1.9 倍。互相關把許多影像都指派給少數幾個「亮」的方向，有的方向被選到的次數是應有的十幾倍，選對的比例只有 0.29；最小平方是 0.80。這種偏誤在三維重建裡看起來就像樣品有偏好取向。</p>
 <p>亮度固定時，最小平方比正規化互相關略好（0.801 對 0.793），因為它多用了「亮度已知」這個資訊。亮度逐張變動時反過來，正規化互相關較好（0.51 對 0.48）。選分數就是選模型。</p>
-<details class="fold codefold"><summary>程式：三種分數的比較</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;互相關、正規化互相關與最小平方，何時選出不同的方向。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>三種分數的比較</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;互相關、正規化互相關與最小平方，何時選出不同的方向。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">ctf</span><span class="p">,</span> <span class="n">random_rotations</span><span class="p">,</span> <span class="n">project</span>
 
@@ -626,7 +626,7 @@ SNR 0.500（ρ=33.9）：位移 RMSE 0.15 下界 0.15 像素；角度 RMSE 1.9 �
 有 CTF，模板也乘 CTF：選對的比例  互相關 0.594　正規化 0.936　最小平方 0.939
 亮度不固定：選對的比例  互相關 0.208　正規化 0.514　最小平方 0.479</pre></div></div></details>
 </section>
-<section id="marginal"><div class="sec-num">3.9</div><h2>選一個，還是全部加權</h2>
+<section id="marginal"><h2><span class="sec-num">3.9</span>選一個，還是全部加權</h2>
 <p>到目前為止都是「找最好的姿態」。若目的不是姿態本身，而是模板、亮度或結構，把最好的姿態代進去當成真的，會有系統性的偏差。</p>
 <p>用一個最小的例子看。一維訊號 <span class="math">\(s\)</span> 已知且 <span class="nb"><span class="math">\(\|s\|=1\)</span>，</span>每筆資料有未知位移 <span class="math">\(t_i\)</span> 與共同的振幅 <span class="nb"><span class="math">\(a\)</span>：</span></p>
 <div class="math-block" tabindex="0">\[y_i=aT_{t_i}s+\varepsilon_i,\qquad i=1,\dots,n .\]</div>
@@ -636,7 +636,7 @@ SNR 0.500（ρ=33.9）：位移 RMSE 0.15 下界 0.15 像素；角度 RMSE 1.9 �
 <p>另一種做法是把 <span class="math">\(t_i\)</span> 當成隨機變數，均勻分布在 <span class="math">\(d\)</span> 個位移上，然後積分掉：</p>
 <div class="math-block numbered" id="eq-marg" tabindex="0">\[p(y_i\mid a)=\frac1d\sum_tp(y_i\mid t,a)\ \propto\ \sum_t\exp\Big\{\frac{a\,c_{it}}{\sigma^2}-\frac{a^2}{2\sigma^2}\Big\} .\]<span class="eqno">(3.17)</span></div>
 <p>這叫邊際概似（marginal likelihood）。參數只剩一個 <span class="nb"><span class="math">\(a\)</span>。</span></p>
-<details class="fold proof"><summary>推導：邊際概似的估計方程式</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>邊際概似的估計方程式</span></summary><div class="fold-body">
 <p>對 <span class="math">\(a\)</span> 微分，</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 \frac{\partial}{\partial a}\log p(y_i\mid a)
@@ -648,7 +648,7 @@ w_{it}=\frac{e^{ac_{it}/\sigma^2}}{\sum_{t'}e^{ac_{it'}/\sigma^2}} .
 <div class="math-block" tabindex="0">\[\widehat a=\frac1n\sum_i\sum_tw_{it}c_{it} .\]</div>
 <p><span class="math">\(w_{it}\)</span> 是位移 <span class="math">\(t\)</span> 的事後機率。和 <span class="math">\(\widehat a_{\max}\)</span> 相比，只是把最大值換成加權平均。模型正確時，真值處的分數函數期望值為 0（見<a title="統計、線代與最佳化工具箱" href="prereq_stats.html">統計與線代</a>），所以這條方程式在 <span class="math">\(n\to\infty\)</span> 時由真正的 <span class="math">\(a\)</span> 滿足。</p>
 </div></details>
-<figure id="fig-marginal"><img src="img/likelihood/marginal.webp" alt="位移未知時估計振幅，每點用 20,000 筆資料。雜訊標準差為 1。" loading="lazy"><figcaption><b>圖 3.10</b>　位移未知時估計振幅，每點用 20,000 筆資料。雜訊標準差為 1。</figcaption></figure>
+<figure id="fig-marginal"><img src="img/likelihood/marginal.webp" alt="位移未知時估計振幅，每點用 20,000 筆資料。雜訊標準差為 1。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 3.10</b>　位移未知時估計振幅，每點用 20,000 筆資料。雜訊標準差為 1。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>真振幅 0.0：逐張取最大 1.88，邊際概似 0.00
 真振幅 1.0：逐張取最大 2.00，邊際概似 0.98
 真振幅 1.5：逐張取最大 2.20，邊際概似 1.52
@@ -659,7 +659,7 @@ w_{it}=\frac{e^{ac_{it}/\sigma^2}}{\sum_{t'}e^{ac_{it'}/\sigma^2}} .
 真振幅 8.0：逐張取最大 8.03，邊際概似 8.00</pre></div>
 <p>真振幅為 0 時，逐張取最大估到 1.88，邊際概似估到 0.00。真振幅為 2 時是 2.44 對 1.98。振幅到 8，位移幾乎不會選錯，兩種估計就一樣了。冷凍電鏡的單張影像多半落在左半邊。</p>
 <p>右邊的 <span class="math">\(w_{it}\)</span> 又依賴 <span class="nb"><span class="math">\(a\)</span>，</span>所以要反覆更新，這就是 EM 演算法的雛形。把 <span class="math">\(a\)</span> 換成整張模板或三維體積，就是<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>。</p>
-<details class="fold codefold"><summary>程式：逐張取最大與邊際概似</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;位移未知時估計訊號振幅：逐張取最大會高估，邊際化不會。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>逐張取最大與邊際概似</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;位移未知時估計訊號振幅：逐張取最大會高估，邊際化不會。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">brentq</span>
 
@@ -692,10 +692,10 @@ w_{it}=\frac{e^{ac_{it}/\sigma^2}}{\sum_{t'}e^{ac_{it'}/\sigma^2}} .
 真振幅 6.0：逐張取最大 6.06，邊際概似 6.00
 真振幅 8.0：逐張取最大 8.03，邊際概似 8.00</pre></div></div></details>
 </section>
-<section id="misspec"><div class="sec-num">3.10</div><h2>模型寫錯會怎樣</h2>
+<section id="misspec"><h2><span class="sec-num">3.10</span>模型寫錯會怎樣</h2>
 <p>概似的好處都以模型正確為前提。真實資料一定有出入，要知道的是哪一種出入會傷到什麼。</p>
 <p>資料來自 <span class="nb"><span class="math">\(q(y)\)</span>，</span>我們卻用模型 <span class="math">\(p(y\mid\theta)\)</span> 做最大概似。樣本數很大時，平均對數概似趨近 <span class="nb"><span class="math">\(\E_q\log p(y\mid\theta)\)</span>，</span>最大化它等於最小化 KL 散度 <span class="nb"><span class="math">\(\mathrm{KL}(q\,\|\,p_\theta)\)</span>。</span>估計值會收斂到模型中最接近真相的那一點 <span class="nb"><span class="math">\(\theta^*\)</span>，</span>但它的變異數不再是 Fisher 資訊的反矩陣（<a class="cite" href="#ref-white1982">White, 1982</a>）。</p>
-<details class="fold proof"><summary>推導：模型寫錯時的變異數</summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>模型寫錯時的變異數</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(\ell_i(\theta)=\log p(y_i\mid\theta)\)</span>，</span><span class="math">\(\theta^*\)</span> 滿足 <span class="nb"><span class="math">\(\E_q\nabla\ell_i(\theta^*)=0\)</span>。</span>估計值滿足 <span class="nb"><span class="math">\(\sum_i\nabla\ell_i(\widehat\theta)=0\)</span>，</span>在 <span class="math">\(\theta^*\)</span> 展開到一階：</p>
 <div class="math-block" tabindex="0">\[0\approx\sum_i\nabla\ell_i(\theta^*)+\Big[\sum_i\nabla^2\ell_i(\theta^*)\Big](\widehat\theta-\theta^*) .\]</div>
 <p>令 <span class="nb"><span class="math">\(A=-\E_q\nabla^2\ell_i(\theta^*)\)</span>、</span><span class="nb"><span class="math">\(J=\Cov_q(\nabla\ell_i(\theta^*))\)</span>。</span>由大數法則，中括號約為 <span class="nb"><span class="math">\(-nA\)</span>；</span>由中央極限定理，<span class="math">\(\sum_i\nabla\ell_i(\theta^*)\)</span> 近似 <span class="nb"><span class="math">\(N(0,nJ)\)</span>。</span>所以</p>
@@ -745,7 +745,7 @@ w_{it}=\frac{e^{ac_{it}/\sigma^2}}{\sum_{t'}e^{ac_{it'}/\sigma^2}} .
 </tbody>
 </table></div>
 <p>第四項牽涉到離群值。高斯概似對大殘差的懲罰是平方，少數壞影像影響就很大。<a title="γ-SUP：不必先給類別數的穩健分群" href="lab_gamma_sup.html">γ-SUP 分群</a>用另一種散度取代 KL，讓離得太遠的資料權重自動變成零。第五項見<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>。</p>
-<details class="fold codefold"><summary>程式：三明治變異數的驗證</summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;雜訊其實有色卻當成白雜訊：估計變差，而且以為自己很準。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>三明治變異數的驗證</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;雜訊其實有色卻當成白雜訊：估計變差，而且以為自己很準。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">color</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">ice_psd</span><span class="p">,</span> <span class="n">view</span>
 
@@ -780,6 +780,6 @@ w_{it}=\frac{e^{ac_{it}/\sigma^2}}{\sum_{t'}e^{ac_{it'}/\sigma^2}} .
 </div>
 <p><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>會用同樣的最小平方與功率譜處理電影校正和 CTF 估計；<a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>接著處理模板與姿態都未知的情形。</p>
 </section>
-<section id="refs"><div class="sec-num">REF</div><h2>參考文獻</h2><ol class="refs"><li id="ref-neyman1933">Neyman, J., Pearson, E. S. (1933). <a href="https://doi.org/10.1098/rsta.1933.0009">IX. On the problem of the most efficient tests of statistical hypotheses</a>. <i>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</i>, 231(694-706), 289–337.</li><li id="ref-neyman1948">Neyman, J., Scott, E. L. (1948). <a href="https://doi.org/10.2307/1914288">Consistent Estimates Based on Partially Consistent Observations</a>. <i>Econometrica</i>, 16(1), 1.</li><li id="ref-rickgauer2017">Rickgauer, J. P., Grigorieff, N., Denk, W. (2017). <a href="https://doi.org/10.7554/elife.25648">Single-protein detection in crowded molecular environments in cryo-EM images</a>. <i>eLife</i>, 6, e25648.</li><li id="ref-roseman2003">Roseman, A. M. (2003). <a href="https://doi.org/10.1016/s0304-3991(02)00333-9">Particle finding in electron micrographs using a fast local correlation algorithm</a>. <i>Ultramicroscopy</i>, 94(3-4), 225–236.</li><li id="ref-scheres2012bayes">Scheres, S. H. W. (2012). <a href="https://doi.org/10.1016/j.jmb.2011.11.010">A Bayesian View on Cryo-EM Structure Determination</a>. <i>Journal of Molecular Biology</i>, 415, 406–418.</li><li id="ref-turin1960">Turin, G. (1960). <a href="https://doi.org/10.1109/tit.1960.1057571">An introduction to matched filters</a>. <i>IEEE Transactions on Information Theory</i>, 6(3), 311–329.</li><li id="ref-welch1967">Welch, P. (1967). <a href="https://doi.org/10.1109/tau.1967.1161901">The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms</a>. <i>IEEE Transactions on Audio and Electroacoustics</i>, 15(2), 70–73.</li><li id="ref-white1982">White, H. (1982). <a href="https://doi.org/10.2307/1912526">Maximum Likelihood Estimation of Misspecified Models</a>. <i>Econometrica</i>, 50(1), 1.</li><li id="ref-worsley1996">Worsley, K. J., Marrett, S., Neelin, P., Vandal, A. C., Friston, K. J., Evans, A. C. (1996). <a href="https://doi.org/10.1002/(sici)1097-0193(1996)4:1&lt;58::aid-hbm4&gt;3.0.co;2-o">A unified statistical approach for determining significant signals in images of cerebral activation</a>. <i>Human Brain Mapping</i>, 4(1), 58–73.</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="image_formation.html"><small>上一章</small>成像模型：從電子波到可以計算的前向算子</a><a class="next" href="preprocessing.html"><small>下一章</small>前處理：動作校正、劑量加權與 CTF 估計</a></nav></article>
+<section id="refs"><h2>參考文獻</h2><ol class="refs"><li id="ref-neyman1933">Neyman, J., Pearson, E. S. (1933). <a href="https://doi.org/10.1098/rsta.1933.0009">IX. On the problem of the most efficient tests of statistical hypotheses</a>. <i>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</i>, 231(694-706), 289–337.</li><li id="ref-neyman1948">Neyman, J., Scott, E. L. (1948). <a href="https://doi.org/10.2307/1914288">Consistent Estimates Based on Partially Consistent Observations</a>. <i>Econometrica</i>, 16(1), 1.</li><li id="ref-rickgauer2017">Rickgauer, J. P., Grigorieff, N., Denk, W. (2017). <a href="https://doi.org/10.7554/elife.25648">Single-protein detection in crowded molecular environments in cryo-EM images</a>. <i>eLife</i>, 6, e25648.</li><li id="ref-roseman2003">Roseman, A. M. (2003). <a href="https://doi.org/10.1016/s0304-3991(02)00333-9">Particle finding in electron micrographs using a fast local correlation algorithm</a>. <i>Ultramicroscopy</i>, 94(3-4), 225–236.</li><li id="ref-scheres2012bayes">Scheres, S. H. W. (2012). <a href="https://doi.org/10.1016/j.jmb.2011.11.010">A Bayesian View on Cryo-EM Structure Determination</a>. <i>Journal of Molecular Biology</i>, 415, 406–418.</li><li id="ref-turin1960">Turin, G. (1960). <a href="https://doi.org/10.1109/tit.1960.1057571">An introduction to matched filters</a>. <i>IEEE Transactions on Information Theory</i>, 6(3), 311–329.</li><li id="ref-welch1967">Welch, P. (1967). <a href="https://doi.org/10.1109/tau.1967.1161901">The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms</a>. <i>IEEE Transactions on Audio and Electroacoustics</i>, 15(2), 70–73.</li><li id="ref-white1982">White, H. (1982). <a href="https://doi.org/10.2307/1912526">Maximum Likelihood Estimation of Misspecified Models</a>. <i>Econometrica</i>, 50(1), 1.</li><li id="ref-worsley1996">Worsley, K. J., Marrett, S., Neelin, P., Vandal, A. C., Friston, K. J., Evans, A. C. (1996). <a href="https://doi.org/10.1002/(sici)1097-0193(1996)4:1&lt;58::aid-hbm4&gt;3.0.co;2-o">A unified statistical approach for determining significant signals in images of cerebral activation</a>. <i>Human Brain Mapping</i>, 4(1), 58–73.</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="image_formation.html"><small>上一章</small>成像模型：從電子波到可以計算的前向算子</a><a class="next" href="preprocessing.html"><small>下一章</small>前處理：動作校正、劑量加權與 CTF 估計</a></nav></article>
 <footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>
 <script src="assets/site.js"></script></body></html>

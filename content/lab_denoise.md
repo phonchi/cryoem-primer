@@ -91,6 +91,8 @@ Topaz-Denoise [@topazdenoise] 把這個想法用在顯微照片。一段影片�
 
 若只有一份影像，可以把影像的一部分當成另一部分的目標。限制第 $j$ 個輸出 $f_j$ 不依賴 $y_j$，稱為 $\mathcal J$-invariant [@noise2self]，也叫 blind-spot。Noise2Void [@noise2void] 的實作是訓練時把中心像素換成鄰居的隨機值，再只在那些像素上算損失。
 
+{{concept blindspot | 藏起一個像素，用鄰居猜它。}}
+
 ::: proof blind-spot 損失等於風險加常數
 假設給定 $x$ 時，各像素的雜訊互相獨立、零均值。$f_j$ 只看 $y_{-j}$（去掉第 $j$ 個像素的影像），所以
 
