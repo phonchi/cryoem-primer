@@ -171,7 +171,7 @@ einstein:
         test: 怎麼打斷它？
         "no": 兩半各自用自己的參考，雜訊就不會同步
         "yes": "把參考乘上 FSC，只用看得到訊號的頻率比對"
-    - {io: 看起來很細、其實是假的結構}
+    - {io: 沒有打斷的結局, d: 看起來很細、其實是假的結構}
 attract:
   dir: row
   items:
@@ -183,8 +183,8 @@ attract:
           - {op: 每張影像到它的距離都小一點, c: pose, d: "小類影像到大類與到自己類的距離平方差，平均是<br>$\\Delta^2+d\\sigma^2(1/M_0-1/M_1)$"}
         test: 訊號差距 $\Delta^2$ 夠大嗎？
         "no": 不夠：別類的影像也被吸過來
-        "yes": 夠：類別維持穩定
-    - {io: 小類別消失，少見的方向不見了}
+        "yes": 夠：小類別留得住
+    - {io: "$\\Delta^2$ 不夠大時的結局", d: 小類別消失，少見的方向不見了}
 leakage:
   items:
     - lanes:
@@ -243,3 +243,194 @@ idcomp:
             - {op: 鄰居之間的夾角, c: pose}
             - {op: 和相同樣本數的 $m$ 維球比較, d: "$\\Delta_{\\rm ang}(m)$"}
     - {pick: "讓兩者相加最小的 $m$", d: "$\\hat d=\\argmin_m\\,[\\Delta_{\\rm dist}(m)+\\Delta_{\\rm ang}(m)]$"}
+preproc:
+  items:
+    - {io: 一部影片, d: "除以增益參考、修補壞點"}
+    - {op: 整體位移, c: pose, d: 所有影格一起對齊}
+    - {op: 局部位移, c: pose, d: 切塊各自對齊，擬合平滑的位移場；擬合不好就退回整體位移}
+    - lanes:
+        - title: 直接相加
+          items:
+            - {op: 每格權重相同, d: Thon 環不會被權重壓弱}
+            - {op: 擬合功率譜, c: H, d: 得到離焦與像散}
+        - title: 依劑量加權相加
+          items:
+            - {op: 壓低後面影格的高頻, d: 輻射損傷越重，權重越小}
+            - {op: 留給挑粒子與重建, c: V, d: 多曝光也不會傷害任何頻率}
+    - {pick: 依整批分布刪除離群的影像, d: 看擬合解析度與總位移}
+    - {op: 挑粒子, c: pose, d: 得到座標}
+    - {io: 擷取並正規化的粒子影像, d: 盒子大小由最大離焦與目標解析度決定}
+  note: "有了三維參考之後，再回頭重估每顆粒子的位移、劑量權重與離焦。"
+pick:
+  items:
+    - {io: 顯微照片 $y$}
+    - alt: 選其中一種算分數
+      lanes:
+        - title: 猜一個形狀
+          items:
+            - {op: LoG 或 DoG, c: H, d: 只用粒子的大小}
+        - title: 拿參考的投影
+          items:
+            - {op: 模板匹配, c: V, d: 每個模板一次互相關}
+        - title: 從資料估計
+          items:
+            - {op: KLT 或神經網路, c: z, d: 需要資料本身或標記}
+    - {op: "分數圖 $S(r)$", d: 每個位置一個分數}
+    - {pick: 設門檻, d: 用沒有粒子的資料校準}
+    - {op: 合併擠在一起的候選, d: 非極大值抑制，每群只留分數最高的一個}
+    - {io: 粒子座標, c: pose}
+  note: "三類方法的差別幾乎都在第一段。"
+pickloop:
+  dir: row
+  items:
+    - {io: 先挑幾千顆, d: 用不需要參考的方法}
+    - {op: 二維分類, c: z, d: 平均之後才看得出好壞}
+    - {pick: 留下好的類平均, d: 留意有沒有漏掉的方向}
+    - {op: 當模板或訓練標記, c: V, d: 模板要先低通}
+    - {io: 對整批資料再挑一次, c: pose}
+  note: "每繞一圈，前一圈的偏好就會傳下去。第一輪沒挑到的方向，第二輪也不容易出現。"
+active:
+  items:
+    - {io: 少量人工標記，大量未標記影像}
+    - lanes:
+        - title: 主動學習：請人標最有用的
+          items:
+            - {op: 訓練幾個模型, c: V, d: 或用 dropout 抽樣}
+            - {pick: 找意見最分歧的影像, d: "$I(y;\\omega\\mid x)$ 最大"}
+            - {op: 請專家標記, c: H, d: 加入訓練資料，再訓練}
+        - title: 偽標籤：讓模型自己標
+          items:
+            - {op: 預測未標記的影像, c: V}
+            - {pick: 只收有把握的, d: 影像擾動後，答案也要不變}
+            - {op: 當成標記再訓練, c: H, d: 留一小批人工標記做檢查}
+    - {io: 用較少標記得到的挑粒子模型}
+  note: "兩條路選的影像剛好相反：主動學習找模型最不懂的，偽標籤只收模型最有把握的。"
+moments:
+  items:
+    - {io: "低 SNR 的觀測 $y_i=T_{\\ell_i}x+\\varepsilon_i$", d: "位移 $\\ell_i$ 未知且均勻"}
+    - lanes:
+        - title: 一階：總和
+          items:
+            - {op: "$\\widehat x(0)$", d: 只看得到整體亮度}
+            - {io: "$n\\propto\\sigma^2$"}
+        - title: 二階：功率譜
+          items:
+            - {op: "$|\\widehat x(k)|^2$", d: 有振幅，沒有相位}
+            - {io: "$n\\propto\\sigma^4$"}
+        - title: 三階：雙頻譜
+          items:
+            - {op: "$\\widehat x(k_1)\\widehat x(k_2)\\overline{\\widehat x(k_1+k_2)}$", c: V, d: 相位之間的關係也在}
+            - {io: "$n\\propto\\sigma^6$", d: "這一階才決定得了訊號，所以需要 $n\\propto1/\\mathrm{SNR}^3$ 張"}
+isac:
+  dir: row
+  items:
+    - {io: 還沒有歸屬的影像}
+    - loop:
+        label: 沒通過的放回去再跑
+        items:
+          - {op: 等大小分群, c: V, d: "每類固定 $n/K$ 張"}
+          - {pick: 穩定嗎？, d: 同一類重複做無參考對齊，姿態差太多的剔除}
+          - {pick: 可重現嗎？, d: 整套獨立重跑，只留下每次都湊在一起的影像}
+        test: 還有新的影像通過嗎？
+        "no": 有：拿走通過的，其餘再跑一輪
+        "yes": "很少了：停止"
+    - {io: 可重現的類別, d: 一部分影像始終沒有歸屬}
+dimred:
+  items:
+    - {io: 粒子影像}
+    - {op: 估背景雜訊並白化, c: noise, d: 否則有色雜訊會變成假的主成分}
+    - {op: 處理 CTF, c: H}
+    - {op: 粗略置中, c: pose, d: 位移也會產生清楚的主成分}
+    - alt: 依影像的結構選一種
+      lanes:
+        - title: 一般的矩陣
+          items:
+            - {op: PCA, c: V, d: 不加結構假設}
+        - title: 旋轉對稱
+          items:
+            - {op: steerable PCA, c: V, d: 角頻率分開估}
+        - title: 影像是矩陣
+          items:
+            - {op: MPCA, c: V, d: 列與行分開壓}
+    - {pick: 選秩或收縮, d: 弱的方向刪掉，留下的也要打折}
+    - {io: 每張影像一組低維係數, d: 交給分群}
+phaserand:
+  items:
+    - {io: 同一組半圖}
+    - lanes:
+        - title: 原本的半圖
+          items:
+            - {op: 套上遮罩, c: V}
+            - {op: "$\\mathrm{FSC}_t$", d: 真訊號，加上遮罩混進來的低頻}
+        - title: 對照組
+          items:
+            - {op: "超過 $k_r$ 的相位換成隨機值", c: noise, d: 兩張半圖各自換，振幅不動}
+            - {op: 套上同一個遮罩, c: V}
+            - {op: "$\\mathrm{FSC}_n$", d: 高頻剩下的相關來自遮罩}
+    - {io: "$\\mathrm{FSC}_{\\rm true}=\\dfrac{\\mathrm{FSC}_t-\\mathrm{FSC}_n}{1-\\mathrm{FSC}_n}$"}
+multibody:
+  dir: row
+  items:
+    - {io: 共識姿態與 $B$ 塊遮罩}
+    - loop:
+        label: 輪流處理每一塊
+        items:
+          - {op: 扣掉其他塊的投影, c: V, d: "$\\widetilde y_{ib}=y_i-H_i\\sum_{b'\\ne b}P_{\\widehat\\phi_{ib'}}\\widehat V_{b'}$"}
+          - {op: 估這一塊的姿態, c: pose, d: "只在共識姿態附近搜尋，得到 $w_{i\\phi_b}$"}
+          - {op: "更新 $V_b$", c: V, d: 用這一塊自己的姿態重建}
+        test: 各塊都不再改變？
+        "no": 否：用更新過的各塊再扣一次
+        "yes": "是：輸出"
+    - {io: "每顆粒子 $6B$ 個姿態參數", d: 對它們做 PCA，就是各塊的相對運動}
+hetwork:
+  items:
+    - {io: 共識精修, d: 記下局部解析度差的地方}
+    - {op: 移除雜質與壞粒子, d: 三維分類，或低解析度的 cryoDRGN；保留紀錄}
+    - {op: 先分組成, c: z, d: 次單元有無不同的粒子先分開}
+    - {op: 線性方法, c: z, d: 3DVA 或 RECOVAR，看變化在哪裡、有幾個方向}
+    - {op: 運動幅度大時用非線性方法, c: z, d: cryoDRGN、3DFlex 或 DynaMight}
+    - {pick: 挑出粒子，用傳統重建確認, d: 不經過解碼器也看得到，才往下走}
+    - {io: 物理座標上的占比與誤差}
+angelo:
+  items:
+    - {io: 密度圖與蛋白質序列}
+    - {op: 找殘基, c: V, d: 卷積網路標出 Cα 可能的位置}
+    - {op: 圖神經網路, c: z, d: 每個殘基輪流讀取附近的密度、序列與幾何關係, out: "位置、方向，以及 20 種胺基酸的機率"}
+    - {op: 片段轉成 HMM, c: pose, d: 機率完整保留，不先決定是哪個字母}
+    - {pick: 搜尋最合的一段序列}
+    - {io: 有序列的原子模型}
+build:
+  items:
+    - {io: 未濾波的兩張半圖}
+    - {op: 銳化, c: H, d: "由 Guinier 圖估 $B$，乘上 $C_{\\rm ref}\\,e^{Bs^2/4}$"}
+    - lanes:
+        - title: 有已知結構
+          items:
+            - {op: 剛體擬合, c: pose, d: 記下第一名與第二名的差距}
+        - title: 沒有
+          items:
+            - {op: 從頭建模, c: V, d: 找殘基，再用 HMM 對到序列}
+    - {pick: 選限制權重 $w$, d: 半圖 1 精修，半圖 2 評分}
+    - {op: "用全圖與 $w$ 精修", c: V}
+    - {io: 模型與指標, d: 指標對原始圖計算，連同局部解析度報告}
+cl2d:
+  dir: row
+  items:
+    - {io: 很少的幾類}
+    - loop:
+        label: 類別由少變多
+        items:
+          - {op: 每張影像重新選類, c: pose, d: 比相關熵的名次，不比絕對大小}
+          - {op: 更新類平均, c: V, d: 兩步重複到收斂；張數太少的類別移除}
+        test: 到達指定的類別數了嗎？
+        "no": 否：拆開最大的一類，依相似度前後各半當新起點
+        "yes": "是：輸出"
+    - {io: "$K$ 個類平均"}
+synth:
+  items:
+    - {io: 自己設定的體積、姿態、類別與 CTF, d: 產生影像，真值另外存著, out: "只交出影像、CTF 與粗略的初始姿態"}
+    - {op: 挑掉壞影像, d: 匹配分數加混合模型, out: "對答案：好粒子保留率、壞影像混入率"}
+    - {op: 分成兩類, c: z, d: EM, out: "對答案：分類正確率"}
+    - {op: 兩半各自局部精修, c: pose, out: "對答案：取向與位移的誤差"}
+    - {op: 兩張半圖, c: V, d: 算半圖 FSC, out: "對答案：對真值的 FSC"}
+    - {io: 每一步各損失多少}

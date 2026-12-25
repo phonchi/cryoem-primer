@@ -9,7 +9,7 @@ card: Noise2Noise、blind-spot、Noise2Same、Neighbor2Neighbor 與 SURE 用同�
 
 這一頁跟著三本碩士論文走：
 
-- **楊竣皓** [-@yang2023ssl] 問：沒有乾淨影像，也沒有成對的含雜訊影像，能不能訓練去雜訊網路？他比較了 Noise2Void、Self2Self、Noise2Same 與 Neighbor2Neighbor 四種自監督方法。
+- **楊竣皓** [-@yang2023ssl] 問：沒有乾淨影像，也沒有成對的含雜訊影像，能不能訓練去雜訊網路？論文比較了 Noise2Void、Self2Self、Noise2Same 與 Neighbor2Neighbor 四種自監督方法。
 - **江宇鴻** [-@chiang2024denoise] 問：真實雜訊不是單純的加性高斯雜訊，能不能用生成模型做出更像的雜訊，再拿來訓練？
 - **鄭巧盈** [-@zheng2025denoise] 問：去雜訊後的影像，最適合放在同質重建、二維分類還是粒子挑選？
 

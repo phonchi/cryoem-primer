@@ -68,6 +68,10 @@ for f in [p for d in ("site", "content", "src", "out", "tools") for p in (ROOT /
     for w in words:
         if m := re.search(w, t, re.I):
             err.append(f"{f.relative_to(ROOT)}: 禁用詞 …{t[max(0, m.start() - 30):m.end() + 30]!r}")
+    if f.suffix in {".md", ".html"} and (m := re.search(r"@@\w+@@", t)):
+        err.append(f"{f.relative_to(ROOT)}: 未填的段落 {m.group(0)}")
+    if f.name.endswith(".values.json") and re.search(r"\b(NaN|Infinity)\b", t):
+        err.append(f"{f.relative_to(ROOT)}: 數值是 NaN 或無限大")
     if f.suffix in {".md", ".py", ".ipynb"} and f.parent.name != "tools" and re.search(r"/home/phonchi|/tmp/claude", t):
         err.append(f"{f.relative_to(ROOT)}: 本機路徑")
 for w in warn[:40]:

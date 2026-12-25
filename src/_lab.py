@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from matplotlib.transforms import Bbox  # noqa: E402
 
 NAME = Path(sys.argv[0]).stem
 STEM = Path(sys.argv[0]).resolve().parent.name
@@ -26,9 +27,19 @@ plt.rcParams.update({
 _values = {}
 
 
+def _box(figs):
+    """標題若超出畫布上緣，就把存檔範圍往上延伸；沒超出時不變。"""
+    top = 0
+    for f in figs:
+        f.canvas.draw()
+        top = max(top, f.get_tightbbox().y1 - f.get_figheight())
+    w, h = figs[0].get_size_inches()
+    return Bbox([[0, 0], [w, h + top + 0.05]]) if top > 0 else None
+
+
 def save(fig, name):
     """存成網頁用的圖。"""
-    fig.savefig(DIR / f"{name}.webp", facecolor="white", pil_kwargs={"quality": 88})
+    fig.savefig(DIR / f"{name}.webp", facecolor="white", bbox_inches=_box([fig]), pil_kwargs={"quality": 88})
     plt.close(fig)
 
 
@@ -41,10 +52,10 @@ def value(**kw):
 
 def steps(name, frames, pseudo=""):
     """逐步動畫。frames = [(fig, 說明, [pseudocode 行號]), ...]"""
-    out = []
+    out, box = [], _box([f[0] for f in frames])
     for i, (fig, text, line) in enumerate(frames):
         f = f"{name}-{i:02d}.webp"
-        fig.savefig(DIR / f, facecolor="white", dpi=130, pil_kwargs={"quality": 84})
+        fig.savefig(DIR / f, facecolor="white", dpi=130, bbox_inches=box, pil_kwargs={"quality": 84})
         plt.close(fig)
         out.append({"img": f, "text": text, "line": line})
     (DIR / f"{name}.steps.json").write_text(json.dumps({"pseudo": inspect.cleandoc(pseudo), "frames": out}, ensure_ascii=False))

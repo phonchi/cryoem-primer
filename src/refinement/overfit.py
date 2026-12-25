@@ -13,7 +13,7 @@ start = shell_filter(V, (np.arange(16) <= 3) * 1.0)
 
 def reconstruct(w, data, idx):
     """每張影像只用最佳取向（projection matching），不用 FSC 收縮。"""
-    hard = np.zeros_like(w); hard.reshape(len(w), -1)[np.arange(len(w)), w.reshape(len(w), -1).argmax(1)] = 1
+    hard = np.zeros(w.shape); hard.reshape(len(w), -1)[np.arange(len(w)), w.reshape(len(w), -1).argmax(1)] = 1
     b, K = accumulate(hard, data, idx, G); lam = 0.05 * len(idx) * L / (2 * np.maximum(np.arange(kmax + 1), .5))
     return cg(lambda x: shell_filter(apply(K, x), one) + shell_filter(x, lam), shell_filter(b, one), 12)
 

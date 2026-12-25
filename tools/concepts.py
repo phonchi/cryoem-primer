@@ -86,6 +86,7 @@ def arc(cx, cy, r, a0, a1, c=INK, w=2, head=True):
 
 
 # 六顆球的不對稱假體
+SWIPE = '<p class="swipe">左右滑動看完整張圖</p>'
 BALLS = np.array([[-.55, -.1, .1, .30], [-.2, .28, -.1, .27], [.18, .22, .15, .27], [.5, -.02, 0, .24], [.62, -.42, -.15, .19], [-.42, -.5, .1, .19]])
 
 
@@ -231,7 +232,7 @@ def fscruler():
         for t in ticks:
             v = {"1/6": 1 / 6, "1/2": .5}.get(t, t)
             out += [ln(x(inv(v)), y - 6, x(inv(v)), y + 6, c, 2), tx(x(inv(v)), y + 24, str(t), INK, size=14)]
-    return f'<div class="scrollx" tabindex="0">{svg(*out, h=256, w=720)}</div>'
+    return f'<div class="scrollx" tabindex="0">{SWIPE}{svg(*out, h=256, w=720)}</div>'
 
 
 @fig()
@@ -408,6 +409,136 @@ def warp():
 
 
 # ── 研究地圖：可以點的 HTML ──────────────────────────────────────────────
+@fig(2)
+def whiten():
+    """正文的兩像素例子：變異數 1 與 9，殘差 A=(2,0)、B=(0,3)。"""
+    def one(sx, sy, a, b, cap):
+        u, cx, cy = 21, 150, 100
+        g = np.random.default_rng(4).normal(size=(90, 2)) * [sx, sy]
+        cloud = "".join(circ(cx + u * x, cy - u * y, 1.8, NOISE, op=.45) for x, y in g if abs(u * y) < 92)
+        ell = f'<ellipse cx="{cx}" cy="{cy}" rx="{u * sx}" ry="{u * sy}" fill="none" stroke="{NOISE}" stroke-width="2"/>'
+        A, B = (cx + u * a, cy), (cx, cy - u * b)
+        return svg(cloud, ln(30, cy, 270, cy, LINE, 1.4), ln(cx, 6, cx, 194, LINE, 1.4), ell, ln(cx, cy, *A, V, 3), ln(cx, cy, *B, H, 3),
+                   circ(*A, 6, V), circ(*B, 6, H), tx(A[0] + 13, cy - 10, "A", V, "start", b=True, size=18), tx(cx + 13, B[1] + 2, "B", H, "start", b=True, size=18))
+    return [(one(1, 3, 2, 3, ""), "**白化前。** 直方向的標準差是橫方向的三倍。平方距離是 A 的 $4$ 對 B 的 $9$，看起來 A 較好。"),
+            (one(1, 1, 2, 1, ""), "**每個方向除以標準差之後。** 雜訊變成圓的，平方距離是 A 的 $4$ 對 B 的 $1$，其實 B 較好。灰圈是一個標準差。")]
+
+
+@fig()
+def se2():
+    """正文的例子：psi=90 度、t=(5,0)。y 軸往上，正角逆時針。"""
+    u, X, Y = 14, 125, 110
+    F = [(0, 0), (0, 3), (2, 3), (2, 2.2), (.8, 2.2), (.8, 0)]
+    P = lambda q: (X + u * q[0], Y - u * q[1])
+    rot = lambda q, s: (-s * q[1], s * q[0])
+    ax = ln(20, Y, 280, Y, LINE, 1.4) + ln(X, 10, X, 190, LINE, 1.4)
+    shp = lambda pts, c, op=.85, dash="": poly([P(q) for q in pts], c if op else "none", c, 2, op, dash=dash)
+    orig = shp(F, NOISE, 0, "4 3")
+    fwd = [(x + 5, y) for x, y in (rot(q, 1) for q in F)]
+    good = [rot((x - 5, y), -1) for x, y in fwd]
+    bad = [(x - 5, y) for x, y in (rot(q, -1) for q in fwd)]
+    return [(svg(ax, orig, shp(fwd, POSE), ln(*P((0, -1.2)), *P((5, -1.2)), INK, 2, "", True), tx(P((2.5, -2.9))[0], P((2.5, -2.9))[1], "t = (5, 0)", INK)),
+             "**觀測。** 虛線的物體先轉 $90^\\circ$，再移 $(5,0)$。"),
+            (svg(ax, shp(good, Z), orig), "**先移 $(-5,0)$，再轉 $-90^\\circ$。** 和原來的虛線重合。"),
+            (svg(ax, orig, shp(bad, BAD)), "**先轉 $-90^\\circ$，再移 $(-5,0)$。** 位移被旋轉帶走了，擺不回去；轉完之後該移的是 $(0,5)$。")]
+
+
+@fig()
+def rct():
+    tau = np.radians(50)
+    t = np.linspace(0, 2 * pi, 72, endpoint=False)
+    cone = lambda a, s: np.stack([np.sin(a) * np.cos(t), np.sin(a) * np.sin(t), np.full_like(t, s * np.cos(a))], 1)
+    side = lambda deg, xs: poly([(150 + 62 * cos(np.radians(deg)), 78 + 62 * sin(np.radians(deg))), (150 - 62 * cos(np.radians(deg)), 78 - 62 * sin(np.radians(deg)))], "none", INK, 4, close=False)
+    a = np.radians(50)
+    grid = "".join(blob(150 + d * cos(a), 78 + d * sin(a), 15, V) for d in (-42, 0, 42))
+    A = svg(poly([(150 + 74 * cos(a), 78 + 74 * sin(a)), (150 - 74 * cos(a), 78 - 74 * sin(a))], "none", INK, 3, close=False), grid, ln(76, 78, 224, 78, NOISE, 1.5, "5 4"),
+            arc(150, 78, 40, 0, 50, POSE, 2), tx(203, 106, "τ", POSE, m=True, size=20), "".join(ln(x, 2, x, 22, INK, 2, "", True) for x in (120, 150, 180)), ln(80, 176, 220, 176, INK, 3), tx(150, 196, "偵測器", INK, size=15), tx(192, 18, "電子束", INK, "start", size=15))
+    C = cone(tau, 1)
+    B = svg(ball(), poly(cam(C), POSE, POSE, 2, .12), "".join(ln(150, 100, *cam(C[k]), POSE, 2, "", True) for k in range(0, 72, 9)), ln(150, 100, *cam([0, 0, 1.0]), INK, 1.5, "4 4"), tx(162, 22, "z", INK, m=True, size=18))
+    m = pi / 2 - tau
+    up, dn = cam(cone(m, 1)), cam(cone(m, -1))
+    tri = lambda q: poly([(150, 100), q[np.argmin(q[:, 0])], q[np.argmax(q[:, 0])]], BAD, "none", op=.22) + poly(q, BAD, BAD, 1.8, .22)
+    D = svg(ball(), tri(dn), tri(up), ln(150, 100, *cam([0, 0, 1.0]), INK, 1.5, "4 4"), tx(162, 14, "z", INK, m=True, size=18))
+    return [(A, "**先傾轉 $\\tau$ 拍一張，再以 $0^\\circ$ 拍一張。** 粒子都以同一面貼在膜上，$0^\\circ$ 的影像只差平面內的 $\\psi_i$。"),
+            (B, "**投影方向落在圓錐上。** $\\psi_i$ 在一圈內均勻，方向就均勻分布在半頂角 $\\tau$ 的圓錐。"),
+            (D, "**Fourier 空間缺兩個圓錐。** 沿 $z$ 軸、半頂角 $90^\\circ-\\tau$ 的區域沒有任何切片通過。")]
+
+
+@fig(4)
+def posterior():
+    x = np.linspace(0, 1, 160)
+    n = lambda m, s: np.exp(-(x - m) ** 2 / 2 / s ** 2)
+    def one(p, c):
+        p = p / p.sum(); k = 122 / .085
+        y = 160 - np.minimum(k * p, 140)
+        return svg(poly([(24, 160), *zip(24 + 252 * x, y), (276, 160)], c, c, 2, .2), ln(24, 160, 276, 160, LINE, 1.5), tx(276, 190, "姿態", INK, "end", size=25))
+    return [(one(n(.45, .035), Z), "**單一而窄。** 取向可以定得很準。"), (one(n(.5, .16), H), "**拉長。** 接近軸對稱，繞軸的角度分不清。"),
+            (one(n(.25, .035) + .8 * n(.75, .035), POSE), "**兩個峰。** 偽對稱，或正反面相似。"), (one(1 + .06 * np.sin(17 * x) + .05 * np.cos(41 * x), NOISE), "**幾乎平坦。** 影像幾乎沒有取向的資訊。")]
+
+
+@fig()
+def subtract():
+    """大塊、會擺動的臂與一顆小配體；顏色依內外。"""
+    body = np.array([[-.5, .15, 0, .34], [-.05, .3, 0, .33], [-.3, -.25, 0, .3]])
+    armA, armB = np.array([[.38, .1, 0, .21], [.68, -.1, 0, .18]]), np.array([[.38, .16, 0, .21], [.72, .2, 0, .18]])
+    lig = circ(103, 42, 9, Z)
+    fr = rect(60, 12, 180, 176, "#fff", LINE, 1.5)
+    ring = circ(103, 42, 20, "none", H, 2.5, dash="5 4")
+    A = svg(fr, blob(155, 105, 74, NOISE, 0, .55, np.vstack([body, armA])), lig, ring)
+    B = svg(fr, blob(155, 105, 74, NOISE, 0, .55, np.vstack([body, .5 * (armA + armB)])), ring)
+    C = svg(fr, blob(155, 105, 74, NOISE, 0, .16, np.vstack([armA])), lig, ring)
+    return [(A, "**影像 $y_i$。** 想看的只有圈內的小配體，外部的投影卻大得多。"), (B, "**由共識圖預測外部** $A_i\\widehat V_{\\rm out}$。會動的部分只有平均的樣子。"),
+            (C, "**相減之後再比對。** 干擾從整個外部縮小成外部的誤差，配體成為主要的差別。")]
+
+
+@fig(1)
+def shapley():
+    """八個頂點的成績直接讀 budget 的輸出。右：姿態；上：類別；斜後：挑選。"""
+    from pathlib import Path
+    S = {}
+    for line in (Path(__file__).resolve().parent.parent / "out/synthetic_data/budget.txt").read_text(encoding="utf-8").splitlines():
+        w = line.split()
+        if w and w[0] in ("估計", "真值") and w[1] in ("估計", "真值"):
+            S[tuple(int(q == "真值") for q in w[:3])] = float(w[3])
+    P = lambda v: (150 + 330 * v[2] + 120 * v[0], 275 - 150 * v[1] - 70 * v[0])
+    out = []
+    for v in S:
+        for k in range(3):
+            if not v[k]:
+                u = tuple(1 if i == k else q for i, q in enumerate(v))
+                out.append(ln(*P(v), *P(u), LINE, 1.6))
+    for path, c in (((0, 1, 2), POSE), ((2, 1, 0), Z)):
+        v = (0, 0, 0)
+        for k in path:
+            u = tuple(1 if i == k else q for i, q in enumerate(v)); (a, b), (x, y) = P(v), P(u); d = ((x - a) ** 2 + (y - b) ** 2) ** .5
+            out.append(ln(a + 28 * (x - a) / d, b + 28 * (y - b) / d, x - 28 * (x - a) / d, y - 28 * (y - b) / d, c, 3, "", True))
+            dx, dy = {0: (14, 20), 1: (12 if c == Z else -12, 6), 2: (0, -10 if c == POSE else 24)}[k]
+            out.append(tx((a + x) / 2 + dx, (b + y) / 2 + dy, f"{['挑選', '類別', '姿態'][k]} {S[u] - S[v]:+.2f}".replace('-', '−'), c, {0: "start", 1: "start" if c == Z else "end", 2: "middle"}[k], size=15, b=True)); v = u
+    for v, s in S.items():
+        x, y = P(v); e = v in ((0, 0, 0), (1, 1, 1))
+        out += [rect(x - 26, y - 14, 52, 28, "#fff", INK if e else "#8fa0b8", 3 if e else 1.5, rx=7), tx(x, y + 5, f"{s:.2f}", INK, size=15, b=e)]
+    out += [tx(150, 316, "三項都用估計", INK, size=15), tx(600, 28, "三項都換成真值", INK, size=15)]
+    return f'<div class="scrollx" tabindex="0">{SWIPE}{svg(*out, h=330, w=740)}</div>'
+
+
+@fig(1)
+def profile():
+    """輪廓 HMM 的三種狀態與允許的轉移。"""
+    out, xs = [], (110, 300, 490, 680)
+    for j, x in enumerate(xs):
+        k = str(j + 1)
+        if j < 3:
+            X = xs[j + 1]
+            out += [ln(x + 27, 170, X - 27, 170, INK, 2.4, "", True), ln(x + 22, 152, X - 24, 62, H, 1.6, "", True),
+                    "" if j == 0 else ln(x + 24, 48, X - 24, 48, H, 1.6, "", True) + ln(x + 24, 60, X - 25, 154, H, 1.6, "", True),
+                    ln(x + 20, 189, x + 74, 252, Z, 1.6, "", True), ln(x + 118, 252, X - 20, 191, Z, 1.6, "", True), arc(x + 95, 295, 13, -30, 210, Z, 1.6),
+                    poly([(x + 95, 244), (x + 119, 268), (x + 95, 292), (x + 71, 268)], "#fff", Z, 2.2), tx(x + 95, 274, sub("I", k), Z, m=True, size=19)]
+        out += [rect(x - 27, 146, 54, 48, "#fff", V, 2.4, rx=6), tx(x, 176, sub("M", k), V, m=True, size=20)]
+        out += [circ(x, 48, 24, "#fff", H, 2.2), tx(x, 54, sub("D", k), H, m=True, size=19)] if j else []
+    out += [tx(20, 54, "略過", H, "start", size=15), tx(20, 176, "配對", V, "start", size=15), tx(20, 274, "多出", Z, "start", size=15)]
+    return f'<div class="scrollx" tabindex="0">{SWIPE}{svg(*out, h=318, w=740)}</div>'
+
+
 @fig()
 def researchmap():
     card = lambda page, name, year, what, cls="", c=INK: (f'<a class="rm-c {cls}" style="--c:{c}" href="{page}.html"><b>{name}</b>'

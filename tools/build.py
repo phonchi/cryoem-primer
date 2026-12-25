@@ -53,7 +53,7 @@ BASE = CFG["base_url"].rstrip("/")
 
 def h1(t):
     """標題裡帶連字號的英文名稱不拆行。"""
-    return re.sub(r"[A-Za-zγ0-9]+(?:-[A-Za-z0-9]+)+", r'<span class="nb">\g<0></span>', t)
+    return re.sub(r"[A-Za-zγ0-9]+(?:-[A-Za-z0-9]+)+|前向算子", r'<span class="nb">\g<0></span>', t)
 
 
 class BuildError(SystemExit):

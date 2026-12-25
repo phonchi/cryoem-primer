@@ -43,7 +43,7 @@ D_\tau^2(i,j)&amp;=c\sum_l\frac1{d_l}\Big(\sum_k\lambda_k^\tau[\psi_k(i)-\psi_k(
 <p>直接這樣做，座標會受取樣密度影響：粒子多的構形被拉在一起，粒子少的過渡區被拉開。<a class="cite" href="#ref-coifman2006">Coifman &amp; Lafon（2006）</a> 的修正是先除掉密度的估計 <span class="nb"><span class="math">\(q_i=\sum_jK_{ij}\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\widetilde K_{ij}=\frac{K_{ij}}{(q_iq_j)^\alpha},\]</div>
 <p>再做上面的正規化。<span class="math">\(\alpha=1\)</span> 時，<span class="nb"><span class="math">\(n\to\infty\)</span>、</span><span class="math">\(\epsilon\to0\)</span> 配合得當時，<span class="math">\((P-I)/\epsilon\)</span> 的極限是流形上的 Laplace–Beltrami 算子（差一個常數），只和幾何有關，和取樣密度無關。<span class="math">\(\alpha=0\)</span> 就是一般的圖拉普拉斯。</p>
-<p>一維且端點自由時，這個算子的特徵函數是 <span class="nb"><span class="math">\(\cos(k\pi s/\ell)\)</span>，</span><span class="math">\(s\)</span> 是弧長、<span class="math">\(\ell\)</span> 是總長。第一座標隨 <span class="math">\(s\)</span> 單調改變，可以用來排序；第二座標是第一座標的二次函數，畫出來是一條拋物線，看起來像二維，其實只有一個自由度。這和<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>裡 PCA 的馬蹄形是同一種現象。</p>
+<p>一維且端點自由時，這個算子的特徵函數是 <span class="nb"><span class="math">\(\cos(k\pi s/\ell)\)</span>，</span><span class="math">\(s\)</span> 是弧長、<span class="math">\(\ell\)</span> 是總長。第一座標隨 <span class="math">\(s\)</span> 單調改變，可以用來排序；第二座標是第一座標的二次函數，畫出來是一條拋物線，看起來像二維，其實只有一個自由度。這和<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html#curve">第 14 章</a>裡 PCA 座標的拋物線是同一種現象。</p>
 <h3>雜訊對距離的影響</h3>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>雜訊讓所有距離加上同一個常數</span></summary><div class="fold-body">
 <p><span class="nb"><span class="math">\(y_i=x_i+\varepsilon_i\)</span>，</span><span class="math">\(\varepsilon_i\sim N(0,\sigma^2I_d)\)</span> 獨立。</p>
@@ -61,7 +61,7 @@ D_\tau^2(i,j)&amp;=c\sum_l\frac1{d_l}\Big(\sum_k\lambda_k^\tau[\psi_k(i)-\psi_k(
 與 sklearn SpectralEmbedding（α=0）前三個座標的相關： [1.      0.99996 0.99991]
 PCA 第一座標的 Spearman 0.666</pre></div>
 <p>加了雜訊的距離平方，中位數從 25 變成 298，增加的量和理論的期望值 272 很接近。用前 8 個主成分算距離，最近鄰的平均轉角差從 5.3 度降到 2.8 度。</p>
-<p>PCA 的第一座標和轉角的 Spearman 相關只有 0.67，因為馬蹄形把兩端折了回來。擴散映射在 <span class="math">\(\alpha=1\)</span> 時是 0.98，<span class="math">\(\alpha=0\)</span> 時是 0.85。中間粒子少的地方，座標仍然跳了一大段：<span class="math">\(\alpha=1\)</span> 只在樣本夠密的極限下才完全去除密度的影響。</p>
+<p>PCA 的第一座標和轉角的 Spearman 相關只有 0.67，因為彎曲的曲線把兩端折了回來。擴散映射在 <span class="math">\(\alpha=1\)</span> 時是 0.98，<span class="math">\(\alpha=0\)</span> 時是 0.85。中間粒子少的地方，座標仍然跳了一大段：<span class="math">\(\alpha=1\)</span> 只在樣本夠密的極限下才完全去除密度的影響。</p>
 <p>手寫的結果和 scikit-learn 的 <code>SpectralEmbedding</code>（<span class="nb"><span class="math">\(\alpha=0\)</span>）</span>逐點比較，前三個座標的相關都在 0.9999 以上。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>手寫擴散映射與 scikit-learn 對照</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;擴散映射：手寫一次，再和 sklearn 的 SpectralEmbedding 對照。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -183,7 +183,7 @@ PCA 第一座標的 Spearman 0.666</pre></div></div></details>
 \underbrace{\log p_\theta(y)-\max_{q\in\mathcal Q}\mathcal L(\theta,q)}_{\text{近似族誤差}}+
 \underbrace{\max_{q\in\mathcal Q}\mathcal L(\theta,q)-\mathcal L(\theta,q_\lambda)}_{\text{攤銷誤差}} .\]</div>
 <p>第一項是真事後分布不是高斯所造成的，第二項是編碼器沒有給出這張影像最好的高斯。一維時真事後分布可以在格點上積分，最好的高斯用一組候選值搜尋，兩項都能近似量出來：上面的例子是 0.059 與 0.141 nat。把解碼器的輸出對真事後分布平均（不只代入編碼器的平均），結構誤差從 0.137 變成 0.098。</p>
-<p>小例子的影像乾淨、編碼器又直接拿到已知姿態的反投影，攤銷誤差很小。實際的編碼器要從一張很吵的影像猜出構形，還要忽略方向的差異，難得多。常見的補救是訓練後固定解碼器，再對每張影像各自最佳化 <span class="nb"><span class="math">\(z\)</span>；</span>也有方法完全不用編碼器，每張影像直接存一個 <span class="math">\(z_i\)</span> 當參數（自動解碼器），RECOVAR 這類線性模型則有閉式解。</p>
+<p>這個小例子的影像乾淨，編碼器又直接拿到已知姿態的反投影，攤銷誤差仍然比近似族的誤差大。實際的編碼器要從一張很吵的影像猜出構形，還要忽略方向的差異，難得多。常見的補救是訓練後固定解碼器，再對每張影像各自最佳化 <span class="nb"><span class="math">\(z\)</span>；</span>也有方法完全不用編碼器，每張影像直接存一個 <span class="math">\(z_i\)</span> 當參數（自動解碼器），RECOVAR 這類線性模型則有閉式解。</p>
 </section>
 <section id="cryodrgn"><h2><span class="sec-num">15.3</span>cryoDRGN：在 Fourier 空間的座標網路</h2>
 <p>上面的解碼器一次輸出整個體積，體積一大就太慢。cryoDRGN （<a class="cite" href="#ref-zhong2021">Zhong et al., 2021</a>）的解碼器換了一種形式：輸入一個 Fourier 座標 <span class="math">\(k\)</span> 與潛座標 <span class="nb"><span class="math">\(z\)</span>，</span>輸出該頻率的係數。</p>
@@ -630,6 +630,7 @@ SNR 0.01：與真值的總變異距離　先驗 0.372，最像的計數 0.314，
 <li>從潛空間挑出粒子，回到傳統重建確認。</li>
 <li>定義物理座標，報告占比與誤差；要談自由能，就把前面的條件逐一說明。</li>
 </ol>
+<figure class="dia dia-flow" id="flow-hetwork"><div class="flow "><div class="fl-seq"><div class="fl-n fl-io"><b>共識精修</b><div class="fl-d">記下局部解析度差的地方</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op"><b>移除雜質與壞粒子</b><div class="fl-d">三維分類，或低解析度的 cryoDRGN；保留紀錄</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-z"><b>先分組成</b><div class="fl-d">次單元有無不同的粒子先分開</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-z"><b>線性方法</b><div class="fl-d">3DVA 或 RECOVAR，看變化在哪裡、有幾個方向</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-z"><b>運動幅度大時用非線性方法</b><div class="fl-d">cryoDRGN、3DFlex 或 DynaMight</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-pick"><b>挑出粒子，用傳統重建確認</b><div class="fl-d">不經過解碼器也看得到，才往下走</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>物理座標上的占比與誤差</b></div></div></div><figcaption><span class="tag">流程圖</span><b>15-C</b>　由簡到繁的分析順序。每往下一步，假設就多一些，所以最後要回到傳統重建確認。</figcaption></figure>
 <p>判讀時最容易出錯的是動畫。沿著潛座標播放的影片永遠是平滑的，因為解碼器本來就是平滑函數，它不能證明分子真的走過那條路徑。若路徑中間幾乎沒有粒子，那一段就是內插。畫動畫時應該同時附上沿路每一段的粒子數。</p>
 <p><a title="連續異質性：高斯混合、圖拉普拉斯與傾斜系列" href="lab_heterogeneity.html">連續異質性</a>介紹實驗室的相關工作，包括以高斯混合與流形學習分析連續異質性的碩士論文。實驗室成員參與撰寫的回顧（<a class="cite" href="#ref-poly2021">Chang et al., 2021</a>）從結構多型性的角度整理了這個主題。</p>
 <div class="box key"><div class="box-label">這一章的重點</div>

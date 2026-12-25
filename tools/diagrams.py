@@ -105,14 +105,15 @@ def flow_html(r, name):
     f = FLOWS[name]
     m = lambda s: r.fill(r.inline(str(s)))
 
-    def node(q):
+    def node(q, last=False, first=False):
         if "loop" in q:
             z = q["loop"]
             return (f'<div class="fl-loop"><div class="fl-back"><span>{m(z["label"])}</span></div>{seq(z["items"])}'
                     f'<div class="fl-test"><b>{m(z["test"])}</b><span class="no">{m(z.get("no", "否：回到上面"))}</span>'
                     f'<span class="yes">{m(z.get("yes", "是：往下"))}</span></div></div>')
         if "lanes" in q:
-            return ('<div class="fl-lanes">' + "".join(
+            k = len(q["lanes"])
+            return (f'<div class="fl-lanes{" end" if last else ""}{" start" if first else ""}" style="--k:{k}">' + (f'<div class="fl-alt">{m(q["alt"])}</div>' if q.get("alt") else "") + "".join(
                 f'<div class="fl-lane"><div class="fl-ltitle">{m(z["title"])}</div>{seq(z["items"])}</div>' for z in q["lanes"]) + "</div>")
         kind = next(k for k in ("io", "op", "pick", "wall") if k in q)
         d = f'<div class="fl-d">{m(q["d"])}</div>' if q.get("d") else ""
@@ -125,7 +126,7 @@ def flow_html(r, name):
             if i:
                 lab = items[i - 1].get("out", "")
                 out.append(f'<div class="fl-e">{ARROW}<span>{m(lab) if lab else ""}</span></div>')
-            out.append(node(q))
+            out.append(node(q, i == len(items) - 1, i == 0))
         return "".join(out)
 
     note = f'<p class="fl-note">{m(f["note"])}</p>' if f.get("note") else ""

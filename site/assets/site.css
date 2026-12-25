@@ -218,6 +218,13 @@ article:not(.wide) .pipe{width:min(1080px,calc(100vw - 272px - 3.2rem));margin-l
 .fl-test .no{color:var(--soft)}.fl-test .yes{color:var(--soft)}
 .fl-lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2rem;width:100%;margin-bottom:.8rem}
 .fl-ltitle{font-weight:700;margin-bottom:.5rem}
+.fl-alt{grid-column:1/-1;text-align:center;color:var(--soft);font-weight:700;margin-bottom:-.5rem}
+@media(min-width:761px){.fl-lanes{grid-template-columns:repeat(var(--k),minmax(0,1fr));position:relative;row-gap:.9rem;padding:0 0 2px;margin:.1rem 0}
+.fl-lanes::before,.fl-lanes:not(.end)::after{content:"";position:absolute;left:calc((100% - (var(--k) - 1)*1.2rem)/var(--k)/2);right:calc((100% - (var(--k) - 1)*1.2rem)/var(--k)/2);height:2px;background:var(--ink)}
+.fl-lanes::before{top:0}.fl-lanes:not(.end)::after{bottom:0}
+.fl-lane::before,.fl-lanes:not(.end)>.fl-lane::after{content:"";width:2px;background:var(--ink)}.fl-lane::before{height:12px;margin-bottom:.35rem}.fl-lanes:not(.end)>.fl-lane::after{flex:1;min-height:14px}
+.fl-lanes.start::before,.fl-lanes.start>.fl-lane::before,.fl-loop .fl-lanes.start::before{display:none}.fl-lanes:has(.fl-alt){padding-top:.5rem}.fl-lanes:has(.fl-alt)::before{top:2.55rem}}
+.swipe{display:none}@media(max-width:700px){.swipe{display:block;position:sticky;left:0;margin:0 0 .4rem;font-size:.85rem;color:var(--soft);width:max-content}}
 .fl-note{margin:1rem 0 0;max-width:780px;color:var(--soft)}
 @media(min-width:1001px){
 .fl-row>.fl-seq{flex-direction:row;align-items:stretch;justify-content:center}
@@ -300,6 +307,8 @@ main{overflow-x:clip}
 .hero .box.win{margin:1rem auto 1.1rem;max-width:880px;padding:.8rem 1.1rem .1rem}.hero .box.win p{font-size:1.06rem;line-height:1.75;margin-bottom:.7rem}
 .menu{transition:transform .2s}.menu.away{transform:translateY(5rem)}@media(max-width:900px){.rm-v{margin-left:-.1rem}}@media(min-width:901px){.rm-v{margin-left:0}}.rm-l .c4{margin-left:0}
 .sub{text-wrap:pretty}
+@media(max-width:760px){.fl-lanes{gap:.9rem}.fl-lane{border:1px dashed #b9c5d6;border-radius:10px;padding:.6rem .7rem .8rem}.fl-seq>.fl-e:has(>span:not(:empty)){flex-direction:column;gap:.75rem;padding:.7rem 0 .3rem}.fl-e>span:not(:empty){position:static;white-space:normal;text-align:center}}
+@media(max-width:760px){.hero-f{font-size:.84em;padding:.5rem .8rem}}
 
 pre { line-height: 125%; }
 td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }

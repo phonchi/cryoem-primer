@@ -547,7 +547,7 @@ SNR 0.06： r=1:0.48 r=2:0.64 r=4:0.62 r=8:0.60 r=16:0.60 r=32:0.57 r=64:0.44 r=
  6000  0.40  0.569   1.021   0.405   0.278      29</pre></div>
 <p>表中的誤差以「全部猜平均影像」為 1。可以看出幾件事：</p>
 <ul>
-<li>未收縮的共變異數在前兩種設定下，誤差超過 1，比什麼都不做還糟。</li>
+<li>未收縮的共變異數在三種設定下，誤差都超過 1，比什麼都不做還糟。</li>
 <li>資料少、雜訊大的時候（第一列），收縮後的共變異數（0.77）和只看功率譜的 Wiener 濾波（0.76）打成平手。多估計幾十萬個非對角元素，換不到好處。</li>
 <li>影像變多、雜訊變小之後，差距才拉開（0.41 對 0.57）。</li>
 </ul>
@@ -740,7 +740,7 @@ ASPIRE 0.14.3：608 個基底係數拆成 87 塊，最大一塊 16 × 16</pre></
 <p>MPCA 單獨使用時，保留的維度是 <span class="nb"><span class="math">\(p_0q_0=16\)</span>，</span>比真正的秩 6 多，會多留雜訊。在小影像 <span class="math">\(Z_i\)</span> 上再做一次 PCA，可以把多餘的方向去掉。這就是<a href="lab_2sdr.html">兩階段降維（2SDR）</a> （<a class="cite" href="#ref-chung2020">Chung et al., 2020</a>）的骨架。</p>
 <figure id="fig-mpca"><img src="img/dimension_reduction/mpca.webp" alt="不同影像張數下的去雜訊誤差。灰色虛線是已知真子空間、直接投影時的誤差。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 8.10</b>　不同影像張數下的去雜訊誤差。灰色虛線是已知真子空間、直接投影時的誤差。</figcaption></figure>
 <p>60 張影像時，兩階段的誤差是 0.037，PCA 是 0.165，差 4.4 倍。影像增加之後，PCA 逐漸追上；MPCA 單獨使用則停在較高的水準，因為多留的 10 個方向一直帶著雜訊。</p>
-<p>這個模擬的訊號完全符合式 <a class="eqref" href="#eq-mpca">(8.9)</a>，對 MPCA 有利。真實影像的主成分若像上一節那樣繞著圓轉，就不容易寫成少數「列 × 行」的乘積，<span class="math">\(p_0,q_0\)</span> 要取大一些才能保住訊號。steerable PCA 與 MPCA 是兩種不同的結構假設，哪一種合適要看影像。MPCA 估計量的漸近分布與維度檢定，見<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>。</p>
+<p>這個模擬的訊號完全符合式 <a class="eqref" href="#eq-mpca">(8.9)</a>，省參數的好處全部發揮出來。真實影像的主成分若像上一節那樣繞著圓轉，需要較多「列 × 行」的乘積才能表示，這時把 <span class="math">\(p_0,q_0\)</span> 取大一些，就能保住訊號。steerable PCA 與 MPCA 是兩種不同的結構假設，哪一種合適要看影像。MPCA 估計量的漸近分布與維度檢定，見<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>MPCA、PCA 與兩階段的比較</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;MPCA 與 PCA：樣本少的時候誰估得準？&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -1013,6 +1013,7 @@ ASPIRE 0.14.3：608 個基底係數拆成 87 塊，最大一塊 16 × 16</pre></
 <li><strong>2SDR／Pre-Pro</strong>：用 MPCA 加 PCA 當前處理，見<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>。</li>
 </ul>
 <p>常見的使用順序是：估背景雜訊並白化、處理 CTF、粗略置中、降維、選秩或收縮，再把係數交給分群。每一步的估計誤差都會帶到下一步。</p>
+<figure class="dia dia-flow" id="flow-dimred"><div class="flow "><div class="fl-seq"><div class="fl-n fl-io"><b>粒子影像</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-noise"><b>估背景雜訊並白化</b><div class="fl-d">否則有色雜訊會變成假的主成分</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-H"><b>處理 CTF</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-pose"><b>粗略置中</b><div class="fl-d">位移也會產生清楚的主成分</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-lanes" style="--k:3"><div class="fl-alt">依影像的結構選一種</div><div class="fl-lane"><div class="fl-ltitle">一般的矩陣</div><div class="fl-n fl-op r-V"><b>PCA</b><div class="fl-d">不加結構假設</div></div></div><div class="fl-lane"><div class="fl-ltitle">旋轉對稱</div><div class="fl-n fl-op r-V"><b>steerable PCA</b><div class="fl-d">角頻率分開估</div></div></div><div class="fl-lane"><div class="fl-ltitle">影像是矩陣</div><div class="fl-n fl-op r-V"><b>MPCA</b><div class="fl-d">列與行分開壓</div></div></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-pick"><b>選秩或收縮</b><div class="fl-d">弱的方向刪掉，留下的也要打折</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>每張影像一組低維係數</b><div class="fl-d">交給分群</div></div></div></div><figcaption><span class="tag">流程圖</span><b>8-B</b>　從影像到係數。白化與置中要在降維之前做，三種 PCA 的差別在用了哪一種結構。</figcaption></figure>
 <div class="box key"><div class="box-label">這一章的重點</div>
 <ul>
 <li>高維距離平方的標準差隨 <span class="math">\(\sqrt d\)</span> 增加。降維能幫忙分類，是因為把 <span class="math">\(d\)</span> 換成了 <span class="nb"><span class="math">\(r\)</span>。</span></li>
