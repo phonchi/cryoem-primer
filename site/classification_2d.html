@@ -219,7 +219,7 @@ relion_refine --K 5，亂數種子 1：ARI 0.68，各類張數 [354  10 235 202 
 ML2D 類別平均和最像的真投影，相關係數 0.99 0.98 0.98 0.98 0.98；對到的方向 4 5 3 1 2
 RELION 類別平均和最像的真投影，相關係數 0.98 0.94 0.97 0.97 0.99；對到的方向 5 3 4 2 3</pre></div></div></details>
 <h3>梯度法</h3>
-<p>EM 每更新一次平均，就要掃過全部影像。RELION 4 之後的二維分類改用 VDAM（variable-metric gradient descent with adaptive moments estimation），每次只拿一小批影像，算出方向後更新平均，並逐步加大批次（<a class="cite" href="#ref-kimanius2021relion4">Kimanius et al., 2021</a>）。前期少量影像就足以得到粗略的類別，因此快很多。CryoSPARC 的二維分類也用小批次，官方文件稱為 online EM。目標函數不變，改變的是最佳化的路徑，所以停在哪個局部解仍然和起點有關。</p>
+<p>EM 每更新一次平均，就要掃過全部影像。RELION 4 之後的二維分類改用 VDAM（variable-metric gradient descent with adaptive moments estimation），每次只拿一小批影像，算出方向後更新平均，並逐步加大批次（<a class="cite" href="#ref-kimanius2021relion4">Kimanius et al., 2021</a>）。前期少量影像就足以得到粗略的類別，因此快很多。CryoSPARC 的二維分類也用小批次，<a href="https://guide.cryosparc.com/processing-data/all-job-types-in-cryosparc/particle-curation/job-2d-classification">官方文件</a>稱為 online EM。目標函數不變，改變的是最佳化的路徑，所以停在哪個局部解仍然和起點有關。</p>
 </section>
 <section id="attractor"><h2><span class="sec-num">9.5</span>大類別為什麼越來越大</h2>
 <p>跑過二維分類的人大多看過這個現象：設了 100 類，最後幾個類別收走大部分影像，許多類別只剩幾張。少見的方向常常就這樣消失。Sorzano 等人稱它為吸引效應（attraction effect）（<a class="cite" href="#ref-sorzano2010">Sorzano et al., 2010</a>），Singer 與 Sigworth 的回顧也提到「富者越富」的問題（<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>）。原因可以直接算出來。</p>

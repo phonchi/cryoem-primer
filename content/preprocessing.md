@@ -20,15 +20,15 @@ card: 兩兩位移的最小平方、對總和迭代對齊、局部動作的多�
 {{concept movie | 一段影片怎麼變成一張照片：對齊、加權、相加。}}
 
 $$
-c_{ip}\sim\operatorname{Poisson}\big(g_p\,\lambda\,[1+x(r_p-s_i)]\big),\qquad i=1,\dots,T .
+c_{ip}\sim\operatorname{Poisson}\big(g_p\,m\,[1+x(r_p-s_i)]\big),\qquad i=1,\dots,T .
 $$ (eq:movie)
 
-$\lambda$ 是每格每像素的平均電子數，$x$ 是樣品的對比（已乘上 CTF，平均為 0），$s_i\in\R^2$ 是第 $i$ 格的位移，$g_p$ 是像素 $p$ 的增益（gain），也就是偵測器各像素靈敏度的差異。
+$m$ 是每格每像素的平均電子數，$x$ 是樣品的對比（已乘上 CTF，平均為 0），$s_i\in\R^2$ 是第 $i$ 格的位移，$g_p$ 是像素 $p$ 的增益（gain），也就是偵測器各像素靈敏度的差異。
 
-對比 $x$ 的標準差通常只有百分之幾。以每格 1.5 e/Å²、像素 2 Å 為例，$\lambda=6$，散粒雜訊的相對標準差是 $1/\sqrt6\approx0.41$，遠大於對比。把 $c/\lambda-1$ 當成觀測值，Poisson 的變異數幾乎不隨 $x$ 改變，所以可以近似成
+對比 $x$ 的標準差通常只有百分之幾。以每格 1.5 e/Å²、像素 2 Å 為例，$m=6$，散粒雜訊的相對標準差是 $1/\sqrt6\approx0.41$，遠大於對比。把 $c/m-1$ 當成觀測值，Poisson 的變異數幾乎不隨 $x$ 改變，所以可以近似成
 
 $$
-y_i(r)=x(r-s_i)+n_i(r),\qquad \Var n_i=\sigma^2=1/\lambda .
+y_i(r)=x(r-s_i)+n_i(r),\qquad \Var n_i=\sigma^2=1/m .
 $$ (eq:frame)
 
 雜訊在不同影格之間獨立，總劑量固定時，切成幾格都不改變總資訊量。這是電子計數相機可以把曝光切細的原因 [@li2013]。
@@ -47,7 +47,7 @@ $$
 影格除以 $\widehat g$ 之後，
 
 $$
-\frac{c_{ip}}{\lambda\widehat g_p}-1\approx x(r_p-s_i)+n_{ip}-\eta_p .
+\frac{c_{ip}}{m\widehat g_p}-1\approx x(r_p-s_i)+n_{ip}-\eta_p .
 $$
 
 $\eta_p$ 在每一格都一樣，不隨樣品移動。兩格的互相關除了在真位移 $s_j-s_i$ 有一個峰，在 0 也有一個峰。每個像素平均貢獻的能量分別是

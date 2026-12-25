@@ -207,7 +207,7 @@ RELION 這次得到 ARI {{v relion2d.r1:.2f}}，低於自寫版的 {{v relion2d.
 
 ### 梯度法
 
-EM 每更新一次平均，就要掃過全部影像。RELION 4 之後的二維分類改用 VDAM（variable-metric gradient descent with adaptive moments estimation），每次只拿一小批影像，算出方向後更新平均，並逐步加大批次 [@kimanius2021relion4]。前期少量影像就足以得到粗略的類別，因此快很多。CryoSPARC 的二維分類也用小批次，官方文件稱為 online EM。目標函數不變，改變的是最佳化的路徑，所以停在哪個局部解仍然和起點有關。
+EM 每更新一次平均，就要掃過全部影像。RELION 4 之後的二維分類改用 VDAM（variable-metric gradient descent with adaptive moments estimation），每次只拿一小批影像，算出方向後更新平均，並逐步加大批次 [@kimanius2021relion4]。前期少量影像就足以得到粗略的類別，因此快很多。CryoSPARC 的二維分類也用小批次，[官方文件](https://guide.cryosparc.com/processing-data/all-job-types-in-cryosparc/particle-curation/job-2d-classification)稱為 online EM。目標函數不變，改變的是最佳化的路徑，所以停在哪個局部解仍然和起點有關。
 
 ## 大類別為什麼越來越大 {#attractor}
 

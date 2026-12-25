@@ -220,7 +220,7 @@ c(\varphi)&amp;=\int_{r_1}^{r_2}\sum_{m,m'}\widehat y_m\,\overline{\widehat\mu_{
 固定 k=50            0.09     0.20     0.48     0.98     2.91
 動態 k=10+5j         0.09     0.22     0.57     1.16     3.19</pre></div>
 <p>V-measure （<a class="cite" href="#ref-rosenberg2007">Rosenberg &amp; Hirschberg, 2007</a>）是同質性（每群是否只含一類）與完整性（每類是否都在同一群）的調和平均，1 表示完全正確。三種版本的最佳值是完整版 0.99、固定近鄰 0.92、動態版 0.99。固定近鄰不管 <span class="math">\(\tau\)</span> 怎麼調都上不去，正是大群碎裂的結果。</p>
-<p>8,000 點時完整版沒有跑，所以表中是 nan。4,000 點時完整版要 7.7 秒，動態版 1.2 秒。這個教學版的近鄰是用暴力法找的，光是省下權重與加總就有這樣的效果；把找近鄰換成索引結構，還能再接近線性。</p>
+<p>完整版的記憶體隨點數平方增加，8,000 點沒有跑，表中記為 nan。4,000 點時完整版要 7.7 秒，動態版 1.2 秒。這個教學版的近鄰是用暴力法找的，光是省下權重與加總就有這樣的效果；把找近鄰換成索引結構，還能再接近線性。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>三種版本的比較</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;完整、固定近鄰與動態近鄰 γ-SUP 的準確度與時間&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
