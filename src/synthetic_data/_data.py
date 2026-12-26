@@ -30,7 +30,7 @@ def make(n=1500, snr=0.3, seed=0, mix=(.52, .33, .08, .07), shift=1.5, color=Tru
     off = rng.normal(scale=shift, size=(n, 2)).round(2)
     filt = [RadialCTFFilter(voltage=300, defocus=d * 1e4, Cs=2.7, alpha=0.1, B=0.15) for d in DEFOCUS]
     kw = dict(L=L, n=n, vols=Volume(V.astype(np.float32), pixel_size=PIX), states=z + 1, unique_filters=filt, filter_indices=f, offsets=off, amplitudes=1.0, seed=seed, dtype=np.float32)
-    clean = Simulation(**kw).images[:].asnumpy(); s0 = clean[z < 2].var() / snr     # 只用真正的粒子定義訊噪比
+    clean = Simulation(**kw).images[:].asnumpy(); s0 = clean[z < 2].var() / snr     # 只用真正的粒子定義訊雜比
     p = lambda k: noise_power(k) if color else np.ones_like(k); K = np.fft.fftfreq(L) * L; kk = np.hypot(*np.meshgrid(K, K)); c = s0 / p(kk).mean()
     src = Simulation(**kw, noise_adder=CustomNoiseAdder(FunctionFilter(lambda x, y: c * p(np.hypot(x, y) * L / (2 * np.pi))), seed=seed + 99))
     H = np.stack([np.fft.fftshift(ctf(L, d, pixel=PIX)) for d in DEFOCUS])[f]

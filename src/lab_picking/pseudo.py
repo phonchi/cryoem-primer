@@ -1,4 +1,4 @@
-"""偽標籤的信賴門檻：學生的分界點偏多少，理論與模擬。"""
+"""偽標籤的信心門檻：學生模型的分界點偏多少，理論與模擬。"""
 import numpy as np
 from scipy.stats import norm
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, RED, GRAY
@@ -14,7 +14,7 @@ def upper_mean(c):
 
 
 def student(b, delta):
-    """老師的分界點 b，只留 |x-b| > delta；回傳學生分界點、保留比例、錯標比例。"""
+    """教師模型的分界點 b，只留 |x-b| > delta；回傳學生模型的分界點、保留比例、錯標比例。"""
     mp, Pp = upper_mean(b + delta)
     mm, Pm = upper_mean(-b + delta)                             # 對稱：E[x|x<c] = -E[x|x>-c]
     wrong = .5 * (norm.cdf(-MU - b - delta) + norm.cdf(-MU + b - delta))
@@ -22,11 +22,11 @@ def student(b, delta):
 
 
 tau = np.array([.5, .6, .7, .8, .9, .95, .99])
-delta = np.log(tau / (1 - tau)) / (2 * MU)                      # 信賴度 tau 對應的距離
+delta = np.log(tau / (1 - tau)) / (2 * MU)                      # 信心值 tau 對應的距離
 b0 = 0.6
 rng = np.random.default_rng(0)
-print("老師的分界點 0.6（真值 0）")
-print("門檻   學生分界點（理論）（模擬）  保留比例  錯標比例")
+print("教師模型的分界點 0.6（真值 0）")
+print("門檻   學生模型的分界點（理論）（模擬）  保留比例  錯標比例")
 sim = []
 for t, d in zip(tau, delta):
     y = rng.choice([-1, 1], 200000); x = y * MU + rng.normal(size=y.size)
@@ -35,7 +35,7 @@ for t, d in zip(tau, delta):
     b, keep, w = student(b0, d)
     print(f"{t:.2f}   {b:8.3f} {sim[-1]:10.3f} {keep:12.2f} {w:10.3f}")
 
-# 小樣本：老師由每類 m 筆標註估計，未標註資料 N 筆
+# 小樣本：教師模型由每類 m 筆標註估計，未標註資料 N 筆
 m, N, REP = 5, 400, 4000
 err = lambda b: .5 * (norm.cdf(-MU - b) + norm.cdf(-MU + b))
 res = np.zeros((len(tau) + 1, REP)); only = np.zeros((len(tau), REP))
@@ -70,10 +70,10 @@ value(b5=S[0][0], b9=S[4][0], b99=S[6][0], k5=S[0][1], k9=S[4][1], k99=S[6][1], 
 fig, ax = plt.subplots(1, 3, figsize=(12.6, 3.6))
 g = np.linspace(.5, .995, 100); dd = np.log(g / (1 - g)) / 2; T = np.array([student(b0, d) for d in dd])
 ax[0].plot(g, T[:, 1], color=BLUE, label="保留比例"), ax[0].plot(g, T[:, 2], color=RED, label="錯標比例")
-ax[0].set(xlabel="信賴門檻 $\\tau$", title="門檻愈高，留得愈少也愈準"); ax[0].legend()
+ax[0].set(xlabel="信心門檻 $\\tau$", title="門檻越高，留得越少也越準"); ax[0].legend()
 ax[1].plot(g, T[:, 0], color=BLUE, label="理論"), ax[1].plot(tau, sim, "o", color=ORANGE, label="模擬")
-ax[1].axhline(b0, color=GRAY, ls="--", label="老師"), ax[1].axhline(0, color=GREEN, lw=1.2, label="最佳分界")
-ax[1].set(xlabel="信賴門檻 $\\tau$", ylabel="學生的分界點", title="未標註資料無限多"); ax[1].legend(fontsize=9)
+ax[1].axhline(b0, color=GRAY, ls="--", label="教師模型"), ax[1].axhline(0, color=GREEN, lw=1.2, label="最佳分界")
+ax[1].set(xlabel="信心門檻 $\\tau$", ylabel="學生模型的分界點", title="未標註資料無限多"); ax[1].legend(fontsize=9)
 ax[2].plot(tau, rms[1:], "o-", label="標註＋偽標籤"), ax[2].plot(tau, ro, "s-", label="只用偽標籤"), ax[2].axhline(rms[0], color=GRAY, ls="--", label="只用標註")
-ax[2].set(xlabel="信賴門檻 $\\tau$", ylabel="分界點的均方根誤差", title="每類 5 筆標註", ylim=(0, None)); ax[2].legend(fontsize=9)
+ax[2].set(xlabel="信心門檻 $\\tau$", ylabel="分界點的均方根誤差", title="每類 5 筆標註", ylim=(0, None)); ax[2].legend(fontsize=9)
 save(fig, "pseudo")

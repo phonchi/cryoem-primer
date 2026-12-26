@@ -12,7 +12,7 @@ Y = ft2(y + rng.normal(scale=sigma, size=y.shape)) * disc(L)
 k = np.maximum(np.arange(L // 2), 0.5)
 bp = At(Y, R)                                        # 只做反投影
 wbp = shell_filter(bp, 2 * k / (n * L))              # 除以取樣密度 nL/(2|k|)
-ls = solve(Y, R)                                     # 解正規方程
+ls = solve(Y, R)                                     # 解正規方程式
 
 # hide
 s = shells(L).ravel(); tr = shell_filter(V, np.ones(L // 2)); rad = lambda U: np.bincount(s, abs(ft3(U)).ravel() ** 2)[:16] ** .5
@@ -21,7 +21,7 @@ for a, U, t in zip(ax, (tr, bp, wbp, ls), ("真值", "反投影", "加權反投�
 for U, c, t in ((bp / (n * L), ORANGE, "反投影 / nL"), (wbp, GREEN, "加權反投影"), (ls, BLUE, "最小平方")):
     ax[4].semilogy(np.arange(1, 16), (rad(U) / rad(tr))[1:], color=c, label=t)
 ax[4].semilogy(np.arange(1, 16), 1 / (2 * np.arange(1, 16)), ":", color=GRAY, label="1/(2|k|)")
-ax[4].set_xlabel("頻率殼"); ax[4].set_ylabel("振幅／真值"); ax[4].legend(fontsize=8); ax[4].set_ylim(.004, 6)
+ax[4].set_xlabel("頻率殼層"); ax[4].set_ylabel("振幅／真值"); ax[4].legend(fontsize=8); ax[4].set_ylim(.004, 6)
 save(fig, "backproj")
 err = lambda U: np.linalg.norm(U - tr) / np.linalg.norm(tr)
 best = np.vdot(bp, tr) / np.vdot(bp, bp)

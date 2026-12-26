@@ -18,7 +18,7 @@ def run(snr):
     pca = lambda k: m + ((u[:, :k] * s[:k]) @ v[:k]).reshape(X.shape)
     A, B = R["A"][:, :p0], R["B"][:, :q0]; U = A.T @ X @ B
     f, G, At, Bt, mY = TwoSDR_t(Y, p0, q0, r); pkg = reconstruct_from_2sdr(f, G, At, Bt, mY, (64, 64))   # 套件，同樣的秩
-    a, b, _, _ = mpca(X, p0, q0); again = m + second_stage(X, a, b, r)[2]   # 教學版在 (p0,q0) 重新配適
+    a, b, _, _ = mpca(X, p0, q0); again = m + second_stage(X, a, b, r)[2]   # 教學版在 (p0,q0) 重新擬合
     err = lambda Z: np.mean((Z - C) ** 2) / np.var(C)
     ari = lambda S: adjusted_rand_score(lab, KMeans(K, n_init=5, random_state=0).fit_predict(S))
     best = min(range(1, 41), key=lambda k: err(pca(k)))                 # 對照乾淨影像挑的，實際做不到
@@ -33,7 +33,7 @@ cols = ["平均影像", "PCA", "PCA*", "MPCA", "2SDR", "套件"]
 print("SNR  (p0,q0)  r  r*   " + "  ".join(f"{c:>5s}" for c in cols))
 for d in D: print(f"{d['snr']:.2f}  {d['ranks'][:2]} {d['ranks'][2]:3d} {d['ranks'][3]:3d}" + "".join(f"{d['err'][c]:8.3f}" for c in cols) + "  相對誤差")
 for d in D: print(f"{d['snr']:.2f}                 " + " " * 9 + "".join(f"{d['ari'][c]:8.3f}" for c in cols[1:]) + "  ARI")
-print("與套件的相對差：取子行", " ".join(f"{d['gap']:.1e}" for d in D), "；重新配適", " ".join(f"{d['gap2']:.1e}" for d in D))
+print("與套件的相對差：取子行", " ".join(f"{d['gap']:.1e}" for d in D), "；重新擬合", " ".join(f"{d['gap2']:.1e}" for d in D))
 fig, ax = plt.subplots(3, 6, figsize=(9, 4.7))
 for i, d in enumerate(D):
     lim = np.percentile(d["C"][3], [1, 99.7])

@@ -28,7 +28,7 @@ def color(rng, psd, n):
 
 
 def view(L, angle=0.0, shift=(0.0, 0.0), R0=np.eye(3)):
-    """小假體在某個方向的投影，再做平面內旋轉與位移；減去平均。"""
+    """小模擬分子在某個方向的投影，再做平面內旋轉與位移；減去平均。"""
     a = np.atleast_1d(angle)
     s = np.broadcast_to(np.atleast_2d(shift), (len(a), 2))
     x = project(rot_z(a) @ R0, L=L, shifts=s)

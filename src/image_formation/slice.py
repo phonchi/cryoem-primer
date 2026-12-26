@@ -1,4 +1,4 @@
-"""Fourier 切片定理：三種從體積取切片的方法。"""
+"""Fourier 切片定理：三種從密度圖取切片的方法。"""
 import numpy as np
 from scipy.ndimage import map_coordinates
 import finufft
@@ -32,7 +32,7 @@ print(f"方向弄反（用 R 代替 Rᵀ）：{rel(slice_nufft(V, R[0].T)):.2f}"
 value(nn=rel(res["最近點，不補零"]), t1=rel(res["三線性，不補零"]), t2=rel(res["三線性，補零 2 倍"]), t4=rel(res["三線性，補零 4 倍"]), nu=rel(res["NUFFT"]), bad=rel(slice_nufft(V, R[0].T)))
 back = lambda S: np.real(np.fft.fftshift(np.fft.ifft2(np.fft.ifftshift(S * (np.hypot(KX, KY) < h)))))
 fig, ax = plt.subplots(1, 5, figsize=(11, 2.6))
-show(ax[0], np.log1p(abs(truth)), "投影的頻譜（對數）", cmap="viridis"); show(ax[1], np.log1p(abs(res["NUFFT"])), "體積頻譜的切片", cmap="viridis")
+show(ax[0], np.log1p(abs(truth)), "投影的頻譜（對數）", cmap="viridis"); show(ax[1], np.log1p(abs(res["NUFFT"])), "密度圖頻譜的切片", cmap="viridis")
 P = project(R, L)[0]
 for a, n, t in ((ax[2], "三線性，不補零", "切片反轉換：不補零"), (ax[3], "三線性，補零 2 倍", "補零 2 倍"), (ax[4], "NUFFT", "NUFFT")):
     show(a, back(res[n]), t, vmin=P.min(), vmax=P.max())

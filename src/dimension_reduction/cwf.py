@@ -17,7 +17,7 @@ def covariances(Y, H, sig2):
     den = np.maximum((H ** 2).T @ (H ** 2) / n, 1e-3)
     D = np.sqrt(h2 * sig2 / n)                                  # 反投影雜訊的標準差
     B = R.T @ R.conj() / n
-    raw = (B - np.diag(D ** 2)) / den                           # 逐元素解正規方程
+    raw = (B - np.diag(D ** 2)) / den                           # 逐元素解正規方程式
     lam, V = np.linalg.eigh(B / D[:, None] / D)                 # 白化後，純雜訊的特徵值落在 MP 範圍
     t = lam - 1 - g
     ell = np.where(lam > (1 + np.sqrt(g)) ** 2, (t + np.sqrt(np.maximum(t ** 2 - 4 * g, 0))) / 2, 0)

@@ -1,4 +1,4 @@
-"""本章共用：原子狀假體、殼層編號、FSC。"""
+"""本章共用：原子狀模擬分子、殼層編號、FSC。"""
 import numpy as np
 
 def molecule(L, n=500, rad=0.27, width=0.9, seed=0, anisotropy=(1, 0.8, 0.65)):

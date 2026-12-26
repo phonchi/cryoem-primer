@@ -4,7 +4,7 @@ from scipy import stats
 from _lab import plt, save, show, value, BLUE, ORANGE, GRAY
 
 rng = np.random.default_rng(6)
-print("平均計數   標準化後的偏度   理論 1/√n   與常態的最大 CDF 差")
+print("平均計數   標準化後的偏態   理論 1/√n   與常態的最大 CDF 差")
 for m in (1, 10, 100, 450):
     c = rng.poisson(m, 400000); z = (c - m) / np.sqrt(m)
     j = np.arange(0, 4 * m + 20)                                       # 加半格的連續性修正

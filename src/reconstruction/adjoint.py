@@ -7,7 +7,7 @@ from _lab import value
 rng = np.random.default_rng(0)
 L = 32; mol = molecule(); V = volume(L, *mol); R = random_rotations(40, rng); m = disc(L)
 
-AV = A(V, R)                                              # 由離散體積切片
+AV = A(V, R)                                              # 由離散密度圖切片
 Y = ft2(images(R, L, mol))                                # 由閉式投影做二維 FFT
 e1 = np.linalg.norm((AV - Y) * m) / np.linalg.norm(Y * m)
 

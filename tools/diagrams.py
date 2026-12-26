@@ -96,7 +96,7 @@ def locator_html(p, by):
     names = "、".join(STEP[n]["name"] for n in on)
     lab = p.group["id"] == "lab"
     txt = ("這一章看整條流程" if w == "all" and not lab else "我們的工作分布在整條流程" if w == "all" else
-           f"共用工具，用在：{names}" if tool else f"這項研究切入：{names}" if lab else f"你在這一步：{names}")
+           f"共用工具，用在：{names}" if tool else f"這項研究對應的步驟：{names}" if lab else f"你在這一步：{names}")
     return (f'<nav class="loc" aria-label="這一頁在流程中的位置"><p>{txt}</p><ol>{"".join(dots)}</ol></nav>')
 
 

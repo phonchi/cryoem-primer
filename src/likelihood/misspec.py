@@ -6,7 +6,7 @@ from _tools import color, dft, freq, ice_psd, view
 rng = np.random.default_rng(9)
 L, n = 48, 600
 S = ice_psd(L); s = 1.6 * view(L)[0]; F = dft(s); kx, ky = freq(L)
-Dx, Dy = -2j * np.pi * kx * F, -2j * np.pi * ky * F                       # 模板對位移的偏微分（頻率域）
+Dx, Dy = -2j * np.pi * kx * F, -2j * np.pi * ky * F                       # 模板對位移的偏微分（Fourier 空間）
 y = dft(s + color(rng, S, n))
 def fit(P):
     """以功率譜 P 為雜訊模型，用 Gauss–Newton 估計位移；同時回傳模型自報的標準誤。"""

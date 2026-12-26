@@ -1,4 +1,4 @@
-"""Kam 的矩方法：影像的二階矩只和體積的不變量有關，不需要任何取向。"""
+"""Kam 的動差法：影像的二階動差只和密度圖的不變量有關，不需要任何角度。"""
 import numpy as np
 from scipy.special import eval_legendre, sph_harm_y
 from _spa import random_rotations, volume
@@ -36,8 +36,8 @@ theory, clean, noisy = moment_from_volume(), moment_from_images(4000, 1e6), mome
 # hide
 fig, ax = plt.subplots(1, 3, figsize=(11, 3)); psi = 360 * np.arange(nth) / nth
 for a, (i, j) in zip(ax, ((0, 0), (0, 1), (1, 2))):
-    a.plot(psi, theory[i, j], color=GRAY, lw=5, alpha=.5, label="由體積的球諧係數"); a.plot(psi, clean[i, j], color=BLUE, label="4,000 張乾淨影像"); a.plot(psi, noisy[i, j], ":", color=ORANGE, label="4,000 張，SNR 0.1"); a.set_title(f"k₁ = {radii[i]:.0f}，k₂ = {radii[j]:.0f}"); a.set_xlabel("兩條射線的夾角 ψ（度）")
-ax[0].legend(fontsize=8.5); ax[0].set_ylabel("二階矩")
+    a.plot(psi, theory[i, j], color=GRAY, lw=5, alpha=.5, label="由密度圖的球諧係數"); a.plot(psi, clean[i, j], color=BLUE, label="4,000 張乾淨影像"); a.plot(psi, noisy[i, j], ":", color=ORANGE, label="4,000 張，SNR 0.1"); a.set_title(f"k₁ = {radii[i]:.0f}，k₂ = {radii[j]:.0f}"); a.set_xlabel("兩條射線的夾角 ψ（度）")
+ax[0].legend(fontsize=8.5); ax[0].set_ylabel("二階動差")
 save(fig, "kam")
 e = lambda m: np.linalg.norm(m - theory) / np.linalg.norm(theory)
 print(f"和理論的相對差　乾淨影像 {e(clean):.3f}　SNR 0.1 {e(noisy):.3f}"); value(clean=e(clean), noisy=e(noisy))

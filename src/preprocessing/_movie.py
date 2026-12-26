@@ -24,5 +24,5 @@ def specimen(L, n, rng, pixel=2.0, defocus=1.5, ice=0.6, box=40, B=60.0):
     return (out - out.mean()) / out.std(), xy
 
 def expose(clean, traj, per_px, contrast, rng, gain=1.0):
-    """每格在位移 traj[i] 處曝光；per_px 是每格每像素的平均電子數。"""
+    """每個影格在位移 traj[i] 處曝光；per_px 是每個影格每像素的平均電子數。"""
     return np.stack([rng.poisson(per_px * np.clip(1 + contrast * fshift(clean, s), 0, None)) * gain for s in traj]).astype(np.float32)

@@ -1,4 +1,4 @@
-"""投影比對的取向誤差：格點搜尋、局部最小平方與 Cramér–Rao 下界。"""
+"""投影比對的角度誤差：格點搜尋、局部最小平方與 Cramér–Rao 下界。"""
 import numpy as np
 from _spa import random_rotations, volume
 from _ops import A, angle, disc, ft2, images, match, molecule, polar, so3_grid, templates
@@ -43,8 +43,8 @@ for snr in snrs:
 fig, ax = plt.subplots(1, 3, figsize=(11.2, 3.3))
 ax[0].loglog(snrs, [np.median(e) for e in e1], "o-", color=ORANGE, label="格點搜尋"); ax[0].loglog(snrs, [np.median(e) for e in e2], "o-", color=BLUE, label="再做 Gauss–Newton"); ax[0].loglog(snrs, [np.median(c) for c in crb], ":", color=GRAY, label="Cramér–Rao 下界"); ax[0].legend(fontsize=9); ax[0].set_xlabel("SNR"); ax[0].set_ylabel("角度誤差中位數（度）")
 ax[1].semilogx(snrs, [np.mean(e > 20) for e in e2], "o-", color=GREEN); ax[1].set_xlabel("SNR"); ax[1].set_ylabel("誤差超過 20° 的比例"); ax[1].set_ylim(-.02, 1)
-ax[2].loglog(snrs, neff, "o-", color=BLUE); ax[2].set_xlabel("SNR"); ax[2].set_ylabel("有效取向數 1/Σw²")
+ax[2].loglog(snrs, neff, "o-", color=BLUE); ax[2].set_xlabel("SNR"); ax[2].set_ylabel("有效角度數 1/Σw²")
 save(fig, "matching")
-print("SNR　格點　Gauss–Newton　CRB　>20° 比例　有效取向數")
+print("SNR　格點　Gauss–Newton　CRB　>20° 比例　有效角度數")
 for j, q in enumerate(snrs): print(f"{q:5.2f}　{np.median(e1[j]):5.2f}　{np.median(e2[j]):6.2f}　　{np.median(crb[j]):5.2f}　{np.mean(e2[j] > 20):5.2f}　　{neff[j]:7.1f}")
 value(g0=np.median(e1[0]), r0=np.median(e2[0]), c0=np.median(crb[0]), bad25=np.mean(e2[3] > 20), bad06=np.mean(e2[5] > 20), bad03=np.mean(e2[6] > 20), n0=neff[0], n06=neff[5], n03=neff[6], r25=np.median(e2[3]), c25=np.median(crb[3]))

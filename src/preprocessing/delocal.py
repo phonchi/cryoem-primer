@@ -1,4 +1,4 @@
-"""離焦把訊號搬到粒子外面：盒子要多大才收得回來？"""
+"""離焦把訊號搬到粒子外面：方框要多大才收得回來？"""
 import numpy as np
 from _lab import plt, save, show, value, BLUE, ORANGE, GREEN, GRAY, PURPLE
 from _ctf import CS, LAM, ctf2d, freq
@@ -17,7 +17,7 @@ def flip(img, px, z):
 
 # hide
 rng = np.random.default_rng(6)
-L, px, z, D = 512, 1.5, 20000.0, 100.0                   # 盒子（像素）、像素（Å）、離焦（Å）、粒子直徑（Å）
+L, px, z, D = 512, 1.5, 20000.0, 100.0                   # 方框（像素）、像素（Å）、離焦（Å）、粒子直徑（Å）
 g = (np.arange(L) - L // 2) * px; rr = np.hypot(g[None], g[:, None]); mask = 1 / (1 + np.exp((rr - D / 2) / 2.0))
 k, a = freq(L, px); H = np.fft.ifftshift(ctf2d(k, a, z, z, 0))
 boxes = [80, 128, 192, 320]; bins = np.arange(.02, .32, .012); mid = (bins[1:] + bins[:-1]) / 2
@@ -32,7 +32,7 @@ for _ in range(60):
     for b in boxes:
         xb, mb = crop(x, b), crop(mask, b); e = np.fft.fftshift(flip(crop(y, b), px, z))
         num[b] = num[b] + ring(xb, e * mb, b) * (L / b) ** 0; pre[b] = pre[b] + ring(xb, crop(fy, b) * mb, b)
-# 不同盒子的圈內頻率點數不同，除以點數比
+# 不同方框的圈內頻率點數不同，除以點數比
 cnt = {b: ring(np.eye(1, b * b).reshape(b, b), np.eye(1, b * b).reshape(b, b), b) for b in boxes + [L]}
 keep = {b: num[b] / cnt[b] / (den / cnt[L]) for b in boxes}
 fig, ax = plt.subplots(1, 3, figsize=(11, 3.5), width_ratios=[1, 1, 1.35])
@@ -46,7 +46,7 @@ for b, c in zip(boxes, [GRAY, GREEN, BLUE, ORANGE]):
     ax[2].plot(mid, keep[b], color=c, label=f"{b*px:.0f} Å（{b*px/D:.1f} 倍直徑）")
     kc = (b * px - D) / 2 / (LAM * z)
     if kc < .3: ax[2].axvline(kc, color=c, ls=":", lw=1.3)
-ax[2].set_ylim(0, 1.1); ax[2].set_xlabel("空間頻率（1/Å）"); ax[2].set_title("裁切後再翻相位，收回的訊號比例"); ax[2].legend(title="盒子邊長", fontsize=8.5, title_fontsize=9, loc="lower left", frameon=True, framealpha=1, edgecolor="none")
+ax[2].set_ylim(0, 1.1); ax[2].set_xlabel("空間頻率（1/Å）"); ax[2].set_title("裁切後再翻相位，收回的訊號比例"); ax[2].legend(title="方框邊長", fontsize=8.5, title_fontsize=9, loc="lower left", frameon=True, framealpha=1, edgecolor="none")
 save(fig, "delocal")
 at = lambda b, r: float(np.interp(1 / r, mid, keep[b]))
 for r in (10, 6, 4): print(f"{r:2d} Å 的搬移距離 {displacement(1/r, z):5.0f} Å；收回比例：" + "，".join(f"{b*px:.0f} Å 盒 {at(b, r):.2f}" for b in boxes))

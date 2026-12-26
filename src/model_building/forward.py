@@ -9,7 +9,7 @@ st = gemmi.Structure(); st.cell = gemmi.UnitCell(*[L * pix] * 3, 90, 90, 90); st
 model, ch, r = gemmi.Model("1"), gemmi.Chain("A"), gemmi.Residue(); r.name = "UNK"
 for i, p in enumerate(x):
     a = gemmi.Atom(); a.name, a.element, a.b_iso, a.occ = f"X{i}", gemmi.Element(el[i]), B, 1.0
-    a.pos = gemmi.Position(*(p + L * pix / 2)); r.add_atom(a)               # gemmi 的原點在盒子角落
+    a.pos = gemmi.Position(*(p + L * pix / 2)); r.add_atom(a)               # gemmi 的原點在方框角落
 ch.add_residue(r); model.add_chain(ch); st.add_model(model)
 dc = gemmi.DensityCalculatorE(); dc.d_min, dc.rate = 2.0 * pix, 1.0
 dc.grid.set_size(L, L, L); dc.grid.set_unit_cell(st.cell); dc.set_refmac_compatible_blur(st[0]); dc.put_model_density_on_grid(st[0])

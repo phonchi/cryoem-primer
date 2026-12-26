@@ -13,7 +13,7 @@ def em_round(mu, pi):
 mu, pi = np.array([0.0, 4.0]), np.array([.5, .5])
 for t in range(4):
     r, mu_new, pi_new, ll = em_round(mu, pi)
-    print(f"第 {t} 輪：μ = {np.round(mu, 3)}，對數概似 {ll:.4f}，第 1 群的責任 {np.round(r[:, 0], 4)}")
+    print(f"第 {t} 輪：μ = {np.round(mu, 3)}，對數概似 {ll:.4f}，第 1 群的後驗機率 {np.round(r[:, 0], 4)}")
     mu, pi = mu_new, pi_new
 # hide
 # 只有一個參數：兩群平均為 ±m，畫出對數概似與兩次迭代的下界

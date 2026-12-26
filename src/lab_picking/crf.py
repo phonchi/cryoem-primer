@@ -64,7 +64,7 @@ if __name__ == "__main__":
         clf = fit(noisy[:3], T[:3], scales=sc)
         U[tag] = [logit(clf, i, sc) for i in noisy]
         base[tag] = np.mean([list(scores(U[tag][i] > 0, T[i]).values()) for i in range(5, 9)], 0)
-        print(f"{tag}分類器（測試用 4 張）   IoU  精確率  召回率    F1")
+        print(f"{tag}分類器（測試用 4 張）   IoU  precision  recall    F1")
         print(f"  {'沒有 CRF':<20s}", np.round(base[tag], 3))
         for nm in names:
             Ks = [ker(nm, i, U[tag][i]) for i in (3, 4)]          # 第 3、4 張只用來選 w
@@ -125,7 +125,7 @@ if __name__ == "__main__":
         ax[2].set(xlabel="迭代", ylabel="自由能")
         s = scores(qs[t] > .5, T[i])
         chg = "" if t == 0 else f"與起點相比，{int(((qs[t] > .5) != (qs[0] > .5)).sum())} 個像素改變標籤。"
-        fr.append((fig, f"第 {t} 次迭代：整張的 IoU {s['iou']:.3f}，精確率 {s['precision']:.3f}，召回率 {s['recall']:.3f}。{chg}紅線是真遮罩。", [3] if t == 0 else [5, 6, 7]))
+        fr.append((fig, f"第 {t} 次迭代：整張的 IoU {s['iou']:.3f}，precision {s['precision']:.3f}，recall {s['recall']:.3f}。{chg}紅線是真遮罩。", [3] if t == 0 else [5, 6, 7]))
     steps("crf_steps", fr, """
     # 平均場 CRF(u, k, w, T)
     輸入：log odds u、核 k_ij、成對權重 w

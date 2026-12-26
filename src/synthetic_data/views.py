@@ -1,4 +1,4 @@
-"""觀看方向要均勻抽樣：cos(tilt) 均勻，不是 tilt 均勻。"""
+"""投影方向要均勻抽樣：cos(tilt) 均勻，不是 tilt 均勻。"""
 import numpy as np
 from aspire.utils import Rotation
 from _lab import plt, save, value, BLUE, ORANGE, GRAY

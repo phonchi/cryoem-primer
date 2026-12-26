@@ -1,4 +1,4 @@
-"""模板匹配到非極大值抑制，一步一步看。"""
+"""模板比對到非極大值抑制，一步一步看。"""
 import numpy as np
 from _lab import plt, show, steps, value, BLUE, GREEN, ORANGE, RED
 from _mic import RAD, match, micrograph, prf, templates
@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter, maximum_filter
 rng = np.random.default_rng(31); L, n, thr, R = 320, 26, 0.23, 22
 y, xy = micrograph(L, n, rng, amp=3.2, junk=3, ramp=2.0); T = templates(10, rng)
 one, _ = fast_ncc(y, T[:1], MASK); S, _ = fast_ncc(y, T, MASK)
-S[:20] = S[-20:] = 0; S[:, :20] = S[:, -20:] = 0         # 盒子超出邊界的位置不挑
+S[:20] = S[-20:] = 0; S[:, :20] = S[:, -20:] = 0         # 方框超出邊界的位置不挑
 above = S >= thr; py, px = np.where(above & (S == maximum_filter(S, 3))); o = np.argsort(-S[py, px]); cand = np.c_[px, py][o]
 kept, frames_nms = [], []
 for c in cand:
@@ -31,7 +31,7 @@ def after(f, *h):
     return q
 P, Rr, F = prf(ok, n)
 fr = [(two(mic, tmp), f"輸入是一張顯微照片與一組模板。模板有 10 個投影方向，每個再轉 12 個平面角，共 {len(T)} 張。", [1]),
-      (two(mic, sc(one, "單一模板的 NCC")), "每張模板掃過整張影像，得到一張分數圖。取向不合的粒子分數不高。", [2, 3]),
+      (two(mic, sc(one, "單一模板的 NCC")), "每張模板掃過整張影像，得到一張分數圖。角度不合的粒子分數不高。", [2, 3]),
       (two(sc(one, "單一模板"), sc(S, "對所有模板取最大")), "對所有模板取最大值。粒子變亮了，但雜訊的最大值也跟著升高。", [4]),
       (two(sc(S, "最大分數"), lambda a: show(a, above, f"分數 ≥ {thr}")), f"設門檻。留下的不是一個個點，而是一團團的像素，共 {int(above.sum())} 個。", [5]),
       (two(lambda a: show(a, above, "過門檻的像素"), after(sc(S, f"{len(cand)} 個局部極大值"), lambda a: pts(a, cand, ORANGE))), "每一團裡找局部極大值。同一顆粒子可能有好幾個。", [6]),

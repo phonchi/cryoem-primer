@@ -36,6 +36,6 @@ for k, (nm, v) in enumerate((("真值", X), ("PCA", keep[0][0]), ("PPCA", keep[1
     for u, t in enumerate((-70, 40)):
         i = int(np.argmin(abs(np.rad2deg(th) - t))); b = fig.add_subplot(gs[1, 2 * k + u]); show(b, v[i].reshape(L, L, L).sum(0), f"{nm} {t}°", vmin=0, vmax=X[i].reshape(L, L, L).sum(0).max()); b.title.set_fontsize(9.5)
 save(fig, "manifold")
-print("相對誤差\n       ------- 直接重建 -------   ---- 接上圖拉普拉斯 ----\nSNR    低解析PCA  PPCA  同解析PCA   低解析PCA  PPCA  同解析PCA"); [print(f"{s:4g} " + "".join(f"{E[k, j]:9.3f}" for k in range(6))) for j, s in enumerate(snrs)]
+print("相對誤差\n       ------- 直接重建 -------   ---- 接上圖拉普拉斯 ----\nSNR    低解析度PCA  PPCA  同解析度PCA   低解析度PCA  PPCA  同解析PCA"); [print(f"{s:4g} " + "".join(f"{E[k, j]:9.3f}" for k in range(6))) for j, s in enumerate(snrs)]
 print(f"線性子空間的下限：3 維 {lin[0]:.3f}，8 維 {lin[1]:.3f}；基底數：低解析度 {len(lo)}，高解析度 {len(hi)}")
 value(**{f"e{i}_{j}": E[i, j] for i in range(6) for j in range(5)}, lin3=lin[0], lin8=lin[1], nlo=len(lo), nhi=len(hi)); print("CPU 秒", tm.round(1), file=sys.stderr)

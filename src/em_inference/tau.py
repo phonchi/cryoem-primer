@@ -8,12 +8,12 @@ def iterate(P, nu, rule, T=1.0, tau2=None, iters=200):
     for _ in range(iters):
         w = tau2 / (tau2 + nu)                          # M 步：x̂ = w ȳ
         tau2 = T * w ** 2 * P                           # τ² = T·平均|x̂|²
-        if rule == "posterior": tau2 += w * nu          # 補上事後變異數
+        if rule == "posterior": tau2 += w * nu          # 補上後驗變異數
     return tau2 / (tau2 + nu)
 
 ssnr = np.geomspace(.05, 100, 300); w_opt = ssnr / (1 + ssnr)          # 真正的 S/ν 與最佳權重
 curves = {"T = 1": [iterate(s + 1, 1.0, "plain", 1) for s in ssnr], "T = 4": [iterate(s + 1, 1.0, "plain", 4) for s in ssnr],
-          "加上事後變異數": [iterate(s + 1, 1.0, "posterior") for s in ssnr]}
+          "加上後驗變異數": [iterate(s + 1, 1.0, "posterior") for s in ssnr]}
 # hide
 crit = ssnr[np.argmax(np.array(curves["T = 1"]) > .1)]; print(f"T = 1 時，SSNR 低於 {crit:.2f} 的頻率會被歸零（理論值 3）")
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.3)); ax[0].semilogx(ssnr, w_opt, color="k", lw=4, alpha=.25, label="最佳 Wiener 權重")
@@ -24,11 +24,11 @@ mse = {}
 for rep in range(200):
     X = [np.sqrt(s) * rng.normal(size=q) for s, q in zip(S, m)]; Yb = [x + rng.normal(size=len(x)) for x in X]
     P = np.array([np.mean(y ** 2) for y in Yb])
-    rules = {"不收縮": np.ones(40), "T = 1": np.array([iterate(p, 1., "plain", 1) for p in P]) if rep < 200 else 0, "T = 4": np.array([iterate(p, 1., "plain", 4, iters=60) for p in P]), "加上事後變異數": np.array([iterate(p, 1., "posterior", iters=60) for p in P]), "最佳": S / (S + 1)}
+    rules = {"不收縮": np.ones(40), "T = 1": np.array([iterate(p, 1., "plain", 1) for p in P]) if rep < 200 else 0, "T = 4": np.array([iterate(p, 1., "plain", 4, iters=60) for p in P]), "加上後驗變異數": np.array([iterate(p, 1., "posterior", iters=60) for p in P]), "最佳": S / (S + 1)}
     for n, w in rules.items(): mse.setdefault(n, []).append([np.sum((a * y - x) ** 2) for a, y, x in zip(w, Yb, X)])
 tot = {n: np.mean(v, 0) for n, v in mse.items()}
 for (n, v), c in zip(tot.items(), (GRAY, ORANGE, GREEN, BLUE, "k")): ax[1].plot(k, np.cumsum(v), color=c, label=f"{n}", lw=1.2 if c == "k" else 2)
-ax[1].set_xlabel("頻率圈"); ax[1].set_ylabel("累積平方誤差"); ax[1].legend(fontsize=9); save(fig, "tau")
+ax[1].set_xlabel("頻率環"); ax[1].set_ylabel("累積平方誤差"); ax[1].legend(fontsize=9); save(fig, "tau")
 print("總平方誤差：", {n: round(float(v.sum()), 1) for n, v in tot.items()})
-value(crit=crit, raw=tot["不收縮"].sum(), t1=tot["T = 1"].sum(), t4=tot["T = 4"].sum(), pv=tot["加上事後變異數"].sum(), opt=tot["最佳"].sum())
+value(crit=crit, raw=tot["不收縮"].sum(), t1=tot["T = 1"].sum(), t4=tot["T = 4"].sum(), pv=tot["加上後驗變異數"].sum(), opt=tot["最佳"].sum())
 # show

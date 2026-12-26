@@ -58,7 +58,7 @@ best = int(np.argmax(circle))
 print(f"ASPIRE {aspire.__version__}、scikit-image {skimage.__version__}")
 print(f"Li 門檻：numpy 版與 threshold_li 最大差距（占灰階範圍） {gap:.1e}")
 print(f"圓形遮罩最好的半徑 {radii[best]}，平均 IoU {circle[best]:.3f}")
-print("取向誤差（度）    ", degs)
+print("角度誤差（度）    ", degs)
 for s in proj:
     print(f"投影遮罩，位移 {s} 像素", np.round(proj[s], 3))
 value(gap=gap, rbest=radii[best], circ=circle[best], circ14=circle[-1], p0=proj[0][0], p5=proj[1][1], p10=proj[1][2],
@@ -83,5 +83,5 @@ ax[0].plot(radii, circle, "o-"); ax[0].set(xlabel="圓的半徑（像素）", yl
 for s in proj:
     ax[1].plot(degs, proj[s], "o-", label=f"位移誤差 {s} 像素")
 ax[1].axhline(circle[best], color="#8a94a6", ls="--", label="最好的圓")
-ax[1].set(xlabel="取向誤差（度）", title="投影遮罩", ylim=(0, 1.02)); ax[1].legend()
+ax[1].set(xlabel="角度誤差（度）", title="投影遮罩", ylim=(0, 1.02)); ax[1].legend()
 save(fig, "label_err")

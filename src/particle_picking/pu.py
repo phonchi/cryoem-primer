@@ -27,7 +27,7 @@ def ge_binomial(gp, gu, pi):
 
 # hide
 rng = np.random.default_rng(9); D, pi, nl, N = 10, .1, 60, 2000
-def draw(y, rng):                                        # 粒子有兩類外觀；背景有一小群像粒子的污染
+def draw(y, rng):                                        # 粒子有兩類外觀；背景有一小群像粒子的汙染
     X = rng.normal(size=(len(y), D)); a = rng.random(len(y)) < .5; X[:, 0] += np.where(y & a, 2.6, 0); X[:, 1] += np.where(y & ~a, 2.6, 0)
     junk = ~y & (rng.random(len(y)) < .05); X[:, 2] += 3 * junk; X[:, 0] += 1.5 * junk; return X
 M = 400; A = rng.normal(size=(D, M)) * .28; b0 = rng.uniform(0, 2 * np.pi, M); phi = lambda X: np.c_[np.cos(X @ A + b0) * np.sqrt(2 / M) * 4, np.ones(len(X))]
@@ -41,13 +41,13 @@ def run(kind, seed, steps=1500, lr=.02, wd=1e-4):
         if t % 50 == 0:
             s = Ft @ w; gu = Fu @ w; gp = Fp @ w; tr.append((t, pi * l(gp).mean() + l(-gu).mean() - pi * l(-gp).mean(), np.where(yt, l(s), l(-s)).mean()))
     s = Ft @ w; h = s > 0; tp = (h & yt).sum(); return average_precision_score(yt, s), 2 * tp / (h.sum() + yt.sum()), h.mean(), np.array(tr)
-# 先核對無偏性：固定一個分類器，反覆抽樣
+# 先核對不偏性：固定一個分類器，反覆抽樣
 w = rng.normal(size=M + 1) * .3; g = Ft @ w; true = np.where(yt, l(g), l(-g)).mean(); pt = yt.mean(); est = []
 for _ in range(4000):
     a, b = g[yt][rng.integers(0, yt.sum(), nl)], g[rng.integers(0, len(g), 400)]; R = (pt * l(a).mean(), l(-b).mean() - pt * l(-a).mean(), (1 - pt) * l(-b).mean()); est.append((R[0] + R[1], R[0] + max(R[1], 0), R[0] + R[2]))
 E1, E2, E3 = np.mean(est, 0); se = np.std(est, 0)[0] / np.sqrt(4000)
 print(f"固定分類器：真實風險 {true:.4f}；uPU 平均 {E1:.4f}（標準誤 {se:.4f}）；nnPU 平均 {E2:.4f}；未標記當負例 {E3:.4f}")
-kinds = {"PN": "全部標記（對照）", "naive": "未標記當負例", "uPU": "無偏 uPU", "nnPU": "非負 nnPU", "GE": "GE-binomial"}; res = {k: [run(k, s) for s in range(8)] for k in kinds}
+kinds = {"PN": "全部標記（對照）", "naive": "未標記當負例", "uPU": "不偏 uPU", "nnPU": "非負 nnPU", "GE": "GE-binomial"}; res = {k: [run(k, s) for s in range(8)] for k in kinds}
 print(f"標記正例 {nl}，未標記 {N}，π = {pi}；8 次重複的平均（標準差）\n                    AP            F1（門檻 0）   判為粒子的比例")
 for k, n in kinds.items(): a = np.array([r[:3] for r in res[k]]); print(f"{n:<12s}" + "  ".join(f"{x:6.2f}（{y:.2f}）" for x, y in zip(a.mean(0), a.std(0))))
 fig, ax = plt.subplots(1, 3, figsize=(11, 3.4)); col = dict(PN=GRAY, naive=RED, uPU=ORANGE, nnPU=BLUE, GE=GREEN)

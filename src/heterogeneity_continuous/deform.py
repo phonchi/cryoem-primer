@@ -13,7 +13,7 @@ def flow(px, py, t):
     return np.where(px > 0, r * np.cos(th), px), np.where(px > 0, py * 1. + r * np.sin(th), py)
 
 def pull(V, t, it=30):
-    """反向取值 V0(g⁻¹(r))：g⁻¹ 用固定點迭代求。jac 是 |det ∂g⁻¹/∂r|。"""
+    """反向取值 V0(g⁻¹(r))：g⁻¹ 用不動點迭代求。jac 是 |det ∂g⁻¹/∂r|。"""
     qx, qy = X.copy(), Y.copy()
     for _ in range(it): gx, gy = flow(qx, qy, t); qx, qy = qx + .7 * (X - gx), qy + .7 * (Y - gy)
     jac = np.abs(np.gradient(qx, axis=1) * np.gradient(qy, axis=0) - np.gradient(qx, axis=0) * np.gradient(qy, axis=1))

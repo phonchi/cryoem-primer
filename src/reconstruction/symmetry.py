@@ -12,7 +12,7 @@ extra = np.array([[11.5, 1, 4], [11, 3.5, -2.0]])                    # 只掛在
 tagged = (np.r_[c4, extra], np.full(22, 1.2), np.ones(22))
 
 def expand(Y, R):
-    """V(g r) = V(r) 時，取向 R 和 R gᵀ 產生同一張影像。"""
+    """V(g r) = V(r) 時，旋轉 R 和 R gᵀ 產生同一張影像。"""
     return np.repeat(Y, 4, 0), (R[:, None] @ g.transpose(0, 2, 1)[None]).reshape(-1, 3, 3)
 
 def data(n, mol):
@@ -29,7 +29,7 @@ V = volume(L, c4, w, a); Vt = volume(L, *tagged); z = L // 2 + 4
 fig, ax = plt.subplots(1, 5, figsize=(12, 2.8), gridspec_kw={"width_ratios": [1.6, 1, 1, 1, 1]}); x = np.arange(1, 16)
 f = {t: fsc(u, V) for t, u in (("150 張，不用對稱", U1), ("150 張，C4", U4), ("600 張，不用對稱", U600))}
 for (t, y), c, ls in zip(f.items(), (ORANGE, BLUE, GREEN), ("-", "-", "--")): ax[0].plot(x, y[1:], ls, color=c, label=t)
-ax[0].legend(fontsize=8.5, loc="lower left"); ax[0].set_xlabel("頻率殼"); ax[0].set_title("和真值的 FSC"); ax[0].set_ylim(-.05, 1.05)
+ax[0].legend(fontsize=8.5, loc="lower left"); ax[0].set_xlabel("頻率殼層"); ax[0].set_title("和真值的 FSC"); ax[0].set_ylim(-.05, 1.05)
 for q, u, t in zip(ax[1:], (U1, U4, T1, T4), ("150 張，C1", "150 張，C4", "有配體，C1", "有配體，硬加 C4")): show(q, u[z], t, vmin=-.2, vmax=1.1)
 save(fig, "symmetry")
 p = lambda u, i: float(u[tuple(np.rint(extra[i][::-1]).astype(int) + L // 2)])

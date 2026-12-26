@@ -10,7 +10,7 @@ def ppca_em(Y, M, r, iters=400, rng=None):
         R = M * (Y - mu)
         G = np.einsum("nd,da,db->nab", M, W, W) + s2 * np.eye(r)      # 每張影像自己的 r×r 矩陣
         Gi = np.linalg.inv(G)
-        a = np.einsum("nab,nb->na", Gi, R @ W)                        # E 步：事後平均
+        a = np.einsum("nab,nb->na", Gi, R @ W)                        # E 步：後驗平均
         C = s2 * Gi + np.einsum("na,nb->nab", a, a)                   # E 步：二階動差
         m = M.sum(1); q = (R ** 2).sum(1) - np.einsum("na,na->n", R @ W, a)
         hist.append(-0.5 * np.sum(m * np.log(2 * np.pi) + (m - r) * np.log(s2) + np.linalg.slogdet(G)[1] + q / s2))

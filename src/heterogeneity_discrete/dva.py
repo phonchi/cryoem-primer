@@ -4,13 +4,13 @@ from _lab import plt, save, show, value, BLUE, ORANGE, GREEN, GRAY
 from _spa import project, random_rotations
 
 def dva(M, b, r, s2, iters=40, full=True, rng=None):
-    """M:(n,m,m) 是 A_iᵀA_i，b:(n,m) 是 A_iᵀ(y_i − A_i μ)。full=False 時忽略事後共變異數（3DVA）。"""
+    """M:(n,m,m) 是 A_iᵀA_i，b:(n,m) 是 A_iᵀ(y_i − A_i μ)。full=False 時忽略後驗共變異數（3DVA）。"""
     n, m = b.shape; W = rng.normal(size=(m, r)) * .1
     for _ in range(iters):
         MW = M @ W                                                       # A_iᵀA_i W
         G = np.einsum("ir,nis->nrs", W, MW) + (s2 if full else 1e-6) * np.eye(r)
         Gi = np.linalg.inv(G)
-        z = np.einsum("nrs,ns->nr", Gi, b @ W)                           # E 步：事後平均
+        z = np.einsum("nrs,ns->nr", Gi, b @ W)                           # E 步：後驗平均
         C = np.einsum("nr,ns->nrs", z, z) + (s2 * Gi if full else 0)     # E 步：二階動差
         H = np.einsum("nrs,nij->risj", C, M, optimize=True).reshape(r * m, r * m)      # M 步：把 r 個主成分一起解
         W = np.linalg.solve(H + 1e-4 * np.trace(H) / (r * m) * np.eye(r * m), (z.T @ b).ravel()).reshape(r, m).T
@@ -43,7 +43,7 @@ for full, nm in ((True, "PPCA"), (False, "3DVA")):
     mu, W, z = fit(n, 3, full=full, iters=50, rng=np.random.default_rng(0)); u, s_, vt = np.linalg.svd((z - z.mean(0)) @ W.T, full_matrices=False)
     zt = u[:, :3] * s_[:3]; vol = Q @ vt[:3].T; res[nm] = (zt, vol); print(f"{nm}：前 3 維子空間與真值一致 {sub(W, 3):.3f}；座標標準差 {np.round(zt.std(0), 2)}（真值 {np.round(np.sqrt(ev[:3]), 2)}）")
     value(**{("s_full" if full else "s_dva"): sub(W, 3), ("sd_full" if full else "sd_dva"): zt[:, 0].std(), ("sd3_full" if full else "sd3_dva"): zt[:, 2].std()})
-print("真共變異數前 6 個特徵值占比：", np.round(ev[:6] / ev.sum(), 3)); value(m=m, sdt=np.sqrt(ev[0]), sdt3=np.sqrt(ev[2]), ev2=ev[:2].sum() / ev.sum(), ev3=ev[:3].sum() / ev.sum())
+print("真共變異數前 6 個特徵值比例：", np.round(ev[:6] / ev.sum(), 3)); value(m=m, sdt=np.sqrt(ev[0]), sdt3=np.sqrt(ev[2]), ev2=ev[:2].sum() / ev.sum(), ev3=ev[:3].sum() / ev.sum())
 zt, vol = res["PPCA"]; fig, ax = plt.subplots(2, 4, figsize=(10.5, 5), gridspec_kw={"width_ratios": [1, 1, 1, 1.6]}); mm = abs(U[:, :3].reshape(L, L, L, 3).sum(0)).max()
 for j in range(3):
     sgn = np.sign(vol[:, j] @ U[:, j]); im = lambda v: v.reshape(L, L, L).sum(0)

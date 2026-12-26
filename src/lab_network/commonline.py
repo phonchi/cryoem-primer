@@ -1,4 +1,4 @@
-"""共通線：兩張投影的中央截線在交線上相等"""
+"""共同線：兩張投影的中央截線在交線上相等"""
 import numpy as np
 from _lab import plt, save, show, value, BLUE, ORANGE, RED, GRAY
 from _cl import conformations, particles, lines, line_dist

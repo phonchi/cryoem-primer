@@ -11,7 +11,7 @@ class Data:
 
 
 def weights(V, data, idx, G, kmax=None):
-    """每張影像在所有取向上的事後權重 w[i, 方向, ψ]。"""
+    """每張影像在所有角度上的後驗權重 w[i, 方向, ψ]。"""
     P, kr = data.P[idx], data.kr
     if kmax: P, kr = P[:, :kmax], kr[:kmax]
     E = match(P, templates(V, G[:, 0], kr, data.nth)) * 2 * np.pi / data.sigma ** 2
@@ -39,7 +39,7 @@ def accumulate(w, data, idx, G, V=None):
 
 
 def score(V, data, idx, G, Rtrue):
-    """最佳取向和真值（扣掉全域旋轉與鏡像）的誤差中位數。"""
+    """最佳角度和真值（扣掉全域旋轉與鏡像）的誤差中位數。"""
     w = weights(V, data, idx, G); i = w.reshape(len(w), -1).argmax(1)
     S, e, flip, Q = register(G.reshape(-1, 3, 3)[i], Rtrue)
     return e, flip, Q

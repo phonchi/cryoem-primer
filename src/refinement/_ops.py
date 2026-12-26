@@ -1,4 +1,4 @@
-"""第 10 章的重建算子，加上取向格點與極座標 Fourier 比對。"""
+"""第 10 章的重建算子，加上角度格點與極座標 Fourier 比對。"""
 import finufft
 import numpy as np
 from _spa import project, volume
@@ -20,7 +20,7 @@ def molecule(n=48, width=1.1, radius=10.5, seed=7):
 
 
 def images(R, L, mol, batch=100):
-    """用閉式解產生乾淨投影，不經過離散體積。"""
+    """用閉式解產生乾淨投影，不經過離散密度圖。"""
     return np.concatenate([project(R[i:i + batch], L, None, *mol) for i in range(0, len(R), batch)])
 
 
@@ -163,7 +163,7 @@ def polar(y, kr, nth):
 
 
 def templates(V, R, kr, nth):
-    """體積在取向 R 的投影，直接取極座標切片。"""
+    """密度圖在旋轉 R 的投影，直接取極座標切片。"""
     L = len(V); th = 2 * np.pi * np.arange(nth) / nth; kx, ky = np.outer(kr, np.cos(th)), np.outer(kr, np.sin(th))
     p = 2 * np.pi / L * (kx[None, ..., None] * R[:, None, None, 0] + ky[None, ..., None] * R[:, None, None, 1])
     F = finufft.nufft3d2(*(np.ascontiguousarray(p[..., j].ravel()) for j in (2, 1, 0)), V.astype(complex), isign=-1, eps=1e-6, nthreads=2)

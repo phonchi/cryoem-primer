@@ -49,7 +49,7 @@ for _ in range(25):
     R.append([(ba == AA[b]) and (bt == TT[b]), wk / full, mass, wk2 / full, fr]); path.append(left + [left[-1]] * (7 - len(left)))
 R = np.array(R, float); path = np.array(path) / len(AA); print(f"窮舉：{len(AA):,} 個姿態 × {len(kx):,} 個頻率")
 print(f"分支界限：{R[:, 0].mean():.0%} 找到和窮舉相同的最佳姿態，計算量是窮舉的 {np.median(R[:, 1]):.1%}（中位數）")
-print(f"兩階段：保留粗網格的 {np.median(R[:, 4]):.1%}，涵蓋細網格事後機率的 {R[:, 2].mean():.1%}（最差 {R[:, 2].min():.1%}），計算量 {np.median(R[:, 3]):.1%}")
+print(f"兩階段：保留粗網格的 {np.median(R[:, 4]):.1%}，涵蓋細網格後驗機率的 {R[:, 2].mean():.1%}（最差 {R[:, 2].min():.1%}），計算量 {np.median(R[:, 3]):.1%}")
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.2)); ax[0].semilogy([0, 4, 6, 8, 11, 15, 24], path.T, color=BLUE, alpha=.35, lw=1.1); ax[0].set_xlabel("已使用的頻率半徑"); ax[0].set_ylabel("剩下的候選比例"); ax[0].set_title("分支界限：25 張影像")
 C = c.reshape(len(ang), -1).min(1); ax[1].plot(ang, C - C.min(), color=GRAY, lw=1.2, label="完整成本")
 m = np.searchsorted(rad, 6, side="right"); lo = cost(y, AA, TT, 0, m).reshape(len(ang), -1).min(1); hi = P[:, m:].sum(1).max(); bd = lo + .5 * (np.abs(y[m:]) ** 2).sum() - .5 * hi - 4 * np.sqrt(hi)

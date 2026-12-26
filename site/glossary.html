@@ -10,7 +10,7 @@
 </head>
 <body class="z-ref"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details open><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html" aria-current="page"><span>A3</span>名詞對照</a><div class="side-secs"><a href="#data">樣品、影像與資料</a><a href="#imaging">成像</a><a href="#inference">統計推論</a><a href="#classification">對齊、降維與分類</a><a href="#reconstruction">三維重建與精修</a><a href="#validation">解析度與驗證</a><a href="#heterogeneity">異質性與建模</a><a href="#files">檔案與資料庫</a></div></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier 、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details open><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html" aria-current="page"><span>A3</span>名詞對照</a><div class="side-secs"><a href="#data">樣品、影像與資料</a><a href="#imaging">成像</a><a href="#inference">統計推論</a><a href="#classification">對齊、降維與分類</a><a href="#reconstruction">三維重建與精修</a><a href="#validation">解析度與驗證</a><a href="#heterogeneity">異質性與建模</a><a href="#files">檔案與資料庫</a></div></details></nav>
 <main id="main"><header class="hero"><div class="kicker">查閱　A3</div><h1>名詞與縮寫對照</h1>
 <p class="sub">依主題整理本站用到的中英文名詞，每一項用一句話說明，並連到主要章節。</p></header>
 <article><div class="intro"><p>同一個英文字在不同領域常有不同譯名。這裡列出本站採用的譯名，查文獻時可以對照英文。</p>
@@ -28,6 +28,12 @@
 </thead>
 <tbody>
 <tr>
+<td>低溫電子顯微鏡（低溫電顯）</td>
+<td>cryogenic electron microscopy, cryo-EM</td>
+<td>把含水樣品急速降溫，再用電子束成像</td>
+<td><a title="單粒子分析總覽：把整條流程寫成一個反問題" href="spa_overview.html">第 1 章</a></td>
+</tr>
+<tr>
 <td>單粒子分析</td>
 <td>single-particle analysis, SPA</td>
 <td>用大量同種分子的二維投影估計三維結構</td>
@@ -36,20 +42,20 @@
 <tr>
 <td>玻璃態冰</td>
 <td>vitreous ice</td>
-<td>快速冷凍形成的非晶冰，保留分子在溶液中的樣子</td>
+<td>急速降溫形成的非晶冰，保留分子在溶液中的樣子</td>
 <td><a title="單粒子分析總覽：把整條流程寫成一個反問題" href="spa_overview.html">第 1 章</a></td>
 </tr>
 <tr>
 <td>影片、影格</td>
 <td>movie, frame</td>
 <td>一次曝光拆成多張短曝光影像</td>
-<td><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
+<td><a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
 </tr>
 <tr>
 <td>顯微照片</td>
 <td>micrograph</td>
-<td>影格校正並平均後的大張影像</td>
-<td><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
+<td>影格經位移校正並平均後的大張影像</td>
+<td><a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
 </tr>
 <tr>
 <td>粒子</td>
@@ -67,7 +73,7 @@
 <td>劑量</td>
 <td>dose, fluence</td>
 <td>單位面積通過的電子數，單位 e⁻/Å²</td>
-<td><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
+<td><a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
 </tr>
 <tr>
 <td>訊雜比</td>
@@ -104,7 +110,7 @@
 <tr>
 <td>對比轉換函數</td>
 <td>contrast transfer function, CTF</td>
-<td>顯微鏡對各空間頻率的增減與正負反轉</td>
+<td>顯微鏡如何改變各空間頻率成分的振幅與正負號</td>
 <td><a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a></td>
 </tr>
 <tr>
@@ -123,7 +129,7 @@
 <td>像散</td>
 <td>astigmatism</td>
 <td>離焦隨方向而變</td>
-<td><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
+<td><a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
 </tr>
 <tr>
 <td>包絡函數</td>
@@ -134,7 +140,7 @@
 <tr>
 <td>Fourier 切片定理</td>
 <td>Fourier slice theorem</td>
-<td>投影的二維 Fourier 轉換等於體積三維轉換的中央切片</td>
+<td>投影的二維 Fourier 轉換，等於密度圖的三維 Fourier 轉換過原點的切面</td>
 <td><a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a></td>
 </tr>
 </tbody>
@@ -154,11 +160,11 @@
 <tr>
 <td>概似</td>
 <td>likelihood</td>
-<td>給定參數時觀測資料的機率密度</td>
+<td>把觀測資料固定，將它的機率密度看成參數的函數</td>
 <td><a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a></td>
 </tr>
 <tr>
-<td>先驗、事後</td>
+<td>先驗、後驗</td>
 <td>prior, posterior</td>
 <td>看資料前與看資料後的機率分布</td>
 <td><a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a></td>
@@ -170,7 +176,7 @@
 <td><a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a></td>
 </tr>
 <tr>
-<td>擾攘參數</td>
+<td>干擾參數</td>
 <td>nuisance parameter</td>
 <td>必須處理但不是主要目標的參數，例如姿態</td>
 <td><a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a></td>
@@ -178,26 +184,26 @@
 <tr>
 <td>白化</td>
 <td>whitening</td>
-<td>把有色雜訊轉成各頻率變異數相等</td>
+<td>把有色雜訊轉成各頻率變異數相同的白雜訊</td>
 <td><a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a></td>
 </tr>
 <tr>
-<td>最大事後估計</td>
+<td>最大後驗估計</td>
 <td>maximum a posteriori, MAP</td>
-<td>使事後密度最大的參數</td>
-<td><a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a></td>
+<td>使後驗密度最大的參數</td>
+<td><a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a></td>
 </tr>
 <tr>
 <td>期望最大化</td>
 <td>expectation–maximization, EM</td>
-<td>交替計算潛變數的事後權重與更新參數</td>
-<td><a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a></td>
+<td>交替計算潛在變數的後驗權重與更新參數</td>
+<td><a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a></td>
 </tr>
 <tr>
 <td>模型偏差</td>
 <td>model bias</td>
 <td>初始模板的特徵留在結果裡</td>
-<td><a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a></td>
+<td><a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a></td>
 </tr>
 <tr>
 <td>可識別性</td>
@@ -228,7 +234,7 @@
 <tr>
 <td>多參考對齊</td>
 <td>multi-reference alignment, MRA</td>
-<td>對多張參考影像同時決定類別與姿態</td>
+<td>把每張影像和多張參考影像比對，同時決定類別與姿態</td>
 <td><a title="二維分類" href="classification_2d.html">第 9 章</a></td>
 </tr>
 <tr>
@@ -256,13 +262,13 @@
 <td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
 </tr>
 <tr>
-<td>多重線性主成分分析</td>
+<td>多線性主成分分析</td>
 <td>multilinear PCA, MPCA</td>
 <td>分別找列方向與行方向的投影</td>
 <td><a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a></td>
 </tr>
 <tr>
-<td>二階段降維</td>
+<td>兩階段降維</td>
 <td>two-stage dimension reduction, 2SDR</td>
 <td>先 MPCA 再對係數做 PCA</td>
 <td><a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a></td>
@@ -274,13 +280,13 @@
 <td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
 </tr>
 <tr>
-<td>Stein 無偏風險估計</td>
+<td>Stein 不偏風險估計</td>
 <td>Stein's unbiased risk estimate, SURE</td>
 <td>不需要真值就能估計去雜訊的均方誤差</td>
 <td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
 </tr>
 <tr>
-<td>廣義訊息準則</td>
+<td>廣義資訊準則</td>
 <td>generalized information criterion, GIC</td>
 <td>模型不必完全正確也能用的選模準則</td>
 <td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
@@ -292,7 +298,7 @@
 <td><a title="γ-SUP：不必先給類別數的穩健分群" href="lab_gamma_sup.html">γ-SUP 分群</a></td>
 </tr>
 <tr>
-<td>吸引子效應</td>
+<td>吸引效應</td>
 <td>attractor effect</td>
 <td>大類別的平均較乾淨，因而不斷吸走其他影像</td>
 <td><a title="二維分類" href="classification_2d.html">第 9 章</a></td>
@@ -315,55 +321,79 @@
 <td>反投影</td>
 <td>backprojection</td>
 <td>投影算子的伴隨運算</td>
-<td><a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a></td>
+<td><a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a></td>
 </tr>
 <tr>
 <td>網格化</td>
 <td>gridding</td>
 <td>把不在格點上的 Fourier 取樣放到規則網格</td>
-<td><a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a></td>
+<td><a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a></td>
+</tr>
+<tr>
+<td>角度</td>
+<td>orientation</td>
+<td>分子相對於顯微鏡怎麼轉，用三個 Euler 角、旋轉矩陣 <span class="math">\(R\)</span> 或四元數表示</td>
+<td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
+</tr>
+<tr>
+<td>投影方向</td>
+<td>viewing direction</td>
+<td>電子束從哪個方向穿過分子，由前兩個 Euler 角決定</td>
+<td><a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a></td>
+</tr>
+<tr>
+<td>平面內旋轉</td>
+<td>in-plane rotation</td>
+<td>投影方向固定後，影像在平面內轉的角度，也就是第三個 Euler 角</td>
+<td><a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>姿態</td>
+<td>pose</td>
+<td>角度與平面位移合稱，<span class="math">\(\phi_i=(R_i,t_i)\)</span></td>
+<td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 <tr>
 <td>共同線</td>
 <td>common line</td>
 <td>兩張投影的 Fourier 轉換共享的一條直線</td>
-<td><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a></td>
+<td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 <tr>
 <td>初始模型</td>
 <td>ab initio model</td>
-<td>不依賴已知結構得到的低解析度體積</td>
-<td><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a></td>
+<td>不依賴已知結構得到的低解析度密度圖</td>
+<td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 <tr>
 <td>分支界限</td>
 <td>branch and bound</td>
 <td>用下界排除不可能的姿態</td>
-<td><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a></td>
+<td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 <tr>
-<td>投影匹配</td>
+<td>投影比對</td>
 <td>projection matching</td>
 <td>與模型的投影比較以決定姿態</td>
-<td><a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a></td>
+<td><a title="三維精修：交替更新、過度擬合與品質控制" href="refinement.html">第 12 章</a></td>
 </tr>
 <tr>
 <td>非均勻精修</td>
 <td>non-uniform refinement</td>
 <td>各區域使用不同的正則化強度</td>
-<td><a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a></td>
+<td><a title="三維精修：交替更新、過度擬合與品質控制" href="refinement.html">第 12 章</a></td>
 </tr>
 <tr>
-<td>偏好取向</td>
+<td>偏好方向</td>
 <td>preferred orientation</td>
-<td>分子傾向以少數方向落在冰裡</td>
-<td><a title="三維精修：交替更新、過擬合與品質控制" href="refinement.html">第 12 章</a></td>
+<td>分子在冰層裡傾向少數幾種方向，投影方向因此集中</td>
+<td><a title="三維精修：交替更新、過度擬合與品質控制" href="refinement.html">第 12 章</a></td>
 </tr>
 <tr>
 <td>手性</td>
 <td>handedness</td>
 <td>只看投影無法分辨左右手結構</td>
-<td><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a></td>
+<td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -382,25 +412,25 @@
 <tr>
 <td>半圖</td>
 <td>half-map</td>
-<td>資料分成兩半各自重建的體積</td>
+<td>粒子隨機分成兩組，各自獨立重建的密度圖</td>
 <td><a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a></td>
 </tr>
 <tr>
-<td>Fourier 殼相關</td>
+<td>Fourier 殼層相關</td>
 <td>Fourier shell correlation, FSC</td>
-<td>兩個體積在各頻率殼上的相關</td>
+<td>兩張密度圖在各頻率殼層上的相關</td>
 <td><a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a></td>
 </tr>
 <tr>
-<td>光譜訊雜比</td>
+<td>頻譜訊雜比</td>
 <td>spectral signal-to-noise ratio, SSNR</td>
 <td>各頻率的訊號功率與雜訊功率比</td>
-<td><a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a></td>
+<td><a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a></td>
 </tr>
 <tr>
 <td>黃金標準</td>
 <td>gold standard</td>
-<td>兩個半組獨立精修</td>
+<td>粒子分成兩組，各自獨立精修</td>
 <td><a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a></td>
 </tr>
 <tr>
@@ -454,7 +484,7 @@
 <td><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a></td>
 </tr>
 <tr>
-<td>潛空間</td>
+<td>潛在空間</td>
 <td>latent space</td>
 <td>用少數座標描述每張影像的構形</td>
 <td><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a></td>
@@ -462,7 +492,7 @@
 <tr>
 <td>變分自編碼器</td>
 <td>variational autoencoder, VAE</td>
-<td>用網路近似事後分布的潛變數模型</td>
+<td>用網路近似後驗分布的潛在變數模型</td>
 <td><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a></td>
 </tr>
 <tr>
@@ -490,7 +520,7 @@
 <td><a title="後處理與原子建模：從密度圖到座標" href="model_building.html">第 16 章</a></td>
 </tr>
 <tr>
-<td>原子可解析度分數</td>
+<td>Q-score</td>
 <td>Q-score</td>
 <td>原子周圍密度與理想高斯分布的相關</td>
 <td><a title="後處理與原子建模：從密度圖到座標" href="model_building.html">第 16 章</a></td>
@@ -511,7 +541,7 @@
 <tr>
 <td>MRC、MRCS</td>
 <td>Medical Research Council 格式</td>
-<td>存放影像、影像堆疊或體積的二進位檔</td>
+<td>存放影像、影像堆疊或密度圖的二進位檔</td>
 </tr>
 <tr>
 <td>STAR</td>

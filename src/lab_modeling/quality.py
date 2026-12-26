@@ -39,7 +39,7 @@ def metrics(V, F):
     return [cc(V, ref), cc(V[mask], ref[mask]), cc(V[pk], ref[pk]), cut, q, sample(V, xyz, STEP).mean() / bg.std()]
 
 
-NAMES = ["CC（整箱）", "CC（遮罩內）", "CC（峰值區）", "model-map FSC=0.5", "剖面分數", "原子處訊號雜訊比"]
+NAMES = ["CC（全方框）", "CC（遮罩內）", "CC（峰值區）", "model-map FSC=0.5", "剖面分數", "原子處訊雜比"]
 rows, info = [], []
 for blur in (40, 80, 120):
     for sn in (0.05, 0.1, 0.2):

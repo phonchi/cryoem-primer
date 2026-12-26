@@ -9,7 +9,7 @@ def shift_grid(tmax):
     g = range(-tmax, tmax + 1); return np.array([(a, b) for b in g for a in g if a * a + b * b <= tmax * tmax])
 
 def make_data(n=1000, K=5, L=40, snr=.1, tmax=2, weights=None, seed=0, views=7):
-    """K 個觀看方向；每張影像有隨機的平面內角度與整數位移。"""
+    """K 個投影方向；每張影像有隨機的平面內角度與整數位移。"""
     rng = np.random.default_rng(seed); R = random_rotations(K, np.random.default_rng(views))
     z = rng.choice(K, n, p=weights); psi = rng.uniform(0, 2 * np.pi, n); S = shift_grid(tmax); t = S[rng.integers(0, len(S), n)].astype(float)
     X = project(rot_z(psi) @ R[z], L, t, **PART); Y, sigma = add_noise(X, snr, rng)

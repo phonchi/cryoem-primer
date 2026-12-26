@@ -4,7 +4,7 @@ from scipy.optimize import brentq
 from _lab import plt, save, value, BLUE, ORANGE, RED, GRAY
 
 def sample_bingham(A, n, rng):
-    """密度 ∝ exp(−qᵀAq)；用角中心高斯分布當提案的拒絕抽樣。"""
+    """密度 ∝ exp(−qᵀAq)；用角中心高斯分布當提議分布的拒絕抽樣。"""
     lam, U = np.linalg.eigh(A); lam = lam - lam[0]
     b = brentq(lambda b: (1 / (b + 2 * lam)).sum() - 1, 1e-9, 4 + 1e-6)
     om = 1 + 2 * lam / b

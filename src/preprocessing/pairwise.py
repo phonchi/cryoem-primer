@@ -1,4 +1,4 @@
-"""兩兩位移的最小平方，和逐格累加相比，誤差差多少？"""
+"""兩兩位移的最小平方，和逐影格累加相比，誤差差多少？"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, GRAY
 from _movie import fshift
@@ -14,7 +14,7 @@ def solve_shifts(b, pairs, T):
     """最小範數解：補上 sum(x)=0，正規矩陣變成 T·I。"""
     A = design(T, pairs)
     x = np.linalg.lstsq(A, b, rcond=None)[0]
-    return x - x[0]                                      # 改以第 1 格為原點
+    return x - x[0]                                      # 改以第 1 個影格為原點
 
 T = 12
 pairs = [(i, j) for i in range(T) for j in range(i + 1, T)]
@@ -57,9 +57,9 @@ E = rng.normal(scale=s, size=(4000, len(pairs)))
 Pm = np.linalg.pinv(A); xs = E @ Pm.T; xs = xs - xs[:, :1]
 adj = np.array([pairs.index((i, i + 1)) for i in range(T - 1)])
 cu = np.c_[np.zeros(len(E)), np.cumsum(E[:, adj], 1)]
-ax[0].plot(lag, cu.std(0), "o", color=ORANGE); ax[0].plot(lag, s * np.sqrt(lag), color=ORANGE, label="逐格累加")
+ax[0].plot(lag, cu.std(0), "o", color=ORANGE); ax[0].plot(lag, s * np.sqrt(lag), color=ORANGE, label="逐影格累加")
 ax[0].plot(lag, xs.std(0), "s", color=BLUE); ax[0].plot(lag[1:], np.full(T - 1, s * np.sqrt(2 / T)), color=BLUE, label="兩兩最小平方")
-ax[0].set_title("每對誤差獨立"); ax[0].set_ylabel("相對第 1 格的誤差（像素）"); ax[0].legend(fontsize=9)
+ax[0].set_title("每對誤差獨立"); ax[0].set_ylabel("相對第 1 個影格的誤差（像素）"); ax[0].legend(fontsize=9)
 res = {}
 for a, sig, reps, t in [(ax[1], 1.0, 100, "影格 SNR = 1"), (ax[2], 3.5, 100, "影格 SNR = 0.08")]:
     c, l = experiment(sig, reps)
@@ -68,7 +68,7 @@ for a, sig, reps, t in [(ax[1], 1.0, 100, "影格 SNR = 1"), (ax[2], 3.5, 100, "
     a.plot(lag, l, "s", color=BLUE); a.plot(lag, np.sqrt((lag > 0) * (2 * vu + 2 * vw / T)), color=BLUE)
     a.axhline(np.sqrt(2 * vu), color=GRAY, ls=":", lw=1.4); a.set_title(t); a.set_ylim(0)
     res[sig] = (c[-1], l[1:].mean(), np.sqrt(2 * vu), vw / vu)
-    print(f"{t}: 累加到最後一格 {c[-1]:.3f}，最小平方 {l[1:].mean():.3f}，共同下限 {np.sqrt(2*vu):.3f}，σw²/σu² = {vw/vu:.2f}")
-for a in ax: a.set_xlabel("與第 1 格相隔的格數"); a.set_xticks(range(0, 12, 2))
+    print(f"{t}: 累加到最後一個影格 {c[-1]:.3f}，最小平方 {l[1:].mean():.3f}，共同下限 {np.sqrt(2*vu):.3f}，σw²/σu² = {vw/vu:.2f}")
+for a in ax: a.set_xlabel("與第 1 個影格相隔的影格數"); a.set_xticks(range(0, 12, 2))
 save(fig, "pairwise")
 value(icum=cu.std(0)[-1], ils=xs.std(0)[1:].mean(), hc=res[1.0][0], hl=res[1.0][1], hf=res[1.0][2], lc=res[3.5][0], ll=res[3.5][1], lf=res[3.5][2], hr=res[1.0][3], lr=res[3.5][3])

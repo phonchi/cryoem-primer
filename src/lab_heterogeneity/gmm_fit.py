@@ -1,4 +1,4 @@
-"""用高斯混合表示結構：由含雜訊的投影學出運動方向與每張影像的潛變數。"""
+"""用高斯混合表示結構：由含雜訊的投影學出運動方向與每張影像的潛在變數。"""
 import numpy as np
 from _spa import CENTERS, WIDTHS, AMPS, grid, random_rotations, project
 from _lab import plt, steps, value, BLUE, ORANGE, GREEN, GRAY
@@ -36,9 +36,9 @@ for k in (0, 1, 2, 4, 12):
     ax[1].scatter(CENTERS[:, 0], CENTERS[:, 1], s=60 * WIDTHS ** 2, color="#dbe5f4", edgecolor=BLUE)
     for p, a, b in zip(CENTERS, true, sg * D): ax[1].annotate("", p[:2] + 2.2 * a[:2], p[:2], arrowprops=dict(arrowstyle="-|>", color=GREEN, lw=4, alpha=.45)) if np.any(a) else None; ax[1].annotate("", p[:2] + 2.2 * b[:2], p[:2], arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1.6)) if np.hypot(*b[:2]) > .35 else None
     ax[1].set_xlim(-12, 14); ax[1].set_ylim(-12, 14); ax[1].set_aspect("equal"); ax[1].set_title("運動方向（綠：真值）"); ax[1].set_xticks([]); ax[1].set_yticks([])
-    ax[2].scatter(40 * t, sg * z, s=5, color=BLUE); ax[2].set_ylim(-3.2, 3.2); ax[2].set_xlabel("真實轉角（度）"); ax[2].set_title("潛變數 z")
+    ax[2].scatter(40 * t, sg * z, s=5, color=BLUE); ax[2].set_ylim(-3.2, 3.2); ax[2].set_xlabel("真實轉角（度）"); ax[2].set_title("潛在變數 z")
     ax[3].plot(range(k + 1), corr[: k + 1], "o-", color=BLUE, label="z 與轉角的相關"); ax[3].plot(range(k + 1), cosd[: k + 1], "s--", color=ORANGE, label="方向的 cos"); ax[3].set_xlim(-.4, 12.4); ax[3].set_ylim(-1.05, 1.1); ax[3].legend(fontsize=8.5, loc="lower right"); ax[3].set_xlabel("輪數")
-    frames.append((fig, "起點：每顆高斯的運動方向是很小的隨機向量（圖中只畫夠長的箭頭），潛變數全為 0。" if k == 0 else f"第 {k} 輪：$z$ 與真實轉角的相關 {corr[k]:.2f}，運動方向與真值的 $\\cos$ 是 {cosd[k]:.2f}。", [1, 2] if k == 0 else [4, 5, 6]))
+    frames.append((fig, "起點：每顆高斯的運動方向是很小的隨機向量（圖中只畫夠長的箭頭），潛在變數全為 0。" if k == 0 else f"第 {k} 輪：$z$ 與真實轉角的相關 {corr[k]:.2f}，運動方向與真值的 $\\cos$ 是 {cosd[k]:.2f}。", [1, 2] if k == 0 else [4, 5, 6]))
 steps("gmm-steps", frames, """
     # GMMFit(Y, R, 中心 c0)
     D ← 隨機；z ← 0

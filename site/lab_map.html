@@ -10,21 +10,21 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html" aria-current="page"><span>R1</span>研究地圖</a><div class="side-secs"><a href="#overview">全部工作放在一張圖上</a><a href="#questions">每項工作回答的問題</a><a href="#routes">依興趣選路線</a><a href="#theses">歷年碩士論文</a><a href="#others">綜述與應用</a></div><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier 、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html" aria-current="page"><span>R1</span>研究地圖</a><div class="side-secs"><a href="#overview">全部工作放在一張圖上</a><a href="#questions">每項工作回答的問題</a><a href="#routes">依興趣選路線</a><a href="#theses">歷年碩士論文</a><a href="#others">綜述與應用</a></div><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R1</div><h1>研究地圖與閱讀順序</h1>
-<p class="sub">我們的工作分布在流程的哪些步驟、方法之間怎麼承接，以及依興趣該從哪裡讀起。</p><nav class="loc" aria-label="這一頁在流程中的位置"><p>我們的工作分布在整條流程</p><ol><li class="all"><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class="all"><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class="all"><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="all"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="all cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class="all"><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class="all"><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="all"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class="all cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class="all"><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav></header>
+<p class="sub">我們的工作分布在流程的哪些步驟、方法之間怎麼承接，以及依興趣該從哪裡讀起。</p><nav class="loc" aria-label="這一頁在流程中的位置"><p>我們的工作分布在整條流程</p><ol><li class="all"><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class="all"><a href="preprocessing.html"><i>2</i><span>位移校正</span></a></li><li class="all"><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="all"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="all cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class="all"><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class="all"><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="all"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class="all cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class="all"><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav></header>
 <article><div class="intro"><p>單粒子分析的每一步都有同一組困難：影像很多、維度很高、訊號很弱，而且有一部分資料不屬於模型描述的對象。我們的工作大多從這四點之中的一兩點切入，用統計方法處理，再放回實際流程，換來更快的計算、更穩健的分類或更準的估計。</p>
 </div>
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#overview"><span>R1.1</span>全部工作放在一張圖上</a><a href="#questions"><span>R1.2</span>每項工作回答的問題</a><a href="#routes"><span>R1.3</span>依興趣選路線</a><a href="#theses"><span>R1.4</span>歷年碩士論文</a><a href="#others"><span>R1.5</span>綜述與應用</a></div></nav>
 <section id="overview"><h2><span class="sec-num">R1.1</span>全部工作放在一張圖上</h2>
-<figure class="dia dia-concept" id="concept-researchmap"><div class="rm"><p class="rm-h">兩條方法主線</p><div class="rm-l"><a class="rm-c r13 c1" style="--c:var(--c-V)" href="lab_mpca.html"><b>MPCA</b><span class="rm-y">2012</span><span class="rm-w">把影像當矩陣降維</span></a><i class="rm-a r13 c2" style="--c:var(--c-V)" aria-hidden="true"></i><a class="rm-c r13 c3" style="--c:var(--c-V)" href="lab_2sdr.html"><b>2SDR</b><span class="rm-y">2020</span><span class="rm-w">再壓係數，自動選維度</span></a><i class="rm-v" aria-hidden="true"></i><i class="rm-a r1 c4" style="--c:var(--c-V)" aria-hidden="true"></i><i class="rm-a r2 c4" style="--c:var(--c-V)" aria-hidden="true"></i><i class="rm-a r3 c4" style="--c:var(--c-V)" aria-hidden="true"></i><a class="rm-c r1 c5" style="--c:var(--c-V)" href="lab_em2sdr.html"><b>EM-2SDR</b><span class="rm-y">2025</span><span class="rm-w">直接由投影估計三維變化</span></a><a class="rm-c r2 c5" style="--c:var(--c-V)" href="lab_2sdr.html"><b>Pre-Pro</b><span class="rm-y">2020</span><span class="rm-w">分類前去雜訊與初始對位</span></a><a class="rm-c r4 c1" style="--c:var(--c-H)" href="lab_gamma_sup.html"><b>γ-SUP</b><span class="rm-y">2014</span><span class="rm-w">不給類別數的穩健分群</span></a><i class="rm-a r4 c24" style="--c:var(--c-H)" aria-hidden="true"></i><a class="rm-c r34 c5" style="--c:var(--c-H)" href="lab_alignment.html"><b>RE2DC</b><span class="rm-y">2022 起</span><span class="rm-w">降維、分群、對位合成一個迴圈</span></a></div><p class="rm-h">各分析步驟的工作</p><div class="rm-s"><div class="rm-g"><p style="--c:var(--c-noise)">影像與粒子</p><a class="rm-c " style="--c:var(--c-noise)" href="lab_picking.html"><b>CRISP</b><span class="rm-y">2024 起</span><span class="rm-w">分割挑粒子</span></a><a class="rm-c " style="--c:var(--c-noise)" href="lab_picking.html"><b>主動學習</b><span class="rm-y">2025 起</span><span class="rm-w">決定先標哪些</span></a><a class="rm-c " style="--c:var(--c-noise)" href="lab_picking.html"><b>偽標籤</b><span class="rm-y">2026</span><span class="rm-w">用沒標的影像</span></a><a class="rm-c " style="--c:var(--c-noise)" href="lab_denoise.html"><b>去雜訊</b><span class="rm-y">2023 起</span><span class="rm-w">不需乾淨影像</span></a></div><div class="rm-g"><p style="--c:var(--c-H)">對位與分類</p><a class="rm-c " style="--c:var(--c-H)" href="lab_alignment.html"><b>Cryo-RALib</b><span class="rm-y">2021</span><span class="rm-w">GPU 對位</span></a><a class="rm-c " style="--c:var(--c-H)" href="lab_alignment.html"><b>rAMI</b><span class="rm-y">2021</span><span class="rm-w">慣性矩讀角度</span></a><a class="rm-c " style="--c:var(--c-H)" href="lab_gamma_sup.html"><b>γ-EM</b><span class="rm-y">2023</span><span class="rm-w">加速穩健 EM</span></a></div><div class="rm-g"><p style="--c:var(--c-pose)">取向與重建</p><a class="rm-c " style="--c:var(--c-pose)" href="lab_cryoforum.html"><b>Cryo-forum</b><span class="rm-y">2024</span><span class="rm-w">取向附可信度</span></a><a class="rm-c " style="--c:var(--c-pose)" href="lab_em2sdr.html"><b>動態重建 UQ</b><span class="rm-y">2023</span><span class="rm-w">可信區間</span></a></div><div class="rm-g"><p style="--c:var(--c-z)">異質性</p><a class="rm-c " style="--c:var(--c-z)" href="lab_network.html"><b>網路分析</b><span class="rm-y">2020 起</span><span class="rm-w">不估取向分構形</span></a><a class="rm-c " style="--c:var(--c-z)" href="lab_heterogeneity.html"><b>GMM 與流形</b><span class="rm-y">2023 起</span><span class="rm-w">連續構形</span></a><a class="rm-c " style="--c:var(--c-z)" href="lab_cleapa.html"><b>CLEAPA</b><span class="rm-y">2023 起</span><span class="rm-w">找構形路徑</span></a><a class="rm-c " style="--c:var(--c-z)" href="lab_intrinsic_dim.html"><b>本徵維度</b><span class="rm-y">2026</span><span class="rm-w">數自由度</span></a></div><div class="rm-g"><p style="--c:var(--ink)">建模</p><a class="rm-c " style="--c:var(--ink)" href="lab_modeling.html"><b>銳化評估</b><span class="rm-y">2025</span><span class="rm-w">選對指標</span></a><a class="rm-c " style="--c:var(--ink)" href="lab_modeling.html"><b>原子定位</b><span class="rm-y">2026</span><span class="rm-w">候選點變原子</span></a></div></div></div><figcaption><span class="tag">示意圖</span><b>R1-A</b>　每張卡片都可以點進去。上半是承接最深的兩條方法主線，箭頭表示後面的方法直接用到前面的方法；下半依分析步驟排列。年份是論文或碩論的年份。</figcaption></figure>
+<figure class="dia dia-concept" id="concept-researchmap"><div class="rm"><p class="rm-h">兩條方法主線</p><div class="rm-l"><a class="rm-c r13 c1" style="--c:var(--c-V)" href="lab_mpca.html"><b>MPCA</b><span class="rm-y">2012</span><span class="rm-w">把影像當矩陣降維</span></a><i class="rm-a r13 c2" style="--c:var(--c-V)" aria-hidden="true"></i><a class="rm-c r13 c3" style="--c:var(--c-V)" href="lab_2sdr.html"><b>2SDR</b><span class="rm-y">2020</span><span class="rm-w">係數再降維，自動選維度</span></a><i class="rm-v" aria-hidden="true"></i><i class="rm-a r1 c4" style="--c:var(--c-V)" aria-hidden="true"></i><i class="rm-a r2 c4" style="--c:var(--c-V)" aria-hidden="true"></i><i class="rm-a r3 c4" style="--c:var(--c-V)" aria-hidden="true"></i><a class="rm-c r1 c5" style="--c:var(--c-V)" href="lab_em2sdr.html"><b>EM-2SDR</b><span class="rm-y">2025</span><span class="rm-w">直接由投影估計三維變化</span></a><a class="rm-c r2 c5" style="--c:var(--c-V)" href="lab_2sdr.html"><b>Pre-Pro</b><span class="rm-y">2020</span><span class="rm-w">分類前去雜訊與初始對齊</span></a><a class="rm-c r4 c1" style="--c:var(--c-H)" href="lab_gamma_sup.html"><b>γ-SUP</b><span class="rm-y">2014</span><span class="rm-w">不給類別數的穩健分群</span></a><i class="rm-a r4 c24" style="--c:var(--c-H)" aria-hidden="true"></i><a class="rm-c r34 c5" style="--c:var(--c-H)" href="lab_alignment.html"><b>RE2DC</b><span class="rm-y">2022 起</span><span class="rm-w">降維、分群、對齊合成一個迴圈</span></a></div><p class="rm-h">各分析步驟的工作</p><div class="rm-s"><div class="rm-g"><p style="--c:var(--c-noise)">影像與粒子</p><a class="rm-c " style="--c:var(--c-noise)" href="lab_picking.html"><b>CRISP</b><span class="rm-y">2024 起</span><span class="rm-w">分割挑粒子</span></a><a class="rm-c " style="--c:var(--c-noise)" href="lab_picking.html"><b>主動學習</b><span class="rm-y">2025 起</span><span class="rm-w">決定先標哪些</span></a><a class="rm-c " style="--c:var(--c-noise)" href="lab_picking.html"><b>偽標籤</b><span class="rm-y">2026</span><span class="rm-w">用沒標的影像</span></a><a class="rm-c " style="--c:var(--c-noise)" href="lab_denoise.html"><b>去雜訊</b><span class="rm-y">2023 起</span><span class="rm-w">不需乾淨影像</span></a></div><div class="rm-g"><p style="--c:var(--c-H)">對齊與分類</p><a class="rm-c " style="--c:var(--c-H)" href="lab_alignment.html"><b>Cryo-RALib</b><span class="rm-y">2021</span><span class="rm-w">GPU 對齊</span></a><a class="rm-c " style="--c:var(--c-H)" href="lab_alignment.html"><b>rAMI</b><span class="rm-y">2021</span><span class="rm-w">慣性矩讀角度</span></a><a class="rm-c " style="--c:var(--c-H)" href="lab_gamma_sup.html"><b>γ-EM</b><span class="rm-y">2023</span><span class="rm-w">加速穩健 EM</span></a></div><div class="rm-g"><p style="--c:var(--c-pose)">角度與重建</p><a class="rm-c " style="--c:var(--c-pose)" href="lab_cryoforum.html"><b>Cryo-forum</b><span class="rm-y">2024</span><span class="rm-w">角度與不確定性</span></a><a class="rm-c " style="--c:var(--c-pose)" href="lab_em2sdr.html"><b>動態重建 UQ</b><span class="rm-y">2023</span><span class="rm-w">可信區間</span></a></div><div class="rm-g"><p style="--c:var(--c-z)">異質性</p><a class="rm-c " style="--c:var(--c-z)" href="lab_network.html"><b>網路分析</b><span class="rm-y">2020 起</span><span class="rm-w">不估角度也能分構形</span></a><a class="rm-c " style="--c:var(--c-z)" href="lab_heterogeneity.html"><b>GMM 與流形</b><span class="rm-y">2023 起</span><span class="rm-w">連續構形</span></a><a class="rm-c " style="--c:var(--c-z)" href="lab_cleapa.html"><b>CLEAPA</b><span class="rm-y">2023 起</span><span class="rm-w">找構形路徑</span></a><a class="rm-c " style="--c:var(--c-z)" href="lab_intrinsic_dim.html"><b>本徵維度</b><span class="rm-y">2026</span><span class="rm-w">估計自由度</span></a></div><div class="rm-g"><p style="--c:var(--ink)">建模</p><a class="rm-c " style="--c:var(--ink)" href="lab_modeling.html"><b>銳化評估</b><span class="rm-y">2025</span><span class="rm-w">選對指標</span></a><a class="rm-c " style="--c:var(--ink)" href="lab_modeling.html"><b>原子定位</b><span class="rm-y">2026</span><span class="rm-w">候選點變原子</span></a></div></div></div><figcaption><span class="tag">示意圖</span><b>R1-A</b>　每張卡片都可以點進去。上半是延續最久的兩條方法主線，箭頭表示後面的方法直接用到前面的方法；下半依分析步驟排列。年份是論文或碩論的年份。</figcaption></figure>
 <p>圖中有兩條承接關係最長的線，起點都是中央研究院統計科學研究所團隊與合作者的工作。</p>
 <p><strong>第一條線是保留矩陣結構的降維。</strong> 影像本來是矩陣，拉成向量後共變異數有 <span class="math">\(d(d+1)/2\)</span> 個參數，樣本數很快就不夠用。</p>
 <ol>
 <li>MPCA 假設共變異數可以拆成列方向與行方向，要估的投影參數從 <span class="math">\(d\)</span> 的量級降到 <span class="math">\(\sqrt d\)</span> 的量級。2012 年的論文建立它的漸近分布與效率（<a class="cite" href="#ref-hung2012">Hung et al., 2012</a>）。</li>
 <li>2SDR 先用 MPCA 投影，再對壓縮後的係數做 PCA。第一階段省參數，第二階段補回 MPCA 沒有處理的係數相關（<a class="cite" href="#ref-chung2020">Chung et al., 2020a</a>）。</li>
 <li>Pre-Pro 把 2SDR 放在二維分類前面當作前處理，檢查分類速度、可用粒子數與最後的解析度（<a class="cite" href="#ref-prepro2020">Chung et al., 2020b</a>）。</li>
-<li>EM-2SDR 把同一個結構用在三維：特徵體積以張量形式表示，再和投影模型一起用 EM 估計，直接從二維影像區分構形（<a class="cite" href="#ref-em2sdr2025">Chen et al., 2025</a>）。</li>
+<li>EM-2SDR 把同一個結構用在三維：特徵密度圖以張量形式表示，再和投影模型一起用 EM 估計，直接從二維影像區分構形（<a class="cite" href="#ref-em2sdr2025">Chen et al., 2025</a>）。</li>
 </ol>
 <p><strong>第二條線是穩健分群。</strong> 對齊失敗的影像、冰汙染和誤挑的背景，都會拉走類別平均。</p>
 <ol>
@@ -45,7 +45,7 @@
 <tbody>
 <tr>
 <td><a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a></td>
-<td>把影像當矩陣做 PCA，統計上賺到多少？怎麼算出來？</td>
+<td>把影像當矩陣做 PCA，統計上能省多少樣本？怎麼算出來？</td>
 <td>張量模型、漸近效率</td>
 <td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
 </tr>
@@ -59,19 +59,19 @@
 <td><a title="γ-SUP：不必先給類別數的穩健分群" href="lab_gamma_sup.html">γ-SUP 分群</a></td>
 <td>不指定群數、又有離群影像時怎麼分群？</td>
 <td>γ-divergence、q-高斯、self-updating</td>
-<td><a title="隱藏變數、EM 與 MAP" href="em_inference.html">第 6 章</a>、<a title="二維分類" href="classification_2d.html">第 9 章</a></td>
+<td><a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a>、<a title="二維分類" href="classification_2d.html">第 9 章</a></td>
 </tr>
 <tr>
-<td><a title="二維對位與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對位與 RE2DC</a></td>
+<td><a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a></td>
 <td>二維對齊與分類怎樣算得快又穩健？</td>
-<td>極座標 FFT、GPU、轉動慣量、動態近鄰</td>
+<td>極座標 FFT、GPU、慣性矩、動態近鄰</td>
 <td><a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a></td>
 </tr>
 <tr>
 <td><a title="用網路分析從二維影像分出三維構形" href="lab_network.html">網路分析</a></td>
 <td>怎樣只看二維影像，就分出三維構形？</td>
-<td>共通線距離、社群偵測</td>
-<td><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a></td>
+<td>共同線距離、社群偵測</td>
+<td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 <tr>
 <td><a title="EM-2SDR 與動態影像的不確定性" href="lab_em2sdr.html">EM-2SDR 與 UQ</a></td>
@@ -80,20 +80,20 @@
 <td><a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a></td>
 </tr>
 <tr>
-<td><a title="Cryo-forum：用網路直接回歸取向，並附上不確定性" href="lab_cryoforum.html">取向回歸</a></td>
-<td>怎麼一次算出取向，還附上每張影像的可信度？</td>
+<td><a title="Cryo-forum：用神經網路直接估計角度與不確定性" href="lab_cryoforum.html">角度迴歸</a></td>
+<td>怎麼一次算出角度，還附上每張影像的可信度？</td>
 <td>旋轉表示、對比學習</td>
-<td><a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a></td>
+<td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 <tr>
-<td><a title="連續異質性：高斯混合、圖拉普拉斯與傾斜系列" href="lab_heterogeneity.html">連續異質性</a></td>
+<td><a title="連續異質性：高斯混合、圖拉普拉斯與傾斜影像系列" href="lab_heterogeneity.html">連續異質性</a></td>
 <td>連續構形該用什麼模型表示、怎麼評估？</td>
 <td>高斯混合、圖拉普拉斯、cryo-ET</td>
 <td><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a></td>
 </tr>
 <tr>
-<td><a title="CLEAPA：在潛空間裡沿著低能量走" href="lab_cleapa.html">CLEAPA 路徑</a></td>
-<td>高維潛空間裡，兩個狀態之間最可能的路徑是哪一條？</td>
+<td><a title="CLEAPA：在潛在空間裡找低能量路徑" href="lab_cleapa.html">CLEAPA 路徑</a></td>
+<td>高維潛在空間裡，兩個狀態之間最可能的路徑是哪一條？</td>
 <td>密度估計、最短路徑</td>
 <td><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a></td>
 </tr>
@@ -107,7 +107,7 @@
 <td><a title="去雜訊：自監督學習、雜訊模型，以及怎麼放進重建流程" href="lab_denoise.html">去雜訊</a></td>
 <td>沒有乾淨影像怎麼訓練去雜訊？放在流程的哪一步最有用？</td>
 <td>自監督學習、生成模型</td>
-<td><a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
+<td><a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a></td>
 </tr>
 <tr>
 <td><a title="原子定位與建模：從密度圖到原子座標" href="lab_modeling.html">原子定位</a></td>
@@ -126,8 +126,8 @@
 </section>
 <section id="routes"><h2><span class="sec-num">R1.3</span>依興趣選路線</h2>
 <p><strong>想做統計理論。</strong> 先讀<a title="統計、線代與最佳化工具箱" href="prereq_stats.html">統計與線代</a>和<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>，再讀<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>與<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>。關鍵概念是隨機矩陣、有效參數個數與選秩準則。<a title="本徵維度：一群高維資料到底有幾個自由度" href="lab_intrinsic_dim.html">本徵維度</a>處理相鄰的問題，但用的是局部幾何。</p>
-<p><strong>想做演算法與計算。</strong> 先讀<a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>和<a title="二維分類" href="classification_2d.html">第 9 章</a>，再讀<a title="γ-SUP：不必先給類別數的穩健分群" href="lab_gamma_sup.html">γ-SUP 分群</a>與<a title="二維對位與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對位與 RE2DC</a>。重點在複雜度從哪裡來，以及怎樣減少運算量又不犧牲穩健性。</p>
-<p><strong>想做深度學習。</strong> 影像這一側讀<a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a>、<a title="挑粒子：分割、主動學習與偽標籤" href="lab_picking.html">挑粒子的方法</a>與<a title="去雜訊：自監督學習、雜訊模型，以及怎麼放進重建流程" href="lab_denoise.html">去雜訊</a>。三維這一側讀<a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a>、<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>，再接<a title="Cryo-forum：用網路直接回歸取向，並附上不確定性" href="lab_cryoforum.html">取向回歸</a>、<a title="連續異質性：高斯混合、圖拉普拉斯與傾斜系列" href="lab_heterogeneity.html">連續異質性</a>與<a title="CLEAPA：在潛空間裡沿著低能量走" href="lab_cleapa.html">CLEAPA 路徑</a>。這兩側共同的問題是標籤少，以及怎麼讓模型說出自己有多確定。</p>
+<p><strong>想做演算法與計算。</strong> 先讀<a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>和<a title="二維分類" href="classification_2d.html">第 9 章</a>，再讀<a title="γ-SUP：不必先給類別數的穩健分群" href="lab_gamma_sup.html">γ-SUP 分群</a>與<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>。重點在複雜度從哪裡來，以及怎樣減少運算量又不犧牲穩健性。</p>
+<p><strong>想做深度學習。</strong> 影像這一側讀<a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a>、<a title="挑粒子：分割、主動學習與偽標籤" href="lab_picking.html">挑粒子的方法</a>與<a title="去雜訊：自監督學習、雜訊模型，以及怎麼放進重建流程" href="lab_denoise.html">去雜訊</a>。三維這一側讀<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>、<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>，再接<a title="Cryo-forum：用神經網路直接估計角度與不確定性" href="lab_cryoforum.html">角度迴歸</a>、<a title="連續異質性：高斯混合、圖拉普拉斯與傾斜影像系列" href="lab_heterogeneity.html">連續異質性</a>與<a title="CLEAPA：在潛在空間裡找低能量路徑" href="lab_cleapa.html">CLEAPA 路徑</a>。這兩側共同的問題是標籤少，以及怎麼讓模型說出自己有多確定。</p>
 <p><strong>想做結構與建模。</strong> 讀<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>、<a title="後處理與原子建模：從密度圖到座標" href="model_building.html">第 16 章</a>，再讀<a title="原子定位與建模：從密度圖到原子座標" href="lab_modeling.html">原子定位</a>。</p>
 </section>
 <section id="theses"><h2><span class="sec-num">R1.4</span>歷年碩士論文</h2>
@@ -159,12 +159,12 @@
 <tr>
 <td>異質性</td>
 <td><a class="cite" href="#ref-wu2020network">吳泓毅（2020）</a>、<a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a>、<a class="cite" href="#ref-huang2024manifold">黃聖勛（2024）</a>、<a class="cite" href="#ref-lin2024et">林暐庭（2024）</a></td>
-<td><a title="用網路分析從二維影像分出三維構形" href="lab_network.html">網路分析</a>、<a title="連續異質性：高斯混合、圖拉普拉斯與傾斜系列" href="lab_heterogeneity.html">連續異質性</a></td>
+<td><a title="用網路分析從二維影像分出三維構形" href="lab_network.html">網路分析</a>、<a title="連續異質性：高斯混合、圖拉普拉斯與傾斜影像系列" href="lab_heterogeneity.html">連續異質性</a></td>
 </tr>
 <tr>
 <td>構形路徑</td>
 <td><a class="cite" href="#ref-lin2023path">林登右（2023）</a></td>
-<td><a title="CLEAPA：在潛空間裡沿著低能量走" href="lab_cleapa.html">CLEAPA 路徑</a></td>
+<td><a title="CLEAPA：在潛在空間裡找低能量路徑" href="lab_cleapa.html">CLEAPA 路徑</a></td>
 </tr>
 <tr>
 <td>銳化與建模</td>

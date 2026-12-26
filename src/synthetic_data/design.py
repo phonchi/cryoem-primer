@@ -1,4 +1,4 @@
-"""小型因子設計：訊噪比、影像數、姿態誤差對解析度的影響，以及配對比較與挑選偏差。"""
+"""小型因子設計：訊雜比、影像數、姿態誤差對解析度的影響，以及配對比較與挑選偏差。"""
 import itertools
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, RED, GRAY
@@ -9,14 +9,14 @@ from _spa import random_rotations, volume
 L = 24; mol = molecule(30, 1.0, 7.5); V = volume(L, *mol); SIG = images(random_rotations(200, np.random.default_rng(0)), L, mol).var()
 
 def run(snr, n, err, seed, lam=1.0):
-    """一次完整的小實驗；回傳對真值 FSC = 0.5 的殼層（越大越好）。亂數種子決定取向與雜訊。"""
+    """一次完整的小實驗；回傳對真值 FSC = 0.5 的殼層（越大越好）。亂數種子決定角度與雜訊。"""
     rng = np.random.default_rng(seed); R = random_rotations(n, rng); y = images(R, L, mol) / np.sqrt(SIG); y = y + rng.normal(size=y.shape) / np.sqrt(snr)
     E = rotvec(np.radians(err) * rng.normal(size=(n, 3))) @ R; c = fsc(solve(ft2(y), E, None, lam / snr * L * .02, iters=10), V)
     i = next((i for i in range(1, L // 2) if c[i] < .5), L // 2 - 1); return i - 1 + (c[i - 1] - .5) / (c[i - 1] - c[i])
 
-levels = dict(訊噪比=(.03, .06), 影像數=(150, 300), 姿態誤差=(0., 6.)); reps = 10; X = np.array(list(itertools.product((-1, 1), repeat=3)))
+levels = dict(訊雜比=(.03, .06), 影像數=(150, 300), 姿態誤差=(0., 6.)); reps = 10; X = np.array(list(itertools.product((-1, 1), repeat=3)))
 y = np.array([[run(*(lv[(s + 1) // 2] for lv, s in zip(levels.values(), row)), seed=r) for r in range(reps)] for row in X])       # (8, 重複)
-cols = {"訊噪比": X[:, 0], "影像數": X[:, 1], "姿態誤差": X[:, 2], "訊噪比×影像數": X[:, 0] * X[:, 1], "訊噪比×姿態": X[:, 0] * X[:, 2], "影像數×姿態": X[:, 1] * X[:, 2]}
+cols = {"訊雜比": X[:, 0], "影像數": X[:, 1], "姿態誤差": X[:, 2], "訊雜比×影像數": X[:, 0] * X[:, 1], "訊雜比×姿態": X[:, 0] * X[:, 2], "影像數×姿態": X[:, 1] * X[:, 2]}
 eff = {k: (c @ y / 4) for k, c in cols.items()}                             # 每個重複（同一個種子）各算一次效應
 # hide
 A = np.array([run(.05, 200, 3., s) for s in range(40)]); B = np.array([run(.05, 200, 4., s) for s in range(40)]); B2 = np.array([run(.05, 200, 4., 500 + s) for s in range(40)])

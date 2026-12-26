@@ -1,4 +1,4 @@
-"""迭代動作校正：每格對齊到其餘影格的總和。"""
+"""迭代位移校正：每個影格對齊到其餘影格的總和。"""
 import numpy as np
 from _lab import plt, save, show, steps, value, BLUE, ORANGE, GREEN, GRAY, RED
 from _align import align
@@ -6,7 +6,7 @@ from _movie import expose, specimen
 
 
 rng = np.random.default_rng(7)
-L, T, px, dose = 384, 12, 2.0, 1.2                       # 每格 1.2 e/Å²，像素 2 Å
+L, T, px, dose = 384, 12, 2.0, 1.2                       # 每個影格 1.2 e/Å²，像素 2 Å
 clean, xy = specimen(L, 40, rng, pixel=px, defocus=1.5)
 t = np.arange(T)
 true = np.c_[9 * (1 - np.exp(-t / 3.0)), -4 * (1 - np.exp(-t / 2.0)) + 0.25 * t]
@@ -45,7 +45,7 @@ for i, x in enumerate(xs[:5]):
     ax[1].set_xlim(-1, 10.5); ax[1].set_ylim(1, -5); ax[1].set_title("位移（像素）"); ax[1].legend(fontsize=8, loc="lower left")
     ax[2].semilogy(range(i + 1), errs[:i + 1], "o-", color=RED); ax[2].set_xlim(-.3, 4.3); ax[2].set_ylim(0.01, 10); ax[2].set_title("軌跡誤差（像素）"); ax[2].set_xlabel("輪數")
     txt = "還沒校正，所有位移設為 0，直接相加。總和是模糊的，但已經帶有低頻的訊號。" if i == 0 else \
-        f"第 {i} 輪：每格輪流和其餘 {T-1} 格的總和做互相關，更新全部位移後重算總和。軌跡誤差 {errs[i]:.3f} 像素，這一輪的最大修正量 {tr[i-1][1]:.3f} 像素。"
+        f"第 {i} 輪：每個影格輪流和其餘 {T-1} 個影格的總和做互相關，更新全部位移後重算總和。軌跡誤差 {errs[i]:.3f} 像素，這一輪的最大修正量 {tr[i-1][1]:.3f} 像素。"
     frames.append((fig, txt, [1] if i == 0 else [3, 4, 5, 6, 7]))
 steps("align-steps", frames, """
     # AlignMovie(影格 F[1..T], B)

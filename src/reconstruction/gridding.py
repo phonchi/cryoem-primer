@@ -32,7 +32,7 @@ def slice_interp(V, R, phi, w, os, correct=True):
 # hide
 rng = np.random.default_rng(3)
 L = 32; V = volume(L, *molecule()); R = random_rotations(12, rng); m = disc(L) > 0; ref = A(V, R)[:, m]
-# 有雜訊的體積填滿整個方格，內插最吃力
+# 有雜訊的密度圖填滿整個方格，內插最吃力
 N = rng.normal(size=V.shape) * (sum(a ** 2 for a in np.meshgrid(*[np.arange(L) - L // 2] * 3, indexing="ij")) < (L / 2) ** 2); refn = A(N, R)[:, m]
 cases = [("最近鄰", "nn", 1), ("線性", "linear", 2), ("Kaiser–Bessel 寬 4", "kb", 4), ("Kaiser–Bessel 寬 6", "kb", 6)]
 res = {}

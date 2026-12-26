@@ -1,9 +1,9 @@
-"""逐粒子軌跡：高斯過程先驗下的最大事後估計。"""
+"""逐粒子軌跡：高斯過程先驗下的最大後驗估計。"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, GRAY, PURPLE
 
 def gp_map(obs, prec, pos, sv, sd, sa):
-    """obs: (P,F) 每格量到的位置；prec: 每次量測的精度 1/σ²。x、y 兩個方向分開呼叫。
+    """obs: (P,F) 每個影格量到的位置；prec: 每次量測的精度 1/σ²。x、y 兩個方向分開呼叫。
     v[p,f] = s[p,f+1]-s[p,f]，先驗 v[:,f] ~ N(0, sv² exp(-距離/sd))，相鄰影格的 v 差距 ~ N(0, sa²)。"""
     P, F = obs.shape
     dist = np.linalg.norm(pos[:, None] - pos[None], axis=2)
@@ -51,6 +51,6 @@ for a, e, ti in [(ax[0], ex[0], "量到的位置，$\\sigma$ = 2 Å"), (ax[1], e
     a.set_title(ti); a.set_xticks([]); a.set_yticks([]); a.set_aspect("equal")
 ax[0].plot([], [], color=ORANGE, label="真值"); ax[0].plot([], [], color=BLUE, label="估計"); fig.legend(*ax[0].get_legend_handles_labels(), loc="outside lower left", ncols=2, fontsize=9)
 for k, (n, c) in enumerate(zip(names, [GRAY, GREEN, ORANGE, BLUE])): ax[2].loglog(sig, R[:, k], "o-", color=c, label=n)
-ax[2].set_xticks(sig, [f"{s:g}" for s in sig]); ax[2].set_yticks([.2, .5, 1, 2, 5, 10], ["0.2", "0.5", "1", "2", "5", "10"]); ax[2].minorticks_off(); ax[2].set_xlabel("每格的量測誤差（Å）"); ax[2].set_title("軌跡誤差（Å）"); ax[2].legend(fontsize=8.5)
+ax[2].set_xticks(sig, [f"{s:g}" for s in sig]); ax[2].set_yticks([.2, .5, 1, 2, 5, 10], ["0.2", "0.5", "1", "2", "5", "10"]); ax[2].minorticks_off(); ax[2].set_xlabel("每個影格的量測誤差（Å）"); ax[2].set_title("軌跡誤差（Å）"); ax[2].legend(fontsize=8.5)
 save(fig, "local")
 value(**{f"{n}{int(10*s)}": R[i, k] for i, s in enumerate(sig) for k, n in enumerate(["ind", "glo", "pol", "gp"])})

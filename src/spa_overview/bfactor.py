@@ -35,7 +35,7 @@ value(slope=slope, r64=need(4) / need(6), r43=np.exp(60 * (1 / 9 - 1 / 16)), r32
 fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.4))
 for n, c in ((ns[0], GRAY), (ns[6], ORANGE), (ns[-1], BLUE)):
     ax[0].plot(k, np.mean([frc(half(n // 2), half(n // 2)) for _ in range(40)], 0), color=c, label=f"n = {n:,}")
-ax[0].axhline(.143, color=RED, ls="--", lw=1); ax[0].set_xlabel("空間頻率（1/Å）"); ax[0].set_ylabel("兩個半組的相關"); ax[0].legend(fontsize=9)
+ax[0].axhline(.143, color=RED, ls="--", lw=1); ax[0].set_xlabel("空間頻率（1/Å）"); ax[0].set_ylabel("兩組的相關"); ax[0].legend(fontsize=9)
 ax[1].semilogy(res2, ns, "o", color=BLUE, label="模擬"); xx = np.linspace(min(res2), max(res2), 50)
 ax[1].semilogy(xx, np.exp(icpt + B / 2 * xx + (slope - B / 2) * np.mean(res2)), color=ORANGE, label="斜率 B/2 的直線")
 ax[1].set_xlabel("$1/d^2$（1/Å²）"); ax[1].set_ylabel("影像張數"); ax[1].legend(fontsize=9)

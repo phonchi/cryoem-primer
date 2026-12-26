@@ -7,7 +7,7 @@ from _path import knn, cleapa, euclid_path, heap_dijkstra, node_energy
 rng = np.random.default_rng(0)
 z2 = sample(5000, rng)                                       # 真正的二維座標
 Q = np.linalg.qr(rng.normal(size=(8, 8)))[0]
-z = np.c_[z2, rng.normal(scale=.12, size=(5000, 6))] @ Q      # 放進八維潛空間
+z = np.c_[z2, rng.normal(scale=.12, size=(5000, 6))] @ Q      # 放進八維潛在空間
 s, t = (np.argmin(((z - np.r_[p, np.zeros(6)] @ Q) ** 2).sum(1)) for p in (A, B))      # 離兩個中心最近的樣本
 
 geo = knn(z)

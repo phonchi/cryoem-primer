@@ -71,7 +71,7 @@ def cluster(P, model, thr=0.4):
 
 
 def score(c, ca, R=2.0):
-    """2 Å 內一對一配對：精確率、召回率、IoU、配對距離的均方根。"""
+    """2 Å 內一對一配對：precision、recall、IoU、配對距離的均方根。"""
     if len(c) == 0:
         return [0, 0, 0, np.nan]
     d = cdist(c, ca); i, j = linear_sum_assignment(np.where(d <= R, d - 100, 0))
@@ -98,10 +98,10 @@ if __name__ == "__main__":
     print("scikit-learn", sklearn.__version__, f"；{n} 顆 Cα，{REP} 次重複，配對半徑 2 Å")
     print("把握程度 q（峰寬 1.0 Å）", qs)
     for a, k in enumerate(METHODS):
-        print(f"  {k:<20s} IoU {np.round(MA[a, :, 2], 2)}  召回率 {np.round(MA[a, :, 1], 2)}")
+        print(f"  {k:<20s} IoU {np.round(MA[a, :, 2], 2)}  recall {np.round(MA[a, :, 1], 2)}")
     print("峰寬（把握程度 0.7）", ss)
     for a, k in enumerate(METHODS):
-        print(f"  {k:<20s} IoU {np.round(MB[a, :, 2], 2)}  精確率 {np.round(MB[a, :, 0], 2)}  誤差(Å) {np.round(MB[a, :, 3], 2)}")
+        print(f"  {k:<20s} IoU {np.round(MB[a, :, 2], 2)}  precision {np.round(MB[a, :, 0], 2)}  誤差(Å) {np.round(MB[a, :, 3], 2)}")
     value(n=n, **{f"q{a}{k}": MA[a, k, 2] for a in range(5) for k in range(4)}, **{f"s{a}{k}": MB[a, k, 2] for a in range(5) for k in range(4)},
           **{f"e{a}": MA[a, 1, 3] for a in range(5)}, **{f"rc{a}{k}": MA[a, k, 1] for a in range(5) for k in range(4)}, **{f"pr{a}": MA[a, 1, 0] for a in range(5)})
 
@@ -127,7 +127,7 @@ if __name__ == "__main__":
         ax[1].set(xlim=(-.3, max(len(tr) - 1, 1) + .3), ylim=(0, 1.1 * max(len(x[1]) for x in tr)), xlabel="迭代", ylabel="保留點數", title="綠帶是目標範圍"); ax[1].set_xticks(range(len(tr)))
         s = score(c, ca)
         end = "落在範圍內，停止。" if .7 * tg <= len(c) <= 1.5 * tg else "太多，下一次半徑乘 1.2。" if len(c) > tg else "太少，下一次半徑乘 0.8。"
-        fr.append((fig, f"半徑 {r:.2f} Å：{ns} 個過門檻的體素留下 {len(c)} 個，目標是 {tg} 個。{end}精確率 {s[0]:.2f}，召回率 {s[1]:.2f}。", [2, 3, 4, 6] if t == 0 else [6, 7, 8, 9]))
+        fr.append((fig, f"半徑 {r:.2f} Å：{ns} 個過門檻的體素留下 {len(c)} 個，目標是 {tg} 個。{end}precision {s[0]:.2f}，recall {s[1]:.2f}。", [2, 3, 4, 6] if t == 0 else [6, 7, 8, 9]))
     steps("nms_steps", fr, """
     # 自適應門檻與回饋式 NMS(P, N, λ, m, r)
     N_t ← λ N                               # 由序列長度估計目標數

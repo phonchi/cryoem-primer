@@ -1,4 +1,4 @@
-"""ASPIRE 的三維共變異數估計，與自己解的正規方程對照。"""
+"""ASPIRE 的三維共變異數估計，與自己解的正規方程式對照。"""
 import logging
 import aspire
 import numpy as np

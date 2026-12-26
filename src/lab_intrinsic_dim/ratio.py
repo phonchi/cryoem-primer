@@ -1,4 +1,4 @@
-"""核對距離比的分布、夾角分布，以及兩種 KL 的封閉式。"""
+"""核對距離比的分布、夾角分布，以及兩種 KL 的閉式。"""
 import numpy as np
 from math import comb
 from scipy.integrate import quad
@@ -45,7 +45,7 @@ for q, c in ((3, RED), (10, ORANGE), (40, GREEN)):
     ax[2].plot(np.rad2deg(th), w, color=c, label=f"維度 {q}")
 ax[2].set_xticks([0, 60, 90, 120, 180]); ax[2].set_xlabel("夾角（度）"); ax[2].set_title("均勻方向的夾角密度"); ax[2].legend(fontsize=9)
 save(fig, "ratio")
-print("KL 散度       封閉式      數值積分")
+print("KL 散度       閉式      數值積分")
 for a, b, c in rows: print(f"{a:<10s}{b:12.8f}{c:12.8f}")
 dm = 1 / np.log(mu).mean(); print(f"\n內部點 {core.sum()} 個，TWO-NN 估計 {dm:.3f}（真值 5）；ρ⁵ 的平均 {np.mean(rho**5):.4f}，Beta(1,10) 的平均 {1/11:.4f}")
 value(dm=dm, maxerr=max(abs(b - c) for _, b, c in rows))

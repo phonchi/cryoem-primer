@@ -1,4 +1,4 @@
-"""分類與角度一起當隱藏變數的 EM（二維物體、一維投影）。"""
+"""分類與角度一起當潛在變數的 EM（二維物體、一維投影）。"""
 import numpy as np
 from _lab import plt, save, show, steps, value, BLUE, ORANGE, GREEN, RED, GRAY
 from _toy import radon, blobs
@@ -55,7 +55,7 @@ for t in cks:
     if w is not None:
         q = w.sum(2)[:, 0]; b = np.linspace(0, 1, 21)
         ax[3].hist([q[z == 0], q[z == 1]], b, stacked=True, color=[BLUE, ORANGE], label=["真類別 A", "真類別 B"]); ax[3].legend(fontsize=8)
-    ax[3].set_title("屬於結構 1 的事後機率"); ax[3].set_xlim(0, 1); ax[3].set_yticks([])
+    ax[3].set_title("屬於結構 1 的後驗機率"); ax[3].set_xlim(0, 1); ax[3].set_yticks([])
     txt = "起點：兩個結構都是共識圖加上小的低頻擾動，差異圖沒有意義。" if t == 0 else \
           f"第 {t} 輪之後。指派正確率 {acc(w):.1%}，平均最大類別機率 {w.sum(2).max(1).mean():.2f}。" + \
           {1: "差異還很小，幾乎每張影像對兩類的機率都接近各半。", 3: "差異圖開始往兩個位置集中。"}.get(t, "")
@@ -70,12 +70,12 @@ steps("em-steps", frames, """
       σ² ← 加權殘差平方的平均
     until 概似不再上升
     """)
-print(f"K=2 收斂：占比 {np.round(np.sort(pi), 3)}（真值 0.35／0.65 附近），正確率 {acc(w):.3f}，σ²/真值 = {s2/sig**2:.3f}")
+print(f"K=2 收斂：比例 {np.round(np.sort(pi), 3)}（真值 0.35／0.65 附近），正確率 {acc(w):.3f}，σ²/真值 = {s2/sig**2:.3f}")
 _, _, _, ws, _ = em(Y, P, logp, np.stack([Vc, Vc]).reshape(2, -1), 40)
 same = float(np.abs(ws.sum(2) - .5).max())
 # 已知角度與真結構時的上限
 M = np.einsum("nqi,ki->nkq", P[a], T); d = np.sum((Y[:, None] - M) ** 2, -1); o = np.mean(((d[:, 0] - d[:, 1]) / (2 * sig ** 2) + np.log(.35 / .65) > 0) == (z == 1))
-print(f"兩個起點完全相同：事後機率離 0.5 最多 {same:.1e}；已知真結構與角度的正確率上限 {o:.3f}")
+print(f"兩個起點完全相同：後驗機率離 0.5 最多 {same:.1e}；已知真結構與角度的正確率上限 {o:.3f}")
 value(acc=acc(w), pmin=float(pi.min()), pmax=float(pi.max()), true=float(z.mean()), same=same, oracle=o)
 
 # K 的比較
@@ -91,6 +91,6 @@ ax[1].plot(Ks, bic - bic.min(), "o-", color=ORANGE); ax[1].set_title("BIC（相�
 ax[2].plot(Ks[1:], stab, "o-", color=GREEN); ax[2].set_ylim(0, 1.05); ax[2].set_title("4 個起點之間的一致程度 ARI")
 for q in ax: q.set_xlabel("類別數 K"); q.set_xticks(Ks)
 save(fig, "kselect")
-for i, K in enumerate(Ks): print(f"K={K}：ΔlogL {best[i]-best[0]:8.1f}，BIC−最小 {bic[i]-bic.min():8.1f}，各類占比 {np.round(fr[K, int(LL[i].argmax())], 2)}")
+for i, K in enumerate(Ks): print(f"K={K}：ΔlogL {best[i]-best[0]:8.1f}，BIC−最小 {bic[i]-bic.min():8.1f}，各類比例 {np.round(fr[K, int(LL[i].argmax())], 2)}")
 print("各起點兩兩 ARI：", np.round(stab, 2)); print("K=2 各起點的 ΔlogL：", np.round(LL[1] - best[0], 1))
 value(bestK=int(Ks[int(bic.argmin())]), l2=best[1] - best[0], l3=best[2] - best[0], l4=best[3] - best[0], a2=stab[0], a3=stab[1], a4=stab[2], lbad=LL[1].min() - best[0])

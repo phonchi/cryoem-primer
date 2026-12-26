@@ -14,8 +14,8 @@ def need(snr, target=0.05):
 snr = np.logspace(-2.3, 0, 60); N = np.array([need(s) for s in snr])
 fig, ax = plt.subplots(figsize=(6.4, 3.5))
 for k, (c, l) in enumerate(((BLUE, "MPCA"), (GREEN, "(2D)²PCA"), (ORANGE, "PCA"))): ax.loglog(snr, N[:, k], color=c, label=l)
-ax.set_xlabel("訊噪比"); ax.set_ylabel("需要的影像張數"); ax.legend(fontsize=9); ax.grid(True, which="major"); save(fig, "plan")
-print("訊噪比     MPCA  (2D)²PCA       PCA")
+ax.set_xlabel("訊雜比"); ax.set_ylabel("需要的影像張數"); ax.legend(fontsize=9); ax.grid(True, which="major"); save(fig, "plan")
+print("訊雜比     MPCA  (2D)²PCA       PCA")
 for s in (0.5, 0.1, 0.05, 0.01):
     a = need(s); print(f"{s:6.2f}{a[0]:9.0f}{a[1]:10.0f}{a[2]:10.0f}")
 a, b = need(.1), need(.01); value(a0=a[0], a1=a[1], a2=a[2], b0=b[0], b1=b[1], b2=b[2], r=b[1] / b[0])

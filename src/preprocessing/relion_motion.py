@@ -1,4 +1,4 @@
-"""同一部影片交給 RELION 的動作校正，和自寫版比軌跡。"""
+"""同一部影片交給 RELION 的位移校正，和自寫版比軌跡。"""
 import tempfile
 from pathlib import Path
 import mrcfile
@@ -10,7 +10,7 @@ from _movie import fshift, specimen
 from _relion import read_star, relion, version
 
 def run_motioncorr(movie, px, dose, patch, folder):
-    """把影片寫成 MRC 堆疊與 STAR 檔，呼叫 RELION 自己的動作校正。"""
+    """把影片寫成 MRC 堆疊與 STAR 檔，呼叫 RELION 自己的位移校正。"""
     d = Path(folder); (d / "Movies").mkdir(exist_ok=True)
     mrcfile.write(d / "Movies/m1.mrcs", movie.astype(np.float32), voxel_size=px, overwrite=True)
     (d / "movies.star").write_text(

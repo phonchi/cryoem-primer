@@ -5,7 +5,7 @@ from _spa import project, random_rotations, ctf, apply_ctf, add_noise
 
 rng = np.random.default_rng(1)
 n, L, pixel = 1000, 64, 3.0
-R = random_rotations(n, rng)                            # 取向：SO(3) 上均勻
+R = random_rotations(n, rng)                            # 角度：SO(3) 上均勻
 t = rng.normal(scale=2.0, size=(n, 2))                  # 位移，單位像素
 group = rng.integers(0, 8, n)                           # 每張影像來自哪一張顯微照片
 defocus = np.linspace(1.0, 2.8, 8)[group]               # 同一張顯微照片共用離焦（µm）

@@ -21,7 +21,7 @@ def nms(score, r, thr):
 
 
 def match(pred, true, tol=5):
-    """一對一配對（貪婪），回傳 精確率、召回率、平均中心誤差。"""
+    """一對一配對（貪婪），回傳 precision、recall、平均中心誤差。"""
     d = np.linalg.norm(pred[:, None] - true[None], axis=-1)
     hits = []
     while d.size and d.min() < tol:
@@ -49,7 +49,7 @@ for i in range(3, 7):
     if i == 3:
         keep = (p, m, A, B)
 R = {k: np.mean(v, 0) for k, v in out.items()}
-print("                       精確率 召回率 中心誤差（像素）")
+print("                       precision recall 中心誤差（像素）")
 for k, v in R.items():
     print(f"{k:<20s}", np.round(v, 2))
 value(**{f"{n}{q}": R[k][j] for n, k in zip("abc", R) for j, q in enumerate("pre")})

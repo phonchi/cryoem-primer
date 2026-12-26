@@ -33,11 +33,11 @@ print("預測的臨界 τ（維度 r = 12、50、200）", [round(float(critical(
 # hide
 M = np.array([F[z == k].mean(0) for k in range(K)]); D = sqdist(M, M)[np.triu_indices(K, 1)]
 Km = [groups(gamma_sup(M, t, s, iters=T) / t, .05).max() + 1 for t in taus]
-print("只拿類平均來跑的群數", Km)
+print("只拿類別平均來跑的群數", Km)
 value(tc=tc, t25=critical(25, 24), t400=critical(400, 24), r50=critical(50, 100), r200=critical(50, 400), best=max(ari), tb=taus[int(np.argmax(ari))], kb=int(Kt[int(np.argmax(ari))]),
       within=float(np.median(sqdist(F[z == 0], F[z == 0])[np.triu_indices(m, 1)])), dmin=D.min(), dmed=float(np.median(D)), k1=int(Kt[0]), klast=int(Kt[-1]))
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.5))
-ax[0].semilogy(taus, Kt, "o-", color=BLUE, label="γ-SUP"); ax[0].semilogy(taus, Km, "^--", color=GREEN, lw=1.2, label="只拿 20 個類平均來跑")
+ax[0].semilogy(taus, Kt, "o-", color=BLUE, label="γ-SUP"); ax[0].semilogy(taus, Km, "^--", color=GREEN, lw=1.2, label="只拿 20 個類別平均來跑")
 ax[0].axhline(K, color=GRAY, ls=":", lw=1); ax[0].text(3.5, K * 1.12, "真正的類別數 20", ha="right", fontsize=9, color=GRAY)
 ax[0].axvline(tc, color=RED, ls="--", lw=1.3); ax[0].text(tc + .05, 420, "公式預測的\n臨界 τ", color=RED, fontsize=9)
 ax[0].set_ylabel("群數"); ax[0].legend(fontsize=9, loc="upper right"); ax[0].set_title("群數")

@@ -4,7 +4,7 @@ from scipy.optimize import minimize
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, PURPLE, GRAY
 
 def em(Y, x, s2, iters=800, tol=1e-5):
-    """位移均勻、σ² 已知。E 步：每個位移的事後機率；M 步：移回來加權平均。"""
+    """位移均勻、σ² 已知。E 步：每個位移的後驗機率；M 步：移回來加權平均。"""
     L = Y.shape[1]; idx = (np.arange(L)[None] - np.arange(L)[:, None]) % L        # x[idx[l]] 是 x 右移 l
     for k in range(iters):
         G = Y @ x[idx].T / s2                                                     # <y_i, T_l x>/σ²；‖T_l x‖ 都相同，可省略

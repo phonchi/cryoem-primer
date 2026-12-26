@@ -27,7 +27,7 @@ for n in ns:
     c = C[:, L // 2]; show(ax[1], np.log1p(c), "kx–kz 平面的取樣數", cmap="Blues", vmin=0, vmax=np.log(60))
     show(ax[2], U[L // 2], "重建的中央切面")
     for g in cur[:-1]: ax[3].plot(np.arange(1, 15), g[1:15], color=GRAY, lw=1, alpha=.5)
-    ax[3].plot(np.arange(1, 15), f[1:15], color=BLUE); ax[3].set_ylim(-.15, 1.05); ax[3].set_xlabel("頻率殼"); ax[3].set_title("和真值的 FSC")
+    ax[3].plot(np.arange(1, 15), f[1:15], color=BLUE); ax[3].set_ylim(-.15, 1.05); ax[3].set_xlabel("頻率殼層"); ax[3].set_title("和真值的 FSC")
     txt = {1: "一張影像只填滿一個通過原點的平面。平面以外沒有資料，重建沿投影方向拉成長條。", 2: "兩個平面相交於一條線。交線上的係數被量了兩次。"}.get(n, f"{n} 張影像。第 12 殼有 {cov:.0%} 的體素至少被碰到一次。")
     frames.append((fig, txt + f"重建的相對誤差是 {err:.2f}。", [1] if n == 1 else [2, 3, 4] if n < 256 else [5, 6]))
     value(**{f"cov{n}": cov, f"err{n}": err})
@@ -37,6 +37,6 @@ steps("insert-steps", frames, """
     for i = 1..n
       Y ← FFT2(y_i)
       每個頻率 k：b 在 R_i' (k,0) 附近加上 H_i(k) Y(k)，D 加上 H_i(k)^2，都用核 φ 分配
-    V ← b / (D + σ²/τ²)                   或以 CG 解正規方程
+    V ← b / (D + σ²/τ²)                   或以 CG 解正規方程式
     return IFFT3(V) / φ 的轉換
     """)

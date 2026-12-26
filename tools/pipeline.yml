@@ -2,20 +2,20 @@
 bands:
   - {name: 顯微照片, desc: 訊號與影像處理, steps: [1, 2, 3, 4]}
   - {name: 粒子影像, desc: 統計估計與最佳化, steps: [5, 6, 7, 8]}
-  - {name: 體積與模型, desc: 驗證與解讀, steps: [9, 10]}
+  - {name: 密度圖與模型, desc: 驗證與解讀, steps: [9, 10]}
 steps:
-  - {n: 1, name: 拍攝影片, to: spa_overview#background, ch: "1", tile: movie, io: 冷凍樣品 → 影片, est: 觀測資料, role: data}
-  - {n: 2, name: 動作校正, to: preprocessing, ch: "4", tile: motion, io: 影片 → 顯微照片, est: 每格的位移, role: noise, loop: [[7, 粒子拋光, preprocessing#local]]}
-  - {n: 3, name: CTF 估計, to: preprocessing#ctf-fit, ch: "4", tile: ctf, io: 功率譜 → 離焦、散光, est: 顯微鏡 $H$, role: H}
+  - {n: 1, name: 拍攝影片, to: spa_overview#background, ch: "1", tile: movie, io: 低溫樣品 → 影片, est: 觀測資料, role: data}
+  - {n: 2, name: 位移校正, to: preprocessing, ch: "4", tile: motion, io: 影片 → 顯微照片, est: 每個影格的位移, role: noise, loop: [[7, polishing, preprocessing#local]]}
+  - {n: 3, name: CTF 估計, to: preprocessing#ctf-fit, ch: "4", tile: ctf, io: 功率譜 → 離焦、像散, est: 顯微鏡 $H$, role: H}
   - {n: 4, name: 挑粒子, to: particle_picking, ch: "5", tile: pick, io: 照片 → 粒子影像 $y_i$, est: 粒子位置, role: pose}
-  - {n: 5, name: 二維分類, to: classification_2d, ch: 7–9, tile: class2d, io: 粒子影像 → 類平均、好粒子, est: 類別、平面內對齊, role: pose}
-  - {n: 6, name: 初始模型, to: orientation, ch: "11", tile: initial, io: 粒子影像 → 低解析 $V$, est: 粗略的 $R_i$ 與 $V$, role: V}
-  - {n: 7, name: 精修, to: refinement, ch: 10、12, tile: refine, io: 初始 $V$ → 高解析 $V$, est: "交替估 $V$ 與 $R_i,t_i$", role: V, back: "回到第 2–4 步：粒子拋光、重估離焦、重新挑粒子"}
+  - {n: 5, name: 二維分類, to: classification_2d, ch: 7–9, tile: class2d, io: 粒子影像 → 類別平均、好粒子, est: 類別、平面內對齊, role: pose}
+  - {n: 6, name: 初始模型, to: orientation, ch: "11", tile: initial, io: 粒子影像 → 低解析度 $V$, est: 粗略的 $R_i$ 與 $V$, role: V}
+  - {n: 7, name: 精修, to: refinement, ch: 10、12, tile: refine, io: 初始 $V$ → 高解析度 $V$, est: "交替估 $V$ 與 $R_i,t_i$", role: V, back: "回到第 2–4 步：polishing、重估離焦、重新挑粒子"}
   - {n: 8, name: 異質性, to: heterogeneity_discrete, ch: 14–15, tile: class3d, io: 粒子與姿態 → 多個 $V_z$, est: 構形 $z_i$, role: z, back: "分出的子集回到第 7 步，各自精修"}
   - {n: 9, name: 解析度與後處理, to: resolution, ch: 13、16, tile: fsc, io: 兩張半圖 → FSC、銳化圖, est: 各頻率的可信度, role: data}
   - {n: 10, name: 原子模型, to: model_building, ch: "16", tile: model, io: 密度圖、序列 → 座標, est: 原子位置, role: V}
 loops:            # 都由第 7 步出發
-  - {to: 2, text: 粒子拋光, link: preprocessing#local}
+  - {to: 2, text: polishing, link: preprocessing#local}
   - {to: 3, text: 重估離焦, link: refinement#ctfref}
   - {to: 4, text: 重新挑粒子, link: particle_picking#bias}
 tools: [image_formation, likelihood, em_inference, dimension_reduction, reconstruction, synthetic_data]

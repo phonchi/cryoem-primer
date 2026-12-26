@@ -31,7 +31,7 @@ blur = [reconstruct(Y[z == c], H[z == c], R0[z == c], t0[z == c]) for c in (0, 1
 bound = 1 - norm.cdf(-D / np.sqrt(2)).mean(); a = [accuracy(true, R, t), accuracy(true, R0, t0), accuracy(blur, R0, t0), em(R0, t0), em(R, t)]; r = refine(true)
 print("分類正確率"); print(f"  理論值（真參考圖、真姿態）　　　　{bound:.1%}")
 for s, v in zip(("真參考圖、真姿態　　　　　　　　", "真參考圖、初始姿態　　　　　　　", "真類別重建的參考圖、初始姿態　　", "EM 自己求參考圖、初始姿態　　　　", "EM 自己求參考圖、真姿態　　　　　"), a): print(f"  {s}{v:.1%}")
-print(f"取向誤差中位數：初始 {np.median(angle(R0, R)):.1f}°，用真體積當參考搜尋四輪後 {r:.1f}°")
+print(f"角度誤差中位數：初始 {np.median(angle(R0, R)):.1f}°，用真密度圖當參考搜尋四輪後 {r:.1f}°")
 # hide
 from _lab import value
 value(bound=bound, tt=a[0], t0=a[1], b0=a[2], em0=a[3], emt=a[4], r=r, D=np.median(D))

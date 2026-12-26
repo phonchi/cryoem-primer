@@ -1,4 +1,4 @@
-"""一維多重參考對齊（MRA）的 EM：訊號受到隨機循環位移，再加白雜訊。"""
+"""一維多參考對齊（MRA）的 EM：訊號受到隨機循環位移，再加白雜訊。"""
 import numpy as np
 from numpy.fft import irfft, rfft
 
@@ -17,7 +17,7 @@ def simulate(x, n, sigma, rng, shifts=None):
 
 
 def e_step(Y, x, sigma, log_prior=0.0):
-    """回傳事後權重 w[i,t] 與觀測資料的對數概似（略去常數）。"""
+    """回傳後驗權重 w[i,t] 與觀測資料的對數概似（略去常數）。"""
     n, d = Y.shape
     c = irfft(rfft(Y) * np.conj(rfft(x)), d)                        # c[i,t] = ⟨y_i, T_t x⟩
     a = c / sigma ** 2 + log_prior

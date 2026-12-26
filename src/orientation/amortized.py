@@ -1,4 +1,4 @@
-"""攤銷推論：訓練一個小網路由影像直接猜取向，和投影比對比較。"""
+"""攤銷推論：訓練一個小網路由影像直接猜角度，和投影比對比較。"""
 import warnings
 import numpy as np
 from sklearn.neural_network import MLPRegressor
@@ -33,7 +33,7 @@ near = np.degrees(np.arccos(np.clip(((Rt.reshape(-1, 9) @ R.reshape(-1, 9).T).ma
 fig, ax = plt.subplots(1, 3, figsize=(11.4, 3), sharey=True)
 for a, q in zip(ax, (4, 1, .25)):
     for k, c in (("網路", ORANGE), ("投影比對", BLUE)): a.plot(np.sort(err[k, q]), np.linspace(0, 1, 300), color=c, label=k)
-    a.set_title(f"SNR {q}" + ("（訓練用的 SNR）" if q == 1 else "")); a.set_xlabel("取向誤差（度）"); a.set_xlim(0, 180)
+    a.set_title(f"SNR {q}" + ("（訓練用的 SNR）" if q == 1 else "")); a.set_xlabel("角度誤差（度）"); a.set_xlim(0, 180)
 ax[0].set_ylabel("累積比例"); ax[0].legend(fontsize=9)
 save(fig, "amortized")
 print("誤差中位數（度）"); [print(f"  SNR {q}　網路 {np.median(err['網路', q]):.1f}　投影比對 {np.median(err['投影比對', q]):.1f}") for q in (4, 1, .25)]

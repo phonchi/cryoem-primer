@@ -27,7 +27,7 @@ print(f"白化前 WhiteNoiseEstimator：{WhiteNoiseEstimator(src).estimate():.3f
 from aspire.operators import ArrayFilter
 Sa = 1 + 10 * np.exp(-freq(L)[0] ** 2 / .005) * np.ones((L, L)); sa = ArrayImageSource(color(np.random.default_rng(0), Sa, 500).astype(np.float32), pixel_size=3.0); ea = AnisotropicNoiseEstimator(sa)
 flat = lambda f: (lambda P: P[1:, 1:].std() / P[1:, 1:].mean())((np.abs(np.fft.fft2(sa.whiten(f).images[:].asnumpy())) ** 2).mean(0) / L ** 2)
-print(f"各向異性雜訊，白化後功率譜的 標準差/平均：直接用 {flat(ea):.2f}，先轉置 {flat(ArrayFilter(ea.filter.xfer_fn_array.T)):.2f}")
+print(f"非等向性雜訊，白化後功率譜的 標準差/平均：直接用 {flat(ea):.2f}，先轉置 {flat(ArrayFilter(ea.filter.xfer_fn_array.T)):.2f}")
 P_full = (np.abs(np.fft.fft2(y - y.mean((1, 2), keepdims=True))) ** 2).mean(0) / L ** 2
 kx, ky = freq(L); k = np.hypot(kx, ky); b = np.arange(1, 24) / L; ms = [np.abs(k - c) < .5 / L for c in b]; ring = lambda Z: np.array([Z[m].mean() for m in ms])
 W = lambda P: ring((np.abs(np.fft.fft2(eps)) ** 2).mean(0) / L ** 2 / P)      # 真正的雜訊白化後剩下的功率譜，應該是 1

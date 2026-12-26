@@ -5,7 +5,7 @@ from _tools import freq, view
 
 L = 48; h = 1e-3
 def jacobian(t):
-    """樣板對 (tx, ty, 角度) 的偏微分；t: (n,3)。回傳 (n, 3, L²)。"""
+    """模板對 (tx, ty, 角度) 的偏微分；t: (n,3)。回傳 (n, 3, L²)。"""
     J = []
     for j in range(3):
         e = np.zeros(3); e[j] = h
@@ -16,7 +16,7 @@ def jacobian(t):
 J0 = jacobian(np.zeros((1, 3)))[0]; I0 = J0 @ J0.T            # σ = 1 時的 Fisher 資訊矩陣
 s0 = view(L)[0]; F = np.abs(np.fft.fft2(s0, norm="ortho")) ** 2; kx, ky = freq(L)
 I_f = 4 * np.pi ** 2 * np.array([[(F * a * b).sum() for b in (kx, ky)] for a in (kx, ky)])
-print("位移資訊，空間域：", np.round(I0[:2, :2].ravel(), 1), " 頻率域：", np.round(I_f.ravel(), 1))
+print("位移資訊，實空間：", np.round(I0[:2, :2].ravel(), 1), " Fourier 空間：", np.round(I_f.ravel(), 1))
 
 n_ang = 90; ang = 2 * np.pi * np.arange(n_ang) / n_ang
 Fb = np.conj(np.fft.fft2(view(L, ang)))

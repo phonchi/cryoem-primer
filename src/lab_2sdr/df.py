@@ -32,7 +32,7 @@ for k in ks:
     cnt.append(p * q + (n - 1) * k * k + k * (p - k) + k * (q - k))
 num, se, f1, f2, cnt = map(np.array, (num, se, f1, f2, cnt)); base = p * q + (n - 1) * np.array(ks) ** 2
 fig, ax = plt.subplots(figsize=(6.4, 3.5))
-ax.errorbar(ks, num - base, 2 * se, fmt="o", color=GREEN, capsize=3, label="數值微分（± 2 標準誤）"); ax.plot(ks, f1 - base, "-", color=BLUE, label="公式，各維度重新配適")
+ax.errorbar(ks, num - base, 2 * se, fmt="o", color=GREEN, capsize=3, label="數值微分（± 2 標準誤）"); ax.plot(ks, f1 - base, "-", color=BLUE, label="公式，各維度重新擬合")
 ax.plot(ks, f2 - base, "--", color=ORANGE, label="公式，用 (6,6) 的特徵值"); ax.plot(ks, cnt - base, ":", color=GRAY, label="參數個數")
 ax.set_xticks(ks, [f"({k},{k})" for k in ks]); ax.set_xlabel("工作維度，真值是 (3,3)"); ax.set_ylabel("估計子空間用掉的自由度"); ax.legend(fontsize=9); save(fig, "df")
 print("維度      數值微分        公式   (6,6)代用   參數個數")

@@ -36,7 +36,7 @@ for r, (nm, dd) in enumerate(res.items()):
     a = fig.add_subplot(gs[r, 4:]); H = one[0] if r == 0 else many[0]; c0 = L // 2
     a.plot(np.arange(16), np.mean(H[:, c0, c0:] ** 2, 0), color=GRAY, ls=":", lw=1.5, label="CTF² 的平均")
     for t, U in dd.items(): a.plot(np.arange(1, 16), fsc(U, V)[1:], color=cs[t], label=t)
-    a.set_ylim(-.25, 1.05); a.set_xlabel("頻率殼"); a.set_title("和真值的 FSC"); 
+    a.set_ylim(-.25, 1.05); a.set_xlabel("頻率殼層"); a.set_title("和真值的 FSC"); 
     if r == 0: a.legend(fontsize=7.5, loc="lower left", frameon=True, facecolor="white", edgecolor="none", framealpha=.9)
 save(fig, "wiener")
 print("相對誤差　　　　　　一種離焦　八種離焦")

@@ -103,7 +103,7 @@
         path(four, ring([1, 0, 0], [0, 1, 0]), G, 1.2);
         kept.forEach(k => path(four, ring(k[0], k[1]), V, 1.2, V, .07));
         path(four, ring(R[0], R[1]), P, 2.5, V, .28); arrow(four, o, cam(R[2]), P); dot(four, ...o, 4, INK);
-        q('.if-read').textContent = kept.length ? `已留下 ${kept.length} 片。原點附近疊得最密，外圍還有空隙。` : '轉動觀看方向，切面永遠垂直於它，而且一定通過原點。';
+        q('.if-read').textContent = kept.length ? `已留下 ${kept.length} 片。原點附近疊得最密，外圍還有空隙。` : '轉動投影方向，切面永遠垂直於它，而且一定通過原點。';
       };
       box.on = { keep: v => { if (kept.length < 40) kept.push(frame(rad(v.tilt), rad(v.az))); }, clear: () => { kept.length = 0; } };
       return draw;

@@ -8,7 +8,7 @@ rng = np.random.default_rng(3)
 L, n, nth = 32, 150, 72; mol = molecule(); R = random_rotations(n, rng); X = images(R, L, mol); kr = np.arange(1, 11.0)
 
 def true_lines(R):
-    """影像 i 裡，和影像 j 的公共線的角度：公共線是 q = νᵢ × νⱼ（i < j），看 Rᵢq 的方位角。"""
+    """影像 i 裡，和影像 j 的共同線的角度：共同線是 q = νᵢ × νⱼ（i < j），看 Rᵢq 的方位角。"""
     nu = R[:, 2]; q = np.cross(nu[:, None], nu[None]) * np.sign(np.arange(n)[None] - np.arange(n)[:, None])[..., None]; c = np.einsum("iab,ijb->ija", R, q)
     return np.arctan2(c[..., 1], c[..., 0])
 

@@ -19,5 +19,5 @@ fig, ax = plt.subplots(1, 3, figsize=(11, 3.3))
 for a, r, ti in [(ax[0], rnd, "隨機漏標"), (ax[1], hard, "只漏掉較暗的粒子")]:
     for j, (nm, c) in enumerate([("precision", BLUE), ("recall", GREEN), ("F1", ORANGE)]): a.plot(fr, r[:, j], "o-", color=c, label=nm)
     a.plot(fr, full[0] * fr, ":", color=GRAY, label="$\\rho$ × 真實 precision"); a.set_ylim(.3, 1.02); a.invert_xaxis(); a.set_xlabel("有標記的比例"); a.set_title(ti)
-ax[0].legend(fontsize=8.5, loc="lower left"); ax[2].plot(tol, tl[:, 0], "o-", color=BLUE, label="precision"); ax[2].plot(tol, tl[:, 1], "o-", color=GREEN, label="recall"); ax[2].set_xlabel("對位容差（像素）"); ax[2].set_title("容差決定分數"); ax[2].legend(fontsize=8.5); ax[2].set_ylim(0, 1.02)
+ax[0].legend(fontsize=8.5, loc="lower left"); ax[2].plot(tol, tl[:, 0], "o-", color=BLUE, label="precision"); ax[2].plot(tol, tl[:, 1], "o-", color=GREEN, label="recall"); ax[2].set_xlabel("配對容差（像素）"); ax[2].set_title("容差決定分數"); ax[2].legend(fontsize=8.5); ax[2].set_ylim(0, 1.02)
 save(fig, "labels"); value(P=full[0], R=full[1], F=full[2], rp7=rnd[3, 0], rr7=rnd[3, 1], rf7=rnd[3, 2], hp7=hard[3, 0], hr7=hard[3, 1], hf7=hard[3, 2], t2=tl[1, 1], t7=tl[6, 1])

@@ -1,4 +1,4 @@
-"""用 RELION 重建三維體積：原始粒子與去雜訊粒子，姿態相同。"""
+"""用 RELION 重建三維密度圖：原始粒子與去雜訊粒子，姿態相同。"""
 import warnings
 import numpy as np
 from skimage.restoration import denoise_wavelet
@@ -15,7 +15,7 @@ def wavelet(y):
     return np.array([denoise_wavelet(i, sigma=s2 ** .5, wavelet="sym4", method="BayesShrink", mode="soft", wavelet_levels=3, rescale_sigma=False) for i in y])
 
 def other_prior(y):
-    """事後平均；先驗的平均與共變異數來自三個別的分子的投影。"""
+    """後驗平均；先驗的平均與共變異數來自三個別的分子的投影。"""
     t = np.concatenate([views(700, rng, mol=atoms(70, 11, seed=q)) for q in (11, 12, 13)]).reshape(2100, -1); mu = t.mean(0)
     l, U = np.linalg.eigh(np.cov(t.T)); l, U = l[-400:], U[:, -400:]
     return (mu + ((y.reshape(n, -1) - mu) @ U * (l / (l + s2))) @ U.T).reshape(y.shape)
@@ -43,5 +43,5 @@ for i, ((k, ((a, b), ver)), col) in enumerate(zip(maps.items(), (GRAY, ORANGE, R
     e = np.sum((r - V) ** 2) / np.sum(V ** 2)
     print(f"{k:8s} 分半 FSC=0.143 在 {cut(h, .143):.3f}，對真值 FSC=0.5 在 {cut(t, .5):.3f}（1／像素）；修正振幅後相對誤差 {e:.3f}")
     p = ("raw", "wav", "pri")[i]; value(**{f"{p}_h": cut(h, .143), f"{p}_t": cut(t, .5), f"{p}_e": e, f"{p}_h12": h[12], f"{p}_t12": t[12]})
-for a, t in zip(ax[4:], ("兩半體積的 FSC", "對真值的 FSC")): a.set_title(t); a.set_ylim(-.1, 1.05); a.axhline(0, color="#c9d1dc", lw=1); a.set_xlabel("頻率（1／像素）")
+for a, t in zip(ax[4:], ("兩半密度圖的 FSC", "對真值的 FSC")): a.set_title(t); a.set_ylim(-.1, 1.05); a.axhline(0, color="#c9d1dc", lw=1); a.set_xlabel("頻率（1／像素）")
 ax[5].legend(*ax[4].get_legend_handles_labels(), fontsize=8.5, loc="upper right"); save(fig, "recon3d"); print("RELION", ver); value(ver=ver, q12=q[12])

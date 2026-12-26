@@ -1,4 +1,4 @@
-"""資料密度不均時，圖權重怎麼改變拉普拉斯的特徵向量與回歸結果。"""
+"""資料密度不均時，圖權重怎麼改變拉普拉斯的特徵向量與迴歸結果。"""
 import numpy as np
 from sklearn.manifold import SpectralEmbedding
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, RED, GRAY
@@ -29,4 +29,4 @@ for al, c in ((0, ORANGE), (.5, GREEN), (1, BLUE)):
     print(f"α = {al:g}：第一個非常數特徵向量與極限特徵函數的相關 {cc:.4f}；稀疏區誤差 {e[lo].mean():.4f}，稠密區 {e[~lo].mean():.4f}"); value(**{f"c{int(al*10)}": cc, f"lo{int(al*10)}": e[lo].mean(), f"hi{int(al*10)}": e[~lo].mean()})
     if al == 0:
         s = SpectralEmbedding(1, affinity="precomputed", random_state=0).fit_transform(K)[:, 0]; k = abs(np.corrcoef(s, V[:, 1])[0, 1]); print(f"sklearn SpectralEmbedding 與自己算的相關 {k:.6f}"); value(sk=k)
-ax[1].set_title("第一個非常數特徵向量（點：極限算子）"); ax[1].set_xlabel("構形座標"); ax[1].legend(fontsize=9); ax[2].set_title("用 6 個特徵向量回歸的誤差"); ax[2].set_xlabel("構形座標"); ax[2].set_yscale("log"); ax[2].set_yticks([.002, .005, .01, .02, .05], ["0.002", "0.005", "0.01", "0.02", "0.05"]); ax[2].minorticks_off(); save(fig, "density"); value(plo=float(np.mean(np.interp(x, g, p) < .5)))
+ax[1].set_title("第一個非常數特徵向量（點：極限算子）"); ax[1].set_xlabel("構形座標"); ax[1].legend(fontsize=9); ax[2].set_title("用 6 個特徵向量迴歸的誤差"); ax[2].set_xlabel("構形座標"); ax[2].set_yscale("log"); ax[2].set_yticks([.002, .005, .01, .02, .05], ["0.002", "0.005", "0.01", "0.02", "0.05"]); ax[2].minorticks_off(); save(fig, "density"); value(plo=float(np.mean(np.interp(x, g, p) < .5)))

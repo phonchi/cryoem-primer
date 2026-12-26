@@ -8,7 +8,7 @@ def wiener(S, s2):
     return lambda y: np.fft.ifft2(np.fft.fft2(y) * S / (S + s2)).real
 
 def posterior_mean(train, s2):
-    """把一批模擬的乾淨影像當成常態先驗，去雜訊＝事後平均 μ + C(C+σ²I)⁻¹(y−μ)。"""
+    """把一批模擬的乾淨影像當成常態先驗，去雜訊＝後驗平均 μ + C(C+σ²I)⁻¹(y−μ)。"""
     t = train.reshape(len(train), -1); mu = t.mean(0)
     l, U = np.linalg.eigh(np.cov(t.T)); U, l = U[:, -400:], l[-400:]
     return lambda y: (mu + ((y.reshape(len(y), -1) - mu) @ U * (l / (l + s2))) @ U.T).reshape(y.shape)
@@ -30,7 +30,7 @@ def wav(y):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         return np.array([denoise_wavelet(i, sigma=s2 ** .5, wavelet="sym4", method="BayesShrink", mode="soft", wavelet_levels=3, rescale_sigma=False) for i in y])
-arms = {"直接平均": lambda y: y, "逐張 Wiener": wiener(S, s2), "逐張小波軟閾值": wav, "逐張事後平均（別的分子當先驗）": posterior_mean(other, s2)}
+arms = {"直接平均": lambda y: y, "逐張 Wiener": wiener(S, s2), "逐張小波軟門檻": wav, "逐張後驗平均（別的分子當先驗）": posterior_mean(other, s2)}
 cols = [GRAY, BLUE, ORANGE, RED]; names = list(arms)
 half, true, gain, err0, err1 = (np.zeros((4, V, L // 2)) if i < 3 else np.zeros((4, V)) for i in range(5)); pics = []
 ring = lambda v: np.bincount(sh, v.ravel())[: L // 2]

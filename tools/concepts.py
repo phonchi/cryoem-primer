@@ -85,7 +85,7 @@ def arc(cx, cy, r, a0, a1, c=INK, w=2, head=True):
     return s
 
 
-# 六顆球的不對稱假體
+# 六顆球的不對稱模擬分子
 SWIPE = '<p class="swipe">左右滑動看完整張圖</p>'
 BALLS = np.array([[-.55, -.1, .1, .30], [-.2, .28, -.1, .27], [.18, .22, .15, .27], [.5, -.02, 0, .24], [.62, -.42, -.15, .19], [-.42, -.5, .1, .19]])
 
@@ -113,7 +113,7 @@ def cam(p, cx=150, cy=100, s=80):
 
 
 def frame(tilt, az):
-    """R 的三列：影像 x 軸、y 軸、觀看方向在結構座標裡的方向。"""
+    """R 的三列：影像 x 軸、y 軸、投影方向在結構座標裡的方向。"""
     t, a = np.radians([tilt, az])
     return np.array([[cos(t) * cos(a), cos(t) * sin(a), -sin(t)], [-sin(a), cos(a), 0], [sin(t) * cos(a), sin(t) * sin(a), cos(t)]])
 
@@ -138,8 +138,8 @@ def adjoint():
     b = svg(rect(70, 18, 160, 112, "#eef4fd", LINE, 1.5), "".join(rect(70 + 4 * i, 18, 4, 112, V, "none", 0, q / 60) for i, q in enumerate(_shadow())), rays(85, 215, True), ln(70, 142, 230, 142, INK, 3))
     cs = "".join(f'<g transform="rotate({t} 150 98)">' + "".join(rect(94 + 2.8 * i, 14, 2.8, 168, V, "none", 0, q / 330) for i, q in enumerate(_shadow())) + "</g>" for t in range(0, 180, 30))
     c = svg(circ(150, 98, 86, "#f5f8fc", LINE, 1.5), cs, blob(150, 98, 40, V, 0, .0))
-    return [(a, "**投影 $A$。** 沿著觀看方向把密度加起來，深度的資訊消失。"),
-            (b, "**反投影 $A^*$。** 把影像的值沿同一個方向塗回去。它是伴隨，不是反運算。"),
+    return [(a, "**投影 $A$。** 沿著投影方向把密度加起來，深度的資訊消失。"),
+            (b, "**反投影 $A^*$。** 把影像的值沿同一個方向塗回去。反投影是伴隨，不是反運算。"),
             (c, "**很多方向相加。** 中心附近被每個方向塗到，低頻重複計算。所以還要除以取樣密度。")]
 
 
@@ -168,8 +168,8 @@ def nuisance():
 @fig(3)
 def slice():
     return """<div class="ifig" data-fig="slice"><div class="cps" style="--n:3">
-<div class="cp"><svg viewBox="0 0 300 220" data-p="real" role="img" aria-label="結構與觀看方向"></svg><div class="cp-t"><b>實空間。</b>紫色箭頭是觀看方向。</div></div>
-<div class="cp"><canvas width="120" height="120" data-p="proj" role="img" aria-label="沿觀看方向的投影"></canvas><div class="cp-t"><b>投影。</b>沿著箭頭把密度加起來。</div></div>
+<div class="cp"><svg viewBox="0 0 300 220" data-p="real" role="img" aria-label="結構與投影方向"></svg><div class="cp-t"><b>實空間。</b>紫色箭頭是投影方向。</div></div>
+<div class="cp"><canvas width="120" height="120" data-p="proj" role="img" aria-label="沿投影方向的投影"></canvas><div class="cp-t"><b>投影。</b>沿著箭頭把密度加起來。</div></div>
 <div class="cp"><svg viewBox="0 0 300 220" data-p="four" role="img" aria-label="Fourier 空間的切面"></svg><div class="cp-t"><b>Fourier 空間。</b>這張投影的頻譜，就是垂直箭頭的那一片。</div></div></div>
 <div class="if-bar"><label>傾角 <input type="range" min="0" max="180" value="55" data-k="tilt"><output></output></label><label>方位角 <input type="range" min="0" max="360" value="60" data-k="az"><output></output></label>
 <span><button type="button" data-b="keep">留下這一片</button><button type="button" data-b="clear">清除</button></span></div><p class="if-read" aria-live="polite"></p></div>"""
@@ -179,15 +179,15 @@ def slice():
 def crowther():
     return """<div class="ifig two" data-fig="crowther"><svg viewBox="0 0 300 300" data-p="disc" role="img" aria-label="頻率平面上的取樣線"></svg>
 <div><div class="if-bar col"><label>角度數 N <input type="range" min="6" max="120" value="36" data-k="N"><output></output></label><label>物體直徑 D（像素） <input type="range" min="10" max="60" value="30" data-k="D"><output></output></label>
-<label class="chk"><input type="checkbox" data-k="lim"> 只能傾轉 ±50°</label></div><p class="if-read" aria-live="polite"></p>
+<label class="chk"><input type="checkbox" data-k="lim"> 只能傾斜 ±50°</label></div><p class="if-read" aria-live="polite"></p>
 <p>每張投影在頻率平面上是一條通過中心的線。半徑 k 處相鄰兩條線相距 πk/N。間距小於 1/D，中間的係數才補得起來，所以藍色圓的半徑是 N/(πD)。</p></div></div>"""
 
 
 @fig(1)
 def hardsoft():
-    return """<div class="ifig two" data-fig="hardsoft"><div><svg viewBox="0 0 420 330" data-p="plot" role="img" aria-label="觀測、事後權重與對齊結果"></svg></div>
+    return """<div class="ifig two" data-fig="hardsoft"><div><svg viewBox="0 0 420 330" data-p="plot" role="img" aria-label="觀測、後驗權重與對齊結果"></svg></div>
 <div><div class="if-bar col"><label>雜訊 σ <input type="range" min="0.2" max="4" step="0.1" value="1.2" data-k="s"><output></output></label><span><button type="button" data-b="new">換一組雜訊</button></span></div>
-<p class="if-read" aria-live="polite"></p><p>上：一筆觀測。中：64 個可能位移的事後權重，紅色是硬指派選中的那一個，三角形是真正的位移。下：灰線是真訊號，紅線是硬指派轉正後的觀測，藍線是用全部權重加權的平均。</p></div></div>"""
+<p class="if-read" aria-live="polite"></p><p>上：一筆觀測。中：64 個可能位移的後驗權重，紅色是硬指派選中的那一個，三角形是真正的位移。下：灰線是真訊號，紅線是硬指派轉正後的觀測，藍線是用全部權重加權的平均。</p></div></div>"""
 
 
 @fig(2)
@@ -198,8 +198,8 @@ def plate():
             rect(18, 153, 50, 42, "#fff", V, 2.5, 1, 6), tx(43, 180, "V", V, m=True, size=20), rect(402, 153, 50, 42, "#fff", NOISE, 2.5, 1, 6), tx(427, 180, "σ²", NOISE, m=True, size=19),
             n(148, 60, sub("φ", "i"), POSE, "5 4"), n(235, 60, sub("z", "i"), Z, "5 4"), rect(298, 39, 48, 42, "#fff", H, 2, 1, 6), tx(322, 65, sub("H", "i"), H, m=True, size=19),
             circ(235, 174, 28, "#dfe5ee", INK, 2.5), tx(235, 179, sub("y", "i"), INK, m=True, size=20), h=262, w=470)
-    return [(s, "箭頭指向被決定的量。灰底圓是看得到的資料，虛線圓是隱藏變數，方塊是參數或已經估好的量。"),
-            ('<ul class="cp-list"><li class="r-V"><b>共同參數 $V,\\sigma^2$</b>所有影像共用一份。影像越多，估得越準。</li><li class="r-pose"><b>隱藏變數 $\\phi_i,z_i$</b>每張影像各有一份。多一張影像就多一組未知數，所以要加總掉，不要逐一估死。</li>'
+    return [(s, "箭頭指向被決定的量。灰底圓是看得到的資料，虛線圓是潛在變數，方塊是參數或已經估好的量。"),
+            ('<ul class="cp-list"><li class="r-V"><b>共同參數 $V,\\sigma^2$</b>所有影像共用一份。影像越多，估得越準。</li><li class="r-pose"><b>潛在變數 $\\phi_i,z_i$</b>每張影像各有一份。多一張影像就多一組未知數，所以要加總掉，不要逐一固定成單一估計值。</li>'
              '<li class="r-H"><b>$H_i$</b>也是每張一份，但可以由功率譜先估好，這裡當成已知。</li></ul>', "")]
 
 
@@ -242,7 +242,7 @@ def variance():
     B = svg(blob(75, 95, 46, V), blob(152, 95, 46, V, 1.5), blob(230, 95, 46, V, 0, .85, BALLS * [.45, 1, 1, 1]), "".join(ln(x, 22, x, 40, POSE, 2, "", True) for x in (75, 152, 230)))
     C = svg(rect(80, 25, 140, 140, "#fff", INK), noise(80, 25, 140, 140, 420, 3))
     return [(A, "**構形** $\\E_A[A\\Sigma_VA\\T]$。同一個方向看，分子的形狀不同。這是想找的變異。"),
-            (B, "**觀看方向與 CTF** $\\Cov_A(A\\mu)$。結構完全相同，從不同方向看，影像也不同。通常最大。"),
+            (B, "**投影方向與 CTF** $\\Cov_A(A\\mu)$。結構完全相同，從不同方向看，影像也不同。通常最大。"),
             (C, "**雜訊** $\\sigma^2I$。每個像素都有，和結構無關。")]
 
 
@@ -331,7 +331,7 @@ def movie():
     B = svg(ln(38, 160, 284, 160, INK, 1.6), ln(38, 160, 38, 16, INK, 1.6), "".join(poly([(38 + 240 * (k - .02) / .48, 160 - 135 * w) for k, w in zip(ks, W[n])], "none", c, 3, close=False) for n, c in ((2, V), (15, POSE), (40, H))),
             tx(236, 44, "早", V), tx(152, 76, "中", POSE), tx(92, 128, "晚", H), tx(160, 186, "空間頻率", NOISE), f'<text transform="translate(22 90) rotate(-90)" text-anchor="middle" fill="{NOISE}" font-size="15">剩下的訊號</text>')
     C = svg(rect(80, 20, 140, 140, "#fff", INK), "".join(circ(80 + 1.1 * x, 20 + 1.1 * y, 12, V, op=.95) for x, y in base))
-    return [(A, "**對齊。** 冰在照射下移動，每一格的粒子都偏了一點。估出每格的位移，再搬回去。"), (B, "**加權。** 越晚的影格損傷越重，高頻先消失。權重取剩下的訊號振幅。"), (C, "**相加。** 每個頻率都用最合適的組合，得到一張顯微照片。")]
+    return [(A, "**對齊。** 冰在照射下移動，每個影格的粒子都偏了一點。估出每個影格的位移，再搬回去。"), (B, "**加權。** 越晚的影格損傷越重，高頻先消失。權重取剩下的訊號振幅。"), (C, "**相加。** 每個頻率都用最合適的組合，得到一張顯微照片。")]
 
 
 @fig(3)
@@ -357,7 +357,7 @@ def _euler():
     A = svg(ball(), ax, ln(*o, *foot, POSE, 1.3, "4 4"), poly(eq, "none", H, 3, close=False), ln(*o, *c, POSE, 3, "", True), tx(eq[10][0], eq[10][1] + 18, "rot", H, size=15))
     B = svg(ball(), ax, poly(mer, "none", V, 3.5, close=False), ln(*o, *c, POSE, 3, "", True), tx(mer[9][0] + 8, mer[9][1] - 8, "tilt", V, "start", size=15))
     C = svg(ball(), ln(*o, *c, POSE, 3), poly(sq, "#fff", NOISE, 1.5, .8, dash="4 4"), poly(sq2, V, INK, 2, .2), ln(*c, *((sq2[0] + sq2[1]) / 2), Z, 2.5, "", True), tx(c[0] + 34, c[1] + 40, "psi", Z, size=15))
-    return [(A, "**rot。** 觀看方向的方位角，繞 $z$ 軸量。"), (B, "**tilt。** 觀看方向離開 $z$ 軸多少。這兩個角決定球面上的一點。"), (C, "**psi。** 影像繞著觀看方向再轉多少，也就是平面內旋轉。")]
+    return [(A, "**rot。** 投影方向的方位角，繞 $z$ 軸量。"), (B, "**tilt。** 投影方向離開 $z$ 軸多少。這兩個角決定球面上的一點。"), (C, "**psi。** 影像繞著投影方向再轉多少，也就是平面內旋轉。")]
 
 
 @fig(2)
@@ -383,7 +383,7 @@ def moi():
     B = svg("".join(circ(x, y, 1.2 + 7 * ((x - 150) ** 2 + (y - 100) ** 2) / 12800, H, op=.65) for x, y in g), blob(*c, 50, V, t, .45, bb), circ(150, 100, 108 * .88, "none", INK, 1.5, 1, "5 4"))
     C = svg(rect(34, 30, 100, 120, "#fff", INK), noise(34, 30, 100, 120, 330, 7), blob(84, 90, 40, V, t, .25, bb), ln(142, 90, 164, 90, INK, 2, "", True), rect(170, 30, 100, 120, "#fff", INK), blob(220, 90, 40, V, t, .85, bb),
             ln(220 - 52 * cos(t), 90 - 52 * sin(t), 220 + 52 * cos(t), 90 + 52 * sin(t), BAD, 3))
-    return [(A, "**一次算出角度。** 二階矩的主軸就是影像的長軸，不必逐角搜尋，也不必參考圖。"), (B, "**越外圍權重越大。** 二階矩用距離平方加權，圓點大小表示權重。遮罩收緊，外圍的雜訊就進不來。"), (C, "**先去雜訊再算。** 主軸回到正確的方向，可以直接當成局部搜尋的起點。")]
+    return [(A, "**一次算出角度。** 二階動差的主軸就是影像的長軸，不必逐角搜尋，也不必參考圖。"), (B, "**越外圍權重越大。** 二階動差用距離平方加權，圓點大小表示權重。遮罩收緊，外圍的雜訊就進不來。"), (C, "**先去雜訊再算。** 主軸回到正確的方向，可以直接當成局部搜尋的起點。")]
 
 
 @fig(3)
@@ -405,7 +405,7 @@ def warp():
     S = lambda y, q, c, lab: ln(28, y, 374, y, INK, 2) + "".join(circ(X(t), y, 6, c, op=.85) for t in q) + tx(384, y + 6, lab, INK, "start", True, 20)
     s = svg("".join(ln(X(a), 62, X(b), 138, LINE, 1.4) for a, b in zip(z, u)), S(55, z, Z, "z"), S(145, u, Z, "u"), tx(200, 24, "均勻", Z), tx(74, 182, "看起來很擠", BAD), tx(300, 182, "看起來很疏", BAD), h=196, w=410)
     return [(s, "上下兩排是同一批粒子，只換了座標 $u=h(z)$。解碼器也跟著換，影像的概似完全相同。"),
-            ('<ul class="cp-list"><li><b>會變的</b>兩點的距離、疏密、由疏密算出的能量高低。</li><li><b>不變的</b>粒子的先後次序、誰在誰旁邊、每個點解碼出來的體積。</li></ul>', "")]
+            ('<ul class="cp-list"><li><b>會變的</b>兩點的距離、疏密、由疏密算出的能量高低。</li><li><b>不變的</b>粒子的先後次序、誰在誰旁邊、每個點解碼出來的密度圖。</li></ul>', "")]
 
 
 # ── 研究地圖：可以點的 HTML ──────────────────────────────────────────────
@@ -420,7 +420,7 @@ def whiten():
         A, B = (cx + u * a, cy), (cx, cy - u * b)
         return svg(cloud, ln(30, cy, 270, cy, LINE, 1.4), ln(cx, 6, cx, 194, LINE, 1.4), ell, ln(cx, cy, *A, V, 3), ln(cx, cy, *B, H, 3),
                    circ(*A, 6, V), circ(*B, 6, H), tx(A[0] + 13, cy - 10, "A", V, "start", b=True, size=18), tx(cx + 13, B[1] + 2, "B", H, "start", b=True, size=18))
-    return [(one(1, 3, 2, 3, ""), "**白化前。** 直方向的標準差是橫方向的三倍。平方距離是 A 的 $4$ 對 B 的 $9$，看起來 A 較好。"),
+    return [(one(1, 3, 2, 3, ""), "**白化前。** 垂直方向的標準差是水平方向的三倍。平方距離是 A 的 $4$ 對 B 的 $9$，看起來 A 較好。"),
             (one(1, 1, 2, 1, ""), "**每個方向除以標準差之後。** 雜訊變成圓的，平方距離是 A 的 $4$ 對 B 的 $1$，其實 B 較好。灰圈是一個標準差。")]
 
 
@@ -459,7 +459,7 @@ def rct():
     up, dn = cam(cone(m, 1)), cam(cone(m, -1))
     tri = lambda q: poly([(150, 100), q[np.argmin(q[:, 0])], q[np.argmax(q[:, 0])]], BAD, "none", op=.22) + poly(q, BAD, BAD, 1.8, .22)
     D = svg(ball(), tri(dn), tri(up), ln(150, 100, *cam([0, 0, 1.0]), INK, 1.5, "4 4"), tx(162, 14, "z", INK, m=True, size=18))
-    return [(A, "**先傾轉 $\\tau$ 拍一張，再以 $0^\\circ$ 拍一張。** 粒子都以同一面貼在膜上，$0^\\circ$ 的影像只差平面內的 $\\psi_i$。"),
+    return [(A, "**先傾斜 $\\tau$ 拍一張，再以 $0^\\circ$ 拍一張。** 粒子都以同一面貼在膜上，$0^\\circ$ 的影像只差平面內的 $\\psi_i$。"),
             (B, "**投影方向落在圓錐上。** $\\psi_i$ 在一圈內均勻，方向就均勻分布在半頂角 $\\tau$ 的圓錐。"),
             (D, "**Fourier 空間缺兩個圓錐。** 沿 $z$ 軸、半頂角 $90^\\circ-\\tau$ 的區域沒有任何切片通過。")]
 
@@ -472,8 +472,8 @@ def posterior():
         p = p / p.sum(); k = 122 / .085
         y = 160 - np.minimum(k * p, 140)
         return svg(poly([(24, 160), *zip(24 + 252 * x, y), (276, 160)], c, c, 2, .2), ln(24, 160, 276, 160, LINE, 1.5), tx(276, 190, "姿態", INK, "end", size=25))
-    return [(one(n(.45, .035), Z), "**單一而窄。** 取向可以定得很準。"), (one(n(.5, .16), H), "**拉長。** 接近軸對稱，繞軸的角度分不清。"),
-            (one(n(.25, .035) + .8 * n(.75, .035), POSE), "**兩個峰。** 偽對稱，或正反面相似。"), (one(1 + .06 * np.sin(17 * x) + .05 * np.cos(41 * x), NOISE), "**幾乎平坦。** 影像幾乎沒有取向的資訊。")]
+    return [(one(n(.45, .035), Z), "**單一而窄。** 角度可以估得很準。"), (one(n(.5, .16), H), "**拉長。** 接近軸對稱，繞軸的角度分不清。"),
+            (one(n(.25, .035) + .8 * n(.75, .035), POSE), "**兩個峰。** 偽對稱，或正反面相似。"), (one(1 + .06 * np.sin(17 * x) + .05 * np.cos(41 * x), NOISE), "**幾乎平坦。** 影像幾乎看不出角度。")]
 
 
 @fig()
@@ -546,18 +546,18 @@ def researchmap():
     ar = lambda cls, c: f'<i class="rm-a {cls}" style="--c:{c}" aria-hidden="true"></i>'
     lines = "".join((
         card("lab_mpca", "MPCA", "2012", "把影像當矩陣降維", "r13 c1", V), ar("r13 c2", V),
-        card("lab_2sdr", "2SDR", "2020", "再壓係數，自動選維度", "r13 c3", V), '<i class="rm-v" aria-hidden="true"></i>', ar("r1 c4", V), ar("r2 c4", V), ar("r3 c4", V),
+        card("lab_2sdr", "2SDR", "2020", "係數再降維，自動選維度", "r13 c3", V), '<i class="rm-v" aria-hidden="true"></i>', ar("r1 c4", V), ar("r2 c4", V), ar("r3 c4", V),
         card("lab_em2sdr", "EM-2SDR", "2025", "直接由投影估計三維變化", "r1 c5", V),
-        card("lab_2sdr", "Pre-Pro", "2020", "分類前去雜訊與初始對位", "r2 c5", V),
+        card("lab_2sdr", "Pre-Pro", "2020", "分類前去雜訊與初始對齊", "r2 c5", V),
         card("lab_gamma_sup", "γ-SUP", "2014", "不給類別數的穩健分群", "r4 c1", H), ar("r4 c24", H),
-        card("lab_alignment", "RE2DC", "2022 起", "降維、分群、對位合成一個迴圈", "r34 c5", H)))
+        card("lab_alignment", "RE2DC", "2022 起", "降維、分群、對齊合成一個迴圈", "r34 c5", H)))
     steps = (("影像與粒子", NOISE, (("lab_picking", "CRISP", "2024 起", "分割挑粒子"), ("lab_picking", "主動學習", "2025 起", "決定先標哪些"),
                               ("lab_picking", "偽標籤", "2026", "用沒標的影像"), ("lab_denoise", "去雜訊", "2023 起", "不需乾淨影像"))),
-             ("對位與分類", H, (("lab_alignment", "Cryo-RALib", "2021", "GPU 對位"), ("lab_alignment", "rAMI", "2021", "慣性矩讀角度"),
+             ("對齊與分類", H, (("lab_alignment", "Cryo-RALib", "2021", "GPU 對齊"), ("lab_alignment", "rAMI", "2021", "慣性矩讀角度"),
                           ("lab_gamma_sup", "γ-EM", "2023", "加速穩健 EM"))),
-             ("取向與重建", POSE, (("lab_cryoforum", "Cryo-forum", "2024", "取向附可信度"), ("lab_em2sdr", "動態重建 UQ", "2023", "可信區間"))),
-             ("異質性", Z, (("lab_network", "網路分析", "2020 起", "不估取向分構形"), ("lab_heterogeneity", "GMM 與流形", "2023 起", "連續構形"),
-                         ("lab_cleapa", "CLEAPA", "2023 起", "找構形路徑"), ("lab_intrinsic_dim", "本徵維度", "2026", "數自由度"))),
+             ("角度與重建", POSE, (("lab_cryoforum", "Cryo-forum", "2024", "角度與不確定性"), ("lab_em2sdr", "動態重建 UQ", "2023", "可信區間"))),
+             ("異質性", Z, (("lab_network", "網路分析", "2020 起", "不估角度也能分構形"), ("lab_heterogeneity", "GMM 與流形", "2023 起", "連續構形"),
+                         ("lab_cleapa", "CLEAPA", "2023 起", "找構形路徑"), ("lab_intrinsic_dim", "本徵維度", "2026", "估計自由度"))),
              ("建模", INK, (("lab_modeling", "銳化評估", "2025", "選對指標"), ("lab_modeling", "原子定位", "2026", "候選點變原子"))))
     grid = "".join(f'<div class="rm-g"><p style="--c:{c}">{t}</p>{"".join(card(*a, c=c) for a in cs)}</div>' for t, c, cs in steps)
     return (f'<div class="rm"><p class="rm-h">兩條方法主線</p><div class="rm-l">{lines}</div>'

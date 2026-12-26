@@ -20,11 +20,11 @@ rn, pn, _ = class2d(noise, truth); rf, pf, _ = class2d(noise, truth, zero_mask=F
 # hide
 mask = np.hypot(*np.meshgrid(np.arange(L) - L // 2, np.arange(L) - L // 2)) < 80 / 3 / 2; mm, pm, smm = em2d(noise * mask, truth, 1.0, 10); _, p0, _ = em2d(noise, truth, 1.0, 10)
 cc = lambda a, b: best_match(a, b)[0]; al = lambda a: best_match(a, truth)[1]
-print(f"RELION {ver}，{n} 張 {L}×{L} 影像"); print(f"有粒子：與真值的相關　自寫 EM {cc(mine[-1], truth):.3f}，relion_refine {cc(rel[-1], truth):.3f}；兩者互相 {cc(mine[-1], rel[-1]):.3f}"); print(f"最大事後機率的平均　自寫 {p1.mean():.2f}，relion_refine {p2.mean():.2f}；自寫的 σ 估計 {s1:.3f}")
+print(f"RELION {ver}，{n} 張 {L}×{L} 影像"); print(f"有粒子：與真值的相關　自寫 EM {cc(mine[-1], truth):.3f}，relion_refine {cc(rel[-1], truth):.3f}；兩者互相 {cc(mine[-1], rel[-1]):.3f}"); print(f"最大後驗機率的平均　自寫 {p1.mean():.2f}，relion_refine {p2.mean():.2f}；自寫的 σ 估計 {s1:.3f}")
 nm = lambda a: np.linalg.norm(a - a.mean()) / np.linalg.norm(truth - truth.mean())
 sc = lambda a: 0.0 if a.std() < 1e-9 else np.corrcoef(a.ravel(), truth.ravel())[0, 1]
 for t, a in (("硬指派", mh), ("自寫 EM", mn), ("relion_refine", rn), ("relion_refine，遮罩外補雜訊", rf), ("自寫 EM，影像先套遮罩", mm)): print(f"純雜訊，{t}：第 1 輪 相關 {sc(a[1]):.2f} 範數比 {nm(a[1]):.2f}；第 10 輪 相關 {sc(a[-1]):.2f} 範數比 {nm(a[-1]):.2f}")
-print(f"純雜訊第 10 輪的最大事後機率：自寫 {p0.mean():.2f}，套遮罩 {pm.mean():.2f}（σ 估計 {smm:.2f}），relion_refine {pn.mean():.2f}，遮罩外補雜訊 {pf.mean():.2f}"); value(rf=nm(rf[-1]), pf=pf.mean(), frac=mask.mean(), sf=np.sqrt(mask.mean()), mn=nm(mm[-1]), mc=sc(mm[-1]), ms=smm, mp=pm.mean(), pn=pn.mean(), p0=p0.mean())
+print(f"純雜訊第 10 輪的最大後驗機率：自寫 {p0.mean():.2f}，套遮罩 {pm.mean():.2f}（σ 估計 {smm:.2f}），relion_refine {pn.mean():.2f}，遮罩外補雜訊 {pf.mean():.2f}"); value(rf=nm(rf[-1]), pf=pf.mean(), frac=mask.mean(), sf=np.sqrt(mask.mean()), mn=nm(mm[-1]), mc=sc(mm[-1]), ms=smm, mp=pm.mean(), pn=pn.mean(), p0=p0.mean())
 fig, ax = plt.subplots(2, 5, figsize=(11, 4.6)); v = np.abs(truth).max(); kw = dict(vmin=-.15 * v, vmax=v)
 for a, im, t in zip(ax[0], (truth, real[0], blob, al(mine[-1]), al(rel[-1])), ("真值", "一張影像（有粒子）", "初始參考", "自寫 EM，10 輪", "relion_refine，10 輪")): show(a, im, t, **({} if a is ax[0][1] else kw))
 for a, im, t in zip(ax[1], (truth, noise[0], mh[-1], mn[-1], rn[-1]), ("初始參考＝真值", "一張影像（純雜訊）", "硬指派，10 輪", "自寫 EM，10 輪", "relion_refine，10 輪")): show(a, im, t, **({} if a is ax[1][1] else kw))

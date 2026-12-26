@@ -23,7 +23,7 @@ def elbo_grad(enc, dec, e, M, b, c, s2, eps):
     """e 是編碼器的輸入；M=AᵀA、b=Aᵀy、c=|y|²，所以 |y − A v|² = vᵀMv − 2vᵀb + c。"""
     n = len(e); he = fwd(enc, e); m, lv = np.split(he[-1], 2, 1)
     z = m + np.exp(lv / 2) * eps                                              # 重參數化
-    hd = fwd(dec, z); v = hd[-1]; Mv = np.einsum("nij,nj->ni", M, v)          # 解碼出體積，投影後與影像比較
+    hd = fwd(dec, z); v = hd[-1]; Mv = np.einsum("nij,nj->ni", M, v)          # 解碼出密度圖，投影後與影像比較
     rec = (np.sum(v * (Mv - 2 * b), 1) + c) / (2 * s2); kl = .5 * np.sum(m ** 2 + np.exp(lv) - lv - 1, 1)
     Gd, gz = back(dec, hd, (Mv - b) / s2 / n)                                 # 梯度先傳過解碼器，再傳到 z
     gm = gz + m / n; gv = gz * eps * np.exp(lv / 2) / 2 + .5 * (np.exp(lv) - 1) / n
@@ -58,10 +58,10 @@ loss ← |y − A V|²/2σ² + KL(N(m,s²) | N(0,1))
 反向傳播，更新兩個網路"""
 vol = lambda v: (Q @ v).reshape(L, L, L).sum(0)
 def frame():
-    m = fwd(enc, E)[-1][:, 0]; fig, ax = plt.subplots(1, 5, figsize=(12.5, 2.7), gridspec_kw={"width_ratios": [1.5, 1, 1, 1, 1.4]}); ax[0].scatter(np.degrees(t[::2]), m[::2], s=3, color=BLUE); ax[0].set_title("潛座標對真實轉角（度）"); ax[0].set_ylim(-3.5, 3.5); q = np.quantile(m, [.03, .5, .97])
+    m = fwd(enc, E)[-1][:, 0]; fig, ax = plt.subplots(1, 5, figsize=(12.5, 2.7), gridspec_kw={"width_ratios": [1.5, 1, 1, 1, 1.4]}); ax[0].scatter(np.degrees(t[::2]), m[::2], s=3, color=BLUE); ax[0].set_title("潛在座標對真實轉角（度）"); ax[0].set_ylim(-3.5, 3.5); q = np.quantile(m, [.03, .5, .97])
     for a_, v, nm in zip(ax[1:4], fwd(dec, q[:, None])[-1], ("z 的 3% 分位", "中位數", "97% 分位")): show(a_, vol(v), nm, vmin=0, vmax=8)
     ax[4].plot(range(1, len(hist) + 1), hist, color=ORANGE); ax[4].set_title("−ELBO（每張影像，減去常數）"); ax[4].set_xlim(0, 40); ax[4].set_xlabel("輪數"); return fig
-txt = {0: "起點：解碼器輸出共識結構，幾乎和 z 無關；編碼器的輸出也沒有意義。", 1: "第 1 輪：每張影像已經給解碼器一點梯度。", 3: "第 3 輪：潛座標開始和轉角有關。", 8: "第 8 輪：兩端的結構分開，臂在不同位置。", 20: "第 20 輪：中間的結構也清楚了，不是兩端的疊影。", 40: "第 40 輪：停止。潛座標隨轉角單調改變，但刻度與正負號都是任意的。"}
+txt = {0: "起點：解碼器輸出共識結構，幾乎和 z 無關；編碼器的輸出也沒有意義。", 1: "第 1 輪：每張影像已經給解碼器一點梯度。", 3: "第 3 輪：潛在座標開始和轉角有關。", 8: "第 8 輪：兩端的結構分開，臂在不同位置。", 20: "第 20 輪：中間的結構也清楚了，不是兩端的疊影。", 40: "第 40 輪：停止。潛在座標隨轉角單調改變，但刻度與正負號都是任意的。"}
 frames.append((frame(), txt[0], [1])); N = 40
 for ep in range(1, N + 1):
     idx = rng.permutation(n); l_ = []
@@ -82,7 +82,7 @@ def ppca(r, it=30):
         MW = M @ W; Gi = np.linalg.inv(np.einsum("ir,nis->nrs", W, MW) + s2 * np.eye(r)); z = np.einsum("nrs,ns->nr", Gi, r0 @ W); Cz = np.einsum("nr,ns->nrs", z, z) + s2 * Gi; Hw = np.einsum("nrs,nij->risj", Cz, M, optimize=True).reshape(r * d, -1); W = np.linalg.solve(Hw + 1e-4 * np.trace(Hw) / len(Hw) * np.eye(len(Hw)), (z.T @ r0).ravel()).reshape(r, d).T
     return mu + z @ W.T, z
 sp = lambda q: abs(spearmanr(q, t)[0]); P1, z1 = ppca(1); P3, _ = ppca(3); Qe, Qp = fwd(dec, m)[-1], post @ Dg
-print(f"座標與轉角的 Spearman：PPCA {sp(z1[:, 0]):.3f}，VAE 編碼器 {sp(m[:, 0]):.3f}，同一解碼器的真事後平均 {sp(zb):.3f}"); print(f"結構誤差（除以總變異）：平均結構 {err(mu[None]):.3f}，PPCA r=1 {err(P1):.3f}，r=3 {err(P3):.3f}，VAE 1 維 {err(Qe):.3f}，VAE 改用真事後 {err(Qp):.3f}")
+print(f"座標與轉角的 Spearman：PPCA {sp(z1[:, 0]):.3f}，VAE 編碼器 {sp(m[:, 0]):.3f}，同一解碼器的真後驗平均 {sp(zb):.3f}"); print(f"結構誤差（除以總變異）：平均結構 {err(mu[None]):.3f}，PPCA r=1 {err(P1):.3f}，r=3 {err(P3):.3f}，VAE 1 維 {err(Qe):.3f}，VAE 改用真後驗 {err(Qp):.3f}")
 value(sp1=sp(z1[:, 0]), spe=sp(m[:, 0]), spp=sp(zb), e0=err(mu[None]), e1=err(P1), e3=err(P3), ee=err(Qe), ep=err(Qp))
 fig, ax = plt.subplots(3, 5, figsize=(9.5, 5.8))
 for j, u in enumerate(np.radians([-65, -32, 0, 32, 65])):

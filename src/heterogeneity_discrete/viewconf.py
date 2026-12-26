@@ -1,4 +1,4 @@
-"""觀看方向與構形，哪一個在二維影像裡造成比較多變異？"""
+"""投影方向與構形，哪一個在二維影像裡造成比較多變異？"""
 import numpy as np
 from _lab import plt, save, show, value, BLUE, ORANGE, GRAY
 from _spa import CENTERS, project, random_rotations
@@ -29,7 +29,7 @@ frac = [np.var([sc[vv == v, j].mean() for v in range(nv)]) / sc[:, j].var() for 
 one = X[0] - X[0].mean(0); u1, s1, v1 = np.linalg.svd(one, full_matrices=False)
 rho = abs(np.corrcoef(u1[:, 0], s)[0, 1])
 fig, ax = plt.subplots(1, 3, figsize=(10.5, 3))
-ax[0].bar(["觀看方向", "構形"], [view / total, conf / total], color=[GRAY, BLUE], width=.55); ax[0].set_title("占總變異的比例"); ax[0].set_ylim(0, 1)
+ax[0].bar(["投影方向", "構形"], [view / total, conf / total], color=[GRAY, BLUE], width=.55); ax[0].set_title("占總變異的比例"); ax[0].set_ylim(0, 1)
 ax[1].bar(np.arange(1, 11), frac, color=GRAY, label="方向"); ax[1].bar(np.arange(1, 11), 1 - np.array(frac), bottom=frac, color=BLUE, label="構形")
 ax[1].set_ylim(0, 1.28); ax[1].legend(ncol=2, fontsize=9, loc="upper center"); ax[1].set_title("前 10 個二維主成分的變異來源"); ax[1].set_xlabel("主成分"); ax[1].set_xticks([1, 4, 7, 10])
 ax[2].plot(np.degrees(s), u1[:, 0] * s1[0], "o", color=ORANGE); ax[2].set_title("只看同一個方向時的第一主成分"); ax[2].set_xlabel("真實轉角（度）")

@@ -1,4 +1,4 @@
-"""q 指數權重：有限支撐與影響函數"""
+"""q 指數權重：緊支撐與影響函數"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, GRAY, RED
 from _gsup import weight

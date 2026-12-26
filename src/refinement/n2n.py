@@ -1,4 +1,4 @@
-"""從成對的半圖學去噪：一個線性的 noise2noise 去噪器。"""
+"""從成對的半圖學去雜訊：一個線性的 noise2noise 去雜訊器。"""
 import numpy as np
 from _spa import random_rotations, volume
 from _ops import disc, fsc, ft2, images, molecule, shell_filter, solve
@@ -31,7 +31,7 @@ for s in (7, 41, 42, 43):                                                # 沒�
     if keep is None: keep = (T, h1, w, d, fsc(h1, T), fsc(d, T), fsc(denoise(h1), denoise(h2)), F)
 T, h1, w, d, f1, f2, f3, F = keep; fig, ax = plt.subplots(1, 5, figsize=(12.6, 2.8), gridspec_kw={"width_ratios": [1, 1, 1, 1, 1.5]})
 for a, u, t in zip(ax, (T, h1, w, d), ("真值", f"半圖，誤差 {res[0][0]:.2f}", f"Wiener，誤差 {res[0][1]:.2f}", f"學到的，誤差 {res[0][2]:.2f}")): show(a, u[16], t, vmin=-.2 * T.max(), vmax=T[16].max())
-x = np.arange(1, 16); ax[4].plot(x, F[1:], color=GRAY, label="兩張半圖之間"); ax[4].plot(x, f3[1:], color=ORANGE, label="去噪後，兩半之間"); ax[4].plot(x, np.clip(f2[1:], 0, 1) ** 2, "--", color=BLUE, label="去噪後，與真值的 FSC²"); ax[4].plot(x, np.clip(f1[1:], 0, 1) ** 2, ":", color=GREEN, label="去噪前，與真值的 FSC²"); ax[4].legend(fontsize=8); ax[4].set_xlabel("頻率殼"); ax[4].set_ylim(-.1, 1.05)
+x = np.arange(1, 16); ax[4].plot(x, F[1:], color=GRAY, label="兩張半圖之間"); ax[4].plot(x, f3[1:], color=ORANGE, label="去雜訊後，兩半之間"); ax[4].plot(x, np.clip(f2[1:], 0, 1) ** 2, "--", color=BLUE, label="去雜訊後，與真值的 FSC²"); ax[4].plot(x, np.clip(f1[1:], 0, 1) ** 2, ":", color=GREEN, label="去雜訊前，與真值的 FSC²"); ax[4].legend(fontsize=8); ax[4].set_xlabel("頻率殼層"); ax[4].set_ylim(-.1, 1.05)
 save(fig, "n2n")
-r = np.mean(res, 0); print("四個沒看過的分子，平均相對誤差　半圖 %.2f　Wiener %.2f　學到的 %.2f" % tuple(r)); print("第 10 殼：去噪後兩半之間的 FSC %.2f，與真值的 FSC² %.2f，去噪前的半圖 FSC %.2f" % (f3[10], max(f2[10], 0) ** 2, F[10]))
+r = np.mean(res, 0); print("四個沒看過的分子，平均相對誤差　半圖 %.2f　Wiener %.2f　學到的 %.2f" % tuple(r)); print("第 10 殼：去雜訊後兩半之間的 FSC %.2f，與真值的 FSC² %.2f，去雜訊前的半圖 FSC %.2f" % (f3[10], max(f2[10], 0) ** 2, F[10]))
 value(raw=r[0], wiener=r[1], learned=r[2], half10=f3[10], true10=max(f2[10], 0) ** 2, before10=F[10])

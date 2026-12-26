@@ -1,6 +1,6 @@
 """全站共用的小型成像模擬器。
 
-假體是幾顆三維高斯球的和，所以投影有閉式解：旋轉中心、丟掉 z、再畫二維高斯。
+模擬分子是幾顆三維高斯球的和，所以投影有閉式解：旋轉中心、丟掉 z、再畫二維高斯。
 座標以像素為單位，原點在影像中央。
 """
 import numpy as np
@@ -45,7 +45,7 @@ def project(R, L=32, shifts=None, centers=CENTERS, widths=WIDTHS, amps=AMPS):
 
 
 def volume(L=32, centers=CENTERS, widths=WIDTHS, amps=AMPS):
-    """體積 V[z, y, x]。"""
+    """密度圖 V[z, y, x]。"""
     x = np.arange(L) - L // 2
     Z, Y, X = np.meshgrid(x, x, x, indexing="ij")
     V = np.zeros((L, L, L))

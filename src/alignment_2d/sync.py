@@ -9,7 +9,7 @@ def measure(theta, p, rng):
     H = np.triu(np.exp(1j * D), 1); return H + H.conj().T
 
 def spectral(H, iters=100):
-    """最大特徵向量（用平移過的冪次法），再把每個元素投影回單位圓。"""
+    """最大特徵值的特徵向量（用平移過的冪次法），再把每個元素投影回單位圓。"""
     v = np.random.default_rng(0).normal(size=len(H)) + 0j; c = 2 * np.sqrt(len(H))
     for _ in range(iters): v = H @ v + c * v; v /= np.linalg.norm(v)
     return np.angle(v), np.real(v.conj() @ H @ v)

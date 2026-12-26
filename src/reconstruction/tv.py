@@ -21,7 +21,7 @@ def tv(mu, rho=300.0, outer=30):
         op = lambda v: apply(K, v) + rho * gradT(grad(v))
         x = x + cg(op, rhs - op(x), 4)                              # 二次的子問題，只做 4 步 CG
         d = grad(x) + u; size = np.sqrt(np.sum(d ** 2, 0)) + 1e-12
-        p = d * np.maximum(1 - mu / rho / size, 0)                  # 向量軟閾值
+        p = d * np.maximum(1 - mu / rho / size, 0)                  # 向量軟門檻
         u = d - p; gap.append(np.linalg.norm(grad(x) - p) / np.linalg.norm(p + 1e-12))
     return x, gap
 
@@ -33,7 +33,7 @@ s = shells(L).ravel(); tau2 = (np.bincount(s, abs(ft3(V)).ravel() ** 2) / np.bin
 i, j = int(np.argmin([err(u) for u in tk])), int(np.argmin([err(u[0]) for u in tvs])); U1, (U2, gap) = tk[i], tvs[j]
 fig, ax = plt.subplots(1, 6, figsize=(13, 2.7), gridspec_kw={"width_ratios": [1, 1, 1, 1, 1.4, 1.4]})
 for a, u, t in zip(ax, (V, U1, U3, U2), ("真值", f"Tikhonov，誤差 {err(U1):.2f}", f"逐殼先驗，誤差 {err(U3):.2f}", f"TV，誤差 {err(U2):.2f}")): show(a, u[16], t, vmin=-.1 * V.max(), vmax=V[16].max())
-ax[4].plot(np.arange(1, 16), fsc(U1, V)[1:], color=ORANGE, label="Tikhonov"); ax[4].plot(np.arange(1, 16), fsc(U3, V)[1:], color=GREEN, label="逐殼先驗"); ax[4].plot(np.arange(1, 16), fsc(U2, V)[1:], color=BLUE, label="TV"); ax[4].legend(fontsize=9); ax[4].set_title("和真值的 FSC"); ax[4].set_xlabel("頻率殼")
+ax[4].plot(np.arange(1, 16), fsc(U1, V)[1:], color=ORANGE, label="Tikhonov"); ax[4].plot(np.arange(1, 16), fsc(U3, V)[1:], color=GREEN, label="逐殼先驗"); ax[4].plot(np.arange(1, 16), fsc(U2, V)[1:], color=BLUE, label="TV"); ax[4].legend(fontsize=9); ax[4].set_title("和真值的 FSC"); ax[4].set_xlabel("頻率殼層")
 ax[5].semilogx(lams / lams[i], [err(u) for u in tk], "o-", color=ORANGE); ax[5].semilogx(mus / mus[j], [err(u[0]) for u in tvs], "o-", color=BLUE); ax[5].axhline(err(U3), color=GREEN, ls=":"); ax[5].set_xlabel("參數／最佳參數"); ax[5].set_title("相對誤差")
 save(fig, "tv")
 print("Tikhonov 各參數的誤差", np.round([err(u) for u in tk], 2).tolist()); print("TV 各參數的誤差　　　", np.round([err(u[0]) for u in tvs], 2).tolist())

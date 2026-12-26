@@ -18,7 +18,7 @@ def projection_matrix(R):
     return csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(L ** 2, L ** 3))
 
 def shift_ctf(img, t, H, adjoint=False):
-    """H T_t 或它的伴隨：在 Fourier 域乘上對角元素，伴隨時取共軛。"""
+    """H T_t 或它的伴隨：在 Fourier 空間乘上對角元素，伴隨時取共軛。"""
     f = np.fft.fftfreq(L); D = H * np.exp(-2j * np.pi * (f[None] * t[0] + f[:, None] * t[1]))
     D[h, :] = D[:, h] = 0                                     # Nyquist 列與行不成對，略去以保持影像為實數
     return np.real(np.fft.ifft2(np.fft.fft2(img.reshape(L, L)) * (D.conj() if adjoint else D))).ravel()
@@ -39,5 +39,5 @@ V = volume(L, centers=__import__("_spa").CENTERS * .7, widths=__import__("_spa")
 one = (P.T @ p).reshape(L, L, L); many = np.zeros(L ** 3)
 for Ri in random_rotations(300, rng): Pi = projection_matrix(Ri); many += Pi.T @ (Pi @ V.ravel())
 fig, ax = plt.subplots(1, 4, figsize=(9.6, 2.7))
-show(ax[0], V[h], "體積剖面 $z=0$"); show(ax[1], p.reshape(L, L), "一張投影 $PV$"); show(ax[2], one[h], "一張的反投影 $P^{\\sf T} PV$"); show(ax[3], many.reshape(L, L, L)[h], "300 張反投影相加")
+show(ax[0], V[h], "密度圖剖面 $z=0$"); show(ax[1], p.reshape(L, L), "一張投影 $PV$"); show(ax[2], one[h], "一張的反投影 $P^{\\sf T} PV$"); show(ax[3], many.reshape(L, L, L)[h], "300 張反投影相加")
 save(fig, "adjoint")

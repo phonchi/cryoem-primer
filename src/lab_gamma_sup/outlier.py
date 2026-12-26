@@ -1,4 +1,4 @@
-"""兩成影像沒對準：γ-SUP 與 k-means 怎麼處理"""
+"""兩成影像沒對齊：γ-SUP 與 k-means 怎麼處理"""
 import numpy as np
 from sklearn.cluster import KMeans
 from _lab import plt, save, show, value
@@ -11,7 +11,7 @@ bad = np.zeros(n, bool); bad[rng.choice(n, n // 5, replace=False)] = True
 turn = np.where(bad, np.deg2rad(7.2) * rng.integers(1, 7, n), 0)       # 轉 7.2 到 43.2 度，和論文相同
 Y, clean, z, sig = views(K, [m] * K, snr=0.2, L=32, seed=0, turn=turn)
 F = (mpca_scores(Y, 8, r) / sig).astype(np.float32)
-truth = np.where(bad, K + np.arange(n), z)                             # 每張沒對準的影像自成一類
+truth = np.where(bad, K + np.arange(n), z)                             # 每張沒對齊的影像自成一類
 
 def impurity(truth, lab):
     """論文的兩個指標：輸出群混了別類的張數，以及真類別被拆散的張數。"""
@@ -31,11 +31,11 @@ def report(name, key, lab):
     a, b = impurity(truth, lab); c = np.bincount(lab); big = np.flatnonzero(c >= 10)
     inbig = np.isin(lab, big); caught = (~inbig[bad]).mean(); lost = (~inbig[~bad]).mean()
     err = []
-    for k in range(K):                                                # 每個真類別找張數最多的輸出群，量類平均中的訊號誤差
+    for k in range(K):                                                # 每個真類別找張數最多的輸出群，量類別平均中的訊號誤差
         g = np.bincount(lab[(z == k) & ~bad]).argmax(); err.append(((clean[lab == g].mean(0) - ref[k]) ** 2).sum() / (ref[k] ** 2).sum())
     print(f"{name:<22}{len(c):5d}{len(big):8d}{a:8d}{b:8d}{caught:10.2f}{lost:10.2f}{np.mean(err):10.3f}")
     value(**{key + "K": len(c), key + "big": len(big), key + "imp": int(a), key + "cimp": int(b), key + "out": caught, key + "lost": lost, key + "err": float(np.mean(err))})
-print(f"γ-SUP 選到 τ = {tau}；{bad.sum()} 張沒對準\n方法                    群數  ≥10張   混雜    拆散   離群排除  好圖遺失  平均影像偏差"); value(tau=float(tau), nbad=int(bad.sum()))
+print(f"γ-SUP 選到 τ = {tau}；{bad.sum()} 張沒對齊\n方法                    群數  ≥10張   混雜    拆散   離群排除  誤排正常影像  平均影像偏差"); value(tau=float(tau), nbad=int(bad.sum()))
 report("γ-SUP", "s", lab)
 kms = {}
 for k in (20, 40, 120):

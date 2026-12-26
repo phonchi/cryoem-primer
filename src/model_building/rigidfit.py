@@ -16,7 +16,7 @@ def core_weights(m):
 def lcc_scan(V, probe, w):
     """對所有平移一次算出加權的局部相關。V 與 probe 同尺寸，probe 在中心。"""
     W = w.sum(); p = np.where(w > 0, probe, 0); m = (w * p).sum() / W; p = p - m
-    p = p / np.sqrt((w * p ** 2).sum() / W)                                 # 在權重下零均值、單位變異數
+    p = p / np.sqrt((w * p ** 2).sum() / W)                                 # 在權重下平均為 0、單位變異數
     X = lambda a, b: irfftn(rfftn(a) * rfftn(np.fft.ifftshift(b)).conj(), a.shape)
     gc, a1, a2 = X(V, w * p), X(V, w), X(V ** 2, w)                         # 三次卷積
     var = np.maximum(a2 / W - (a1 / W) ** 2, 1e-4 * V.var())
@@ -54,7 +54,7 @@ for ri, res in enumerate(ress):
                 if ri == 1 and t == 0 and ni == 1 and k == 1: keepmap = (V, sc[b].max(0), T[b]); assert np.allclose(sc[b], lcc_scan(V, T[b], C[b]), atol=2e-3)
     if ri == 1: vol = M[0].sum() * pix ** 3; nind = vol / res ** 3; sz = 1 / np.sqrt(nind - 3)
 hit /= trials
-fig, ax = plt.subplots(1, 5, figsize=(13, 2.9), gridspec_kw={"width_ratios": [1, 1, 1, 1.35, 1.35]}); show(ax[0], keepmap[0].sum(0), "複合體，15 Å"); show(ax[1], keepmap[2].sum(0), "探針（最佳取向）"); show(ax[2], keepmap[1], "平移分數（沿 $z$ 取最大）")
+fig, ax = plt.subplots(1, 5, figsize=(13, 2.9), gridspec_kw={"width_ratios": [1, 1, 1, 1.35, 1.35]}); show(ax[0], keepmap[0].sum(0), "複合體，15 Å"); show(ax[1], keepmap[2].sum(0), "探針（最佳角度）"); show(ax[2], keepmap[1], "平移分數（沿 $z$ 取最大）")
 for ni, t in enumerate(("幾乎沒有雜訊", "每格 SNR = 1")):
     for k, c in enumerate((GRAY, BLUE, GREEN)): ax[3 + ni].plot(ress, hit[ni, k] + (k - 1) * .012, "o-", color=c, label=names[k])
     ax[3 + ni].set_ylim(-.05, 1.08); ax[3 + ni].set_xlabel("解析度（Å）"); ax[3 + ni].set_title("找對的比例：" + t)

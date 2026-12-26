@@ -8,7 +8,7 @@ from _spa import project, random_rotations, grid
 
 
 def candidates(n, frac, rng, L=32, snr=0.1):
-    """候選小圖：粒子、污染物（亮盤或亮邊）、純雜訊。"""
+    """候選小圖：粒子、汙染物（亮盤或亮邊）、純雜訊。"""
     X, Y = grid(L)
     k = rng.choice(3, n, p=[frac, (1 - frac) * .4, (1 - frac) * .6])
     x = np.zeros((n, L, L))
@@ -73,7 +73,7 @@ for r in range(REP):
 
 n = INIT + STEP * np.arange(ROUNDS)
 print(f"{REP} 次重複，標註 {n[-1]} 個候選之後")
-print("                  平均精確率 AP（標準差）  F1（標準差）  查詢到粒子的比例")
+print("                  平均 precision AP（標準差）  F1（標準差）  查詢到粒子的比例")
 for a, rule in enumerate(RULES):
     print(f"{rule:<14s} {AP[a, :, -1].mean():.3f} ({AP[a, :, -1].std(ddof=1):.3f})   {F1[a, :, -1].mean():.3f} ({F1[a, :, -1].std(ddof=1):.3f})   {ACC[a].mean():.2f}")
 d = AP[1, :, -1] - AP[0, :, -1]
@@ -92,7 +92,7 @@ for a, rule in enumerate(RULES):
     for q, M in ((0, AP), (1, F1)):
         m, se = M[a].mean(0), M[a].std(0, ddof=1) / np.sqrt(REP)
         ax[q].plot(n, m, "o-", color=C[a], ms=4, label=rule); ax[q].fill_between(n, m - 2 * se, m + 2 * se, color=C[a], alpha=.15)
-ax[0].set(xlabel="已標註候選數", ylabel="測試集平均精確率", title="排序能力"); ax[1].set(xlabel="已標註候選數", ylabel="測試集 F1", title="門檻 0.5 的分類")
+ax[0].set(xlabel="已標註候選數", ylabel="測試集平均 precision", title="排序能力"); ax[1].set(xlabel="已標註候選數", ylabel="測試集 F1", title="門檻 0.5 的分類")
 ax[0].legend(fontsize=9)
 ax[2].barh(range(4), ACC.mean(1), color=C); ax[2].axvline(.2, color=RED, ls="--", lw=1.2); ax[2].set_yticks(range(4), RULES)
 ax[2].invert_yaxis(); ax[2].set(xlabel="查詢到的候選中粒子的比例", title="接受率")

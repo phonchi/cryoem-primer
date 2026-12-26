@@ -6,7 +6,7 @@ g = np.arange(BOX) - BOX // 2
 MASK = (np.add.outer(g ** 2, g ** 2) <= 16 ** 2).astype(float)      # 半徑 16 像素的圓形遮罩
 
 def conv(F, h, L):
-    """h 以盒子中心為原點，計算 Σ_u h(u) y(r+u)。F 是 y 的 FFT。"""
+    """h 以方框中心為原點，計算 Σ_u h(u) y(r+u)。F 是 y 的 FFT。"""
     b = len(h); H = np.zeros((L, L)); H[:b, :b] = h; H = np.roll(H, (-(b // 2), -(b // 2)), (0, 1))
     return np.real(np.fft.ifft2(F * np.fft.fft2(H).conj()))
 

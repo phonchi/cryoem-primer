@@ -15,7 +15,7 @@ rng = np.random.default_rng(3)
 one = np.tile([0.4, 0.9, 0.0], (n, 1)); spin = one.copy(); spin[:, 2] = rng.uniform(0, 2 * np.pi, n)
 sets = {"只有位移": clean(one, rng.normal(scale=1.5, size=(n, 2))),
         "平面內旋轉": clean(spin, 0),
-        "所有觀看方向": clean(None, 0)}
+        "所有投影方向": clean(None, 0)}
 
 def dims(X, share=0.95):
     X = X - X.mean(0); lam = np.linalg.svd(X.reshape(n, -1), compute_uv=False) ** 2

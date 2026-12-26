@@ -12,7 +12,7 @@ def through_ctf(img, defocus=2.0):
     return np.real(np.fft.ifft2(np.fft.fft2(img) * np.abs(ctf(img.shape[-1], defocus, pixel=PX, B=80.0))))
 
 def micrograph(L, n, rng, amp=1.0, junk=0, ramp=0.0, noise=1.0, gap=30):
-    """n 顆粒子、junk 塊污染、背景明暗梯度，再加白雜訊。粒子是亮的。回傳影像與真實中心 (x, y)。"""
+    """n 顆粒子、junk 塊汙染、背景明暗梯度，再加白雜訊。粒子是亮的。回傳影像與真實中心 (x, y)。"""
     xy = []
     while len(xy) < n + junk:
         c = rng.integers(BOX // 2 + 4, L - BOX // 2 - 4, 2)
@@ -20,7 +20,7 @@ def micrograph(L, n, rng, amp=1.0, junk=0, ramp=0.0, noise=1.0, gap=30):
     xy = np.array(xy).reshape(-1, 2); obj = np.zeros((L, L)); h = BOX // 2; amps = np.broadcast_to(amp, n); amp = np.mean(amp)
     for a, (x, y), p in zip(amps, xy[:n], project(random_rotations(n, rng), BOX) if n else []):
         obj[y - h:y + h, x - h:x + h] += a * p / 12
-    for x, y in xy[n:]:                                  # 污染：小而亮的冰塊
+    for x, y in xy[n:]:                                  # 汙染：小而亮的冰塊
         blob = np.zeros((L, L)); blob[y, x] = 1; s = rng.uniform(3, 5); obj += amp * 1.5 * 2 * np.pi * s * s * gaussian_filter(blob, s)
     X, Y = np.meshgrid(np.linspace(-1, 1, L), np.linspace(-1, 1, L))
     return through_ctf(obj) + ramp * (X + .6 * Y + .5 * X * Y) + noise * rng.normal(size=(L, L)), xy[:n]

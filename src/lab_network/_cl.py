@@ -1,4 +1,4 @@
-"""共通線距離的工具：合成多構形投影、取中央截線、算兩兩距離、建 kNN 圖。"""
+"""共同線距離的工具：合成多構形投影、取中央截線、算兩兩距離、建 kNN 圖。"""
 import logging
 import numpy as np
 import networkx as nx
@@ -43,7 +43,7 @@ def lines(imgs, A=60, kmax=7):
 
 
 def line_dist(P, Q=None):
-    """兩兩共通線距離：在所有線對中取最小的平方差。反方向的線是共軛。"""
+    """兩兩共同線距離：在所有線對中取最小的平方差。反方向的線是共軛。"""
     Q = P if Q is None else Q
     n, A, K = P.shape; q = Q.reshape(-1, K); D = np.zeros((n, len(Q)), np.float32)
     qr = np.concatenate([q.real, q.imag], 1).astype(np.float32); qc = np.concatenate([q.real, -q.imag], 1).astype(np.float32); q2 = (qr ** 2).sum(1)
@@ -76,7 +76,7 @@ def accuracy(z, lab):
 
 
 def split2(G):
-    """模組度矩陣的最大特徵向量，依正負號切成兩群。"""
+    """模組度矩陣的最大特徵值的特徵向量，依正負號切成兩群。"""
     A = nx.to_numpy_array(G); k = A.sum(1); B = A - np.outer(k, k) / k.sum()
     return (np.linalg.eigh(B)[1][:, -1] > 0).astype(int)
 

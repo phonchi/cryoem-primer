@@ -1,4 +1,4 @@
-"""CLEAPA 公開的 Hsp90 潛座標：重算距離指標，並重跑一次路徑搜尋。"""
+"""CLEAPA 公開的 Hsp90 潛在座標：重算距離指標，並重跑一次路徑搜尋。"""
 import io, os, pickle
 from pathlib import Path
 import numpy as np
@@ -15,8 +15,8 @@ class NumpyOnly(pickle.Unpickler):
         raise pickle.UnpicklingError(f"{module}.{name}")
 
 z = NumpyOnly(io.BytesIO((ROOT / "z_8/z.49.pkl").read_bytes())).load()      # 56,000 × 8
-occ = np.load(ROOT / "noise_occ_1120.npy").astype(int)                       # 20 × 20 的占比圖
-label = np.repeat(np.repeat(np.arange(1, 401), occ.T.ravel()), 50)           # 每個體積 50 張投影
+occ = np.load(ROOT / "noise_occ_1120.npy").astype(int)                       # 20 × 20 的比例圖
+label = np.repeat(np.repeat(np.arange(1, 401), occ.T.ravel()), 50)           # 每張密度圖 50 張投影
 state = lambda x, y: 20 * (x - 1) + y
 near = lambda p: np.argmin(((z - p) ** 2).sum(1))
 center = lambda x, y: near(z[label == state(x, y)].mean(0))
@@ -46,7 +46,7 @@ R = {k: report(p) for k, p in paths.items()}
 x = np.arange(3)
 for i, (k, c) in enumerate((("default", PURPLE), ("quantile", ORANGE), ("polaris", GRAY), ("eng", BLUE))):
     ax[1].bar(x + (i - 1.5) * .2, R[k], .19, color=c, label=names[k])
-ax[1].set_xticks(x, ["到過渡態", "平均", "最大"]); ax[1].set_ylabel("八維潛空間的距離"); ax[1].set_ylim(0, 4.6); ax[1].legend(fontsize=9, ncol=2)
+ax[1].set_xticks(x, ["到過渡態", "平均", "最大"]); ax[1].set_ylabel("八維潛在空間的距離"); ax[1].set_ylim(0, 4.6); ax[1].legend(fontsize=9, ncol=2)
 save(fig, "hsp90")
 print("方法        過渡態距離   平均距離   最大距離   點數")
 for k in names: print(f"{names[k]:<8s}" + "".join(f"{v:10.3f}" for v in R[k]) + f"{len(paths[k]):8d}")

@@ -27,13 +27,13 @@ def basis(step, rad=7.0):
     return c[np.linalg.norm(c, axis=1) <= rad]
 
 def by_angle(a, na, *arrs):
-    """每個方向把 arrs 加總（用來累積法方程式）。"""
+    """每個方向把 arrs 加總（用來累積正規方程式）。"""
     out = [np.zeros((na,) + v.shape[1:]) for v in arrs]
     for o, v in zip(out, arrs): np.add.at(o, a, v)
     return out
 
 def solve_expansion(y, a, P, F, lam):
-    """min Σ_s ‖y_s − P_{a_s} Σ_l F_{sl} α_l‖² + λ Σ_l‖α_l‖²：F 全為 1 時是平均體積，F 為 Laplacian 特徵向量時是 spectral volumes。"""
+    """min Σ_s ‖y_s − P_{a_s} Σ_l F_{sl} α_l‖² + λ Σ_l‖α_l‖²：F 全為 1 時是平均密度圖，F 為 Laplacian 特徵向量時是 spectral volumes。"""
     na, L, d = P.shape; r = F.shape[1]
     G, b = by_angle(a, na, F[:, :, None] * F[:, None, :], F[:, :, None] * y[:, None, :])
     M = np.einsum("aij,aik->ajk", P, P, optimize=True); rhs = np.einsum("ali,aij->lj", b, P, optimize=True)
@@ -45,7 +45,7 @@ def solve_expansion(y, a, P, F, lam):
     return cg(op, rhs.ravel(), rtol=1e-4, maxiter=150)[0].reshape(r, d)
 
 def coords(R, a, P, W, s2):
-    """潛變數的事後平均與共變異數（每個方向一個）；先驗 N(0,I)。"""
+    """潛在變數的後驗平均與共變異數（每個方向一個）；先驗 N(0,I)。"""
     PW = P @ W; S = np.linalg.inv(np.einsum("aij,aik->ajk", PW, PW) / s2 + np.eye(W.shape[1]))
     return np.einsum("njk,nk->nj", S[a], np.einsum("nij,ni->nj", PW[a], R)) / s2, S
 
@@ -60,7 +60,7 @@ def cov_pca(R, a, P, q, s2, iters=60):
     l, U = np.linalg.eigh((C + C.T) / 2); return U[:, -q:] * np.sqrt(np.maximum(l[-q:], 1e-9))
 
 def ppca(R, a, P, q, s2, rng, lam, iters=25):
-    """投影資料的 PPCA：E 步每個方向一個 q×q 矩陣，M 步就是 solve_expansion 加上事後共變異數。不建 d×d 矩陣。"""
+    """投影資料的 PPCA：E 步每個方向一個 q×q 矩陣，M 步就是 solve_expansion 加上後驗共變異數。不建 d×d 矩陣。"""
     na, L, d = P.shape; W = rng.normal(size=(d, q)) * .1; cnt = np.bincount(a, minlength=na); M = np.einsum("aij,aik->ajk", P, P).reshape(na, d * d)
     for _ in range(iters):
         z, S = coords(R, a, P, W, s2)

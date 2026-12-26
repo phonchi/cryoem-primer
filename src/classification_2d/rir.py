@@ -23,10 +23,10 @@ from _lab import plt, save, show, value, BLUE, ORANGE, GRAY
 from _spa import project, random_rotations, rot_z, add_noise
 rng = np.random.default_rng(3); n, L, k = 1500, 40, 20
 R = random_rotations(n, rng); X = project(R, L, **PART)
-view = lambda R: R[:, 2, :]                                                                # 觀看方向：Rᵀe_z
+view = lambda R: R[:, 2, :]                                                                # 投影方向：Rᵀe_z
 def angle(i, j, refl):
     c = np.sum(view(R)[i] * view(R)[j], -1); return np.degrees(np.arccos(np.clip(np.where(refl, -c, c), -1, 1)))
-print(f"ASPIRE {aspire.__version__}；{n} 張影像，觀看方向均勻分布，每張找 {k - 1} 個鄰居"); res = {}
+print(f"ASPIRE {aspire.__version__}；{n} 張影像，投影方向均勻分布，每張找 {k - 1} 個鄰居"); res = {}
 for snr in (1.0, .4, .1):
     Y, _ = add_noise(X, snr, np.random.default_rng(1)); t0 = time.time(); src, C, F = neighbours(Y, k); sec = time.time() - t0
     a = angle(C[:, :1], C[:, 1:], F[:, 1:]); G = Y.reshape(n, -1); D = (G ** 2).sum(1) - 2 * G @ G.T + (G ** 2).sum(1)[:, None]; e = np.argsort(D, 1)[:, 1:k]; b = angle(np.arange(n)[:, None], e, False)
@@ -42,4 +42,4 @@ for q, i in enumerate(pick):
         ax = fig.add_subplot(gs[r, q]); show(ax, im, nm if q == 2 else "")
 ax = fig.add_subplot(gs[:, 5:]); b = np.arange(0, 181, 5)
 for (s, a), c in zip(res.items(), (BLUE, ORANGE, GRAY)): ax.plot(b[:-1] + 2.5, np.histogram(a, b)[0] / a.size, color=c, label=f"SNR {s}")
-ax.set_xlabel("和鄰居的觀看方向差（度）"); ax.set_ylabel("比例"); ax.legend(fontsize=9); save(fig, "rir")
+ax.set_xlabel("和鄰居的投影方向差（度）"); ax.set_ylabel("比例"); ax.legend(fontsize=9); save(fig, "rir")

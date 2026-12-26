@@ -1,4 +1,4 @@
-"""帶限制的座標精修：限制的權重怎麼選，過擬合怎麼看。"""
+"""帶限制的座標精修：限制的權重怎麼選，過度擬合怎麼看。"""
 import numpy as np
 from scipy.optimize import minimize
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, RED, GRAY

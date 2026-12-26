@@ -1,4 +1,4 @@
-"""RELION 的初始模型（VDAM）：只給影像與 CTF，不給任何取向。"""
+"""RELION 的初始模型（VDAM）：只給影像與 CTF，不給任何角度。"""
 import re
 from pathlib import Path
 import numpy as np
@@ -31,7 +31,7 @@ pick = its[:: max(1, (len(its) - 1) // 3)][:3] + [its[-1]]; pick = sorted(set(pi
 fig, ax = plt.subplots(1, len(pick) + 1, figsize=(2.5 * len(pick) + 3, 2.8), gridspec_kw={"width_ratios": [1] * len(pick) + [1.4]})
 for a, i in zip(ax, pick): show(a, maps[i].sum(0), f"第 {i} 次迭代")
 for i in pick: ax[-1].plot(range(1, 15), f[i], label=f"第 {i} 次", alpha=.4 + .6 * (i == pick[-1]))
-ax[-1].set_ylim(-.3, 1.05); ax[-1].legend(fontsize=8); ax[-1].set_xlabel("頻率殼"); ax[-1].set_title("和真值的 FSC（對齊後）")
+ax[-1].set_ylim(-.3, 1.05); ax[-1].legend(fontsize=8); ax[-1].set_xlabel("頻率殼層"); ax[-1].set_title("和真值的 FSC（對齊後）")
 save(fig, "relion_denovo")
-print("迭代", its, "　取向誤差中位數 %.1f°" % err, "　鏡像：", flip); print("FSC 第 3、5、7 殼", np.round(f[its[-1]][[2, 4, 6]], 2).tolist())
+print("迭代", its, "　角度誤差中位數 %.1f°" % err, "　鏡像：", flip); print("FSC 第 3、5、7 殼", np.round(f[its[-1]][[2, 4, 6]], 2).tolist())
 value(err=err, f5=f[its[-1]][4], f3=f[its[-1]][2], f7=f[its[-1]][6], flip=int(flip))

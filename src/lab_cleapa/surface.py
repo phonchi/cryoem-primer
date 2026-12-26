@@ -18,7 +18,7 @@ via = np.where(t < .5, A + 2 * t * (C - A), C + (2 * t - 1) * (B - C))
 low = string_method(via, grad)
 direct = A + t * (B - A)
 
-# 同樣的弦法，改用樣本估計的能量；KDE 的梯度有封閉式
+# 同樣的弦法，改用樣本估計的能量；KDE 的梯度有閉式
 def kde_grad(q, h, z=z[:, None]):
     w = -((q - z) ** 2).sum(-1) / (2 * h * h); w = np.exp(w - w.max(0)); w /= w.sum(0)
     return (q - (w[..., None] * z).sum(0)) / h ** 2
@@ -32,7 +32,7 @@ F1 = kde_energy(q, z, h); F2 = -KernelDensity(bandwidth=h).fit(z).score_samples(
 diff = np.abs(F1 - F2)[F2 < 12].max()
 F1 = (F1 - F1.min()).reshape(F0.shape); F0c = F0 - F0.min()
 fig, ax = plt.subplots(1, 3, figsize=(11, 3.5))
-ax[0].plot(*z.T, ".", ms=1.5, color=GRAY, alpha=.6); ax[0].set_title("4,000 個潛座標")
+ax[0].plot(*z.T, ".", ms=1.5, color=GRAY, alpha=.6); ax[0].set_title("4,000 個潛在座標")
 for a, F, s in ((ax[1], F0c, "解析能量"), (ax[2], F1, "由樣本估計")):
     im = a.contourf(g, g, np.minimum(F, 6), 18, cmap="viridis"); a.set_title(s)
 ax[1].plot(*low.T, color=RED); ax[1].plot(*direct.T, "w--", lw=1.4)

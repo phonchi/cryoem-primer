@@ -1,4 +1,4 @@
-"""解釋變異的檢定：型一誤差與檢定力。"""
+"""解釋變異的檢定：第一類錯誤與檢定力。"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, GRAY
 from _mpca import mpca
@@ -35,13 +35,13 @@ for i, n in enumerate(ns):
 fig, ax = plt.subplots(1, 2, figsize=(9, 3.3))
 ax[0].semilogx(ns, rate[:, 0], "o-", color=BLUE, label="不假設常態"); ax[0].semilogx(ns, rate[:, 1], "s--", color=ORANGE, label="常態公式")
 ax[0].axhline(.05, color=GRAY, ls=":"); ax[0].set_ylim(0, max(.3, rate.max() * 1.1)); ax[0].set_xticks(ns, ns); ax[0].minorticks_off()
-ax[0].set_xlabel("影像張數 n"); ax[0].set_ylabel(r"$\rho=\rho_0$ 時的拒絕率"); ax[0].set_title("型一誤差（名目 0.05）"); ax[0].legend(fontsize=9)
+ax[0].set_xlabel("影像張數 n"); ax[0].set_ylabel(r"$\rho=\rho_0$ 時的拒絕率"); ax[0].set_title("第一類錯誤（名目 0.05）"); ax[0].legend(fontsize=9)
 gap = np.linspace(0, .06, 25)
 for n, c in zip((100, 200, 400, 800), (GRAY, GREEN, ORANGE, BLUE)):
     E = store[n]; ax[1].plot(gap, [np.mean(E[:, 0] > true - g + 1.645 * E[:, 1]) for g in gap], color=c, label=f"n = {n}")
 ax[1].set_xlabel(r"$\rho-\rho_0$"); ax[1].set_ylabel("拒絕率"); ax[1].set_title("檢定力"); ax[1].legend(fontsize=9)
 save(fig, "dimtest")
-print(f"母體的 ρ(3,3) = {true:.4f}"); print("    n   ρ̂ 的偏差   標準誤    型一誤差（一般 / 常態）")
+print(f"母體的 ρ(3,3) = {true:.4f}"); print("    n   ρ̂ 的偏差   標準誤    第一類錯誤（一般 / 常態）")
 for n, b, r in zip(ns, bias, rate): print(f"{n:5d}{b:10.4f}{store[n][:,1].mean():10.4f}{r[0]:12.3f} / {r[1]:.3f}")
 pw = lambda n, g: np.mean(store[n][:, 0] > true - g + 1.645 * store[n][:, 1])
 value(true=true, e50=rate[0, 0], e200=rate[2, 0], e800=rate[-1, 0], g50=rate[0, 1], g800=rate[-1, 1], b50=bias[0], se50=store[50][:, 1].mean(), b800=bias[-1], se800=store[800][:, 1].mean(),

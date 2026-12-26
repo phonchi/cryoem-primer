@@ -1,4 +1,4 @@
-"""旋轉同步化：多數相對旋轉是錯的，仍可由前三個特徵向量求出全部取向。"""
+"""旋轉同步化：多數相對旋轉是錯的，仍可由前三個特徵向量求出全部角度。"""
 import numpy as np
 from _spa import random_rotations
 from _ops import register
@@ -32,7 +32,7 @@ for m, c in ((50, GREEN), (150, BLUE)):
     ps = np.array([.02, .04, .06, .08, .1, .15, .2, .3, .5]); e = []
     for p in ps: Rm = random_rotations(m, rng); e.append(np.mean([register(synchronize(measure(Rm, p))[0], Rm)[1] for _ in range(2)]))
     ax[2].semilogx(ps, e, "o-", color=c, label=f"n = {m}"); ax[2].axvline(1 / np.sqrt(m), color=c, ls=":"); out[m] = dict(zip(ps.tolist(), e))
-ax[2].set_xlabel("正確率 p"); ax[2].set_ylabel("取向誤差中位數（度）"); ax[2].legend(fontsize=9)
+ax[2].set_xlabel("正確率 p"); ax[2].set_ylabel("角度誤差中位數（度）"); ax[2].legend(fontsize=9)
 ax[2].set_xticks([.02, .05, .1, .2, .5], ["0.02", "0.05", "0.1", "0.2", "0.5"]); ax[2].minorticks_off()
 save(fig, "sync")
 for m, d in out.items(): print(f"n = {m}　門檻 {1 / np.sqrt(m):.3f}　", {k: round(float(v), 1) for k, v in d.items()})

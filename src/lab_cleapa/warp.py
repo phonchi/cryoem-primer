@@ -1,4 +1,4 @@
-"""潛座標變形與座標誤差：同一批構形，能量高低與能障都會變。"""
+"""潛在座標變形與座標誤差：同一批構形，能量高低與能障都會變。"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, RED, GRAY
 from _land import A, B, C, W, M, S, energy, grad, sample, string_method
@@ -15,7 +15,7 @@ start = np.where(u < .5, A + 2 * u * (C - A), C + (2 * u - 1) * (B - C))
 px = string_method(start, grad)                                # 用 F_x 找的路徑
 pz = inv(string_method(fwd(start), gz))                        # 用 F_z 找的路徑，換回 x
 
-# 潛座標帶有獨立誤差 τ：高斯成分的變異數變成 s² + τ²
+# 潛在座標帶有獨立誤差 τ：高斯成分的變異數變成 s² + τ²
 def blurred(q, tau):
     s = np.sqrt(S ** 2 + tau ** 2); d = (q[..., None, :] - M) / s
     return -np.log((W / (2 * np.pi * s.prod(1)) * np.exp(-.5 * (d ** 2).sum(-1))).sum(-1))

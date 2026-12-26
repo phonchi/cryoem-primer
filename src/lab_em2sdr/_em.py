@@ -1,4 +1,4 @@
-"""教學版 EM-PCA 與 EM-2SDR。同一個觀看方向的影像共用投影矩陣，統計量按方向彙整。"""
+"""教學版 EM-PCA 與 EM-2SDR。同一個投影方向的影像共用投影矩陣，統計量按方向彙整。"""
 import numpy as np
 
 def kron_basis(U1, U2, U3):
@@ -6,7 +6,7 @@ def kron_basis(U1, U2, U3):
     D, P = U1.shape; return np.einsum("ia,jb,kc->ijkabc", U1, U2, U3).reshape(D ** 3, P ** 3)
 
 def e_step(I, view, AW, Sz, s2):
-    """每張影像的事後平均與共變異數。AW: (V, 像素, K)。共變異數只和方向有關。"""
+    """每張影像的後驗平均與共變異數。AW: (V, 像素, K)。共變異數只和方向有關。"""
     H = np.einsum("vpk,vpl->vkl", AW, AW)
     C = np.linalg.inv(np.linalg.inv(Sz)[None] + H / s2)                # (V,K,K)
     Ez = np.empty((len(I), AW.shape[2]))

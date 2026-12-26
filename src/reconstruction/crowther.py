@@ -22,7 +22,7 @@ def reconstruct(N, iters=60):
 
 angles = [10, 20, 40, 60]
 rec = {N: reconstruct(N) for N in angles}
-limit = {N: N * L / (np.pi * D) for N in angles}                # k = N / (πD)，換成頻率殼
+limit = {N: N * L / (np.pi * D) for N in angles}                # k = N / (πD)，換成頻率殼層
 
 # hide
 s = np.rint(np.hypot(X, Y)).astype(int).ravel(); F = lambda u: np.fft.fftshift(np.fft.fft2(np.fft.ifftshift(u))).ravel()
@@ -35,7 +35,7 @@ for N, c in zip(angles, (GRAY, GREEN, ORANGE, BLUE)):
     e = shell_err(rec[N]); ax[3].plot(e, color=c, label=f"{N} 個角度"); 
     if limit[N] < L // 2: ax[3].axvline(limit[N], color=c, ls=":")
     j = np.argmax(e > .3); cross[N] = j if e.max() > .3 else L // 2
-ax[3].set_xlabel("頻率殼"); ax[3].set_ylabel("該殼的相對誤差"); ax[3].legend(fontsize=9, loc="upper left", frameon=True, facecolor="white", edgecolor="none", framealpha=1); ax[3].set_ylim(0, 1.45); ax[3].set_xlim(0, 31)
+ax[3].set_xlabel("頻率殼層"); ax[3].set_ylabel("該殼的相對誤差"); ax[3].legend(fontsize=9, loc="upper left", frameon=True, facecolor="white", edgecolor="none", framealpha=1); ax[3].set_ylim(0, 1.45); ax[3].set_xlim(0, 31)
 save(fig, "crowther")
 print("角度數　公式的上限（殼）　誤差超過 0.3 的第一殼")
 for N in angles: print(f"{N:4d}　　{limit[N]:8.1f}　　　　{cross[N] if cross[N] < L // 2 else '沒有超過'}")

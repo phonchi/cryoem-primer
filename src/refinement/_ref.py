@@ -11,7 +11,7 @@ def rotvec(w):
 
 
 def local_search(V, Y, R, step, kmax):
-    """每張影像在目前取向附近試 27 個小旋轉（每軸 -1, 0, 1 步），取誤差最小的。只用半徑 kmax 內的一半頻率。"""
+    """每張影像在目前角度附近試 27 個小旋轉（每軸 -1, 0, 1 步），取誤差最小的。只用半徑 kmax 內的一半頻率。"""
     L = len(V); g = np.radians(step) * np.stack(np.meshgrid(*[[-1, 0, 1]] * 3, indexing="ij"), -1).reshape(-1, 3)
     KX, KY = freq(L); m = (KX ** 2 + KY ** 2 <= kmax ** 2) & (KX ** 2 + KY ** 2 < (L / 2) ** 2) & ((KY > 0) | ((KY == 0) & (KX > 0)))
     kx, ky, Ym = 2 * np.pi / L * KX[m], 2 * np.pi / L * KY[m], Y[:, m]; best, out = np.full(len(R), np.inf), R.copy()

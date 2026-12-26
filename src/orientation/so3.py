@@ -24,7 +24,7 @@ for j, (pts, t) in enumerate(((nu, f"Euler 角等間隔（{len(nu)} 點）"), (h
     ax = fig.add_subplot(g[j], projection="3d"); f = pts @ np.array([.6, -.5, .62]) > 0; ax.scatter(*pts[f].T, s=9, color=(ORANGE, BLUE)[j]); ax.set_axis_off(); ax.set_box_aspect((1, 1, 1)); ax.view_init(38, -40); ax.set_title(t, fontsize=11)
 ax = fig.add_subplot(g[2]); ax.hist(theta, 90, density=True, color=GRAY, alpha=.6, label="隨機旋轉"); t = np.linspace(0, 180, 200); ax.plot(t, (1 - np.cos(np.radians(t))) / 180, color=BLUE, label="(1−cos θ)/π"); ax.set_xlabel("離單位元的角度（度）"); ax.legend(fontsize=9)
 ax = fig.add_subplot(g[3]); d = {k: nearest(v) for k, v in hp.items()}
-for (k, v), c in zip(d.items(), (GREEN, ORANGE, BLUE)): ax.hist(v, 40, histtype="step", lw=2, color=c, label=f"{hp[k].reshape(-1, 9).shape[0]:,} 個取向")
+for (k, v), c in zip(d.items(), (GREEN, ORANGE, BLUE)): ax.hist(v, 40, histtype="step", lw=2, color=c, label=f"{hp[k].reshape(-1, 9).shape[0]:,} 組角度")
 ax.set_xlabel("離最近格點的角度（度）"); ax.legend(fontsize=9)
 save(fig, "so3")
 print("離單位元 ≤ 5°、10°、30° 的比例：模擬", [f"{np.mean(theta < t):.5f}" for t in (5, 10, 30)], "公式", [f"{ball(t):.5f}" for t in (5, 10, 30)])

@@ -4,7 +4,7 @@ from _lab import plt, save, value, BLUE, ORANGE, GREEN, GRAY
 from _fsc import molecule, envelope, noise_with
 
 def fsc(A, B):
-    """兩張同樣大小的體積，逐殼計算相關係數。"""
+    """兩張同樣大小的密度圖，逐殼計算相關係數。"""
     L = A.shape[0]
     f = np.fft.fftfreq(L) * L
     r = np.sqrt(sum(g ** 2 for g in np.meshgrid(f, f, f, indexing="ij")))
@@ -50,7 +50,7 @@ print(f"aspire {aspire.__version__}；殼層數 {L//2}，像素 {pix} Å")
 print("殼層   頻率    SSNR   理論   FSC   ASPIRE  EMAN2")
 for i in (4, 8, 12, 16, 20, 24): print(f"{i:3d}  {k[i]:.4f} {ssnr[i]:7.2f} {th[i]:6.3f} {c[i]:6.3f} {ca[i-1]:7.3f} {ce[i]:7.3f}")
 print(f"最大差異（自寫第 i 殼對 ASPIRE 第 i−1 格）：{np.abs(c[1:] - ca[:-1]).max():.1e}")
-print(f"把體積裁成 63³ 之後的最大差異：{do:.1e}")
+print(f"把密度圖裁成 63³ 之後的最大差異：{do:.1e}")
 print(f"0.143 交點：自寫（內插）{L*pix/x:.2f} Å，ASPIRE 回報 {ra:.2f} Å；對真值相關 0.5 的交點 {L*pix/y:.2f} Å")
 print(f"自寫對 EMAN2 的最大差異：{np.abs(c - ce)[1:].max():.1e}")
 value(eman=np.abs(c - ce)[1:].max(), odd=do, mine=L * pix / x, asp=ra, ctrue=L * pix / y, maxd=np.abs(c[1:] - ca[:-1]).max(), s16=ssnr[16], t16=th[16], f16=c[16], ver=str(aspire.__version__))

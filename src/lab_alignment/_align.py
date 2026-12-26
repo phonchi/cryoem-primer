@@ -93,7 +93,7 @@ def pick_tau(F, cluster, least=10, taus=(1.6, 1.8, 2.0, 2.3, 2.7)):
 
 
 def small_re2dc(Y, sigma, cluster, m=12, rounds=3, least=10, reduce=scores2d, log=None):
-    """小型的 RE2DC 迴圈：降維 → 分群 → 取平均 → 全部影像對平均做旋轉對位。小群標成 -1。"""
+    """小型的 RE2DC 迴圈：降維 → 分群 → 取平均 → 全部影像對平均做旋轉對齊。小群標成 -1。"""
     X = Y
     for t in range(rounds):
         lab, tau = pick_tau((reduce(X) / sigma).astype(np.float32), cluster, least)

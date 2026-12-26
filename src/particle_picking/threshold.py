@@ -1,4 +1,4 @@
-"""門檻：純雜訊會給多少假陽性，以及用 Benjamini–Hochberg 控制錯誤比例。"""
+"""門檻：純雜訊會給多少偽陽性，以及用 Benjamini–Hochberg 控制錯誤比例。"""
 import numpy as np
 from scipy.stats import norm
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, GRAY
@@ -28,7 +28,7 @@ for i in range(12):
         k = bh(p, q, len(p)); FDR[j, i] = 1 - ok[:k].mean() if k else 0; REC[j, i] = ok[:k].sum() / n
     pr.append((s, ok))
 print(f"純雜訊影像：每張平均 {cnt:.0f} 個峰；單一模板、單一位置的標準差 1/√m = {1/np.sqrt(m):.3f}")
-for c in (.15, .2, .25): print(f"門檻 {c:.2f}：單一檢定的機率 {one(c):.1e}；每張影像的假陽性 {fp(c):6.2f} 個")
+for c in (.15, .2, .25): print(f"門檻 {c:.2f}：單一檢定的機率 {one(c):.1e}；每張影像的偽陽性 {fp(c):6.2f} 個")
 print("設定的 q  實際錯誤比例  recall"); [print(f"{q:7.2f} {a.mean():12.3f} {b.mean():9.2f}") for q, a, b in zip(qs, FDR, REC)]
 fig, ax = plt.subplots(1, 3, figsize=(11, 3.4))
 ax[0].semilogy(g, one(g), color=GRAY, label="單一模板（常態近似）"); ax[0].semilogy(g, [np.mean(pix >= c) for c in g], color=BLUE, label="120 個模板取最大"); ax[0].semilogy(g, np.minimum(1, 120 * one(g)), color=ORANGE, ls="--", label="Bonferroni 上限 120×")

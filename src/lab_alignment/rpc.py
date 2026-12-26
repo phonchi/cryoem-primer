@@ -1,4 +1,4 @@
-"""旋轉交互相關：極座標 FFT 與逐角度計算的核對"""
+"""旋轉互相關：極座標 FFT 與逐角度計算的核對"""
 import time
 import numpy as np
 from _lab import plt, save, show, value, BLUE, ORANGE, RED
@@ -12,7 +12,7 @@ def brute(P, R):
     return np.stack([np.einsum("nrt,krt,r->nk", P, np.roll(R, s, axis=2), AREA) for s in range(A)], 2)
 
 direct = brute(P, R); fast = corr(np.fft.rfft(P, axis=2), np.fft.rfft(R, axis=2))
-print(f"兩種算法的最大相對差距 {np.abs(direct - fast).max() / np.abs(direct).max():.1e}")
+print(f"兩種計算方式的最大相對差距 {np.abs(direct - fast).max() / np.abs(direct).max():.1e}")
 big = np.repeat(P, 25, 0); refs = np.repeat(R, 20, 0)
 t = time.perf_counter(); brute(big, refs); t1 = time.perf_counter() - t
 t = time.perf_counter(); corr(np.fft.rfft(big, axis=2), np.fft.rfft(refs, axis=2)); t2 = time.perf_counter() - t

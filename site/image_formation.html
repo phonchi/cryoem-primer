@@ -10,26 +10,26 @@
 </head>
 <body class="z-spa"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html" aria-current="page"><span>2</span>成像模型</a><div class="side-secs"><a href="#wave">電子波穿過樣品</a><a href="#ctf">弱相位近似與 CTF</a><a href="#slice">Fourier 切片定理</a><a href="#shift">平移就是乘相位</a><a href="#noise">雜訊模型</a><a href="#sampling">離散化：像素與方框要多大</a><a href="#adjoint">前向算子的矩陣觀點與伴隨</a><a href="#combine">單一離焦會留下洞</a><a href="#ewald">Ewald 球：投影近似的極限</a><a href="#packages">三個套件算出來一樣嗎</a><a href="#cost">計算量</a><a href="#assumptions">這個模型用了哪些假設</a></div><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier 、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html" aria-current="page"><span>2</span>成像模型</a><div class="side-secs"><a href="#wave">電子波穿過樣品</a><a href="#ctf">弱相位近似與 CTF</a><a href="#slice">Fourier 切片定理</a><a href="#shift">平移就是乘相位</a><a href="#noise">雜訊模型</a><a href="#sampling">離散化：像素與方框要多大</a><a href="#adjoint">前向算子的矩陣觀點與伴隨</a><a href="#combine">單一離焦會留下洞</a><a href="#ewald">Ewald 球：投影近似的極限</a><a href="#packages">三個套件算出來一樣嗎</a><a href="#cost">計算量</a><a href="#assumptions">這個模型用了哪些假設</a></div><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">單粒子分析　2</div><h1>成像模型：從電子波到可以計算的<span class="nb">前向算子</span></h1>
-<p class="sub">電子穿過樣品只改變一點點相位。這一章推導這個相位怎麼變成偵測器上的明暗，以及投影、平移、CTF 和雜訊在電腦上要怎麼算才不會出錯。</p><div class="hero-f"><span class="math">\(\widehat y(k)=H(k)\,e^{-2\pi\mathrm i k\cdot t}\,\widehat V\big(R\T(k,0)\big)+\widehat\varepsilon(k)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>共用工具，用在：CTF 估計、初始模型、精修</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class="tool"><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class="tool"><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class="tool"><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/image_formation.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/image_formation.ipynb">在 Colab 開啟</a></div></header>
+<p class="sub">電子穿過樣品只改變一點點相位。這一章推導這個相位怎麼變成偵測器上的明暗，以及投影、平移、CTF 和雜訊在電腦上要怎麼算才不會出錯。</p><div class="hero-f"><span class="math">\(\widehat y(k)=H(k)\,e^{-2\pi\mathrm i k\cdot t}\,\widehat V\big(R\T(k,0)\big)+\widehat\varepsilon(k)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>共用工具，用在：CTF 估計、初始模型、精修</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>位移校正</span></a></li><li class="tool"><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class="tool"><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class="tool"><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/image_formation.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/image_formation.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p><a href="spa_overview.html">上一章</a>把觀測影像寫成 <span class="nb"><span class="math">\(y=HT_tP_RV+\varepsilon\)</span>。</span>這一章回答這個式子從哪裡來、什麼時候不成立，以及怎麼算。</p>
-<p>結論可以先寫在 Fourier 域。一張影像在頻率 <span class="math">\(k=(k_x,k_y)\)</span> 的係數是</p>
+<p>結論可以先寫在 Fourier 空間。一張影像在頻率 <span class="math">\(k=(k_x,k_y)\)</span> 的係數是</p>
 <div class="math-block numbered" id="eq-forward" tabindex="0">\[\widehat y(k)=H(k)\,e^{-2\pi\mathrm i\,k\cdot t}\,\widehat V\big(R\T(k_x,k_y,0)\T\big)+\widehat\varepsilon(k) .\]<span class="eqno">(2.1)</span></div>
-<p>三個因子分別對應三件事：從三維頻譜取一個平面、乘上相位完成平移、乘上 CTF。投影原本是積分，換到 Fourier 域變成取值；平移與 CTF 原本是搬動與卷積，換過來變成逐點相乘。單粒子分析的程式大多在 Fourier 域工作，原因就在這裡。</p>
+<p>三個因子分別對應三件事：從三維頻譜取一個平面、乘上相位完成平移、乘上 CTF。投影原本是積分，換到 Fourier 空間變成取值；平移與 CTF 原本是搬動與卷積，換過來變成逐點相乘。單粒子分析的程式大多在 Fourier 空間工作，原因就在這裡。</p>
 <p>本章的約定如下。二維 Fourier 轉換取</p>
 <div class="math-block" tabindex="0">\[\widehat f(k)=\int f(u)\,e^{-2\pi\mathrm i\,k\cdot u}\,du,\qquad f(u)=\int\widehat f(k)\,e^{2\pi\mathrm i\,k\cdot u}\,dk ,\]</div>
-<p>長度用 Å，頻率 <span class="math">\(k\)</span> 用 1/Å，<span class="nb"><span class="math">\(s=|k|\)</span>。</span>頻率 <span class="math">\(s\)</span> 對應尺度 <span class="nb"><span class="math">\(1/s\)</span>：</span>0.25/Å 就是 4 Å 的細節。Fourier 轉換的基本性質見<a title="傅立葉轉換、影像金字塔與特徵偵測" href="03_fourier.html">傅立葉、金字塔與特徵</a>。</p>
+<p>長度用 Å，頻率 <span class="math">\(k\)</span> 用 1/Å，<span class="nb"><span class="math">\(s=|k|\)</span>。</span>頻率 <span class="math">\(s\)</span> 對應尺度 <span class="nb"><span class="math">\(1/s\)</span>：</span>0.25/Å 就是 4 Å 的細節。Fourier 轉換的基本性質見<a title="Fourier 轉換、影像金字塔與特徵偵測" href="03_fourier.html">Fourier 、金字塔與特徵</a>。</p>
 </div>
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#wave"><span>2.1</span>電子波穿過樣品</a><a href="#ctf"><span>2.2</span>弱相位近似與 CTF</a><a href="#slice"><span>2.3</span>Fourier 切片定理</a><a href="#shift"><span>2.4</span>平移就是乘相位</a><a href="#noise"><span>2.5</span>雜訊模型</a><a href="#sampling"><span>2.6</span>離散化：像素與方框要多大</a><a href="#adjoint"><span>2.7</span>前向算子的矩陣觀點與伴隨</a><a href="#combine"><span>2.8</span>單一離焦會留下洞</a><a href="#ewald"><span>2.9</span>Ewald 球：投影近似的極限</a><a href="#packages"><span>2.10</span>三個套件算出來一樣嗎</a><a href="#cost"><span>2.11</span>計算量</a><a href="#assumptions"><span>2.12</span>這個模型用了哪些假設</a></div></nav>
 <section id="wave"><h2><span class="sec-num">2.1</span>電子波穿過樣品</h2>
 <h3>波長很短，樣品很薄</h3>
 <p>電壓 <span class="math">\(U\)</span>（伏特）加速的電子，考慮相對論修正後波長是</p>
 <div class="math-block" tabindex="0">\[\lambda=\frac{12.2643}{\sqrt{U\,(1+0.978466\times10^{-6}\,U)}}\ \text{Å} .\]</div>
-<p>100、200、300 kV 分別是 0.0370、0.0251、0.0197 Å。它比原子間距短了將近一百倍，所以波長本身不限制解析度，限制來自鏡頭、樣品與雜訊。</p>
+<p>100、200、300 kV 分別是 0.0370、0.0251、0.0197 Å。它比原子間距短了將近一百倍，所以波長本身不限制解析度，限制來自透鏡、樣品與雜訊。</p>
 <p>電子進到正的靜電位 <span class="math">\(V\)</span> 裡，位能降低，速度稍微變快，波長稍微變短，走完樣品後相位比真空中多一點。沿光束方向（<span class="nb"><span class="math">\(z\)</span>）</span>累積起來，出射波是</p>
 <div class="math-block numbered" id="eq-exit" tabindex="0">\[\psi(x,y)=\exp\big(\mathrm i\,\phi(x,y)\big),\qquad \phi(x,y)=\sigma_e\int V(x,y,z)\,dz .\]<span class="eqno">(2.2)</span></div>
-<p><span class="math">\(\sigma_e\)</span> 是交互作用常數，只和電壓有關。這裡的 <span class="math">\(V\)</span> 已經轉到取向 <span class="nb"><span class="math">\(R\)</span>，</span>所以 <span class="math">\(\phi\)</span> 就是投影 <span class="math">\(P_RV\)</span> 乘上常數。從現在起把常數併進 <span class="nb"><span class="math">\(V\)</span>，</span>直接寫 <span class="nb"><span class="math">\(\phi=P_RV\)</span>。</span></p>
+<p><span class="math">\(\sigma_e\)</span> 是交互作用常數，只和電壓有關。這裡的 <span class="math">\(V\)</span> 已經依旋轉 <span class="math">\(R\)</span> 轉好，所以 <span class="math">\(\phi\)</span> 就是投影 <span class="math">\(P_RV\)</span> 乘上常數。從現在起把常數併進 <span class="nb"><span class="math">\(V\)</span>，</span>直接寫 <span class="nb"><span class="math">\(\phi=P_RV\)</span>。</span></p>
 <p>式 <a class="eqref" href="#eq-exit">(2.2)</a> 叫<strong>投影近似</strong>：電子沿直線前進，各高度的貢獻直接相加，忽略波在樣品內部的擴散與多次散射。什麼厚度開始出錯，留到<a href="#ewald">第 2.9 節</a>。</p>
 <p>相位有多大可以估出來。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>交互作用常數與相位的大小</span></summary><div class="fold-body">
@@ -43,11 +43,11 @@
 <p>整片均勻的冰只讓全體的相位一起加一個常數，<span class="math">\(|\psi|^2\)</span> 不變，所以真正產生對比的是蛋白質和冰的差。</p>
 <figure class="dia dia-concept" id="concept-optics"><div class="cps" style="--n:2"><div class="cp"><svg viewBox="0 0 430 250" aria-hidden="true"><text x="262.0" y="24.0" fill="var(--ink)" text-anchor="start" font-size="16">平面波</text><polyline points="60.0,18.0 62.0,18.0 64.0,18.0 66.0,18.0 68.0,18.0 70.0,18.0 72.0,18.0 74.0,18.0 76.0,18.0 78.0,18.0 80.0,18.0 82.0,18.0 84.0,18.0 86.0,18.0 88.0,18.0 90.0,18.0 92.0,18.0 94.0,18.0 96.0,18.0 98.0,18.0 100.0,18.0 102.0,18.0 104.0,18.0 106.0,18.0 108.0,18.0 110.0,18.0 112.0,18.0 114.0,18.0 116.0,18.0 118.0,18.0 120.0,18.0 122.0,18.0 124.0,18.0 126.0,18.0 128.0,18.0 130.0,18.0 132.0,18.0 134.0,18.0 136.0,18.0 138.0,18.0 140.0,18.0 142.0,18.0 144.0,18.0 146.0,18.0 148.0,18.0 150.0,18.0 152.0,18.0 154.0,18.0 156.0,18.0 158.0,18.0 160.0,18.0 162.0,18.0 164.0,18.0 166.0,18.0 168.0,18.0 170.0,18.0 172.0,18.0 174.0,18.0 176.0,18.0 178.0,18.0 180.0,18.0 182.0,18.0 184.0,18.0 186.0,18.0 188.0,18.0 190.0,18.0 192.0,18.0 194.0,18.0 196.0,18.0 198.0,18.0 200.0,18.0 202.0,18.0 204.0,18.0 206.0,18.0 208.0,18.0 210.0,18.0 212.0,18.0 214.0,18.0 216.0,18.0 218.0,18.0 220.0,18.0 222.0,18.0 224.0,18.0 226.0,18.0 228.0,18.0 230.0,18.0 232.0,18.0 234.0,18.0 236.0,18.0 238.0,18.0 240.0,18.0" fill="none" stroke="var(--ink)" stroke-width="1.8" fill-opacity="1" stroke-linejoin="round"/><polyline points="60.0,34.0 62.0,34.0 64.0,34.0 66.0,34.0 68.0,34.0 70.0,34.0 72.0,34.0 74.0,34.0 76.0,34.0 78.0,34.0 80.0,34.0 82.0,34.0 84.0,34.0 86.0,34.0 88.0,34.0 90.0,34.0 92.0,34.0 94.0,34.0 96.0,34.0 98.0,34.0 100.0,34.0 102.0,34.0 104.0,34.0 106.0,34.0 108.0,34.0 110.0,34.0 112.0,34.0 114.0,34.0 116.0,34.0 118.0,34.0 120.0,34.0 122.0,34.0 124.0,34.0 126.0,34.0 128.0,34.0 130.0,34.0 132.0,34.0 134.0,34.0 136.0,34.0 138.0,34.0 140.0,34.0 142.0,34.0 144.0,34.0 146.0,34.0 148.0,34.0 150.0,34.0 152.0,34.0 154.0,34.0 156.0,34.0 158.0,34.0 160.0,34.0 162.0,34.0 164.0,34.0 166.0,34.0 168.0,34.0 170.0,34.0 172.0,34.0 174.0,34.0 176.0,34.0 178.0,34.0 180.0,34.0 182.0,34.0 184.0,34.0 186.0,34.0 188.0,34.0 190.0,34.0 192.0,34.0 194.0,34.0 196.0,34.0 198.0,34.0 200.0,34.0 202.0,34.0 204.0,34.0 206.0,34.0 208.0,34.0 210.0,34.0 212.0,34.0 214.0,34.0 216.0,34.0 218.0,34.0 220.0,34.0 222.0,34.0 224.0,34.0 226.0,34.0 228.0,34.0 230.0,34.0 232.0,34.0 234.0,34.0 236.0,34.0 238.0,34.0 240.0,34.0" fill="none" stroke="var(--ink)" stroke-width="1.8" fill-opacity="1" stroke-linejoin="round"/><rect x="80.0" y="48.0" width="140.0" height="13.0" rx="0" fill="#dcebfd" fill-opacity="1" stroke="var(--c-V)" stroke-width="1.5"/><text x="262.0" y="60.0" fill="var(--c-V)" text-anchor="start" font-size="16">樣品：只改相位</text><polyline points="60.0,80.0 62.0,80.0 64.0,80.0 66.0,80.0 68.0,80.0 70.0,80.0 72.0,80.0 74.0,80.0 76.0,80.0 78.0,80.0 80.0,80.0 82.0,80.0 84.0,80.0 86.0,79.9 88.0,79.9 90.0,79.9 92.0,79.8 94.0,79.8 96.0,79.8 98.0,79.9 100.0,80.0 102.0,80.1 104.0,80.4 106.0,80.6 108.0,80.8 110.0,81.0 112.0,81.2 114.0,81.2 116.0,81.0 118.0,80.7 120.0,80.1 122.0,79.4 124.0,78.6 126.0,77.8 128.0,77.1 130.0,76.6 132.0,76.5 134.0,76.7 136.0,77.4 138.0,78.4 140.0,79.7 142.0,81.1 144.0,82.6 146.0,83.8 148.0,84.6 150.0,85.0 152.0,84.8 154.0,84.2 156.0,83.1 158.0,81.8 160.0,80.4 162.0,79.0 164.0,77.9 166.0,77.1 168.0,76.6 170.0,76.6 172.0,77.0 174.0,77.5 176.0,78.3 178.0,79.1 180.0,79.8 182.0,80.4 184.0,80.8 186.0,81.0 188.0,81.1 190.0,81.0 192.0,80.9 194.0,80.7 196.0,80.4 198.0,80.2 200.0,80.1 202.0,79.9 204.0,79.9 206.0,79.8 208.0,79.8 210.0,79.9 212.0,79.9 214.0,79.9 216.0,80.0 218.0,80.0 220.0,80.0 222.0,80.0 224.0,80.0 226.0,80.0 228.0,80.0 230.0,80.0 232.0,80.0 234.0,80.0 236.0,80.0 238.0,80.0 240.0,80.0" fill="none" stroke="var(--ink)" stroke-width="1.8" fill-opacity="1" stroke-linejoin="round"/><polyline points="60.0,96.0 62.0,96.0 64.0,96.0 66.0,96.0 68.0,96.0 70.0,96.0 72.0,96.0 74.0,96.0 76.0,96.0 78.0,96.0 80.0,96.0 82.0,96.0 84.0,96.0 86.0,95.9 88.0,95.9 90.0,95.9 92.0,95.8 94.0,95.8 96.0,95.8 98.0,95.9 100.0,96.0 102.0,96.1 104.0,96.4 106.0,96.6 108.0,96.8 110.0,97.0 112.0,97.2 114.0,97.2 116.0,97.0 118.0,96.7 120.0,96.1 122.0,95.4 124.0,94.6 126.0,93.8 128.0,93.1 130.0,92.6 132.0,92.5 134.0,92.7 136.0,93.4 138.0,94.4 140.0,95.7 142.0,97.1 144.0,98.6 146.0,99.8 148.0,100.6 150.0,101.0 152.0,100.8 154.0,100.2 156.0,99.1 158.0,97.8 160.0,96.4 162.0,95.0 164.0,93.9 166.0,93.1 168.0,92.6 170.0,92.6 172.0,93.0 174.0,93.5 176.0,94.3 178.0,95.1 180.0,95.8 182.0,96.4 184.0,96.8 186.0,97.0 188.0,97.1 190.0,97.0 192.0,96.9 194.0,96.7 196.0,96.4 198.0,96.2 200.0,96.1 202.0,95.9 204.0,95.9 206.0,95.8 208.0,95.8 210.0,95.9 212.0,95.9 214.0,95.9 216.0,96.0 218.0,96.0 220.0,96.0 222.0,96.0 224.0,96.0 226.0,96.0 228.0,96.0 230.0,96.0 232.0,96.0 234.0,96.0 236.0,96.0 238.0,96.0 240.0,96.0" fill="none" stroke="var(--ink)" stroke-width="1.8" fill-opacity="1" stroke-linejoin="round"/><ellipse cx="150" cy="122" rx="92" ry="11" fill="#eef2f8" stroke="var(--ink)" stroke-width="1.8"/><text x="262.0" y="128.0" fill="var(--ink)" text-anchor="start" font-size="16">物鏡</text><line x1="62.0" y1="134.0" x2="146.0" y2="172.0" stroke="var(--c-noise)" stroke-width="1.2"/><line x1="238.0" y1="134.0" x2="154.0" y2="172.0" stroke="var(--c-noise)" stroke-width="1.2"/><line x1="100.0" y1="174.0" x2="200.0" y2="174.0" stroke="var(--c-H)" stroke-width="4"/><text x="262.0" y="180.0" fill="var(--c-H)" text-anchor="start" font-size="16">後焦面：乘上相位</text><line x1="146.0" y1="178.0" x2="66.0" y2="222.0" stroke="var(--c-noise)" stroke-width="1.2"/><line x1="154.0" y1="178.0" x2="234.0" y2="222.0" stroke="var(--c-noise)" stroke-width="1.2"/><rect x="60.0" y="226.0" width="180.0" height="11.0" rx="0" fill="var(--ink)" fill-opacity="1" stroke="none" stroke-width="2"/><text x="262.0" y="237.0" fill="var(--ink)" text-anchor="start" font-size="16">偵測器：只記強度</text></svg><div class="cp-t">蛋白質幾乎不吸收電子，只讓波的相位偏一點。偵測器量不到相位，要靠離焦把它換成明暗。</div></div><div class="cp"><svg viewBox="0 0 260 372" aria-hidden="true"><g><polyline points="132.5,49.9 135.7,52.0 138.8,54.2 141.9,56.4 144.9,58.8 147.8,61.3 150.6,63.8 153.3,66.4 156.0,69.2 158.5,72.0 161.0,74.9 163.4,77.9 165.6,80.9 167.8,84.0 169.9,87.2 171.9,90.5 173.7,93.8 175.5,97.1 177.1,100.6 178.7,104.0 180.1,107.6 181.4,111.1 182.6,114.7 183.7,118.4 184.6,122.1 185.5,125.8 186.2,129.5 186.8,133.3 187.3,137.0 187.6,140.8 187.9,144.6 188.0,148.4 188.0,152.2 187.8,156.0 187.6,159.8 187.2,163.6 186.7,167.4 186.1,171.1 185.4,174.8 184.5,178.5" fill="none" stroke="#c3cede" stroke-width="1.5" fill-opacity="1" stroke-linejoin="round"/><line x1="70.0" y1="150.0" x2="181.0" y2="150.0" stroke="var(--ink)" stroke-width="2.5"/><polygon points="188.0,150.0 178.9,145.9 178.9,154.1" fill="var(--ink)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><line x1="188.0" y1="150.0" x2="188.0" y2="95.0" stroke="var(--c-V)" stroke-width="3"/><polygon points="188.0,88.0 183.9,97.1 192.1,97.1" fill="var(--c-V)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><line x1="70.0" y1="150.0" x2="181.8" y2="91.3" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><polygon points="188.0,88.0 178.0,88.6 181.8,95.9" fill="var(--red)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="128.0" y="172.0" fill="var(--ink)" text-anchor="middle" font-size="15">沒散射的波</text></g><text x="140.0" y="26.0" fill="var(--ink)" text-anchor="middle" font-size="16">正焦：長度幾乎不變</text><g transform="translate(0 185)"><polyline points="132.5,49.9 135.7,52.0 138.8,54.2 141.9,56.4 144.9,58.8 147.8,61.3 150.6,63.8 153.3,66.4 156.0,69.2 158.5,72.0 161.0,74.9 163.4,77.9 165.6,80.9 167.8,84.0 169.9,87.2 171.9,90.5 173.7,93.8 175.5,97.1 177.1,100.6 178.7,104.0 180.1,107.6 181.4,111.1 182.6,114.7 183.7,118.4 184.6,122.1 185.5,125.8 186.2,129.5 186.8,133.3 187.3,137.0 187.6,140.8 187.9,144.6 188.0,148.4 188.0,152.2 187.8,156.0 187.6,159.8 187.2,163.6 186.7,167.4 186.1,171.1 185.4,174.8 184.5,178.5" fill="none" stroke="#c3cede" stroke-width="1.5" fill-opacity="1" stroke-linejoin="round"/><line x1="70.0" y1="150.0" x2="181.0" y2="150.0" stroke="var(--ink)" stroke-width="2.5"/><polygon points="188.0,150.0 178.9,145.9 178.9,154.1" fill="var(--ink)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><line x1="188.0" y1="150.0" x2="143.3" y2="118.0" stroke="var(--c-H)" stroke-width="3"/><polygon points="137.6,113.9 142.6,122.6 147.4,115.9" fill="var(--c-H)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><line x1="70.0" y1="150.0" x2="131.4" y2="117.2" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><polygon points="137.6,113.9 127.6,114.6 131.4,121.8" fill="var(--red)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="128.0" y="172.0" fill="var(--ink)" text-anchor="middle" font-size="15">沒散射的波</text><text x="140.0" y="40.0" fill="var(--c-H)" text-anchor="middle" font-size="16">欠焦：長度改變，看得到了</text></g></svg><div class="cp-t">散射波很小，剛出樣品時和沒散射的波垂直，加起來長度幾乎一樣。離焦再轉它一個角度，強度就跟著訊號變。</div></div></div><figcaption><span class="tag">示意圖</span><b>2-A</b>　相位的差別怎麼變成看得到的明暗。</figcaption></figure>
 <h3>為什麼正焦看不到東西</h3>
-<p>若鏡頭完美，偵測器上的波就是 <span class="nb"><span class="math">\(\psi\)</span>，</span>強度</p>
+<p>若透鏡完美，偵測器上的波就是 <span class="nb"><span class="math">\(\psi\)</span>，</span>強度</p>
 <div class="math-block" tabindex="0">\[I=|\psi|^2=|e^{\mathrm i\phi}|^2=1 .\]</div>
-<p>不管 <span class="math">\(\phi\)</span> 是什麼，影像都是一片均勻。相位物體在正焦下沒有對比。要看到它，必須讓散射波相對於沒有散射的波多轉一個角度，兩者干涉後才會有明暗。鏡頭的離焦與球差剛好提供這個角度（<a class="cite" href="#ref-erickson1971">Erickson &amp; Klug, 1971</a>；<a class="cite" href="#ref-wade1992">Wade, 1992</a>）。</p>
-<h3>鏡頭加上的相位</h3>
-<p>散射角越大的電子，對應的空間頻率 <span class="math">\(k\)</span> 越高，在鏡頭裡走的路徑也越不同。鏡頭的效果是在 Fourier 域把每個頻率乘上 <span class="nb"><span class="math">\(e^{\mathrm i\chi(k)}\)</span>：</span></p>
+<p>不管 <span class="math">\(\phi\)</span> 是什麼，影像都是一片均勻。相位物體在正焦下沒有對比。要看到它，必須讓散射波相對於沒有散射的波多轉一個角度，兩者干涉後才會有明暗。透鏡的離焦與球差剛好提供這個角度（<a class="cite" href="#ref-erickson1971">Erickson &amp; Klug, 1971</a>；<a class="cite" href="#ref-wade1992">Wade, 1992</a>）。</p>
+<h3>透鏡加上的相位</h3>
+<p>散射角越大的電子，對應的空間頻率 <span class="math">\(k\)</span> 越高，在透鏡裡走的路徑也越不同。透鏡的效果是在 Fourier 空間把每個頻率乘上 <span class="nb"><span class="math">\(e^{\mathrm i\chi(k)}\)</span>：</span></p>
 <div class="math-block numbered" id="eq-chi" tabindex="0">\[\widehat\psi_{\rm img}(k)=\widehat\psi(k)\,e^{\mathrm i\chi(k)},\qquad
 \chi(k)=\pi\lambda\,\Delta f\,s^2-\frac\pi2\,C_s\lambda^3s^4 .\]<span class="eqno">(2.3)</span></div>
 <p><span class="math">\(\Delta f\)</span> 是離焦，本站取欠焦（underfocus）為正。<span class="math">\(C_s\)</span> 是球差係數（spherical aberration），典型值 2.7 mm。</p>
@@ -58,16 +58,16 @@
 <p>沿 <span class="math">\(z\)</span> 走距離 <span class="nb"><span class="math">\(\Delta z\)</span>，</span>相位增加 <span class="nb"><span class="math">\(2\pi\kappa\Delta z\)</span>。</span>扣掉所有頻率共同的 <span class="nb"><span class="math">\(2\pi\Delta z/\lambda\)</span>，</span>剩下</p>
 <div class="math-block" tabindex="0">\[2\pi\Delta z\Big(-\frac{\lambda s^2}2+O(\lambda^3s^4)\Big)\approx-\pi\lambda\Delta z\,s^2 .\]</div>
 <p>欠焦等於影像平面看到的是往回傳播 <span class="math">\(\Delta f\)</span> 的波，<span class="nb"><span class="math">\(\Delta z=-\Delta f\)</span>，</span>得到 <span class="nb"><span class="math">\(+\pi\lambda\Delta f\,s^2\)</span>。</span>在 300 kV、<span class="math">\(s=1/3\)</span> 處，<span class="nb"><span class="math">\(\lambda s\approx0.007\)</span>，</span>下一項只有這一項的 <span class="nb"><span class="math">\(\lambda^2s^2/4\approx10^{-5}\)</span>，</span>可以忽略。</p>
-<p><strong>球差。</strong> 頻率 <span class="math">\(s\)</span> 的波以角度 <span class="math">\(\theta\approx\lambda s\)</span> 進入鏡頭。理想鏡頭把同一點出發的光線全部匯聚到一點。實際磁透鏡對大角度彎得太多，光線在影像平面偏離的距離（換算回樣品）是 <span class="nb"><span class="math">\(C_s\theta^3\)</span>。</span>光程差對角度的導數等於橫向偏移，所以光程差是</p>
+<p><strong>球差。</strong> 頻率 <span class="math">\(s\)</span> 的波以角度 <span class="math">\(\theta\approx\lambda s\)</span> 進入透鏡。理想透鏡把同一點出發的光線全部匯聚到一點。實際磁透鏡對大角度彎得太多，光線在影像平面偏離的距離（換算回樣品）是 <span class="nb"><span class="math">\(C_s\theta^3\)</span>。</span>光程差對角度的導數等於橫向偏移，所以光程差是</p>
 <div class="math-block" tabindex="0">\[\int_0^\theta C_s\theta'^3\,d\theta'=\frac{C_s\theta^4}4 .\]</div>
-<p>乘上 <span class="math">\(2\pi/\lambda\)</span> 變成相位，大小是 <span class="nb"><span class="math">\(\dfrac{2\pi}\lambda\cdot\dfrac{C_s(\lambda s)^4}4=\dfrac\pi2C_s\lambda^3s^4\)</span>。</span>彎得太多等於焦點變近，和欠焦（鏡頭太弱）相反，所以符號為負。</p>
+<p>乘上 <span class="math">\(2\pi/\lambda\)</span> 變成相位，大小是 <span class="nb"><span class="math">\(\dfrac{2\pi}\lambda\cdot\dfrac{C_s(\lambda s)^4}4=\dfrac\pi2C_s\lambda^3s^4\)</span>。</span>彎得太多等於焦點變近，和欠焦（透鏡太弱）相反，所以符號為負。</p>
 </div></details>
-<p>散光（astigmatism）是離焦隨方向改變：<span class="math">\(\Delta f(\alpha)=\frac12\big[\Delta f_1+\Delta f_2+(\Delta f_1-\Delta f_2)\cos2(\alpha-\alpha_0)\big]\)</span>，其中 <span class="math">\(\alpha\)</span> 是 <span class="math">\(k\)</span> 的方向角（<a class="cite" href="#ref-mindell2003">Mindell &amp; Grigorieff, 2003</a>）。CTF 的圓環因此變成橢圓。</p>
+<p>像散（astigmatism）是離焦隨方向改變：<span class="math">\(\Delta f(\alpha)=\frac12\big[\Delta f_1+\Delta f_2+(\Delta f_1-\Delta f_2)\cos2(\alpha-\alpha_0)\big]\)</span>，其中 <span class="math">\(\alpha\)</span> 是 <span class="math">\(k\)</span> 的方向角（<a class="cite" href="#ref-mindell2003">Mindell &amp; Grigorieff, 2003</a>）。CTF 的圓環因此變成橢圓。</p>
 </section>
 <section id="ctf"><h2><span class="sec-num">2.2</span>弱相位近似與 CTF</h2>
 <p>蛋白質造成的相位很小，<span class="nb"><span class="math">\(|\phi|\ll1\)</span>。</span>把指數展開只留一次項：<span class="nb"><span class="math">\(e^{\mathrm i\phi}\approx1+\mathrm i\phi\)</span>。</span>這叫<strong>弱相位近似</strong>（weak phase object approximation，WPOA）。它讓強度對 <span class="math">\(V\)</span> 變成線性。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>從出射波到線性模型</span></summary><div class="fold-body">
-<p><span class="nb"><span class="math">\(\psi\approx1+\mathrm i\phi\)</span>，</span>Fourier 轉換是 <span class="nb"><span class="math">\(\widehat\psi=\delta+\mathrm i\widehat\phi\)</span>。</span>乘上鏡頭相位，<span class="nb"><span class="math">\(\chi(0)=0\)</span>：</span></p>
+<p><span class="nb"><span class="math">\(\psi\approx1+\mathrm i\phi\)</span>，</span>Fourier 轉換是 <span class="nb"><span class="math">\(\widehat\psi=\delta+\mathrm i\widehat\phi\)</span>。</span>乘上透鏡相位，<span class="nb"><span class="math">\(\chi(0)=0\)</span>：</span></p>
 <div class="math-block" tabindex="0">\[\widehat\psi_{\rm img}(k)=\delta(k)+\mathrm i\widehat\phi(k)e^{\mathrm i\chi(k)} .\]</div>
 <p>令 <span class="math">\(g\)</span> 是 <span class="math">\(\widehat\phi\,e^{\mathrm i\chi}\)</span> 的反轉換，影像平面的波是 <span class="nb"><span class="math">\(1+\mathrm ig(u)\)</span>，</span>強度是</p>
 <div class="math-block" tabindex="0">\[I(u)=|1+\mathrm ig|^2=(1+\mathrm ig)(1-\mathrm i\bar g)=1+\mathrm i(g-\bar g)+|g|^2 .\]</div>
@@ -131,7 +131,7 @@
 <div class="math-block" tabindex="0">\[\sin\chi+\eta\cos\chi=\sqrt{1+\eta^2}\,\big(\cos\alpha\sin\chi+\sin\alpha\cos\chi\big)=\sqrt{1+\eta^2}\,\sin(\chi+\alpha) .\]</div>
 <p>常數併進尺度，<span class="nb"><span class="math">\(H=-\sin(\chi+\arcsin w)=-\big(\sqrt{1-w^2}\sin\chi+w\cos\chi\big)\)</span>。</span></p>
 </div></details>
-<p><span class="math">\(w\)</span> 叫振幅對比，冷凍樣品常設 0.07–0.1。最明顯的影響在低頻：沒有它，<span class="nb"><span class="math">\(H(0)=0\)</span>；</span>有了它，<span class="nb"><span class="math">\(H(0)=-w\)</span>，</span>粒子整體的明暗不會完全消失。它也把所有零點的位置移動一點。</p>
+<p><span class="math">\(w\)</span> 叫振幅對比，低溫樣品常設 0.07–0.1。最明顯的影響在低頻：沒有它，<span class="nb"><span class="math">\(H(0)=0\)</span>；</span>有了它，<span class="nb"><span class="math">\(H(0)=-w\)</span>，</span>粒子整體的明暗不會完全消失。它也把所有零點的位置移動一點。</p>
 <h3 id="envelope">包絡</h3>
 <p>電子束的能量不完全單一，角度也不完全平行，拍攝過程又有殘留的移動。每個因素都讓影像變成許多張略有不同的影像的平均。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>離焦的起伏造成高斯型衰減</span></summary><div class="fold-body">
@@ -143,7 +143,7 @@
 </div></details>
 <p>各個來源的指數可以相加，實務上常合併成單一的高斯 <span class="nb"><span class="math">\(e^{-Bs^2/4}\)</span>。</span>把所有項放在一起，本站使用的 CTF 是</p>
 <div class="math-block numbered" id="eq-ctf" tabindex="0">\[H(k)=-\sin\Big(\pi\lambda\Delta f\,s^2-\frac\pi2C_s\lambda^3s^4+\arcsin w\Big)\,e^{-Bs^2/4} .\]<span class="eqno">(2.4)</span></div>
-<p>這個形式到約 2.5 Å 都夠用（<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>）；更高解析度要再加入彗差、三葉散光等高階像差（<a class="cite" href="#ref-zivanov2020">Zivanov et al., 2020</a>）。</p>
+<p>這個形式到約 2.5 Å 都夠用（<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>）；更高解析度要再加入彗差、三葉像差（trefoil）等高階像差（<a class="cite" href="#ref-zivanov2020">Zivanov et al., 2020</a>）。</p>
 <figure id="fig-ctf_terms"><img src="img/image_formation/ctf_terms.webp" alt="每張圖只改變一個參數。離焦決定振盪多快，球差只在高頻起作用，振幅對比在低頻最明顯、也稍微移動零點，包絡壓低高頻。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 2.2</b>　每張圖只改變一個參數。離焦決定振盪多快，球差只在高頻起作用，振幅對比在低頻最明顯、也稍微移動零點，包絡壓低高頻。</figcaption></figure>
 <h3 id="zeros">零點在哪裡</h3>
 <p><span class="math">\(H(k)=0\)</span> 的頻率沒有任何訊號，影像裡找不到那個尺度的結構。</p>
@@ -213,7 +213,7 @@
 <div class="math-block" tabindex="0">\[2\pi\lambda\Delta f\,s-2\pi C_s\lambda^3s^3=0\quad\Rightarrow\quad s_*=\frac1\lambda\sqrt{\frac{\Delta f}{C_s}},\qquad
 \chi(s_*)=\frac{\pi\,\Delta f^2}{2\,C_s\lambda} .\]</div>
 <p>頂點附近相位變化很慢，CTF 有一段平坦的區域。材料科學的電子顯微鏡喜歡利用它，把離焦調到讓平坦區剛好落在 <span class="math">\(\lvert\sin\chi\rvert\)</span> 接近 1 的地方。</p>
-<p>冷凍電鏡用不上。令 <span class="math">\(\chi(s_*)=2\pi/3\)</span> 之類的小數值，離焦只有約 0.08 µm，這時低頻的對比太弱，連粒子在哪裡都看不到。實際使用的離焦在 1 µm 以上，<span class="math">\(s_*\)</span> 落在 <span class="math">\(\frac1{0.01969}\sqrt{10^4/(2.7\times10^7)}\approx0.98\)</span>/Å，也就是 1 Å 附近，遠在關心的頻率之外。所以在一般解析度下，CTF 就是一條越振越快的曲線，球差只是小修正。但小修正在 3 Å 仍有約 4 弧度，不能省略。</p>
+<p>低溫電顯用不上。令 <span class="math">\(\chi(s_*)=2\pi/3\)</span> 之類的小數值，離焦只有約 0.08 µm，這時低頻的對比太弱，連粒子在哪裡都看不到。實際使用的離焦在 1 µm 以上，<span class="math">\(s_*\)</span> 落在 <span class="math">\(\frac1{0.01969}\sqrt{10^4/(2.7\times10^7)}\approx0.98\)</span>/Å，也就是 1 Å 附近，遠在關心的頻率之外。所以在一般解析度下，CTF 就是一條越振越快的曲線，球差只是小修正。但小修正在 3 Å 仍有約 4 弧度，不能省略。</p>
 <h3 id="thon">從功率譜看見 CTF</h3>
 <p>單張影像的雜訊太強，看不到 CTF 的振盪。對許多小塊的功率譜取平均，圓環就會出現。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>功率譜的期望值</span></summary><div class="fold-body">
@@ -225,7 +225,7 @@
 \end{aligned}\]</div>
 <p>中間兩項因為獨立且 <span class="math">\(\E\widehat\varepsilon=0\)</span> 而消失。</p>
 </div></details>
-<p><span class="math">\(\tau^2\)</span> 與 <span class="math">\(\sigma^2\)</span> 隨頻率平緩變化，<span class="math">\(H^2\)</span> 快速振盪，所以扣掉平滑的背景後，剩下的圓環直接顯示 <span class="math">\(H^2\)</span> 的零點與峰值。這些圓環稱為 Thon 環（Thon ring）。離焦估計就是找一組 <span class="nb"><span class="math">\((\Delta f_1,\Delta f_2,\alpha_0)\)</span>，</span>讓理論的 <span class="math">\(H^2\)</span> 和環的位置最吻合（<a class="cite" href="#ref-mindell2003">Mindell &amp; Grigorieff, 2003</a>；<a class="cite" href="#ref-rohou2015">Rohou &amp; Grigorieff, 2015</a>），做法見<a title="前處理：動作校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>。</p>
+<p><span class="math">\(\tau^2\)</span> 與 <span class="math">\(\sigma^2\)</span> 隨頻率平緩變化，<span class="math">\(H^2\)</span> 快速振盪，所以扣掉平滑的背景後，剩下的圓環直接顯示 <span class="math">\(H^2\)</span> 的零點與峰值。這些圓環稱為 Thon 環（Thon ring）。離焦估計就是找一組 <span class="nb"><span class="math">\((\Delta f_1,\Delta f_2,\alpha_0)\)</span>，</span>讓理論的 <span class="math">\(H^2\)</span> 和環的位置最吻合（<a class="cite" href="#ref-mindell2003">Mindell &amp; Grigorieff, 2003</a>；<a class="cite" href="#ref-rohou2015">Rohou &amp; Grigorieff, 2015</a>），做法見<a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>。</p>
 <p>功率譜只看得到 <span class="nb"><span class="math">\(H^2\)</span>，</span>正負號消失了。若忽略球差與振幅對比，等量的過焦與欠焦有相同的功率譜。加上這兩項之後圓環的位置會有差別，但在離焦主導的低頻差別很小，實際上仍靠操作時的設定，或看粒子是暗的還是亮的。</p>
 <h3 id="example">代一次數字</h3>
 <p>取 300 kV、離焦 1.5 µm、<span class="math">\(C_s=2.7\)</span> mm、<span class="nb"><span class="math">\(w=0.1\)</span>、</span><span class="math">\(B=60\)</span> Å<span class="nb"><span class="math">\(^2\)</span>，</span>看 10 Å 的細節，<span class="math">\(s=0.1\)</span>/Å。</p>
@@ -287,14 +287,14 @@
 <div class="box thm"><div class="box-label">Fourier 切片定理</div>
 <p>設 <span class="math">\(V\)</span> 可積，<span class="nb"><span class="math">\(P_RV(x,y)=\int V(R\T(x,y,z)\T)\,dz\)</span>，</span>則對所有 <span class="math">\((k_x,k_y)\)</span></p>
 <div class="math-block" tabindex="0">\[\widehat{P_RV}(k_x,k_y)=\widehat V\big(R\T(k_x,k_y,0)\T\big) .\]</div>
-<p>投影的二維 Fourier 轉換，是三維 Fourier 轉換在一個通過原點的平面上的值。平面的法向量是 <span class="math">\(R\)</span> 的第三列，也就是觀看方向。</p>
+<p>投影的二維 Fourier 轉換，是三維 Fourier 轉換在一個通過原點的平面上的值。平面的法向量是 <span class="math">\(R\)</span> 的第三列，也就是投影方向。</p>
 </div>
 <figure class="dia dia-concept" id="concept-slice"><div class="ifig" data-fig="slice"><div class="cps" style="--n:3">
-<div class="cp"><svg viewBox="0 0 300 220" data-p="real" role="img" aria-label="結構與觀看方向"></svg><div class="cp-t"><b>實空間。</b>紫色箭頭是觀看方向。</div></div>
-<div class="cp"><canvas width="120" height="120" data-p="proj" role="img" aria-label="沿觀看方向的投影"></canvas><div class="cp-t"><b>投影。</b>沿著箭頭把密度加起來。</div></div>
+<div class="cp"><svg viewBox="0 0 300 220" data-p="real" role="img" aria-label="結構與投影方向"></svg><div class="cp-t"><b>實空間。</b>紫色箭頭是投影方向。</div></div>
+<div class="cp"><canvas width="120" height="120" data-p="proj" role="img" aria-label="沿投影方向的投影"></canvas><div class="cp-t"><b>投影。</b>沿著箭頭把密度加起來。</div></div>
 <div class="cp"><svg viewBox="0 0 300 220" data-p="four" role="img" aria-label="Fourier 空間的切面"></svg><div class="cp-t"><b>Fourier 空間。</b>這張投影的頻譜，就是垂直箭頭的那一片。</div></div></div>
 <div class="if-bar"><label>傾角 <input type="range" min="0" max="180" value="55" data-k="tilt"><output></output></label><label>方位角 <input type="range" min="0" max="360" value="60" data-k="az"><output></output></label>
-<span><button type="button" data-b="keep">留下這一片</button><button type="button" data-b="clear">清除</button></span></div><p class="if-read" aria-live="polite"></p></div><figcaption><span class="tag">示意圖</span><b>2-B</b>　拖動觀看方向，看投影與切面怎麼一起變。按幾次「留下這一片」，就能看到各方向的切面怎麼填滿三維 Fourier 空間。</figcaption></figure>
+<span><button type="button" data-b="keep">留下這一片</button><button type="button" data-b="clear">清除</button></span></div><p class="if-read" aria-live="polite"></p></div><figcaption><span class="tag">示意圖</span><b>2-B</b>　拖曳投影方向，看投影與切面怎麼一起變。按幾次「留下這一片」，就能看到各方向的切面怎麼填滿三維 Fourier 空間。</figcaption></figure>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>逐行證明</span></summary><div class="fold-body">
 <p><strong>第一步，寫出定義。</strong> <span class="nb"><span class="math">\(u=(x,y,z)\T\)</span>，</span><span class="nb"><span class="math">\(\kappa=(k_x,k_y,0)\T\)</span>。</span>因為 <span class="math">\(\kappa\)</span> 的第三個分量是 0，<span class="nb"><span class="math">\(k_xx+k_yy=\kappa\cdot u\)</span>：</span></p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
@@ -310,13 +310,13 @@
 </div></details>
 <p>定理有三個直接的推論，後面各章會用到。</p>
 <ol>
-<li><strong>重建變成填空。</strong> 每張影像填滿一個平面，角度夠多就能覆蓋整個三維頻譜（<a class="cite" href="#ref-crowther1970">Crowther et al., 1970</a>）。見<a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a>。</li>
-<li><strong>任兩張影像有一條共同線。</strong> 兩個不重合、通過原點的平面必相交於一條直線。把位移與 CTF 的影響除去後，兩張影像的頻譜在這條線上相等（雜訊除外）。兩張影像的共同線還不足以決定夾角，三張以上合起來，就能在沒有三維模型時推算相對取向（<a class="cite" href="#ref-vanheel1987">Van Heel, 1987</a>）。見<a title="取向估計與初始模型：不知道方向時從哪裡開始" href="orientation.html">第 11 章</a>。</li>
-<li><strong>平面內旋轉不改變平面。</strong> 若 <span class="nb"><span class="math">\(R'=R_z(\gamma)R\)</span>，</span><span class="math">\(r_3\)</span> 不變，投影只是在影像平面內轉了 <span class="nb"><span class="math">\(\gamma\)</span>。</span>所以取向可以拆成觀看方向（二維）與平面內角度（一維），搜尋時分開處理。</li>
+<li><strong>重建變成填空。</strong> 每張影像填滿一個平面，角度夠多就能覆蓋整個三維頻譜（<a class="cite" href="#ref-crowther1970">Crowther et al., 1970</a>）。見<a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a>。</li>
+<li><strong>任兩張影像有一條共同線。</strong> 兩個不重合、通過原點的平面必相交於一條直線。把位移與 CTF 的影響除去後，兩張影像的頻譜在這條線上相等（雜訊除外）。兩張影像的共同線還不足以決定夾角，三張以上合起來，就能在沒有三維模型時推算相對旋轉（<a class="cite" href="#ref-vanheel1987">Van Heel, 1987</a>）。見<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>。</li>
+<li><strong>平面內旋轉不改變平面。</strong> 若 <span class="nb"><span class="math">\(R'=R_z(\gamma)R\)</span>，</span><span class="math">\(r_3\)</span> 不變，投影只是在影像平面內轉了 <span class="nb"><span class="math">\(\gamma\)</span>。</span>所以一個旋轉可以拆成投影方向（兩個角度）與平面內旋轉（一個角度），搜尋時分開處理。</li>
 </ol>
 <h3 id="interp">用數值驗證，以及內插的代價</h3>
-<p>體積存在規則格點上，切片平面的點多半不在格點上，需要內插。投影用解析公式算，當作真值。</p>
-<figure id="fig-slice"><img src="img/image_formation/slice.webp" alt="左二圖：投影的頻譜與體積頻譜的切片。右三圖：切片轉回實空間。不補零的內插讓方框邊緣出現假的亮度。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 2.4</b>　左二圖：投影的頻譜與體積頻譜的切片。右三圖：切片轉回實空間。不補零的內插讓方框邊緣出現假的亮度。</figcaption></figure>
+<p>密度圖存在規則格點上，切片平面的點多半不在格點上，需要內插。投影用解析公式算，當作真值。</p>
+<figure id="fig-slice"><img src="img/image_formation/slice.webp" alt="左二圖：投影的頻譜與密度圖頻譜的切片。右三圖：切片轉回實空間。不補零的內插讓方框邊緣出現假的亮度。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 2.4</b>　左二圖：投影的頻譜與密度圖頻譜的切片。右三圖：切片轉回實空間。不補零的內插讓方框邊緣出現假的亮度。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>最近點，不補零：相對誤差 1.87e-01
 三線性，不補零：相對誤差 6.60e-02
 三線性，補零 2 倍：相對誤差 1.72e-02
@@ -324,24 +324,24 @@
 NUFFT：相對誤差 5.14e-09
 方向弄反（用 R 代替 Rᵀ）：0.49</pre></div>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>為什麼補零可以減少內插誤差</span></summary><div class="fold-body">
-<p>體積只在方框內非零，寬度 <span class="math">\(L\)</span> 個像素。離散 Fourier 轉換的格距是 <span class="nb"><span class="math">\(1/L\)</span>，</span>補零到 <span class="math">\(pL\)</span> 後格距變成 <span class="nb"><span class="math">\(1/(pL)\)</span>，</span>等於把同一個連續頻譜取樣得更密，沒有增加新的訊息。</p>
+<p>密度圖只在方框內非零，寬度 <span class="math">\(L\)</span> 個像素。離散 Fourier 轉換的格距是 <span class="nb"><span class="math">\(1/L\)</span>，</span>補零到 <span class="math">\(pL\)</span> 後格距變成 <span class="nb"><span class="math">\(1/(pL)\)</span>，</span>等於把同一個連續頻譜取樣得更密，沒有增加新的資訊。</p>
 <p>一維線性內插的誤差上界是 <span class="nb"><span class="math">\(\frac{h^2}8\max|\widehat V''|\)</span>，</span><span class="math">\(h\)</span> 是格距。頻譜的二次導數是</p>
 <div class="math-block" tabindex="0">\[\widehat V''(k)=\int(-2\pi\mathrm ix)^2V(x)e^{-2\pi\mathrm ikx}dx ,\]</div>
 <p>大小受 <span class="math">\(4\pi^2x_{\max}^2\int|V|\)</span> 限制。所以誤差和 <span class="math">\(h^2x_{\max}^2\)</span> 成正比：物體的半徑越大，頻譜變化越快；格距減半，誤差降為四分之一。</p>
 </div></details>
 <p>數值符合這個規律：補零從 1 倍、2 倍到 4 倍，誤差是 0.066、0.017、0.0041，每次約降為四分之一。補 2 倍零再做三線性內插是常見的折衷，代價是三維 FFT 的記憶體變八倍。</p>
-<p>非均勻 FFT（non-uniform fast Fourier transform，NUFFT）換一種做法：先把體積除以核函數的 Fourier 轉換，補零做 FFT，再用平滑的核函數從加密的格點取出切片上任意位置的值，可以指定要多準（<a class="cite" href="#ref-greengard2004">Greengard &amp; Lee, 2004</a>；<a class="cite" href="#ref-barnett2019finufft">Barnett et al., 2019</a>）。這裡誤差約 <span class="nb"><span class="math">\(5\times10^{-9}\)</span>，</span>主要剩體積的離散化。ASPIRE 使用這個方法。</p>
+<p>非均勻 FFT（non-uniform fast Fourier transform，NUFFT）換一種做法：先把密度圖除以核函數的 Fourier 轉換，補零做 FFT，再用平滑的核函數從較密的格點取出切片上任意位置的值，可以指定要多準（<a class="cite" href="#ref-greengard2004">Greengard &amp; Lee, 2004</a>；<a class="cite" href="#ref-barnett2019finufft">Barnett et al., 2019</a>）。這裡誤差約 <span class="nb"><span class="math">\(5\times10^{-9}\)</span>，</span>主要剩密度圖的離散化。ASPIRE 使用這個方法。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>NUFFT 的三個步驟</span></summary><div class="fold-body">
 <p>要算 <span class="nb"><span class="math">\(F(\xi)=\sum_aV_ae^{-2\pi\mathrm i\,\xi\cdot a}\)</span>，</span><span class="math">\(\xi\)</span> 不在格點上。取一個寬度很小的平滑函數 <span class="nb"><span class="math">\(\varphi\)</span>，</span>它的 Fourier 轉換 <span class="math">\(\widehat\varphi\)</span> 已知。</p>
 <ol>
 <li>在實空間把 <span class="math">\(V_a\)</span> 除以 <span class="nb"><span class="math">\(\widehat\varphi(a)\)</span>，</span>補零到兩倍。</li>
-<li>做一般的 FFT，得到加密格點上的頻譜。</li>
+<li>做一般的 FFT，得到較密格點上的頻譜。</li>
 <li>對每個 <span class="nb"><span class="math">\(\xi\)</span>，</span>用 <span class="math">\(\varphi\)</span> 把周圍 <span class="math">\(m^3\)</span> 個格點加權相加。</li>
 </ol>
 <p>第三步是與 <span class="math">\(\varphi\)</span> 的卷積，在實空間等於乘上 <span class="nb"><span class="math">\(\widehat\varphi\)</span>，</span>剛好抵消第一步的除法。剩下的誤差來自 <span class="math">\(\varphi\)</span> 截斷後的混疊，<span class="math">\(m\)</span> 每加 1，誤差約下降一個數量級。成本是 <span class="nb"><span class="math">\(O(L^3\log L+m^3M)\)</span>，</span><span class="math">\(M\)</span> 是要求值的點數。一般的三線性內插相當於 <span class="nb"><span class="math">\(m=2\)</span>，</span>但省略了第一步的修正。</p>
 </div></details>
 <p>最後一行是故意弄錯的情況：把 <span class="math">\(R\T\)</span> 寫成 <span class="nb"><span class="math">\(R\)</span>，</span>誤差高達 0.49，但畫出來仍然是一張合理的投影。方向慣例的錯誤無法用眼睛檢查，只能用已知答案的例子核對。</p>
-<details class="fold codefold"><summary><span class="ftag">程式</span><span>三種取切片的方法</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;Fourier 切片定理：三種從體積取切片的方法。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>三種取切片的方法</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;Fourier 切片定理：三種從密度圖取切片的方法。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">map_coordinates</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">finufft</span>
@@ -420,9 +420,9 @@ NUFFT：相對誤差 5.14e-09
 <div class="math-block" tabindex="0">\[\log\E e^{\theta Z}=-\theta\sqrt m+m\big(e^{\theta/\sqrt m}-1\big) .\]</div>
 <p>展開 <span class="math">\(e^{\theta/\sqrt m}=1+\frac\theta{\sqrt m}+\frac{\theta^2}{2m}+\frac{\theta^3}{6m^{3/2}}+\cdots\)</span>，</p>
 <div class="math-block" tabindex="0">\[\log\E e^{\theta Z}=\frac{\theta^2}2+\frac{\theta^3}{6\sqrt m}+O\Big(\frac1m\Big) .\]</div>
-<p>第一項是標準常態的，第二項給出偏度 <span class="nb"><span class="math">\(1/\sqrt m\)</span>，</span>隨 <span class="math">\(m\)</span> 變大而消失。</p>
+<p>第一項是標準常態的，第二項給出偏態 <span class="nb"><span class="math">\(1/\sqrt m\)</span>，</span>隨 <span class="math">\(m\)</span> 變大而消失。</p>
 </div></details>
-<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>平均計數   標準化後的偏度   理論 1/√n   與常態的最大 CDF 差
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>平均計數   標準化後的偏態   理論 1/√n   與常態的最大 CDF 差
      1          0.994          1.000           0.0593
     10          0.313          0.316           0.0207
    100          0.102          0.100           0.0066
@@ -432,7 +432,7 @@ NUFFT：相對誤差 5.14e-09
 <h3>雜訊有顏色</h3>
 <p>背景的功率譜不是平的。冰的厚薄、碳膜、偵測器的點擴散和非彈性散射，都讓某些頻率比較強。本站用下面的模型：</p>
 <div class="math-block" tabindex="0">\[\widehat\varepsilon(k)\sim N_{\C}\big(0,\sigma^2(k)\big),\qquad\text{不同頻率互相獨立}.\]</div>
-<details class="fold proof"><summary><span class="ftag">推導</span><span>平穩雜訊在 Fourier 域不相關</span></summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>平穩雜訊在 Fourier 空間不相關</span></summary><div class="fold-body">
 <p>設雜訊在週期的 <span class="math">\(L\)</span> 個像素上平穩，<span class="nb"><span class="math">\(\Cov(\varepsilon_a,\varepsilon_b)=c(a-b)\)</span>，</span><span class="math">\(c\)</span> 以 <span class="math">\(L\)</span> 為週期。取 <span class="nb"><span class="math">\(\widehat\varepsilon_j=\sum_a\varepsilon_ae^{-2\pi\mathrm ija/L}\)</span>：</span></p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 \E\big[\widehat\varepsilon_j\overline{\widehat\varepsilon_l}\big]
@@ -440,16 +440,16 @@ NUFFT：相對誤差 5.14e-09
 &amp;=\sum_{m}c(m)e^{-2\pi\mathrm ijm/L}\sum_be^{-2\pi\mathrm i(j-l)b/L}\qquad(a=b+m)\\
 &amp;=L\,\widehat c_j\,\mathbf 1\{j=l\} .
 \end{aligned}\]</div>
-<p>第二行內層的和在 <span class="math">\(j\ne l\)</span> 時是完整一圈單位根的和，等於 0。所以共變異數矩陣在 Fourier 域是對角的，對角元素就是功率譜。若雜訊是常態，不相關等於獨立。影像是實數，<span class="nb"><span class="math">\(\widehat\varepsilon(-k)=\overline{\widehat\varepsilon(k)}\)</span>，</span>所以獨立指的是半個頻率平面；另外半個由共軛決定，零頻率這類自己和自己共軛的係數則是實數。</p>
+<p>第二行內層的和在 <span class="math">\(j\ne l\)</span> 時是完整一圈單位根的和，等於 0。所以共變異數矩陣在 Fourier 空間是對角的，對角元素就是功率譜。若雜訊是常態，不相關等於獨立。影像是實數，<span class="nb"><span class="math">\(\widehat\varepsilon(-k)=\overline{\widehat\varepsilon(k)}\)</span>，</span>所以獨立指的是半個頻率平面；另外半個由共軛決定，零頻率這類自己和自己共軛的係數則是實數。</p>
 </div></details>
-<p>實空間裡相鄰像素有相關（模擬中是 0.16），換到 Fourier 域，不同係數的相關在抽樣誤差之內。<span class="math">\(d\times d\)</span> 的共變異數矩陣縮成一條曲線 <span class="nb"><span class="math">\(\sigma^2(k)\)</span>，</span>這是概似能算得動的原因，<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>接著用它做白化。</p>
+<p>實空間裡相鄰像素有相關（模擬中是 0.16），換到 Fourier 空間，不同係數的相關在抽樣誤差之內。<span class="math">\(d\times d\)</span> 的共變異數矩陣縮成一條曲線 <span class="nb"><span class="math">\(\sigma^2(k)\)</span>，</span>這是概似能算得動的原因，<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>接著用它做白化。</p>
 <figure id="fig-noise"><img src="img/image_formation/noise.webp" alt="左：Poisson(10) 與常態。中：白雜訊與有色雜訊，後者有成片的明暗。右：估計的功率譜和設定值重合。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 2.5</b>　左：Poisson(10) 與常態。中：白雜訊與有色雜訊，後者有成片的明暗。右：估計的功率譜和設定值重合。</figcaption></figure>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>Poisson 與有色雜訊</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;從 Poisson 計數到高斯雜訊，再到有色雜訊。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
 
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;平均計數   標準化後的偏度   理論 1/√n   與常態的最大 CDF 差&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;平均計數   標準化後的偏態   理論 1/√n   與常態的最大 CDF 差&quot;</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">450</span><span class="p">):</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="mi">400000</span><span class="p">);</span> <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span> <span class="o">-</span> <span class="n">m</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
     <span class="n">j</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">m</span> <span class="o">+</span> <span class="mi">20</span><span class="p">)</span>                                       <span class="c1"># 加半格的連續性修正</span>
@@ -466,7 +466,7 @@ NUFFT：相對誤差 5.14e-09
 <span class="n">c</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">F</span><span class="p">[(</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),)</span> <span class="o">+</span> <span class="n">a</span><span class="p">]</span> <span class="o">*</span> <span class="n">F</span><span class="p">[(</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),)</span> <span class="o">+</span> <span class="n">b</span><span class="p">]</span><span class="o">.</span><span class="n">conj</span><span class="p">()))</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">S</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">*</span> <span class="n">S</span><span class="p">[</span><span class="n">b</span><span class="p">])</span>
 <span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">E</span><span class="p">[:,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">]</span> <span class="o">*</span> <span class="n">E</span><span class="p">[:,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">33</span><span class="p">])</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">E</span><span class="p">[:,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;相鄰像素的相關 </span><span class="si">{</span><span class="n">near</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">；不同頻率係數的相關 </span><span class="si">{</span><span class="n">c</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">、</span><span class="si">{</span><span class="n">c</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">（抽樣誤差約 </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3000</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">）&quot;</span><span class="p">)</span>
-</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>平均計數   標準化後的偏度   理論 1/√n   與常態的最大 CDF 差
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>平均計數   標準化後的偏態   理論 1/√n   與常態的最大 CDF 差
      1          0.994          1.000           0.0593
     10          0.313          0.316           0.0207
    100          0.102          0.100           0.0066
@@ -480,12 +480,12 @@ NUFFT：相對誤差 5.14e-09
 </section>
 <section id="sampling"><h2><span class="sec-num">2.6</span>離散化：像素與方框要多大</h2>
 <h3>像素大小</h3>
-<p>像素 <span class="math">\(a\)</span> 的影像能表示的最高頻率是 <span class="nb"><span class="math">\(1/(2a)\)</span>，</span>稱為 Nyquist 頻率。要做到 3 Å，像素至少要小到 1.5 Å，實務上會再小一些，因為接近 Nyquist 的地方 DQE 低、內插誤差大。更高頻的成分沒有消失，而是折疊回低頻，稱為混疊（aliasing），證明見<a title="傅立葉轉換、影像金字塔與特徵偵測" href="03_fourier.html">傅立葉、金字塔與特徵</a>。</p>
-<p>縮小影像時不能只隔點取樣。正確做法是在 Fourier 域裁掉高頻再轉回來，等於先做理想低通。</p>
-<p>縮小也會改變 SNR。像素從 1 Å 併成 2 Å，保留下來的頻率上，訊號與雜訊的比例完全沒變；整張影像的 SNR 卻通常上升，因為被裁掉的高頻幾乎都是雜訊。所以二維分類常在縮小的影像上做：資料量變成四分之一，類別所需的低頻訊息都還在。</p>
+<p>像素 <span class="math">\(a\)</span> 的影像能表示的最高頻率是 <span class="nb"><span class="math">\(1/(2a)\)</span>，</span>稱為 Nyquist 頻率。要做到 3 Å，像素至少要小到 1.5 Å，實務上會再小一些，因為接近 Nyquist 的地方 DQE 低、內插誤差大。更高頻的成分沒有消失，而是折疊回低頻，稱為混疊（aliasing），證明見<a title="Fourier 轉換、影像金字塔與特徵偵測" href="03_fourier.html">Fourier 、金字塔與特徵</a>。</p>
+<p>縮小影像時不能只隔點取樣。正確做法是在 Fourier 空間裁掉高頻再轉回來，等於先做理想低通。</p>
+<p>縮小也會改變 SNR。像素從 1 Å 併成 2 Å，保留下來的頻率上，訊號與雜訊的比例完全沒變；整張影像的 SNR 卻通常上升，因為被裁掉的高頻幾乎都是雜訊。所以二維分類常在縮小的影像上做：資料量變成四分之一，類別所需的低頻資訊都還在。</p>
 <h3 id="normalize">正規化</h3>
 <p>每張照片的亮度與增益不同，粒子影像送進演算法前會先做線性調整：以粒子外圍的圓環估計背景的平均 <span class="math">\(\bar b\)</span> 與標準差 <span class="nb"><span class="math">\(s_b\)</span>，</span>把影像換成 <span class="nb"><span class="math">\((y-\bar b)/s_b\)</span>。</span>這樣所有影像的背景平均是 0、雜訊變異是 1，概似裡才能用同一個 <span class="nb"><span class="math">\(\sigma^2\)</span>。</span>圓環若碰到相鄰的粒子，<span class="math">\(s_b\)</span> 會被高估，影像的對比就會偏低，模型裡要保留一個每張影像的倍率來吸收這種誤差。</p>
-<p>冰的厚度若在方框內緩慢變化，背景會傾斜。常見的處理是在圓環上配適一個平面 <span class="math">\(\alpha+\beta x+\gamma y\)</span> 再扣掉。</p>
+<p>冰的厚度若在方框內緩慢變化，背景會傾斜。常見的處理是在圓環上擬合一個平面 <span class="math">\(\alpha+\beta x+\gamma y\)</span> 再扣掉。</p>
 <h3 id="box">方框大小</h3>
 <p>CTF 在實空間是卷積，會把一個點的訊號散開。散開多遠可以從相位的斜率算出來。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>CTF 把頻率 <span class="math">\(s\)</span> 的訊號推離原位多遠</span></summary><div class="fold-body">
@@ -500,7 +500,7 @@ NUFFT：相對誤差 5.14e-09
 <p>離焦項主導時約為 <span class="nb"><span class="math">\(\lambda\Delta f/d\)</span>，</span><span class="math">\(d=1/s\)</span> 是解析度。</p>
 </div></details>
 <p>所以方框的半寬至少要是「粒子半徑加上 <span class="nb"><span class="math">\(\lambda\Delta f/d\)</span>」</span>。300 kV、離焦 2.2 µm、3.5 Å 時，這段距離約 124 Å，計入球差後是 119 Å。直徑 150 Å 的粒子需要約 <span class="math">\(150+2\times119\approx390\)</span> Å 的方框。</p>
-<p>同一件事在頻率域的說法是：格距 <span class="math">\(1/(La)\)</span> 要細到能取樣 CTF 的振盪。相鄰兩點的相位差 <span class="math">\(|\chi'|/(La)\)</span> 要小於 <span class="nb"><span class="math">\(\pi\)</span>，</span>等價於半個方框大於 <span class="nb"><span class="math">\(|\chi'|/2\pi\)</span>。</span></p>
+<p>同一件事在 Fourier 空間的說法是：格距 <span class="math">\(1/(La)\)</span> 要細到能取樣 CTF 的振盪。相鄰兩點的相位差 <span class="math">\(|\chi'|/(La)\)</span> 要小於 <span class="nb"><span class="math">\(\pi\)</span>，</span>等價於半個方框大於 <span class="nb"><span class="math">\(|\chi'|/2\pi\)</span>。</span></p>
 <figure id="fig-box"><img src="img/image_formation/box.webp" alt="同一個物體在不同大小的方框裡套上 CTF，都只顯示中央區域。方框太小時，散開的訊號繞回來疊在粒子上。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 2.6</b>　同一個物體在不同大小的方框裡套上 CTF，都只顯示中央區域。方框太小時，散開的訊號繞回來疊在粒子上。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>離焦 1.0 µm，3.5 Å 的訊號：推離 51 Å
 離焦 2.2 µm，3.5 Å 的訊號：推離 119 Å
@@ -546,7 +546,7 @@ NUFFT：相對誤差 5.14e-09
 <div class="math-block" tabindex="0">\[\langle Av,\,y\rangle=\langle v,\,A\T y\rangle .\]</div>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>三個因子的伴隨各是什麼</span></summary><div class="fold-body">
 <p><strong>合成。</strong> <span class="math">\(\langle HT_tP_Rv,y\rangle=\langle T_tP_Rv,H\T y\rangle=\langle P_Rv,T_t\T H\T y\rangle=\langle v,P_R\T T_t\T H\T y\rangle\)</span>，所以 <span class="nb"><span class="math">\(A\T=P_R\T T_t\T H\T\)</span>，</span>順序反過來。</p>
-<p><strong>CTF。</strong> <span class="math">\(H\)</span> 在 Fourier 域是對角的，<span class="nb"><span class="math">\(H=F^{-1}D_HF\)</span>。</span>用單位正規化的 Fourier 轉換（<span class="nb"><span class="math">\(F^{-1}=F^*\)</span>）</span>，伴隨是 <span class="nb"><span class="math">\(F^*\overline{D_H}F\)</span>。</span>CTF 是實數，<span class="nb"><span class="math">\(\overline{D_H}=D_H\)</span>，</span>所以 <span class="nb"><span class="math">\(H\T=H\)</span>。</span></p>
+<p><strong>CTF。</strong> <span class="math">\(H\)</span> 在 Fourier 空間是對角的，<span class="nb"><span class="math">\(H=F^{-1}D_HF\)</span>。</span>用單位正規化的 Fourier 轉換（<span class="nb"><span class="math">\(F^{-1}=F^*\)</span>）</span>，伴隨是 <span class="nb"><span class="math">\(F^*\overline{D_H}F\)</span>。</span>CTF 是實數，<span class="nb"><span class="math">\(\overline{D_H}=D_H\)</span>，</span>所以 <span class="nb"><span class="math">\(H\T=H\)</span>。</span></p>
 <p><strong>平移。</strong> 對角元素是 <span class="nb"><span class="math">\(e^{-2\pi\mathrm ik\cdot t}\)</span>，</span>取共軛得 <span class="nb"><span class="math">\(e^{+2\pi\mathrm ik\cdot t}\)</span>，</span>所以 <span class="nb"><span class="math">\(T_t\T=T_{-t}\)</span>：</span>往回移。</p>
 <p><strong>投影。</strong> 對任意影像 <span class="nb"><span class="math">\(f\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
@@ -575,7 +575,7 @@ NUFFT：相對誤差 5.14e-09
     <span class="k">return</span> <span class="n">csr_matrix</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">vals</span><span class="p">),</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">cols</span><span class="p">))),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">L</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">L</span> <span class="o">**</span> <span class="mi">3</span><span class="p">))</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">shift_ctf</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">adjoint</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;H T_t 或它的伴隨：在 Fourier 域乘上對角元素，伴隨時取共軛。&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;H T_t 或它的伴隨：在 Fourier 空間乘上對角元素，伴隨時取共軛。&quot;&quot;&quot;</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftfreq</span><span class="p">(</span><span class="n">L</span><span class="p">);</span> <span class="n">D</span> <span class="o">=</span> <span class="n">H</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="n">j</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">f</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">t</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
     <span class="n">D</span><span class="p">[</span><span class="n">h</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">D</span><span class="p">[:,</span> <span class="n">h</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>                                     <span class="c1"># Nyquist 列與行不成對，略去以保持影像為實數</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft2</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">D</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span> <span class="k">if</span> <span class="n">adjoint</span> <span class="k">else</span> <span class="n">D</span><span class="p">)))</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
@@ -597,18 +597,18 @@ NUFFT：相對誤差 5.14e-09
 位移方向忘了反過來：30.3023</pre></div>
 <figure id="fig-adjoint"><img src="img/image_formation/adjoint.webp" alt="一張影像的反投影只是一束抹開的亮帶；300 張不同方向的反投影相加後，中央出現模糊的物體，還需要除以每個頻率被看過的次數。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 2.7</b>　一張影像的反投影只是一束抹開的亮帶；300 張不同方向的反投影相加後，中央出現模糊的物體，還需要除以每個頻率被看過的次數。</figcaption></figure>
 <p>兩個內積的相對差距是 2e-15，在浮點誤差之內。忘了把位移反過來，內積就對不上。這個檢查只要幾行，任何自己寫的投影程式都應該做。</p>
-<p>幾何投影的矩陣也很稀疏：每個體素最多影響影像上的四個像素，非零比例 0.6%。乘上 CTF 之後，實空間的矩陣就不再稀疏，所以 CTF 留在 Fourier 域逐點相乘。小問題可以直接存成稀疏矩陣，大問題就改用函數。</p>
+<p>幾何投影的矩陣也很稀疏：每個體素最多影響影像上的四個像素，非零比例 0.6%。乘上 CTF 之後，實空間的矩陣就不再稀疏，所以 CTF 留在 Fourier 空間逐點相乘。小問題可以直接存成稀疏矩陣，大問題就改用函數。</p>
 <h3 id="gradient">對姿態微分</h3>
-<p>精修時還需要知道姿態稍微改變，預測影像會怎麼變。在 Fourier 域裡這很容易寫出來。</p>
+<p>精修時還需要知道姿態稍微改變，預測影像會怎麼變。在 Fourier 空間裡這很容易寫出來。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>預測影像對位移與旋轉的導數</span></summary><div class="fold-body">
 <p>記預測影像 <span class="nb"><span class="math">\(\widehat x(k)=H(k)e^{-2\pi\mathrm ik\cdot t}\widehat V(R\T\kappa)\)</span>，</span><span class="nb"><span class="math">\(\kappa=(k_x,k_y,0)\T\)</span>。</span></p>
 <p><strong>位移。</strong> 只有指數和 <span class="math">\(t\)</span> 有關：</p>
 <div class="math-block" tabindex="0">\[\frac{\partial\widehat x}{\partial t_x}=-2\pi\mathrm i\,k_x\,\widehat x(k) .\]</div>
-<p><strong>旋轉。</strong> 讓取向多轉一個小角度 <span class="nb"><span class="math">\(\omega\in\R^3\)</span>，</span><span class="nb"><span class="math">\(R\to(I+[\omega]_\times)R\)</span>，</span><span class="math">\([\omega]_\times\)</span> 是滿足 <span class="math">\([\omega]_\times u=\omega\times u\)</span> 的反對稱矩陣。取樣點變成</p>
+<p><strong>旋轉。</strong> 讓粒子多轉一個小角度 <span class="nb"><span class="math">\(\omega\in\R^3\)</span>，</span><span class="nb"><span class="math">\(R\to(I+[\omega]_\times)R\)</span>，</span><span class="math">\([\omega]_\times\)</span> 是滿足 <span class="math">\([\omega]_\times u=\omega\times u\)</span> 的反對稱矩陣。取樣點變成</p>
 <div class="math-block" tabindex="0">\[R\T(I+[\omega]_\times)\T\kappa=R\T(\kappa-\omega\times\kappa) ,\]</div>
 <p>由連鎖律</p>
 <div class="math-block" tabindex="0">\[\widehat x\to\widehat x-H\,e^{-2\pi\mathrm ik\cdot t}\ \nabla\widehat V(R\T\kappa)\cdot R\T(\omega\times\kappa) .\]</div>
-<p><span class="math">\(\omega=(0,0,\omega_3)\)</span> 時，<span class="math">\(\omega\times\kappa=\omega_3(-k_y,k_x,0)\T\)</span> 仍在切片平面內，這就是影像的平面內旋轉。另外兩個分量把取樣點推出平面，需要體積頻譜在平面外的梯度。</p>
+<p><span class="math">\(\omega=(0,0,\omega_3)\)</span> 時，<span class="math">\(\omega\times\kappa=\omega_3(-k_y,k_x,0)\T\)</span> 仍在切片平面內，這就是影像的平面內旋轉。另外兩個分量把取樣點推出平面，需要密度圖頻譜在平面外的梯度。</p>
 </div></details>
 <p>這些導數可以拿來做兩件事。一是用梯度法直接微調姿態，不必在網格上逐點搜尋。二是代入上一章的 Cramér–Rao 下界，估計這顆粒子的姿態最多能定到多準：導數的長度越大，下界越小。</p>
 <p>兩個導數都帶有 <span class="math">\(|k|\)</span> 的因子：高頻對姿態最敏感，也最先被錯誤的姿態破壞。粗略搜尋因此先用低頻，誤差的地形平緩，不容易卡在局部解；後期才加入高頻提高精度。</p>
@@ -635,7 +635,7 @@ NUFFT：相對誤差 5.14e-09
 <figure id="fig-defocus_combo"><img src="img/image_formation/defocus_combo.webp" alt="600 張影像，離焦全部相同或均勻分散。單一離焦在零點附近的誤差是尖峰，分散後各頻率都看得到。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 2.8</b>　600 張影像，離焦全部相同或均勻分散。單一離焦在零點附近的誤差是尖峰，分散後各頻率都看得到。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>全部 1.5 µm：各環平均 H² 最小 0.064，相對誤差 最大 0.47、平均 0.20
 1.0–2.5 µm 均勻混合：各環平均 H² 最小 0.204，相對誤差 最大 0.15、平均 0.10</pre></div>
-<p>同樣的張數與雜訊，離焦全部相同時，最差的一圈頻率的相對平方誤差是 0.47，分散後是 0.15（只看第 5 到 27 圈），各圈平均也從 0.20 降到 0.10。收資料時刻意設定一個離焦範圍，就是這個道理。加權合併的統計推導見<a title="已知姿態的三維重建：從投影解回體積" href="reconstruction.html">第 10 章</a>。</p>
+<p>同樣的張數與雜訊，離焦全部相同時，最差的一圈頻率的相對平方誤差是 0.47，分散後是 0.15（只看第 5 到 27 圈），各圈平均也從 0.20 降到 0.10。收資料時刻意設定一個離焦範圍，就是這個道理。加權合併的統計推導見<a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a>。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>單一離焦與混合離焦</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;單一離焦會留下洞，混合離焦可以互補。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">ctf</span>
@@ -721,7 +721,7 @@ NUFFT：相對誤差 5.14e-09
 逐層相加與 sinc 公式的最大差 5.0e-06</pre></div></div></details>
 </section>
 <section id="packages"><h2><span class="sec-num">2.10</span>三個套件算出來一樣嗎</h2>
-<p>同一個體積、同一組角度與顯微鏡參數，分別交給 ASPIRE 0.14.3、RELION 5.1 與 EMAN2 2.99。</p>
+<p>同一張密度圖、同一組角度與顯微鏡參數，分別交給 ASPIRE 0.14.3、RELION 5.1 與 EMAN2 2.99。</p>
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;公開套件怎麼算投影與 CTF：ASPIRE、RELION、EMAN2 與 numpy 版對照。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="n">logging</span><span class="o">.</span><span class="n">disable</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
@@ -772,13 +772,13 @@ ASPIRE        8.9e-08          -0.100                                  7e-04    
 RELION        4.0e-03          +0.100                                  4e-05       9e-05
 EMAN2         1.2e-02          +0.100                                  7e-04       1e+00
 EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre></div>
-<p>投影的差異來自內插：ASPIRE 用 NUFFT；RELION 在補零的 Fourier 空間做內插；EMAN2 這裡選的投影器在實空間轉體積再加總，誤差集中在尖峰處，因為內插把尖峰磨平了。三者都在 1% 上下或更小。</p>
+<p>投影的差異來自內插：ASPIRE 用 NUFFT；RELION 在補零的 Fourier 空間做內插；EMAN2 這裡選的投影器在實空間轉密度圖再加總，誤差集中在尖峰處，因為內插把尖峰磨平了。三者都在 1% 上下或更小。</p>
 <p>CTF 有兩個值得留意的地方。</p>
-<p><strong>正負號相反。</strong> RELION 與 EMAN2 的 <span class="math">\(H(0)\)</span> 是 <span class="nb"><span class="math">\(+w\)</span>，</span>本站與 ASPIRE 是 <span class="nb"><span class="math">\(-w\)</span>。</span>兩種約定描述同一件事：前者先把影像的黑白反轉，讓粒子是亮的，再配上低頻為正的 CTF。兩邊只要一致就沒有問題，混用則會重建出黑白相反的體積。裁切粒子時的「反轉對比」選項就是在處理它。</p>
+<p><strong>正負號相反。</strong> RELION 與 EMAN2 的 <span class="math">\(H(0)\)</span> 是 <span class="nb"><span class="math">\(+w\)</span>，</span>本站與 ASPIRE 是 <span class="nb"><span class="math">\(-w\)</span>。</span>兩種約定描述同一件事：前者先把影像的黑白反轉，讓粒子是亮的，再配上低頻為正的 CTF。兩邊只要一致就沒有問題，混用則會重建出黑白相反的密度圖。裁切粒子時的「反轉對比」選項就是在處理它。</p>
 <p><strong>同名的功能也要驗證。</strong> EMAN2 的 <code>math.simulatectf</code> 沿 <span class="math">\(y\)</span> 軸和本站一致，全部頻率一起比卻差很多。檢查後發現，這個版本的程式用補過邊的寬度 <span class="math">\(L+2\)</span> 計算 <span class="math">\(x\)</span> 方向的頻率，圓環因此被拉成微扁的橢圓；照這個方式修正 <span class="math">\(x\)</span> 軸，最大差降到 0.03，剩下的可能來自查表內插。影響只在這個模擬用的處理器，而且方框越大越小。這個例子說明，拿套件當標準答案之前，也要用已知的式子核對一次。</p>
 </section>
 <section id="cost"><h2><span class="sec-num">2.11</span>計算量</h2>
-<p>設影像 <span class="nb"><span class="math">\(L\times L\)</span>，</span>體積 <span class="nb"><span class="math">\(L^3\)</span>，</span>補零 <span class="math">\(p\)</span> 倍。</p>
+<p>設影像 <span class="nb"><span class="math">\(L\times L\)</span>，</span>密度圖 <span class="nb"><span class="math">\(L^3\)</span>，</span>補零 <span class="math">\(p\)</span> 倍。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -789,7 +789,7 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 </thead>
 <tbody>
 <tr>
-<td>體積的三維 FFT</td>
+<td>密度圖的三維 FFT</td>
 <td><span class="math">\(O(p^3L^3\log L)\)</span></td>
 <td>每次更新 <span class="math">\(V\)</span> 做一次</td>
 </tr>
@@ -806,12 +806,12 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 <tr>
 <td>平移、套 CTF</td>
 <td><span class="math">\(O(L^2)\)</span></td>
-<td>Fourier 域逐點相乘</td>
+<td>Fourier 空間逐點相乘</td>
 </tr>
 <tr>
 <td>影像的二維 FFT</td>
 <td><span class="math">\(O(L^2\log L)\)</span></td>
-<td>每張一次，之後留在 Fourier 域</td>
+<td>每張一次，之後留在 Fourier 空間</td>
 </tr>
 </tbody>
 </table></div>
@@ -820,7 +820,7 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 <p>記憶體也要先算。<span class="nb"><span class="math">\(L=256\)</span>、</span>補零 2 倍的三維頻譜，用單精度複數並只存一半，約 <span class="math">\(512\times512\times257\times8\)</span> 位元組，等於 0.54 GB；<span class="math">\(L=512\)</span> 就是 4.3 GB，再加上重建要累加的分子與分母，單張顯示卡很快就滿了。常見的對策是先在低解析度做大範圍搜尋，只把目前解析度需要的頻率放進記憶體，解析度提高時再擴大。</p>
 <p>精度方面，單精度浮點約有七位有效數字，對單張影像綽綽有餘。累加幾十萬張影像時，大數加小數會丟掉尾數，所以累加器常用雙精度，或分批加總後再合併。</p>
 <p>核心運算寫成程式只有幾行：</p>
-<div class="pseudo" tabindex="0"><div class="ps-title">前向模型(體積 V, 旋轉 R, 位移 t, CTF 參數)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">Vhat = fft3(zero_pad(V, 2))                <span class="com">// 只做一次</span></span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> <span class="kw">each</span> 格點索引 j = (jx, jy), |j| &lt;= jmax:</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch">k = j / (L * pixel)                      <span class="com">// 物理頻率，單位 1/Å</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">q = transpose(R) * (jx, jy, 0)           <span class="com">// 切片定理</span></span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch">s = trilinear(Vhat, 2 * q)               <span class="com">// 補零 2 倍，座標乘 2</span></span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch">s = s * exp(-2 pi i (k . t))             <span class="com">// 平移</span></span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch">yhat[j] = H(k) * s                       <span class="com">// CTF</span></span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> yhat</span></div></div>
+<div class="pseudo" tabindex="0"><div class="ps-title">前向模型(密度圖 V, 旋轉 R, 位移 t, CTF 參數)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">Vhat = fft3(zero_pad(V, 2))                <span class="com">// 只做一次</span></span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> <span class="kw">each</span> 格點索引 j = (jx, jy), |j| &lt;= jmax:</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch">k = j / (L * pixel)                      <span class="com">// 物理頻率，單位 1/Å</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">q = transpose(R) * (jx, jy, 0)           <span class="com">// 切片定理</span></span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch">s = trilinear(Vhat, 2 * q)               <span class="com">// 補零 2 倍，座標乘 2</span></span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:2ch">s = s * exp(-2 pi i (k . t))             <span class="com">// 平移</span></span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:2ch">yhat[j] = H(k) * s                       <span class="com">// CTF</span></span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> yhat</span></div></div>
 <div class="pseudo" tabindex="0"><div class="ps-title">伴隨(影像 yhat, R, t, CTF 參數)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch"><span class="kw">for</span> <span class="kw">each</span> j with |j| &lt;= jmax, k = j / (L * pixel):</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:2ch">g = conj(exp(-2 pi i (k . t))) * H(k) * yhat[j]</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch">spread g onto the 8 neighbours of 2 * transpose(R) * (jx, jy, 0)      <span class="com">// 權重和內插相同</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> crop(adjoint_fft3(grid))            <span class="com">// 所有影像累加完才做一次</span></span></div></div>
 </section>
 <section id="assumptions"><h2><span class="sec-num">2.12</span>這個模型用了哪些假設</h2>
@@ -850,7 +850,7 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 <td>局部或逐顆粒子估計離焦</td>
 </tr>
 <tr>
-<td>像差只有離焦、散光、球差</td>
+<td>像差只有離焦、像散、球差</td>
 <td>解析度高於約 2.5 Å</td>
 <td>估計彗差等高階像差</td>
 </tr>
@@ -876,14 +876,14 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 </tr>
 </tbody>
 </table></div>
-<p>最後兩項不是成像的問題，但在資料裡看起來很像包絡：不同構形或損傷程度的平均，都表現為局部的高頻變弱。單看一條 B 因子曲線，分不出原因是鏡頭、移動還是結構本身。</p>
+<p>最後兩項不是成像的問題，但在資料裡看起來很像包絡：不同構形或損傷程度的平均，都表現為局部的高頻變弱。單看一條 B 因子曲線，分不出原因是透鏡、移動還是結構本身。</p>
 <p>更完整的模擬會逐層計算波的傳播，並加入偵測器的點擴散與非彈性散射（<a class="cite" href="#ref-vulovic2013">Vulović et al., 2013</a>）。它適合用來產生測試資料，見<a title="合成資料：從模擬到完整流程的檢查" href="synthetic_data.html">第 17 章</a>；重建時仍然用式 <a class="eqref" href="#eq-forward">(2.1)</a>，因為線性模型才能快速求解。</p>
 <div class="box key"><div class="box-label">這一章的重點</div>
 <ul>
 <li>蛋白質主要改變電子波的相位。正焦時幾乎看不到相位，離焦與球差把它轉成明暗，相位很小時這個過程是線性的。</li>
 <li>CTF 是 <span class="math">\(-\sin(\chi+\arcsin w)\)</span> 乘上包絡。離焦決定零點位置，第一個零點約在 <span class="nb"><span class="math">\(1/\sqrt{\lambda\Delta f}\)</span>；</span>振幅對比保留低頻，包絡壓低高頻。</li>
 <li>投影的二維 Fourier 轉換是三維 Fourier 轉換的一個中央切片。補零 2 倍可把內插誤差降為約四分之一，NUFFT 可以更準。</li>
-<li>平穩雜訊在 Fourier 域互不相關，共變異數矩陣縮成一條功率譜。</li>
+<li>平穩雜訊在 Fourier 空間互不相關，共變異數矩陣縮成一條功率譜。</li>
 <li>方框半寬至少要有粒子半徑加上 <span class="nb"><span class="math">\(\lambda\Delta f/d\)</span>，</span>否則 CTF 散開的訊號會繞回來。</li>
 <li>投影與反投影必須是真正的轉置，用隨機向量的內積檢查。</li>
 <li>投影近似在 <span class="math">\(D\lesssim d^2/\lambda\)</span> 時可靠，更厚或解析度更高就要考慮 Ewald 球。</li>

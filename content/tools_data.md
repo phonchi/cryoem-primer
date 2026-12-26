@@ -38,7 +38,7 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 
 ## 依步驟選工具 {#steps}
 
-### 動作校正與劑量加權
+### 位移校正與劑量加權
 
 對應[[preprocessing]]。
 
@@ -63,7 +63,7 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 | 工具 | 方法重點 | 選用時機 |
 |---|---|---|
 | LoG、DoG | 找特定大小的亮斑或暗斑 | 第一輪，還不知道粒子長什麼樣子 |
-| 模板匹配（RELION、CryoSPARC）[@scheres2015] | 與二維平均或三維投影做相關 | 已有可信的參考；要留意模板偏差 |
+| 模板比對（RELION、CryoSPARC）[@scheres2015] | 與二維平均或三維投影做相關 | 已有可信的參考；要留意模板偏差 |
 | APPLE picker [@heimowitz2018] | 自動取樣訓練支援向量機 | 不想標註 |
 | KLT picker [@eldar2020] | 由資料估共變異數，用特徵函數做概似比檢定 | 想要有統計解釋的免標註方法 |
 | Topaz [@bepler2019] | 正例與未標記資料學習 | 只標了少量粒子 |
@@ -94,9 +94,9 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 | RELION InitialModel | 同類的隨機梯度法 | 使用開放原始碼流程 |
 | ASPIRE common lines | 共同線與同步化 | 研究初始模型的理論，或類別平均已經很乾淨 |
 | RELION 3D auto-refine [@scheres2012bayes] | 兩半獨立的 MAP 精修 | 標準高解析度精修 |
-| Non-uniform refinement [@punjani2020] | 以交叉驗證選局部濾波強度 | 膜蛋白或柔性區域造成局部過擬合 |
-| Blush [@kimanius2024] | 學到的先驗，用於正則化 | 小顆粒、訊號很弱 |
-| [Cryo-forum](https://github.com/phonchi/Cryo-forum) [@cryoforum2024] | 網路直接預測取向並給不確定性 | 想篩掉不可靠的取向，見[[lab_cryoforum]] |
+| Non-uniform refinement [@punjani2020] | 以交叉驗證選局部濾波強度 | 膜蛋白或柔性區域造成局部過度擬合 |
+| Blush [@kimanius2024] | 學到的先驗，用於正則化 | 小粒子、訊號很弱 |
+| [Cryo-forum](https://github.com/phonchi/Cryo-forum) [@cryoforum2024] | 網路直接預測角度並估計不確定性 | 想篩掉角度不可靠的粒子，見[[lab_cryoforum]] |
 
 ### 異質性
 
@@ -110,7 +110,7 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 | [cryoDRGN](https://github.com/ml-struct-bio/cryodrgn) [@zhong2021] | 變分自編碼器加座標網路 | 變化大或非線性 |
 | 3DFlex [@punjani2023]、[DynaMight](https://github.com/3dem/DynaMight) [@schwab2024] | 一個參考結構加上變形場 | 連續形變，想把所有粒子併入同一張高解析度圖 |
 | e2gmm [@chen2021] | 高斯球表示 | 想直接看到局部位移 |
-| [CLEAPA](https://github.com/tengyulin/energy_aware_pathfinding) [@cleapa2024] | 在潛空間的能量地景找路徑 | 已有潛座標，想描述構形轉換，見[[lab_cleapa]] |
+| [CLEAPA](https://github.com/tengyulin/energy_aware_pathfinding) [@cleapa2024] | 在潛在空間的能量地景找路徑 | 已有潛在座標，想描述構形轉換，見[[lab_cleapa]] |
 
 ### 後處理、建模與驗證
 
@@ -131,8 +131,8 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 | 資料庫 | 內容 | 適合用來 |
 |---|---|---|
 | [EMPIAR](https://www.ebi.ac.uk/empiar/) | 原始影片、顯微照片、粒子影像 | 重跑真實流程 |
-| [EMDB](https://www.ebi.ac.uk/emdb/) | 三維密度圖、半圖、遮罩、FSC | 試做後處理與驗證；當作模擬的真值體積 |
-| [PDB](https://www.rcsb.org/) | 原子模型 | 產生乾淨體積；檢查密度圖 |
+| [EMDB](https://www.ebi.ac.uk/emdb/) | 三維密度圖、半圖、遮罩、FSC | 試做後處理與驗證；當作模擬的真值密度圖 |
+| [PDB](https://www.rcsb.org/) | 原子模型 | 產生乾淨密度圖；檢查密度圖 |
 
 下載前先看三件事：資料停在哪一步（影片、照片或粒子）、總大小（影片動輒數 TB）、像素大小與電壓等參數是否齊全。
 
@@ -144,8 +144,8 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 |---|---|---|
 | [CryoPPP](https://github.com/BioinfoMachineLearning/cryoppp) [@dhakal2023] | 專家標註的粒子座標 | [[particle_picking]] |
 | [CryoBench](https://cryobench.cs.princeton.edu/) [@jeon2024] | 合成影像的構形、姿態 | [[heterogeneity_continuous]] |
-| [cryoEM_synthetic_continua](https://github.com/evanseitz/cryoEM_synthetic_continua) | 已知連續構形的體積與投影 | [[heterogeneity_continuous]] |
-| ASPIRE `Simulation` | 自訂體積、CTF、位移、取向與雜訊 | [[synthetic_data]] |
+| [cryoEM_synthetic_continua](https://github.com/evanseitz/cryoEM_synthetic_continua) | 已知連續構形的密度圖與投影 | [[heterogeneity_continuous]] |
+| ASPIRE `Simulation` | 自訂密度圖、CTF、位移、角度與雜訊 | [[synthetic_data]] |
 
 常拿來入門的真實資料有 EMPIAR-10028（80S 核糖體）、EMPIAR-10005（TRPV1）、EMPIAR-10025（T20S 蛋白酶體）。前兩組也出現在[[lab_alignment]]的實驗裡，讀論文時可以直接對照。
 

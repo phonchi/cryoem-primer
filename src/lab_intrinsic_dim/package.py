@@ -20,10 +20,10 @@ res = {k: est.evaluate_all(Y, maxDim=40) for k, Y in data.items()}
 # hide
 ref = est.calibration_statistic["statistics"]; m = np.arange(1, len(ref) + 1); ok = m >= 6
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.7))
-ax[0].plot(m, [s["dhat"] for s in ref], "o-", ms=3.5, color=BLUE); ax[0].plot(m, m, color=RED, ls="--", lw=1.2); ax[0].set_xlabel("校正球的真實維度"); ax[0].set_ylabel("MiND 距離估計"); ax[0].set_title("同樣 1,000 點的參考曲線")
-nu = np.rad2deg([s["mu_nu"] for s in ref]); ax[1].plot(m[ok], nu[ok], "o-", ms=3.5, color=BLUE, label="校正球")
+ax[0].plot(m, [s["dhat"] for s in ref], "o-", ms=3.5, color=BLUE); ax[0].plot(m, m, color=RED, ls="--", lw=1.2); ax[0].set_xlabel("參考球的真實維度"); ax[0].set_ylabel("MiND 距離估計"); ax[0].set_title("同樣 1,000 點的參考曲線")
+nu = np.rad2deg([s["mu_nu"] for s in ref]); ax[1].plot(m[ok], nu[ok], "o-", ms=3.5, color=BLUE, label="參考球")
 for (k, s), c in zip(res.items(), (GREEN, GRAY, ORANGE, RED)): ax[1].axhline(np.rad2deg(s["mu_nu"]), color=c, ls="--", lw=1.4, label=k)
-ax[1].set_xlabel("校正球的真實維度"); ax[1].set_ylabel("夾角中心 ν（度）"); ax[1].legend(fontsize=8.5, ncol=2, loc="lower left"); ax[1].set_ylim(50, 88)
+ax[1].set_xlabel("參考球的真實維度"); ax[1].set_ylabel("夾角中心 ν（度）"); ax[1].legend(fontsize=8.5, ncol=2, loc="lower left"); ax[1].set_ylim(50, 88)
 save(fig, "package")
 print(f"套件說明的例子（真值 20）：Full {quick['de_standard']:.3f}，Profiled {quick['de_nustrip']:.3f}\n")
 print("資料                 MLE   未校正    ν（度）   Full   Profiled")

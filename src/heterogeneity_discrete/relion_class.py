@@ -42,8 +42,8 @@ with workdir() as t:
 acc = lambda l: max(np.mean(l == z), np.mean(l != z)); f1, f2 = acc(lab), acc(lr); ag = max(np.mean(lab == lr), np.mean(lab != lr))
 b = np.stack([project(R[i:i + 1], L, None, C[-1:], W[-1:], np.array([1.1]))[0] for i in range(n)]); b = np.real(np.fft.ifft2(np.fft.fft2(b) * H)); base = X - (z == 0)[:, None, None] * b
 orc = np.mean((np.sum((y - base) * b, (1, 2)) > np.sum(b * b, (1, 2)) / 2 + sg ** 2 * np.log(.4 / .6)) == (z == 0))
-print(f"RELION {version}：正確率 {f2:.3f}，占比 {np.round(np.bincount(lr, minlength=2) / n, 3)}，平均最大機率 {pr.mean():.3f}"); print(f"自寫 EM：正確率 {f1:.3f}，占比 {np.round(w.mean(0), 3)}，平均最大機率 {w.max(1).mean():.3f}")
-print(f"自寫 EM，懲罰不隨頻率改變：正確率 {acc(wf.argmax(1)):.3f}，平均最大機率 {wf.max(1).mean():.3f}"); value(flat=acc(wf.argmax(1)), pflat=wf.max(1).mean()); print(f"兩者指派相同的比例 {ag:.3f}；真占比 {1 - z.mean():.3f}／{z.mean():.3f}；已知真結構的上限 {orc:.3f}")
+print(f"RELION {version}：正確率 {f2:.3f}，比例 {np.round(np.bincount(lr, minlength=2) / n, 3)}，平均最大機率 {pr.mean():.3f}"); print(f"自寫 EM：正確率 {f1:.3f}，比例 {np.round(w.mean(0), 3)}，平均最大機率 {w.max(1).mean():.3f}")
+print(f"自寫 EM，懲罰不隨頻率改變：正確率 {acc(wf.argmax(1)):.3f}，平均最大機率 {wf.max(1).mean():.3f}"); value(flat=acc(wf.argmax(1)), pflat=wf.max(1).mean()); print(f"兩者指派相同的比例 {ag:.3f}；真比例 {1 - z.mean():.3f}／{z.mean():.3f}；已知真結構的上限 {orc:.3f}")
 T = [volume(L, C, W, a) for a in amps]; sl = int(L // 2 + 5); D = [T[0] - T[1], V[0] - V[1], VR[0] - VR[1]]; D = [q * np.sign(np.vdot(q, D[0])) for q in D]; cor = [np.corrcoef(q.ravel(), D[0].ravel())[0, 1] for q in D]
 fig, ax = plt.subplots(1, 5, figsize=(12, 2.7)); show(ax[0], y[0], "一張觀測影像"); show(ax[1], cons[sl], "共識圖（切面）")
 for q, a, nm in zip(D, ax[2:], ("真差異", "自寫 EM 的差異", "relion_refine 的差異")): v = abs(q[sl]).max(); show(a, q[sl], nm, cmap="RdBu_r", vmin=-v, vmax=v)

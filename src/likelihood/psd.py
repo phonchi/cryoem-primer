@@ -22,7 +22,7 @@ z = P_box[:, 5, 9]
 print(f"單一頻率、單張的 標準差/平均 = {z.std() / z.mean():.2f}；平均 400 張後 = {P_box.reshape(20, 20, L, L).mean(1)[:, 5, 9].std() / z.mean() * np.sqrt(20 / 400):.3f}")
 hi = 5
 r = dict(cv=z.std() / z.mean(), box=ring(P_box)[hi] / ring(S_true)[hi], hann=ring(P_hann)[hi] / ring(S_true)[hi], khi=b[hi])
-# 直接用自共變異數預測方框視窗的偏差：期望週期圖 = Σ (1-|m|/L)(1-|m'|/L) c(m) e^{-2πikm}
+# 直接用自共變異數預測矩形視窗的偏差：期望週期圖 = Σ (1-|m|/L)(1-|m'|/L) c(m) e^{-2πikm}
 c = np.real(np.fft.ifft2(S_big)); m1 = np.arange(-L + 1, L); tri = 1 - np.abs(m1) / L
 C = c[np.ix_(m1, m1)] * np.outer(tri, tri); E = np.exp(-2j * np.pi * np.outer(np.fft.fftfreq(L), m1)); pred = np.real(E @ C @ E.T)
 r["pred"] = ring(pred)[hi] / ring(S_true)[hi]

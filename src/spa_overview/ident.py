@@ -1,4 +1,4 @@
-"""整體旋轉、鏡像與中心平移：換一個體積，產生完全相同的影像。"""
+"""整體旋轉、鏡像與中心平移：換一張密度圖，產生完全相同的影像。"""
 import numpy as np
 from _lab import plt, save, show, value
 from _spa import project, random_rotations, CENTERS
@@ -11,11 +11,11 @@ J = np.diag([1.0, 1.0, -1.0])                                # 對 z = 0 平面�
 a = np.array([1.5, -2.0, 1.0])                               # 整體平移
 
 y = project(R, L, shifts=t)
-y_rot = project(R @ Q.T, L, shifts=t, centers=CENTERS @ Q.T)          # 體積轉 Q，姿態換成 R Qᵀ
-y_mir = project(J @ R @ J, L, shifts=t, centers=CENTERS @ J)          # 體積鏡射，姿態換成 J R J
-y_shift = project(R, L, shifts=t - (R @ a)[:, :2], centers=CENTERS + a)   # 體積平移 a，位移抵銷
-y_bad = project(R, L, shifts=t, centers=CENTERS @ J)                  # 只鏡射體積，姿態不變
-for name, u in [("整體旋轉", y_rot), ("鏡像", y_mir), ("整體平移", y_shift), ("只鏡射體積、姿態不變", y_bad)]:
+y_rot = project(R @ Q.T, L, shifts=t, centers=CENTERS @ Q.T)          # 密度圖轉 Q，姿態換成 R Qᵀ
+y_mir = project(J @ R @ J, L, shifts=t, centers=CENTERS @ J)          # 密度圖鏡射，姿態換成 J R J
+y_shift = project(R, L, shifts=t - (R @ a)[:, :2], centers=CENTERS + a)   # 密度圖平移 a，位移抵銷
+y_bad = project(R, L, shifts=t, centers=CENTERS @ J)                  # 只鏡射密度圖，姿態不變
+for name, u in [("整體旋轉", y_rot), ("鏡像", y_mir), ("整體平移", y_shift), ("只鏡射密度圖、姿態不變", y_bad)]:
     print(f"{name}：與原影像的最大差 {np.abs(u - y).max():.2e}")
 print("J R J 的行列式", np.round(np.linalg.det(J @ R[0] @ J), 6))
 # hide

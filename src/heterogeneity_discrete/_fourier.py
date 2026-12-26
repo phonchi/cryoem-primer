@@ -1,4 +1,4 @@
-"""固定姿態的三維重建：投影、反投影與 Toeplitz 正規方程，用 NUFFT 計算（同第 10 章）。"""
+"""固定姿態的三維重建：投影、反投影與 Toeplitz 正規方程式，用 NUFFT 計算（同第 10 章）。"""
 import finufft
 import numpy as np
 
@@ -18,7 +18,7 @@ def forward(V, R):
 _shell = lambda L: np.rint(np.sqrt(sum(f ** 2 for f in np.meshgrid(*[np.fft.fftfreq(L) * L] * 3, indexing="ij")))).astype(int)
 
 def power(V):
-    """每個頻率殼的平均功率（么正 FFT）。"""
+    """每個頻率殼層的平均功率（么正 FFT）。"""
     s = _shell(len(V)).ravel(); return np.bincount(s, (np.abs(np.fft.fftn(V)) ** 2 / V.size).ravel()) / np.bincount(s)
 
 def solve(Y, H, w, R, lam, iters=15, x=None):

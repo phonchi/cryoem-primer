@@ -16,7 +16,7 @@ def lag(x, i, j):
     return np.roll(x, (i, j), (-2, -1))
 
 def colored(shape, sigma, rng, rho=.35):
-    """相鄰像素相關的雜訊：白雜訊與 [ρ,1,ρ]⊗[ρ,1,ρ] 摺積，再縮到變異數 σ²。"""
+    """相鄰像素相關的雜訊：白雜訊與 [ρ,1,ρ]⊗[ρ,1,ρ] 卷積，再縮到變異數 σ²。"""
     e = rng.normal(size=shape)
     for a in (-1, -2):
         e = (e + rho * (np.roll(e, 1, a) + np.roll(e, -1, a))) / np.sqrt(1 + 2 * rho ** 2)
@@ -26,7 +26,7 @@ def offsets(h, blind=False):
     return [(i, j) for i in range(-h, h + 1) for j in range(-h, h + 1) if not (blind and i == j == 0)]
 
 def fit(inp, target, off):
-    """最小平方學一個摺積濾波器：target ≈ Σ_k w_k · inp(位移 off_k)。法方程式只需要自相關與互相關，用 FFT 一次算完。"""
+    """最小平方學一個卷積濾波器：target ≈ Σ_k w_k · inp(位移 off_k)。正規方程式只需要自相關與互相關，用 FFT 一次算完。"""
     F, T = np.fft.fft2(inp), np.fft.fft2(target); o = np.array(off)
     auto, cross = np.fft.ifft2(np.sum(abs(F) ** 2, 0)).real, np.fft.ifft2(np.sum(F.conj() * T, 0)).real
     d = o[:, None] - o[None]; return np.linalg.solve(auto[d[..., 0], d[..., 1]], cross[o[:, 0], o[:, 1]])

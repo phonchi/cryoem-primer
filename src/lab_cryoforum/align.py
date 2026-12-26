@@ -1,4 +1,4 @@
-"""用最小特徵向量對齊兩組向量，並和 SciPy 比對；間距告訴我們旋轉決定了沒有。"""
+"""用最小特徵值的特徵向量對齊兩組向量，並和 SciPy 比對；間距告訴我們旋轉決定了沒有。"""
 import numpy as np
 from scipy.spatial.transform import Rotation
 from _lab import value

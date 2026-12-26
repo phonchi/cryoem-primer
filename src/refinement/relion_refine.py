@@ -31,9 +31,9 @@ with workdir() as t:
 # hide
 cut = lambda f: next((j for j in range(1, len(f)) if f[j] < .143), len(f)) ; F, Ft = fsc(*halves), fsc(final, V)
 fig, ax = plt.subplots(1, 4, figsize=(11.6, 2.9), gridspec_kw={"width_ratios": [1, 1, 1.4, 1.4]}); T = shell_filter(V, np.ones(16)); show(ax[0], T[16], "真值", vmin=-.1 * T.max(), vmax=T[16].max()); show(ax[1], final[16], "RELION 的最後結果", vmin=-.1 * final.max(), vmax=final[16].max())
-ax[2].plot([r[0] for r in rows[1:]], [r[2] for r in rows[1:]], "o-", color=ORANGE, label="取向誤差中位數"); ax[2].plot([r[0] for r in rows[1:]], [r[1] / 2 for r in rows[1:]], ":", color=GRAY, label="格點間隔（過取樣後）"); ax[2].set_yscale("log"); ax[2].set_yticks([1, 2, 4, 8, 16], ["1", "2", "4", "8", "16"]); ax[2].minorticks_off(); ax[2].set_xlabel("迭代"); ax[2].set_ylabel("度"); ax[2].legend(fontsize=8.5)
-ax[3].plot(range(1, 16), F[1:], color=BLUE, label="兩張半圖"); ax[3].plot(range(1, 16), np.clip(Ft[1:], 0, 1) ** 2, "--", color=GREEN, label="最後結果與真值的 FSC²"); ax[3].axhline(.143, color=GRAY, lw=.8); ax[3].legend(fontsize=8.5); ax[3].set_xlabel("頻率殼"); ax[3].set_ylim(-.1, 1.05)
+ax[2].plot([r[0] for r in rows[1:]], [r[2] for r in rows[1:]], "o-", color=ORANGE, label="角度誤差中位數"); ax[2].plot([r[0] for r in rows[1:]], [r[1] / 2 for r in rows[1:]], ":", color=GRAY, label="格點間隔（過取樣後）"); ax[2].set_yscale("log"); ax[2].set_yticks([1, 2, 4, 8, 16], ["1", "2", "4", "8", "16"]); ax[2].minorticks_off(); ax[2].set_xlabel("迭代"); ax[2].set_ylabel("度"); ax[2].legend(fontsize=8.5)
+ax[3].plot(range(1, 16), F[1:], color=BLUE, label="兩張半圖"); ax[3].plot(range(1, 16), np.clip(Ft[1:], 0, 1) ** 2, "--", color=GREEN, label="最後結果與真值的 FSC²"); ax[3].axhline(.143, color=GRAY, lw=.8); ax[3].legend(fontsize=8.5); ax[3].set_xlabel("頻率殼層"); ax[3].set_ylim(-.1, 1.05)
 save(fig, "relion_refine")
-print("RELION", re.search(r"version:?\s*([\d.]+)", relion(".", "relion_refine", "--version")).group(1)); print("迭代　格點間隔（度）　取向誤差（度）　FSC 0.143 的殼")
+print("RELION", re.search(r"version:?\s*([\d.]+)", relion(".", "relion_refine", "--version")).group(1)); print("迭代　格點間隔（度）　角度誤差（度）　FSC 0.143 的殼")
 for i, st, e, f in rows[1:]: print(f"{i:3d}　　{st:6.2f}　　　　　{e:5.1f}　　　　　{cut(f)}")
 value(first=rows[1][2], last=rows[-1][2], nit=rows[-1][0], step=rows[-1][1], cut=cut(F), true=cut(np.clip(Ft, 0, 1) ** 2 / (2 - np.clip(Ft, 0, 1) ** 2)))

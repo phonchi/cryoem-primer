@@ -20,7 +20,7 @@ def molecule(n=48, width=1.1, radius=10.5, seed=7):
 
 
 def images(R, L, mol, batch=100):
-    """用閉式解產生乾淨投影，不經過離散體積。"""
+    """用閉式解產生乾淨投影，不經過離散密度圖。"""
     return np.concatenate([project(R[i:i + batch], L, None, *mol) for i in range(0, len(R), batch)])
 
 

@@ -18,7 +18,7 @@ print(f"單張曝光的最佳劑量 = {2*u:.3f} N_e")
 rng = np.random.default_rng(0)
 T, per = 40, 1.5; N = (np.arange(T) + 0.5) * per         # 60 e/Å²
 k = np.linspace(1 / 50, 1 / 2.5, 200); ne = critical_exposure(k); q = np.exp(-N[:, None] / (2 * ne)); w = dose_weights(k, N)
-plain = lambda n: q[:n].sum(0) ** 2 / n                  # 相對於第一格的 SNR 倍數
+plain = lambda n: q[:n].sum(0) ** 2 / n                  # 相對於第一個影格的 SNR 倍數
 best = np.sum(q ** 2, 0)
 fig, ax = plt.subplots(1, 3, figsize=(10.8, 3.3))
 for r, c in zip([15, 7, 4, 3], [GRAY, GREEN, BLUE, ORANGE]):

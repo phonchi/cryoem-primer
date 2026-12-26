@@ -14,7 +14,7 @@ def euler(R):
     return np.degrees(np.stack([np.arctan2(R[:, 2, 1], R[:, 2, 0]), np.arccos(np.clip(R[:, 2, 2], -1, 1)), np.arctan2(R[:, 1, 2], -R[:, 0, 2])], 1))
 
 def half_maps(y, R, pixel=3.0):
-    """奇數張與偶數張各重建一個體積（姿態已知、沒有 CTF）。"""
+    """奇數張與偶數張各重建一張密度圖（姿態已知、沒有 CTF）。"""
     run = lambda *a, cwd=None: subprocess.run([os.path.join(RELION, a[0]), *a[1:]], cwd=cwd, check=True, capture_output=True, text=True).stdout
     with tempfile.TemporaryDirectory() as t:
         d = Path(t); n, L, _ = y.shape

@@ -23,7 +23,7 @@ def crop(F, L2):
     a = F.shape[-1] // 2 - L2 // 2; return F[:, a:a + L2, a:a + L2]
 
 def slices(V, R, m):
-    """體積在遮罩 m 內的中央切片係數 (n, m.sum())。"""
+    """密度圖在遮罩 m 內的中央切片係數 (n, m.sum())。"""
     L = len(V); X, Z = freq(L); k = 2 * np.pi / L * np.stack([X[m], Z[m]]); p = np.einsum("am,naj->jnm", k, R[:, :2])
     return finufft.nufft3d2(*(np.ascontiguousarray(p[j].ravel()) for j in (2, 1, 0)), V.astype(complex), isign=-1, eps=1e-5, nthreads=2).reshape(len(R), -1) / L
 

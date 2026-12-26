@@ -7,10 +7,10 @@ from _lab import plt, save, show, value, BLUE, ORANGE, GREEN, GRAY
 rng = np.random.default_rng(4)
 L, n, sigma, reps = 24, 300, 1.0, 40
 R = random_rotations(n, rng)
-near = R[np.abs(R[:, 2, 2]) > 0.7]                                  # 只留下投影方向靠近 z 軸的取向
+near = R[np.abs(R[:, 2, 2]) > 0.7]                                  # 只留下投影方向靠近 z 軸的角度
 near = np.concatenate([near] * 5)[:n]
 s = shells(L); k = np.maximum(np.arange(L // 2), 0.5)
-Dk = n * L / (2 * k)                                                # 均勻取向時每殼的資料精度
+Dk = n * L / (2 * k)                                                # 投影方向均勻時每殼的資料精度
 lam = Dk[6] * np.ones(L // 2)                                       # 固定的 Tikhonov 參數，只為示範
 
 def replicate(R, lam):
@@ -27,9 +27,9 @@ p1, p2 = shell_power(ls), shell_power(tik); x = np.arange(1, L // 2)
 half = np.mean([shell_power([(a - b) / 2]) for a, b in zip(ls[::2], ls[1::2])][:1], 0)
 fig, ax = plt.subplots(1, 4, figsize=(11.6, 3), gridspec_kw={"width_ratios": [1.6, 1, 1, 1]})
 ax[0].plot(x, p1[1:], "o", color=ORANGE, label="最小平方（模擬）"); ax[0].plot(x, formula_ls[1:], color=ORANGE, label="σ²/D")
-ax[0].plot(x, p2[1:], "s", color=BLUE, label="Tikhonov（模擬）"); ax[0].plot(x, formula_tik[1:], color=BLUE, label="σ²D/(D+λ)²"); ax[0].legend(fontsize=8.5); ax[0].set_xlabel("頻率殼"); ax[0].set_ylabel("雜訊功率")
+ax[0].plot(x, p2[1:], "s", color=BLUE, label="Tikhonov（模擬）"); ax[0].plot(x, formula_tik[1:], color=BLUE, label="σ²D/(D+λ)²"); ax[0].legend(fontsize=8.5); ax[0].set_xlabel("頻率殼層"); ax[0].set_ylabel("雜訊功率")
 v1, v2 = tik.var(0), biased.var(0); Pf = np.mean([abs(ft3(u)) ** 2 for u in biased], 0); m = v1.max()
-show(ax[1], v1[:, L // 2], "均勻取向：變異數", vmin=0, vmax=m); show(ax[2], v2[:, L // 2], "偏向 z：變異數", vmin=0, vmax=m); show(ax[3], np.where(s < L // 2, Pf, 0)[:, L // 2], "偏向 z：雜訊功率譜", cmap="Blues")
+show(ax[1], v1[:, L // 2], "投影方向均勻：變異數", vmin=0, vmax=m); show(ax[2], v2[:, L // 2], "偏向 z：變異數", vmin=0, vmax=m); show(ax[3], np.where(s < L // 2, Pf, 0)[:, L // 2], "偏向 z：雜訊功率譜", cmap="Blues")
 ax[1].set_xlabel("x"); ax[1].set_ylabel("z"); ax[3].set_xlabel("kx"); ax[3].set_ylabel("kz")
 save(fig, "variance")
 r1, r2 = p1[2:] / formula_ls[2:], p2[2:] / formula_tik[2:]

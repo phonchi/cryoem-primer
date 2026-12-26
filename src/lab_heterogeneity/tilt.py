@@ -1,4 +1,4 @@
-"""同一顆粒子的多張傾斜影像共用一個潛變數：精度相加。"""
+"""同一顆粒子的多張傾斜影像共用一個潛在變數：精度相加。"""
 import numpy as np
 from _spa import CENTERS, project, random_rotations
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, GRAY, RED
@@ -26,8 +26,8 @@ for i, J in enumerate(Js):
         m, var = posterior(z[:, None, None] * h + v ** .5 * e, h, v); out[q, i] = np.sqrt(np.mean((m - z) ** 2)), np.sqrt(var.mean()); V[q, J] = var
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.5))
 for q, c, l in ((0, BLUE, "每張劑量固定"), (1, ORANGE, "總劑量固定")): ax[0].plot(Js, out[q, :, 0], "o", color=c, label=l); ax[0].plot(Js, out[q, :, 1], "-", color=c, lw=1.5)
-ax[0].axhline(out[0, 0, 0], color=GRAY, ls=":", label="把每張傾斜影像當成不同粒子"); ax[0].set_ylim(0, 1); ax[0].set_xlabel("傾斜影像張數"); ax[0].set_ylabel("潛變數的均方根誤差"); ax[0].legend(fontsize=9)
-b = np.linspace(.15, .5, 36); [ax[1].hist(np.sqrt(V[1, J]), b, color=c, histtype="step", lw=1.8, label=f"{J} 張") for J, c in ((1, GRAY), (5, GREEN), (41, ORANGE))]; ax[1].set_xlabel("事後標準差"); ax[1].set_ylabel("粒子數"); ax[1].set_title("總劑量固定"); ax[1].legend(fontsize=9); save(fig, "tilt")
+ax[0].axhline(out[0, 0, 0], color=GRAY, ls=":", label="把每張傾斜影像當成不同粒子"); ax[0].set_ylim(0, 1); ax[0].set_xlabel("傾斜影像張數"); ax[0].set_ylabel("潛在變數的均方根誤差"); ax[0].legend(fontsize=9)
+b = np.linspace(.15, .5, 36); [ax[1].hist(np.sqrt(V[1, J]), b, color=c, histtype="step", lw=1.8, label=f"{J} 張") for J, c in ((1, GRAY), (5, GREEN), (41, ORANGE))]; ax[1].set_xlabel("後驗標準差"); ax[1].set_ylabel("粒子數"); ax[1].set_title("總劑量固定"); ax[1].legend(fontsize=9); save(fig, "tilt")
 print("張數  每張固定：模擬／公式   總量固定：模擬／公式   總量固定時最差 5% 粒子的標準差")
 for i, J in enumerate(Js): print(f"{J:3d} {out[0,i,0]:10.3f} {out[0,i,1]:7.3f} {out[1,i,0]:14.3f} {out[1,i,1]:7.3f} {np.quantile(np.sqrt(V[1,J]), .95):14.3f}")
 value(**{f"d{J}": out[0, i, 0] for i, J in enumerate(Js)}, **{f"t{J}": out[1, i, 0] for i, J in enumerate(Js)}, **{f"w{J}": np.quantile(np.sqrt(V[1, J]), .95) for J in Js})

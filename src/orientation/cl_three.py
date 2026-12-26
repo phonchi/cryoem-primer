@@ -1,4 +1,4 @@
-"""由三張影像的 common line 求相對取向（angular reconstitution）。"""
+"""由三張影像的 common line 求相對旋轉（angular reconstitution）。"""
 import numpy as np
 from _spa import random_rotations
 from _ops import angle, images, molecule, polar, register
@@ -19,7 +19,7 @@ def common_line(i, j):
 (a12, a21), C12 = common_line(0, 1); (a13, a31), _ = common_line(0, 2); (a23, a32), _ = common_line(1, 2)
 u = lambda t: np.array([np.cos(t), np.sin(t), 0])
 
-# 三條公共線 q12, q13, q23 是三維單位向量；同一張影像裡的兩條線的夾角量得到
+# 三條共同線 q12, q13, q23 是三維單位向量；同一張影像裡的兩條線的夾角量得到
 g = np.array([[1, np.cos(a12 - a13), np.cos(a21 - a23)],
               [np.cos(a12 - a13), 1, np.cos(a31 - a32)],
               [np.cos(a21 - a23), np.cos(a31 - a32), 1]])
@@ -42,5 +42,5 @@ for i in range(3):
 im = ax[3].imshow(C12, extent=[0, 360, 180, 0], cmap="magma", aspect="auto"); ax[3].plot(np.degrees(a21), np.degrees(a12), "o", mfc="none", mec="w", ms=12); ax[3].set_xlabel("影像 2 的角度"); ax[3].set_ylabel("影像 1 的角度"); ax[3].set_title("線與線的相關係數")
 ax[4].axis("off"); ax[4].text(0, .5, "夾角的 Gram 矩陣\n\n" + "\n".join("  ".join(f"{v:6.2f}" for v in r) for r in g) + f"\n\n行列式 {np.linalg.det(g):.3f}", va="center", fontsize=12)
 save(fig, "cl_three")
-print("三個夾角（度）", np.round(np.degrees(np.arccos(g[np.triu_indices(3, 1)])), 1).tolist()); print("取向誤差（度，對齊全域旋轉後）", np.round(e, 2).tolist(), "　需要鏡像：", flip)
+print("三個夾角（度）", np.round(np.degrees(np.arccos(g[np.triu_indices(3, 1)])), 1).tolist()); print("角度誤差（度，對齊全域旋轉後）", np.round(e, 2).tolist(), "　需要鏡像：", flip)
 value(det=np.linalg.det(g), err=e.max(), corr=C12.max())

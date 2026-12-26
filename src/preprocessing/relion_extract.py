@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as d:
 raw = np.stack([mic[y - b // 2:y + b // 2, x - b // 2:x + b // 2] for x, y in xy])
 mine = np.stack([normalize(r, rad)[0] for r in raw]); bg = normalize(raw[0], rad)[1]
 cc = [np.corrcoef(m.ravel(), s.ravel())[0, 1] for m, s in zip(mine, stk)]
-print(f"RELION {ver}：擷取 {len(stk)} 顆，盒子 {stk.shape[1]}×{stk.shape[2]}")
+print(f"RELION {ver}：擷取 {len(stk)} 顆，方框 {stk.shape[1]}×{stk.shape[2]}")
 print(f"擷取前背景平均 {raw[:, bg].mean(1).min():.1f} 到 {raw[:, bg].mean(1).max():.1f}，標準差 {raw[:, bg].std(1).min():.2f} 到 {raw[:, bg].std(1).max():.2f}")
 print(f"正規化後（RELION）背景平均的絕對值最大 {np.abs(stk[:, bg].mean(1)).max():.3f}，標準差 {stk[:, bg].std(1).min():.3f} 到 {stk[:, bg].std(1).max():.3f}")
 print(f"與自寫版的像素差（均方根）{np.sqrt(np.mean((mine - stk) ** 2)):.4f}，相關係數最小 {min(cc):.5f}")

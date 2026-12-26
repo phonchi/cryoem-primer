@@ -27,7 +27,7 @@ def read_star(path, block):
 
 
 def class2d(y, ref=None, iters=10, pixel=3.0, diameter=80, T=2, seed=1, zero_mask=True):
-    """K = 1 的二維分類。回傳每輪的類平均、最後一輪每張影像的最大機率、版本。"""
+    """K = 1 的二維分類。回傳每輪的類別平均、最後一輪每張影像的最大機率、版本。"""
     L = y.shape[-1]; exe = os.path.join(RELION, "relion_refine")
     with tempfile.TemporaryDirectory(prefix="relion-") as t:
         d = Path(t); (d / "out").mkdir(); write_stack(d / "p.mrcs", y, pixel)

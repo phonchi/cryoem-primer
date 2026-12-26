@@ -22,11 +22,11 @@ lam = 3e-5
 est = MeanEstimator(src, preconditioner="circulant", checkpoint_iterations=None, checkpoint_prefix=os.path.join(tempfile.gettempdir(), "aspire_mean"), maxiter=60)
 U1 = est.estimate(tol=1e-8, regularizer=lam).asnumpy()[0]
 
-# 自己寫的版本：讀出影像、取向與離焦，換成本章的慣例
+# 自己寫的版本：讀出影像、角度與離焦，換成本章的慣例
 Y = ft2(src.images[:].asnumpy()) * L                       # ASPIRE 的投影多除了一個 L
 R = src.rotations.transpose(0, 2, 1)                       # ASPIRE 的 R 是本章的 Rᵀ
 H = np.stack([np.fft.fftshift(ctf(L, d)) for d in defocus])[src.filter_indices]
-U2 = solve(Y, R, H, lam * n * L ** 2, iters=60)              # 正則化參數換算：ASPIRE 的正規方程除了 nL²
+U2 = solve(Y, R, H, lam * n * L ** 2, iters=60)              # 正則化參數換算：ASPIRE 的正規方程式除了 nL²
 
 T = shell_filter(V, np.ones(16)); U1 = shell_filter(U1, np.ones(16)); err = lambda a, b: np.linalg.norm(a - b) / np.linalg.norm(b)
 f1, f2, f12 = fsc(U1, V), fsc(U2, V), fsc(U1, U2)

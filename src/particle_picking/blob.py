@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as d:
         o = np.argsort(-fom); q = q[o]; return q[edge(q)]
     R = {a: autopick(a) for a in (0, 1, 2, 3)}
 rc = R[0][:len(ok)]; rok = match(rc, xy, 8)
-print(f"RELION {ver}；真實粒子 {n} 顆，污染 12 塊，對位容差 8 像素（{8 * PX:.0f} Å）")
+print(f"RELION {ver}；真實粒子 {n} 顆，汙染 12 塊，配對容差 8 像素（{8 * PX:.0f} Å）")
 print("                      挑出   precision   recall      F1")
 rows = [("自寫 LoG", ok)] + [(f"RELION，門檻 +{a}", match(q, xy, 8)) for a, q in R.items()] + [(f"RELION，前 {len(ok)} 名", rok)]
 for nm, q in rows: print(f"{nm:<18s}{len(q):6d}" + "".join(f"{x:10.2f}" for x in prf(q, n)))

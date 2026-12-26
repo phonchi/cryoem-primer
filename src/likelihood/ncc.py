@@ -6,7 +6,7 @@ from _spa import ctf, random_rotations, project
 rng = np.random.default_rng(7)
 L, K, n = 32, 150, 6000
 R = random_rotations(K, rng)
-C = np.array([[0, 0, z] for z in (-11, -5.5, 0, 5.5, 11)] + [[5, 0, 9.0], [0, -5, -4.0]])   # 長條形的假體
+C = np.array([[0, 0, z] for z in (-11, -5.5, 0, 5.5, 11)] + [[5, 0, 9.0], [0, -5, -4.0]])   # 長條形的模擬分子
 X = project(R, L, centers=C, widths=np.full(7, 1.9), amps=np.ones(7)); X -= X.mean((1, 2), keepdims=True)
 
 def match(X, y):

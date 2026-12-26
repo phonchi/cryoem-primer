@@ -1,4 +1,4 @@
-"""ML2D：類別、平面內角度、位移都當成隱藏變數的 EM。"""
+"""ML2D：類別、平面內角度、位移都當成潛在變數的 EM。"""
 import numpy as np
 from _cl import Poses, make_data, register
 

@@ -8,7 +8,7 @@ card: 從 MPCA 到 RE2DC、從挑粒子到原子定位：每項工作回答的�
 
 ## 全部工作放在一張圖上 {#overview}
 
-{{concept researchmap | 每張卡片都可以點進去。上半是承接最深的兩條方法主線，箭頭表示後面的方法直接用到前面的方法；下半依分析步驟排列。年份是論文或碩論的年份。}}
+{{concept researchmap | 每張卡片都可以點進去。上半是延續最久的兩條方法主線，箭頭表示後面的方法直接用到前面的方法；下半依分析步驟排列。年份是論文或碩論的年份。}}
 
 圖中有兩條承接關係最長的線，起點都是中央研究院統計科學研究所團隊與合作者的工作。
 
@@ -17,7 +17,7 @@ card: 從 MPCA 到 RE2DC、從挑粒子到原子定位：每項工作回答的�
 1. MPCA 假設共變異數可以拆成列方向與行方向，要估的投影參數從 $d$ 的量級降到 $\sqrt d$ 的量級。2012 年的論文建立它的漸近分布與效率 [@hung2012]。
 2. 2SDR 先用 MPCA 投影，再對壓縮後的係數做 PCA。第一階段省參數，第二階段補回 MPCA 沒有處理的係數相關 [@chung2020]。
 3. Pre-Pro 把 2SDR 放在二維分類前面當作前處理，檢查分類速度、可用粒子數與最後的解析度 [@prepro2020]。
-4. EM-2SDR 把同一個結構用在三維：特徵體積以張量形式表示，再和投影模型一起用 EM 估計，直接從二維影像區分構形 [@em2sdr2025]。
+4. EM-2SDR 把同一個結構用在三維：特徵密度圖以張量形式表示，再和投影模型一起用 EM 估計，直接從二維影像區分構形 [@em2sdr2025]。
 
 **第二條線是穩健分群。** 對齊失敗的影像、冰汙染和誤挑的背景，都會拉走類別平均。
 
@@ -28,15 +28,15 @@ card: 從 MPCA 到 RE2DC、從挑粒子到原子定位：每項工作回答的�
 
 | 頁面 | 問題 | 主要工具 | 先讀 |
 |---|---|---|---|
-| [[lab_mpca]] | 把影像當矩陣做 PCA，統計上賺到多少？怎麼算出來？ | 張量模型、漸近效率 | [[dimension_reduction]] |
+| [[lab_mpca]] | 把影像當矩陣做 PCA，統計上能省多少樣本？怎麼算出來？ | 張量模型、漸近效率 | [[dimension_reduction]] |
 | [[lab_2sdr]] | 怎樣用幾十個數描述一張影像，還讓資料自己決定維度？ | SURE、GIC | [[dimension_reduction]] |
 | [[lab_gamma_sup]] | 不指定群數、又有離群影像時怎麼分群？ | γ-divergence、q-高斯、self-updating | [[em_inference]]、[[classification_2d]] |
-| [[lab_alignment]] | 二維對齊與分類怎樣算得快又穩健？ | 極座標 FFT、GPU、轉動慣量、動態近鄰 | [[alignment_2d]] |
-| [[lab_network]] | 怎樣只看二維影像，就分出三維構形？ | 共通線距離、社群偵測 | [[orientation]] |
+| [[lab_alignment]] | 二維對齊與分類怎樣算得快又穩健？ | 極座標 FFT、GPU、慣性矩、動態近鄰 | [[alignment_2d]] |
+| [[lab_network]] | 怎樣只看二維影像，就分出三維構形？ | 共同線距離、社群偵測 | [[orientation]] |
 | [[lab_em2sdr]] | 怎樣直接從投影估計構形差異，並附上不確定性？ | 帶投影的 PPCA、張量降維、隱藏馬可夫模型 | [[heterogeneity_discrete]] |
-| [[lab_cryoforum]] | 怎麼一次算出取向，還附上每張影像的可信度？ | 旋轉表示、對比學習 | [[orientation]] |
+| [[lab_cryoforum]] | 怎麼一次算出角度，還附上每張影像的可信度？ | 旋轉表示、對比學習 | [[orientation]] |
 | [[lab_heterogeneity]] | 連續構形該用什麼模型表示、怎麼評估？ | 高斯混合、圖拉普拉斯、cryo-ET | [[heterogeneity_continuous]] |
-| [[lab_cleapa]] | 高維潛空間裡，兩個狀態之間最可能的路徑是哪一條？ | 密度估計、最短路徑 | [[heterogeneity_continuous]] |
+| [[lab_cleapa]] | 高維潛在空間裡，兩個狀態之間最可能的路徑是哪一條？ | 密度估計、最短路徑 | [[heterogeneity_continuous]] |
 | [[lab_picking]] | 標註很少時，怎麼得到準確的粒子位置與輪廓？ | 分割、條件隨機場、主動學習、偽標籤 | [[particle_picking]] |
 | [[lab_denoise]] | 沒有乾淨影像怎麼訓練去雜訊？放在流程的哪一步最有用？ | 自監督學習、生成模型 | [[preprocessing]] |
 | [[lab_modeling]] | 密度圖品質怎麼量？原子位置怎麼找？ | 指標分析、自適應分群 | [[model_building]] |

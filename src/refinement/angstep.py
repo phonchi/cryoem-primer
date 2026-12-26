@@ -1,4 +1,4 @@
-"""取向誤差等於一個隨頻率衰減的包絡：模擬與公式。"""
+"""角度誤差等於一個隨頻率衰減的包絡：模擬與公式。"""
 import numpy as np
 from _spa import random_rotations, volume
 from _ops import disc, ft2, ft3, images, molecule, shells, solve
@@ -7,7 +7,7 @@ from _lab import plt, save, show, value, BLUE, ORANGE, GREEN, GRAY
 
 rng = np.random.default_rng(1)
 L, n = 32, 1000; mol = molecule(); V = volume(L, *mol); R = random_rotations(n, rng)
-Y = ft2(images(R, L, mol)) * disc(L)                                     # 沒有雜訊，只看取向誤差
+Y = ft2(images(R, L, mol)) * disc(L)                                     # 沒有雜訊，只看角度誤差
 r2 = np.sum(V * sum(a ** 2 for a in np.meshgrid(*[np.arange(L) - 16.0] * 3, indexing="ij"))) / V.sum()   # 密度加權的平均半徑平方
 
 def blurred(sd):
@@ -23,7 +23,7 @@ ratio = {sd: f((ft3(maps[sd]).ravel() * F0.conj()).real) / f(abs(F0) ** 2) for s
 fig, ax = plt.subplots(1, 5, figsize=(12.6, 2.8), gridspec_kw={"width_ratios": [1, 1, 1, 1, 1.6]})
 for a, sd in zip(ax, (0,) + sds): show(a, maps[sd][16], f"每軸誤差 {sd}°", vmin=-.1 * V.max(), vmax=V[16].max())
 for sd, c in zip(sds, (GREEN, BLUE, ORANGE)): ax[4].plot(ratio[sd][:15], "o", color=c, ms=4, label=f"{sd}°"); ax[4].plot(predict(sd)[:15], color=c)
-ax[4].set_xlabel("頻率殼"); ax[4].set_ylabel("保留的振幅"); ax[4].legend(fontsize=9); ax[4].set_ylim(0, 1.05)
+ax[4].set_xlabel("頻率殼層"); ax[4].set_ylabel("保留的振幅"); ax[4].legend(fontsize=9); ax[4].set_ylim(0, 1.05)
 save(fig, "angstep")
 print(f"均方根半徑 {np.sqrt(r2):.1f} 像素"); print("殼　", *[f"{sd}° 模擬／公式　　" for sd in sds])
 for j in (4, 8, 12): print(f"{j:2d}　", "　　".join(f"{ratio[sd][j]:.2f} / {predict(sd)[j]:.2f}" for sd in sds))

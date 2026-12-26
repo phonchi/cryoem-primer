@@ -1,4 +1,4 @@
-"""偏好取向與方向性 FSC。"""
+"""偏好方向與方向性 FSC。"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, RED, GRAY
 from _fsc import molecule, envelope, noise_with, shells, fsc, crossing
@@ -27,10 +27,10 @@ for kind, c in (("均勻", GRAY), ("偏好", BLUE)):
     P = 420.0 / np.maximum(w, .02) ; FA, FB = (FS + np.fft.fftn(noise_with(P * 1.0, rng)) for _ in range(2)); tot = fsc(FA, FB, s)
     cs = [cone_fsc(FA, FB, (np.sin(np.deg2rad(a)), 0, np.cos(np.deg2rad(a))), 20, s) for a in ang]; d = [L * pix / crossing(q, .143) for q in cs]
     scf = 1 / np.mean(np.interp(rng.random(20000), g, 1 / np.maximum(cov, .02))); res[kind] = (L * pix / crossing(tot, .143), d, scf)
-    ax[2].plot(ang, d, "o-", color=c, label=f"{kind}取向"); ax[2].axhline(res[kind][0], color=c, ls=":")
+    ax[2].plot(ang, d, "o-", color=c, label=f"{kind}方向"); ax[2].axhline(res[kind][0], color=c, ls=":")
     if kind == "偏好": ax[1].plot(k, tot, color="k", label="全部方向"); ax[1].plot(k, cs[0], color=RED, label="沿 z 的圓錐"); ax[1].plot(k, cs[-1], color=GREEN, label="沿 x 的圓錐"); ax[1].axhline(.143, color=GRAY, ls=":")
-ax[0].set_xlabel("與 z 軸的夾角（度）"); ax[0].set_title("相對取樣密度"); ax[0].legend(); ax[1].set_xlabel("空間頻率（1/Å）"); ax[1].set_title("偏好取向的 FSC"); ax[1].legend(fontsize=9)
+ax[0].set_xlabel("與 z 軸的夾角（度）"); ax[0].set_title("相對取樣密度"); ax[0].legend(); ax[1].set_xlabel("空間頻率（1/Å）"); ax[1].set_title("偏好方向的 FSC"); ax[1].legend(fontsize=9)
 ax[2].set_xlabel("圓錐方向與 z 軸的夾角（度）"); ax[2].set_title("0.143 解析度（Å）；虛線為整體"); ax[2].invert_yaxis(); ax[2].legend(fontsize=9)
 save(fig, "directional")
-for n, (t, d, q) in res.items(): print(f"{n}取向：整體 {t:.2f} Å；各方向（與 z 夾 0…90 度）{np.round(d,2)}；取樣補償因子 {q:.2f}")
+for n, (t, d, q) in res.items(): print(f"{n}方向：整體 {t:.2f} Å；各方向（與 z 夾 0…90 度）{np.round(d,2)}；取樣補償因子 {q:.2f}")
 value(gu=res["均勻"][0], gp=res["偏好"][0], z=res["偏好"][1][0], x=res["偏好"][1][-1], scf=res["偏好"][2], scfu=res["均勻"][2])

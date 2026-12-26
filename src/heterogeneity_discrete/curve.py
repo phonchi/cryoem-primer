@@ -19,7 +19,7 @@ fig, ax = plt.subplots(2, 3, figsize=(10.5, 5.8))
 for j, (nm, ts) in enumerate(rows):
     F, mu, Z, ev, Vt = pca(ts); sc = ax[0, j].scatter(Z[:, 0], Z[:, 1], c=np.degrees(ts), s=9, cmap="viridis"); ax[0, j].set_title(nm); ax[0, j].set_xlabel("$z_1$"); ax[0, j].set_ylabel("$z_2$")
     fig.colorbar(sc, ax=ax[0, j], label="轉角（度）")
-    r90 = int(np.searchsorted(np.cumsum(ev), .9) + 1); print(f"{nm}：前 6 個主成分占比 {np.round(ev[:6], 3)}，達到 90% 要 {r90} 個")
+    r90 = int(np.searchsorted(np.cumsum(ev), .9) + 1); print(f"{nm}：前 6 個主成分比例 {np.round(ev[:6], 3)}，達到 90% 要 {r90} 個")
     value(**{f"e{j}": ev[0], f"r{j}": r90, f"b{j}": ev[1]})
     if j == 0:
         q = np.polyfit(Z[:, 0], Z[:, 1], 2); value(par=1 - np.var(Z[:, 1] - np.polyval(q, Z[:, 0])) / np.var(Z[:, 1])); print("小範圍時 z2 對 z1² 的 R² =", round(1 - np.var(Z[:, 1] - np.polyval(q, Z[:, 0])) / np.var(Z[:, 1]), 4))

@@ -30,6 +30,6 @@ amp = np.sum(imgs[-1] * ref); print("張數與參考的相關係數：", {m: rou
 fig, ax = plt.subplots(1, 6, figsize=(13.4, 2.5), width_ratios=[1, 1, 1, 1, 1, 1.7]); show(ax[0], ref, "參考"); show(ax[1], rng.normal(size=(L, L)), "一張輸入")
 for a, i in zip(ax[2:5], (0, 2, 3)): show(a, imgs[i], f"{Ms[i]:,} 張平均")
 for j, (a, b) in enumerate(bands): ax[5].loglog(Ms, B[:, j], "o-", ms=4, lw=1.4, label=f"{a}–{b}")
-ax[5].loglog(Ms, 60 / np.array(Ms) , ":", color="k", lw=1); ax[5].set_title("相位的平方誤差"); ax[5].set_xlabel("張數"); ax[5].legend(fontsize=8, title="頻率圈", title_fontsize=8, loc="upper left", bbox_to_anchor=(1, 1))
+ax[5].loglog(Ms, 60 / np.array(Ms) , ":", color="k", lw=1); ax[5].set_title("相位的平方誤差"); ax[5].set_xlabel("張數"); ax[5].legend(fontsize=8, title="頻率環", title_fontsize=8, loc="upper left", bbox_to_anchor=(1, 1))
 save(fig, "einstein"); value(c500=cor[0], c5000=cor[2], c20000=cor[3], amp=amp, peak=peak, lim=np.sqrt(2 * np.log(L * L)), r_lo=B[2, 0] / B[3, 0], lo=B[3, 0], hi=B[3, 3])
 # show

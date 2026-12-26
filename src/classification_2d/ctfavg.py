@@ -2,7 +2,7 @@
 import numpy as np
 
 def class_average(Yh, H, w, s2, tau2):
-    """Yh：已擺正影像的 Fourier 係數；H：各自的 CTF；w：事後權重。"""
+    """Yh：已擺正影像的 Fourier 係數；H：各自的 CTF；w：後驗權重。"""
     w = w[:, None, None]
     return np.sum(w * H * Yh, 0) / (np.sum(w * H ** 2, 0) + s2 / tau2)
 

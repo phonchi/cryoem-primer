@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>本徵維度：一群高維資料到底有幾個自由度｜Cryo-EM 計算與統計自學</title><meta name="description" content="資料可能存成上萬個數字，真正能自由改變的方向只有幾個。這一章用最近鄰的距離與夾角數出它們，並說明怎麼把高維造成的低估校正回來。">
+<title>本徵維度：一群高維資料到底有幾個自由度｜Cryo-EM 計算與統計自學</title><meta name="description" content="資料可能存成上萬個數字，真正能自由改變的方向只有幾個。這一章用最近鄰的距離與夾角估計有幾個，並說明怎麼把高維造成的低估校正回來。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
@@ -10,19 +10,19 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>傅立葉、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>取向與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對位與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>取向回歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html" aria-current="page"><span>R14</span>本徵維度</a><div class="side-secs"><a href="#why">和選秩有什麼不同</a><a href="#ratio">只靠距離的比</a><a href="#angle">夾角也帶有維度的資訊</a><a href="#bias">維度高時，估計會偏低</a><a href="#danco">DANCo：用相同樣本數的球來校正</a><a href="#componentwise">把距離與角度分開校正</a><a href="#package">用公開套件實跑</a><a href="#results">論文的實驗結果</a><a href="#cryoem">對 cryo-EM 有什麼意義</a><a href="#practice">實際使用的步驟</a><a href="#limits">未來方向</a><a href="#links">接到主線</a></div><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier 、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html" aria-current="page"><span>R14</span>本徵維度</a><div class="side-secs"><a href="#why">和選秩有什麼不同</a><a href="#ratio">只靠距離的比</a><a href="#angle">夾角也帶有維度的資訊</a><a href="#bias">維度高時，估計會偏低</a><a href="#danco">DANCo：用樣本數相同的球內資料來校正</a><a href="#componentwise">把距離與角度分開校正</a><a href="#package">用公開套件實跑</a><a href="#results">論文的實驗結果</a><a href="#cryoem">對 cryo-EM 有什麼意義</a><a href="#practice">實際使用的步驟</a><a href="#limits">未來方向</a><a href="#links">接到主線</a></div><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R14</div><h1>本徵維度：一群高維資料到底有幾個自由度</h1>
-<p class="sub">資料可能存成上萬個數字，真正能自由改變的方向只有幾個。這一章用最近鄰的距離與夾角數出它們，並說明怎麼把高維造成的低估校正回來。</p><div class="box win"><div class="box-label">核心優勢</div>
+<p class="sub">資料可能存成上萬個數字，真正能自由改變的方向只有幾個。這一章用最近鄰的距離與夾角估計有幾個，並說明怎麼把高維造成的低估校正回來。</p><div class="box win"><div class="box-label">核心優勢</div>
 <p>把距離與角度分開校正，就看得出低估從哪裡來，也修得回來。真實維度 70、振幅不齊的實驗中，原本的 MiND–Full 只估 22.80，去掉角度的位置項後是 66.67。</p>
 </div>
-<div class="hero-f"><span class="math">\(J(m)=\Delta_{\mathrm{dist}}(m)+\Delta_{\mathrm{ang}}(m),\qquad \hat d=\argmin_m J(m)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究切入：異質性</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>動作校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="on" aria-current="step"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_intrinsic_dim.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_intrinsic_dim.ipynb">在 Colab 開啟</a></div></header>
+<div class="hero-f"><span class="math">\(J(m)=\Delta_{\mathrm{dist}}(m)+\Delta_{\mathrm{ang}}(m),\qquad \hat d=\argmin_m J(m)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究對應的步驟：異質性</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>位移校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="on" aria-current="step"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_intrinsic_dim.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_intrinsic_dim.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p>一張 <span class="math">\(128\times128\)</span> 的影像有 16,384 個像素。如果影像只隨一個角度改變，這些像素其實由一個數字決定。資料能自由改變的方向數，叫做本徵維度（intrinsic dimension，ID）。</p>
 <p>我們在（<a class="cite" href="#ref-idcryo">Huang et al., 2026</a>）裡研究怎麼估計本徵維度，做法是把距離與角度兩種線索分開校正。它與黃祉瑄的碩士論文（<a class="cite" href="#ref-huang2026id">黃祉瑄, 2026</a>）屬於同一個主題，碩論從同樣的 DANCo 演算法出發。本章推導每一種線索從哪裡來，並用已知維度的例子看校正的效果。</p>
 </div>
-<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#why"><span>R14.1</span>和選秩有什麼不同</a><a href="#ratio"><span>R14.2</span>只靠距離的比</a><a href="#angle"><span>R14.3</span>夾角也帶有維度的資訊</a><a href="#bias"><span>R14.4</span>維度高時，估計會偏低</a><a href="#danco"><span>R14.5</span>DANCo：用相同樣本數的球來校正</a><a href="#componentwise"><span>R14.6</span>把距離與角度分開校正</a><a href="#package"><span>R14.7</span>用公開套件實跑</a><a href="#results"><span>R14.8</span>論文的實驗結果</a><a href="#cryoem"><span>R14.9</span>對 cryo-EM 有什麼意義</a><a href="#practice"><span>R14.10</span>實際使用的步驟</a><a href="#limits"><span>R14.11</span>未來方向</a><a href="#links"><span>R14.12</span>接到主線</a></div></nav>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#why"><span>R14.1</span>和選秩有什麼不同</a><a href="#ratio"><span>R14.2</span>只靠距離的比</a><a href="#angle"><span>R14.3</span>夾角也帶有維度的資訊</a><a href="#bias"><span>R14.4</span>維度高時，估計會偏低</a><a href="#danco"><span>R14.5</span>DANCo：用樣本數相同的球內資料來校正</a><a href="#componentwise"><span>R14.6</span>把距離與角度分開校正</a><a href="#package"><span>R14.7</span>用公開套件實跑</a><a href="#results"><span>R14.8</span>論文的實驗結果</a><a href="#cryoem"><span>R14.9</span>對 cryo-EM 有什麼意義</a><a href="#practice"><span>R14.10</span>實際使用的步驟</a><a href="#limits"><span>R14.11</span>未來方向</a><a href="#links"><span>R14.12</span>接到主線</a></div></nav>
 <section id="why"><h2><span class="sec-num">R14.1</span>和選秩有什麼不同</h2>
-<p><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的秩問的是：要幾個線性方向，才能把訊號張開？本徵維度問的是：在一個點附近，資料能往幾個方向動？</p>
-<p>平面上的圓是最簡單的對照。圓上的點只有角度一個自由度，本徵維度是 1，但它張開整個平面，秩是 2。瑞士捲（swiss roll）是一張捲起來的紙，本徵維度 2，秩是 3。</p>
+<p><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的秩問的是：要幾個線性方向，才能張成訊號所在的空間？本徵維度問的是：在一個點附近，資料能往幾個方向動？</p>
+<p>平面上的圓是最簡單的對照。圓上的點只有角度一個自由度，本徵維度是 1，但它張成整個平面，秩是 2。瑞士捲（swiss roll）是一張捲起來的紙，本徵維度 2，秩是 3。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -95,7 +95,7 @@
 <p><a class="eqref" href="#eq-gride">(R14.1)</a> 只用到局部的假設：在 <span class="math">\(r_b\)</span> 的範圍內密度大致固定、流形大致平坦。<span class="math">\(b\)</span> 小，這個假設較容易成立，但比值容易被雜訊影響，因為最近的距離可能和雜訊一樣大。<span class="math">\(b\)</span> 大，雜訊的影響變小，曲率與邊界的影響變大。選鄰居數就是在這兩邊取捨。</p>
 </div></details>
 <figure id="fig-ratio"><img src="img/lab_intrinsic_dim/ratio.webp" alt="左、中：五維立方體內部的點，直方圖是模擬，曲線是理論密度。右：方向均勻時，兩個鄰居夾角的密度。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R14.1</b>　左、中：五維立方體內部的點，直方圖是模擬，曲線是理論密度。右：方向均勻時，兩個鄰居夾角的密度。</figcaption></figure>
-<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>KL 散度       封閉式      數值積分
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>KL 散度       閉式      數值積分
 r2/r1       0.09453489  0.09453489
 r10/r5      0.44689681  0.44689681
 r11/r1      0.49408333  0.49408333
@@ -120,7 +120,7 @@ von Mises   0.32321235  0.32321235
 <p>再對 <span class="math">\(\tau\)</span> 微分。由 <span class="nb"><span class="math">\(I_0'=I_1\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[M\eta-M\frac{I_1(\hat\tau)}{I_0(\hat\tau)}=0\quad\Longrightarrow\quad A(\hat\tau)=\eta,\qquad A=I_1/I_0 .\]</div>
 </div></details>
-<p><span class="math">\(A(\tau)=\eta\)</span> 沒有封閉解。論文與套件用 Fisher 的分段近似：</p>
+<p><span class="math">\(A(\tau)=\eta\)</span> 沒有閉式解。論文與套件用 Fisher 的分段近似：</p>
 <div class="math-block" tabindex="0">\[\hat\tau\approx
 \begin{cases}
 2\eta+\eta^3+\tfrac56\eta^5,&amp;\eta&lt;0.53,\\
@@ -158,7 +158,7 @@ von Mises   0.32321235  0.32321235
      0.3         57.2
      0.4         52.6
      0.5         50.1</pre></div>
-<details class="fold codefold"><summary><span class="ftag">程式</span><span>距離比、夾角與 KL 的核對</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;核對距離比的分布、夾角分布，以及兩種 KL 的封閉式。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>距離比、夾角與 KL 的核對</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;核對距離比的分布、夾角分布，以及兩種 KL 的閉式。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">comb</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.integrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">quad</span>
@@ -195,7 +195,7 @@ von Mises   0.32321235  0.32321235
 <span class="n">f</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">nu</span><span class="p">,</span> <span class="n">tau</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">tau</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">nu</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">ive</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">tau</span><span class="p">))</span>
 <span class="n">num</span> <span class="o">=</span> <span class="n">quad</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">f</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span> <span class="o">/</span> <span class="n">f</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mi">14</span><span class="p">)),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">400</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">&quot;von Mises&quot;</span><span class="p">,</span> <span class="n">kl_vm</span><span class="p">(</span><span class="mf">1.4</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mi">14</span><span class="p">),</span> <span class="n">num</span><span class="p">))</span>
-</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>KL 散度       封閉式      數值積分
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>KL 散度       閉式      數值積分
 r2/r1       0.09453489  0.09453489
 r10/r5      0.44689681  0.44689681
 r11/r1      0.49408333  0.49408333
@@ -297,7 +297,7 @@ von Mises   0.32321235  0.32321235
 <tr>
 <td>MiND</td>
 <td>第 1 與第 k+1 個距離</td>
-<td>分布有封閉式，可以做校正</td>
+<td>分布有閉式，可以做校正</td>
 <td>仍用到最近鄰</td>
 </tr>
 <tr>
@@ -353,13 +353,13 @@ von Mises   0.32321235  0.32321235
     2000     14.89     15.94     16.63     16.09
     4000     14.87     16.25     17.13     16.45</pre></div></div></details>
 </section>
-<section id="danco"><h2><span class="sec-num">R14.5</span>DANCo：用相同樣本數的球來校正</h2>
+<section id="danco"><h2><span class="sec-num">R14.5</span>DANCo：用樣本數相同的球內資料來校正</h2>
 <p>低估的程度取決於 <span class="math">\(n\)</span> 和 <span class="nb"><span class="math">\(d\)</span>。</span>DANCo 的想法是不去推導偏差，直接模擬它：對每個候選維度 <span class="nb"><span class="math">\(m\)</span>，</span>產生 <span class="math">\(n\)</span> 個 <span class="math">\(m\)</span> 維單位球內的均勻點，用同樣的程式算同樣的統計量。觀測資料像哪一個 <span class="nb"><span class="math">\(m\)</span>，</span>就選哪一個。</p>
 <p>「像不像」用 KL 散度衡量，距離與夾角各算一個，加起來：</p>
 <div class="math-block numbered" id="eq-J" tabindex="0">\[J(m)=\underbrace{\mathrm{KL}\bigl(g_{\hat d}\,\|\,g_{\hat d_m}\bigr)}_{\Delta_{\mathrm{dist}}(m)}
 +\underbrace{\mathrm{KL}\bigl(q_{\hat\nu,\hat\tau}\,\|\,q_{\hat\nu_m,\hat\tau_m}\bigr)}_{\Delta_{\mathrm{ang}}(m)} .\]<span class="eqno">(R14.4)</span></div>
 <p><span class="math">\(g_d\)</span> 是 <span class="math">\(\rho\)</span> 的密度，<span class="math">\(\hat d\)</span> 是觀測資料未校正的距離估計，<span class="math">\(\hat d_m\)</span> 是參考球得到的估計。兩者都有偏差，但偏差相近，比較時會抵消大半。</p>
-<details class="fold proof"><summary><span class="ftag">推導</span><span>距離比的 KL 有封閉式</span></summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>距離比的 KL 有閉式</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(u=\mu^{-d_1}\)</span>。</span>在維度 <span class="math">\(d_1\)</span> 下 <span class="nb"><span class="math">\(u\sim\mathrm{Beta}(a,b-a)\)</span>，</span>且 <span class="nb"><span class="math">\(\log\mu=-\log u/d_1\)</span>。</span>設 <span class="nb"><span class="math">\(\gamma=d_2/d_1\)</span>，</span><span class="math">\(\Psi\)</span> 是 digamma 函數。由 <a class="eqref" href="#eq-gride">(R14.1)</a>，</p>
 <div class="math-block" tabindex="0">\[\log\frac{f_{d_1}}{f_{d_2}}=\log\frac{d_1}{d_2}
 +(b-a-1)\log\frac{\mu^{d_1}-1}{\mu^{d_2}-1}
@@ -652,7 +652,7 @@ von Mises   0.32321235  0.32321235
 <p>高斯雜訊下 DANCo_Gride 最低，均勻雜訊下仍是改寫後的 DANCo 最低。高斯雜訊的結果和預印本「雜訊較大時 Gride 較好」一致。改寫後的 DANCo 又準又快：誤差由 9.17% 降到 6.09%，時間由 18.069 秒縮短約一半。</p>
 </section>
 <section id="cryoem"><h2><span class="sec-num">R14.9</span>對 cryo-EM 有什麼意義</h2>
-<p>異質性分析的第一個問題，就是潛空間該有幾個自由度。論文與碩論已經在合成流形、自然影像與卷積網路的特徵上驗證了這套工具，下一步很自然：把它用在粒子影像與 cryoDRGN 這類模型的潛座標上（見<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>）。</p>
+<p>異質性分析的第一個問題，就是潛在空間該有幾個自由度。論文與碩論已經在合成流形、自然影像與卷積網路的特徵上驗證了這套工具，下一步很自然：把它用在粒子影像與 cryoDRGN 這類模型的潛在座標上（見<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>）。</p>
 <p>影像有雜訊時用 Gride，粒子的明暗與振幅不齊時看 Profiled，正好對應 cryo-EM 資料的兩個特點。</p>
 </section>
 <section id="practice"><h2><span class="sec-num">R14.10</span>實際使用的步驟</h2>
@@ -671,14 +671,14 @@ von Mises   0.32321235  0.32321235
 <li><strong>更貼近資料的參考。</strong> 現在的參考是均勻的單位球。改用密度、曲率或振幅接近資料的參考分布，校正會更準。</li>
 <li><strong>逐點與逐群的估計。</strong> 多個流形混在一起時，各群分開估，能看出哪些構形的自由度較多。</li>
 <li><strong>校正集中度。</strong> Profiled 去掉了位置項，集中度與距離比也可以用同樣的想法處理。</li>
-<li><strong>決定潛空間的維度。</strong> 網路要能展開流形，常需要比 <span class="math">\(d\)</span> 多一些座標，例如圓在直線上放不下。本徵維度給的是下界，配合重建誤差就能選出合適的大小。</li>
+<li><strong>決定潛在空間的維度。</strong> 網路要能展開流形，常需要比 <span class="math">\(d\)</span> 多一些座標，例如圓在直線上放不下。本徵維度給的是下界，配合重建誤差就能選出合適的大小。</li>
 </ul>
 </section>
 <section id="links"><h2><span class="sec-num">R14.12</span>接到主線</h2>
 <ul>
 <li><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>：用特徵值選秩，回答線性張成的問題。</li>
-<li><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>：潛空間的維度與座標怎麼解釋。</li>
-<li><a title="CLEAPA：在潛空間裡沿著低能量走" href="lab_cleapa.html">CLEAPA 路徑</a>：局部維度影響最近鄰圖上每一步的長度，也影響找到的路徑。</li>
+<li><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>：潛在空間的維度與座標怎麼解釋。</li>
+<li><a title="CLEAPA：在潛在空間裡找低能量路徑" href="lab_cleapa.html">CLEAPA 路徑</a>：局部維度影響最近鄰圖上每一步的長度，也影響找到的路徑。</li>
 </ul>
 <div class="box key"><div class="box-label">這一章的重點</div>
 <ul>

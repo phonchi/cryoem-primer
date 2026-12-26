@@ -49,10 +49,10 @@ tile("pick", picks)
 f = np.fft.fftshift(np.fft.fftfreq(N)) * N; R = np.hypot(*np.meshgrid(f, f)); h2 = np.fft.fftshift(ctf(N, 1.6, pixel=2.0, B=12) ** 2)
 ps = gaussian_filter(h2 * rng.exponential(size=(N, N)) + .10 * rng.exponential(size=(N, N)), 1.3); show = np.where(np.meshgrid(f, f)[0] < 0, ps, h2 + .10)[90:270, 90:270]
 tile("ctf", lambda a: a.imshow(show, cmap="gray", vmax=.95))
-# 二維類平均：每類 60 張、已對齊的影像
+# 二維類別平均：每類 60 張、已對齊的影像
 views = random_rotations(4, np.random.default_rng(21)); means = [add_noise(np.repeat(project(v[None], 72, centers=molecule(0.0), **dots), 60, 0), .08, rng)[0].mean(0) for v in views]
 tile("class2d", lambda a: a.imshow(**gray(np.block([means[:2], means[2:]]), .7)))
-# 三維：低解析、兩種構形、高解析
+# 三維：低解析度、兩種構形、高解析
 BLUE, TEAL, GOLD = (.36, .56, .90), (.20, .66, .56), (.93, .63, .25)
 low, hiA, midA, midB = density(A, 9.0, FINE), density(A, 3.0, FINE), density(A, 5.0, FINE), density(B, 5.0, FINE)
 tile("initial", lambda a: a.imshow(surface(low, BLUE, .30), interpolation="bicubic")); tile("refine", lambda a: a.imshow(surface(hiA, BLUE, .32), interpolation="bicubic"))
