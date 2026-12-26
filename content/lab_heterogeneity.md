@@ -274,7 +274,7 @@ $$
 y_{ij}=A_{ij}V(z_i)+\varepsilon_{ij},\qquad j=1,\dots,J,\qquad \varepsilon_{ij}\sim N(0,\sigma_j^2I).
 $$ (eq:tilt)
 
-潛在變數只有下標 $i$。角度 $R_{ij}=R^{\rm tilt}_jR_i$ 由傾角與粒子的旋轉合成。$\sigma_j^2$ 隨傾角與累積劑量增加：傾斜後冰變厚，後拍的影像輻射損傷較重。
+潛在變數只有下標 $i$。旋轉 $R_{ij}=R^{\rm tilt}_jR_i$ 由傾斜的旋轉與粒子的旋轉合成。$\sigma_j^2$ 隨傾角與累積劑量增加：傾斜後冰變厚，後拍的影像輻射損傷較重。
 
 ::: proof 精度相加
 取線性模型 $V(z)=\mu+Wz$，$z_i\sim N(0,I)$，給定 $z_i$ 時各張影像的雜訊獨立，概似相乘。令 $\widetilde y_{ij}=y_{ij}-A_{ij}\mu$、$B_{ij}=A_{ij}W$：

@@ -251,7 +251,7 @@ sklearn SpectralEmbedding 與自己算的相關 1.000000
 <section id="et"><h2><span class="sec-num">R9.5</span>低溫電子斷層掃描：多張影像共用一個潛在變數</h2>
 <p>單粒子分析的每張影像來自不同分子。Cryo-ET 把樣品轉到一系列傾角各拍一張，同一顆粒子出現在 <span class="math">\(J\)</span> 張影像裡：</p>
 <div class="math-block numbered" id="eq-tilt" tabindex="0">\[y_{ij}=A_{ij}V(z_i)+\varepsilon_{ij},\qquad j=1,\dots,J,\qquad \varepsilon_{ij}\sim N(0,\sigma_j^2I).\]<span class="eqno">(R9.10)</span></div>
-<p>潛在變數只有下標 <span class="nb"><span class="math">\(i\)</span>。</span>角度 <span class="math">\(R_{ij}=R^{\rm tilt}_jR_i\)</span> 由傾角與粒子的旋轉合成。<span class="math">\(\sigma_j^2\)</span> 隨傾角與累積劑量增加：傾斜後冰變厚，後拍的影像輻射損傷較重。</p>
+<p>潛在變數只有下標 <span class="nb"><span class="math">\(i\)</span>。</span>旋轉 <span class="math">\(R_{ij}=R^{\rm tilt}_jR_i\)</span> 由傾斜的旋轉與粒子的旋轉合成。<span class="math">\(\sigma_j^2\)</span> 隨傾角與累積劑量增加：傾斜後冰變厚，後拍的影像輻射損傷較重。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>精度相加</span></summary><div class="fold-body">
 <p>取線性模型 <span class="nb"><span class="math">\(V(z)=\mu+Wz\)</span>，</span><span class="nb"><span class="math">\(z_i\sim N(0,I)\)</span>，</span>給定 <span class="math">\(z_i\)</span> 時各張影像的雜訊獨立，概似相乘。令 <span class="nb"><span class="math">\(\widetilde y_{ij}=y_{ij}-A_{ij}\mu\)</span>、</span><span class="nb"><span class="math">\(B_{ij}=A_{ij}W\)</span>：</span></p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
