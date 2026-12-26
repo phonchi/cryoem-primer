@@ -29,7 +29,7 @@ python tools/build.py                         # 產生 site/
 python tools/check.py                         # 檢查連結與圖片
 ```
 
-標明使用 RELION 或 EMAN2 的範例，需要另外安裝，並讓 `relion_refine`、`e2proc2d.py` 等指令在 `PATH` 裡找得到。安裝方式見網站的「軟體與資料」頁。
+標明使用 RELION 或 EMAN2 的範例，要先另外安裝該套軟體，並讓 `relion_refine`、`e2proc2d.py` 等指令在 `PATH` 裡找得到。安裝方式見網站的「軟體與資料」頁。
 
 ## 檔案配置
 
@@ -39,7 +39,7 @@ python tools/check.py                         # 檢查連結與圖片
 | `src/<頁名>/` | 該頁的模擬程式 |
 | `out/<頁名>/` | 程式輸出的圖、文字與數值 |
 | `tools/` | 建置、執行與檢查工具 |
-| `site/` | 產生好的網站，推送 `main` 後由 GitHub Actions 部署 |
+| `site/` | 產生好的網站，推送到 `main` 後由 GitHub Actions 部署 |
 | `book/` | 影像處理四章的 notebook 與先前的 Jupyter Book 版本 |
 
 不要直接改 `site/`，請修改 `content/` 或 `src/` 後重新建置。

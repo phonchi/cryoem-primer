@@ -1,4 +1,4 @@
-"""低 SNR 時 common line 找得對的比例，以及用第三張影像投票。"""
+"""低 SNR 時 共同線找對的比例，以及用第三張影像投票。"""
 import numpy as np
 from _spa import random_rotations
 from _ops import images, molecule, polar

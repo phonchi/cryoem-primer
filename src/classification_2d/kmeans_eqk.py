@@ -24,7 +24,7 @@ from _lab import plt, save, value, BLUE, ORANGE
 from _spa import project, random_rotations
 from _cl import PART
 rng = np.random.default_rng(4); L, K, n = 40, 10, 2000; T = project(random_rotations(K, np.random.default_rng(11)), L, **PART).reshape(K, -1)
-res = {}; print("10 個方向、2,000 張已對齊的影像，5 次起點的平均")
+res = {}; print("10 個方向、2,000 張已對齊的影像，5 個起點的平均")
 for name, w in (("各方向一樣多", np.full(K, .1)), ("大小懸殊", np.geomspace(1, 20, K) / np.geomspace(1, 20, K).sum())):
     z = rng.choice(K, n, p=w); X = (T[z] + rng.normal(scale=np.sqrt(T.var() / .1), size=(n, L * L))).astype(np.float32); print(f"{name}：真實張數 {np.sort(np.bincount(z))[::-1]}")
     for eq, nm in ((False, "k-means"), (True, "等大小")):

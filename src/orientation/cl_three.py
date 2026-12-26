@@ -1,4 +1,4 @@
-"""由三張影像的 common line 求相對旋轉（angular reconstitution）。"""
+"""由三張影像的共同線求相對旋轉（angular reconstitution）。"""
 import numpy as np
 from _spa import random_rotations
 from _ops import angle, images, molecule, polar, register

@@ -1,4 +1,4 @@
-"""角度誤差等於一個隨頻率衰減的包絡：模擬與公式。"""
+"""角度誤差相當於乘上一個隨頻率衰減的包絡：模擬與公式。"""
 import numpy as np
 from _spa import random_rotations, volume
 from _ops import disc, ft2, ft3, images, molecule, shells, solve

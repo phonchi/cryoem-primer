@@ -51,12 +51,12 @@ card: 中英文名詞、縮寫與一句話說明。
 
 | 中文 | 英文 | 說明 | 章節 |
 |---|---|---|---|
-| 互相關 | cross-correlation | 平移後兩張影像的內積 | [[alignment_2d]] |
-| 多參考對齊 | multi-reference alignment, MRA | 把每張影像和多張參考影像比對，同時決定類別與姿態 | [[classification_2d]] |
+| 互相關 | cross-correlation | 一張影像平移後與另一張的內積 | [[alignment_2d]] |
+| 多參考對齊 | multi-reference alignment, MRA | 從位移或角度未知的多筆觀測估計訊號；參考有多張時，還要同時決定類別 | [[classification_2d]] |
 | 同步化 | synchronization | 由兩兩相對角度估計全部的絕對角度 | [[alignment_2d]] |
 | 類別平均 | class average | 同一類影像對齊後的平均 | [[classification_2d]] |
 | 主成分分析 | principal component analysis, PCA | 找變異最大的正交方向 | [[dimension_reduction]] |
-| 可轉向主成分分析 | steerable PCA | 對所有平面旋轉後的影像做 PCA | [[dimension_reduction]] |
+| 可轉向主成分分析 | steerable PCA | 把每張影像的所有平面內旋轉都納入的 PCA | [[dimension_reduction]] |
 | 多線性主成分分析 | multilinear PCA, MPCA | 分別找列方向與行方向的投影 | [[lab_mpca]] |
 | 兩階段降維 | two-stage dimension reduction, 2SDR | 先 MPCA 再對係數做 PCA | [[lab_2sdr]] |
 | 收縮 | shrinkage | 把特徵值或係數往零拉，以降低變異 | [[dimension_reduction]] |
@@ -77,11 +77,11 @@ card: 中英文名詞、縮寫與一句話說明。
 | 姿態 | pose | 角度與平面位移合稱，$\phi_i=(R_i,t_i)$ | [[orientation]] |
 | 共同線 | common line | 兩張投影的 Fourier 轉換共享的一條直線 | [[orientation]] |
 | 初始模型 | ab initio model | 不依賴已知結構得到的低解析度密度圖 | [[orientation]] |
-| 分支界限 | branch and bound | 用下界排除不可能的姿態 | [[orientation]] |
+| 分支界限 | branch and bound | 用誤差的下界（或相似度的上界）排除不可能的姿態 | [[orientation]] |
 | 投影比對 | projection matching | 與模型的投影比較以決定姿態 | [[refinement]] |
 | 非均勻精修 | non-uniform refinement | 各區域使用不同的正則化強度 | [[refinement]] |
 | 偏好方向 | preferred orientation | 分子在冰層裡傾向少數幾種方向，投影方向因此集中 | [[refinement]] |
-| 手性 | handedness | 只看投影無法分辨左右手結構 | [[orientation]] |
+| 手性 | handedness | 結構是左手還是右手；只看投影無法分辨 | [[orientation]] |
 
 ## 解析度與驗證 {#validation}
 
@@ -102,7 +102,7 @@ card: 中英文名詞、縮寫與一句話說明。
 |---|---|---|---|
 | 異質性 | heterogeneity | 樣品中混有不同組成或構形 | [[heterogeneity_discrete]] |
 | 構形 | conformation | 同一分子的不同立體形狀 | [[heterogeneity_continuous]] |
-| 潛在空間 | latent space | 用少數座標描述每張影像的構形 | [[heterogeneity_continuous]] |
+| 潛在空間 | latent space | 以少數座標描述每張影像構形的空間 | [[heterogeneity_continuous]] |
 | 變分自編碼器 | variational autoencoder, VAE | 用網路近似後驗分布的潛在變數模型 | [[heterogeneity_continuous]] |
 | 自由能地景 | free-energy landscape | 由構形出現的機率換算出的能量 | [[heterogeneity_continuous]] |
 | 本徵維度 | intrinsic dimension | 描述資料局部變化所需的最少座標數 | [[lab_intrinsic_dim]] |

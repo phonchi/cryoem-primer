@@ -1,4 +1,4 @@
-"""小型 RE2DC 迴圈，和 k-means 式、ML2D 式的作法比較"""
+"""小型 RE2DC 迴圈，和 k-means 式、ML2D 式的做法比較"""
 import numpy as np
 from sklearn.metrics import homogeneity_completeness_v_measure as hcv
 from _lab import plt, save, show, value, BLUE, ORANGE, GREEN, GRAY

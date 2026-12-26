@@ -1,4 +1,4 @@
-"""三種估計子空間的作法：MPCA、(2D)²PCA、向量化 PCA。"""
+"""三種估計子空間的做法：MPCA、(2D)²PCA、向量化 PCA。"""
 import numpy as np
 
 def top(S, k):

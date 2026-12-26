@@ -14,7 +14,7 @@
 <main id="main"><header class="hero"><div class="kicker">單粒子分析　7</div><h1>二維對齊與低訊雜比的極限</h1>
 <p class="sub">平均之前得先把影像對齊。這一章推導怎麼有效率地找旋轉與位移、找錯的代價，以及雜訊大到擺不正時還能做什麼。</p><div class="hero-f"><span class="math">\(\widehat g_i=\argmax_{g\in\mathrm{SE}(2)}\ \langle y_i,\ g\cdot a\rangle\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>你在這一步：二維分類</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>位移校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="on cut" aria-current="step"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/alignment_2d.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/alignment_2d.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p>一張粒子影像的訊雜比（signal-to-noise ratio，SNR）常在 0.1 以下，要平均很多張才看得清楚。平均的前提是影像已經擺正：同一顆分子從同一個方向看，仍然可能在平面內轉了任意角度、偏離方框中心幾個像素。找出這個旋轉與位移，叫二維對齊（two-dimensional alignment）。</p>
-<p><a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a>把姿態當成潛在變數積分掉。這一章先看另一條比較直接的路：替每張影像估一個最好的姿態。我們會算清楚它要花多少計算、錯了會怎樣，以及在什麼訊雜比之下，「先對齊、再平均」這條路注定走不通。</p>
+<p><a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a>把姿態當成潛在變數積分掉。這一章先看另一條比較直接的路：替每張影像估一個最好的姿態。我們會算出它需要多少計算量、姿態估錯會怎樣，以及在什麼訊雜比之下，「先對齊、再平均」這條路注定走不通。</p>
 <p>本章暫時不管 CTF，也假設所有影像來自同一個方向。觀測模型是</p>
 <div class="math-block numbered" id="eq-model" tabindex="0">\[y_i=g_i\cdot a+\varepsilon_i,\qquad \varepsilon_i\sim N(0,\sigma^2I_d),\qquad i=1,\dots,n,\]<span class="eqno">(7.1)</span></div>
 <p><span class="math">\(a\)</span> 是未知的乾淨影像，<span class="math">\(g_i\)</span> 是未知的旋轉加位移，<span class="math">\(d\)</span> 是像素數。</p>
@@ -27,7 +27,7 @@
 <div class="math-block" tabindex="0">\[R_{\psi'}(R_\psi u+t)+t'=R_{\psi'+\psi}\,u+(R_{\psi'}t+t') ,\]</div>
 <p>所以合成與反變換是</p>
 <div class="math-block" tabindex="0">\[g'g=(\psi'+\psi,\ R_{\psi'}t+t'),\qquad g^{-1}=(-\psi,\ -R_\psi^{-1}t).\]</div>
-<p>這些變換構成二維特殊歐氏群 <span class="nb"><span class="math">\(\mathrm{SE}(2)\)</span>。</span>位移會被後來的旋轉帶著轉，因此 <span class="nb"><span class="math">\(g'g\ne gg'\)</span>。</span>實作時最常見的錯誤就出在這裡：一個軟體回報的位移是在旋轉前還是旋轉後的座標，差了一個 <span class="nb"><span class="math">\(R_\psi\)</span>。</span>把兩個軟體的參數放在一起之前，先用一張已知姿態的影像測一次。</p>
+<p>這些變換構成二維特殊歐氏群 <span class="nb"><span class="math">\(\mathrm{SE}(2)\)</span>。</span>位移會被後來的旋轉帶著轉，因此 <span class="nb"><span class="math">\(g'g\ne gg'\)</span>。</span>實作時最常見的錯誤就出在這裡：軟體回報的位移，可能是在旋轉前的座標，也可能是在旋轉後的座標，兩者差一個 <span class="nb"><span class="math">\(R_\psi\)</span>。</span>把兩個軟體的參數放在一起之前，先用一張已知姿態的影像測一次。</p>
 <p>例如 <span class="nb"><span class="math">\(\psi=90^\circ\)</span>、</span><span class="nb"><span class="math">\(t=(5,0)\)</span>，</span><span class="nb"><span class="math">\(R_\psi^{-1}t=(0,-5)\)</span>。</span>把影像擺正時，先移 <span class="math">\((-5,0)\)</span> 再轉 <span class="math">\(-90^\circ\)</span> 是對的；先轉 <span class="math">\(-90^\circ\)</span> 的話，接下來要移的是 <span class="nb"><span class="math">\((0,5)\)</span>。</span></p>
 <figure class="dia dia-concept" id="concept-se2"><div class="cps" style="--n:3"><div class="cp"><svg viewBox="0 0 300 200" aria-hidden="true"><line x1="20.0" y1="110.0" x2="280.0" y2="110.0" stroke="#c3cede" stroke-width="1.4"/><line x1="125.0" y1="10.0" x2="125.0" y2="190.0" stroke="#c3cede" stroke-width="1.4"/><polygon points="125.0,110.0 125.0,68.0 153.0,68.0 153.0,79.2 136.2,79.2 136.2,110.0" fill="none" stroke="var(--c-noise)" stroke-width="2" fill-opacity="0" stroke-dasharray="4 3" stroke-linejoin="round"/><polygon points="195.0,110.0 153.0,110.0 153.0,82.0 164.2,82.0 164.2,98.8 195.0,98.8" fill="var(--c-pose)" stroke="var(--c-pose)" stroke-width="2" fill-opacity="0.85" stroke-linejoin="round"/><line x1="125.0" y1="126.8" x2="188.0" y2="126.8" stroke="var(--ink)" stroke-width="2"/><polygon points="195.0,126.8 185.9,122.7 185.9,130.9" fill="var(--ink)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="160.0" y="150.6" fill="var(--ink)" text-anchor="middle" font-size="16">t = (5, 0)</text></svg><div class="cp-t"><strong>觀測。</strong> 虛線的物體先轉 <span class="nb"><span class="math">\(90^\circ\)</span>，</span>再移 <span class="nb"><span class="math">\((5,0)\)</span>。</span></div></div><div class="cp"><svg viewBox="0 0 300 200" aria-hidden="true"><line x1="20.0" y1="110.0" x2="280.0" y2="110.0" stroke="#c3cede" stroke-width="1.4"/><line x1="125.0" y1="10.0" x2="125.0" y2="190.0" stroke="#c3cede" stroke-width="1.4"/><polygon points="125.0,110.0 125.0,68.0 153.0,68.0 153.0,79.2 136.2,79.2 136.2,110.0" fill="var(--c-z)" stroke="var(--c-z)" stroke-width="2" fill-opacity="0.85" stroke-linejoin="round"/><polygon points="125.0,110.0 125.0,68.0 153.0,68.0 153.0,79.2 136.2,79.2 136.2,110.0" fill="none" stroke="var(--c-noise)" stroke-width="2" fill-opacity="0" stroke-dasharray="4 3" stroke-linejoin="round"/></svg><div class="cp-t"><strong>先移 <span class="nb"><span class="math">\((-5,0)\)</span>，</span>再轉 <span class="nb"><span class="math">\(-90^\circ\)</span>。</span></strong> 和原來的虛線重合。</div></div><div class="cp"><svg viewBox="0 0 300 200" aria-hidden="true"><line x1="20.0" y1="110.0" x2="280.0" y2="110.0" stroke="#c3cede" stroke-width="1.4"/><line x1="125.0" y1="10.0" x2="125.0" y2="190.0" stroke="#c3cede" stroke-width="1.4"/><polygon points="125.0,110.0 125.0,68.0 153.0,68.0 153.0,79.2 136.2,79.2 136.2,110.0" fill="none" stroke="var(--c-noise)" stroke-width="2" fill-opacity="0" stroke-dasharray="4 3" stroke-linejoin="round"/><polygon points="55.0,180.0 55.0,138.0 83.0,138.0 83.0,149.2 66.2,149.2 66.2,180.0" fill="var(--red)" stroke="var(--red)" stroke-width="2" fill-opacity="0.85" stroke-linejoin="round"/></svg><div class="cp-t"><strong>先轉 <span class="nb"><span class="math">\(-90^\circ\)</span>，</span>再移 <span class="nb"><span class="math">\((-5,0)\)</span>。</span></strong> 位移被旋轉帶走了，擺不回去；轉完之後該移的是 <span class="nb"><span class="math">\((0,5)\)</span>。</span></div></div></div><figcaption><span class="tag">示意圖</span><b>7-A</b>　次序不同，結果不同。同一組 <span class="math">\((\psi,t)\)</span> 只有照相反的次序還原，才回得到原處。</figcaption></figure>
 <h3>解只能確定到一個共同的變換</h3>
@@ -152,9 +152,9 @@ C(\psi)&amp;=\int_0^\rho\sum_{m,m'}y_m(r)\,\overline{a_{m'}(r)}\,e^{im'\psi}\Big
 </table></div>
 <p>用數字感受一下差距。<span class="nb"><span class="math">\(L=64\)</span>、</span>角度 64 個、位移半徑 6 像素內共 113 個整數位移：全部窮舉要 <span class="math">\(113\times64\times64^2\approx3{,}000\)</span> 萬次乘法，窮舉位移加角向 FFT 約 <span class="math">\(113\times64^2\times\log_264\approx280\)</span> 萬次。十萬張影像對一百個類別，一輪是 <span class="math">\(2.8\times10^{13}\)</span> 次；每秒做 <span class="math">\(10^{10}\)</span> 次，也要四十幾分鐘。這還沒有算次像素與更細的角度，所以才需要<a href="#fast">第 7.12 節</a>的各種加速。</p>
 <p>粒子大致已經置中，只需要找 <span class="math">\(\pm5\)</span> 個像素內的位移時，<span class="math">\(N\)</span> 不到一百，窮舉位移通常最划算。Joyeux 與 Penczek 比較過這幾類方法的準確度與速度（<a class="cite" href="#ref-joyeux2002">Joyeux &amp; Penczek, 2002</a>）。</p>
-<p>交替更新最快，也最容易停在錯的地方，因為起點的位移不對，旋轉曲線可能根本沒有正確的峰。CL2D 的作法是「先移後轉」和「先轉後移」都做、各重複兩次，再取比較好的一個（<a class="cite" href="#ref-sorzano2010">Sorzano et al., 2010</a>）。</p>
+<p>交替更新最快，也最容易停在錯的地方，因為起點的位移不對，旋轉曲線可能根本沒有正確的峰。CL2D 的做法是「先移後轉」和「先轉後移」都做、各重複兩次，再取比較好的一個（<a class="cite" href="#ref-sorzano2010">Sorzano et al., 2010</a>）。</p>
 <p>頻譜振幅法（<a class="cite" href="#ref-reddy1996">Reddy &amp; Chatterji, 1996</a>）利用位移只改變相位的事實，把兩個問題拆開。代價有兩個：實數影像的 <span class="math">\(|\widehat y|\)</span> 對 180° 旋轉對稱，要再試兩個候選；而且相位承載了大部分的結構資訊，丟掉之後低 SNR 時很吃虧。</p>
-<p>核心程式如下。每個位移對應一個稀疏的取樣矩陣，整批影像乘上去就得到極座標圖，不需要逐張迴圈。</p>
+<p>核心程式如下。每個位移對應一個稀疏的取樣矩陣，一次矩陣乘法就把整批影像轉成極座標圖，不需要逐張迴圈。</p>
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;二維剛體對齊的核心：窮舉位移，旋轉用一維 FFT。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
@@ -221,12 +221,12 @@ C(\psi)&amp;=\int_0^\rho\sum_{m,m'}y_m(r)\,\overline{a_{m'}(r)}\,e^{im'\psi}\Big
 ASPIRE BFT               1.00 / 1.9°   1.00 / 3.0°   0.96 / 4.4°   0.71 / 6.0°   
 ASPIRE BFSR              1.00 / 1.3°   1.00 / 2.3°   0.94 / 3.3°   0.79 / 5.0°   
 EMAN2 rotate_translate   1.00 / 1.1°   0.82 / 2.4°   0.65 / 3.2°   0.43 / 4.5°</pre></div>
-<p>SNR 0.4 時四者全對。EMAN2、自寫版本與 BFSR 的角度誤差相近，都在 1.1° 到 1.3° 之間，BFT 稍大，是 1.9°。SNR 降到 0.1，三個窮舉法仍然全對，分兩步走的 <code>rotate_translate</code> 掉到 82%：第一步的特徵丟掉了相位，旋轉一旦選錯，後面的位移與細修都救不回來。這是用速度換來的，而且只是這個對齊器的表現；EMAN2 還有別的對齊器，實際流程也會拿類別平均而非單張影像來比。</p>
+<p>SNR 0.4 時，四種方法全部對齊正確。EMAN2、自寫版本與 BFSR 的角度誤差相近，都在 1.1° 到 1.3° 之間，BFT 稍大，是 1.9°。SNR 降到 0.1，三個窮舉法仍然全對，<code>rotate_translate</code> 的正確率則降到 82%。它把旋轉和位移分開搜尋，算得快，但第一步用的特徵丟掉了相位；旋轉一旦選錯，後面的位移與細修都救不回來。這只是 <code>rotate_translate</code> 在這組資料上的表現。EMAN2 還有別的對齊器，實際流程也會拿類別平均而非單張影像來比。</p>
 <p>ASPIRE 的兩個版本也有差別。SNR 0.025 時 BFSR 的正確率是 0.79，BFT 是 0.71，角度誤差也稍大。讀 0.14.3 版的原始碼可以找到一個可能的原因：BFT 把各個半徑的相關直接相加，沒有乘上式 <a class="eqref" href="#eq-polarcc">(7.6)</a> 的 <span class="nb"><span class="math">\(r\)</span>，</span>高頻的證據因此被少算。</p>
 <div class="box warn"><div class="box-label">接套件時實際遇到的兩個問題</div>
 <ul>
 <li><strong>位移的慣例。</strong> EMAN2 回報的是「把影像擺正」的變換，先轉再移；本章的 <span class="math">\(t\)</span> 是「把參考變成影像」的位移。在這組資料上，回報的角度剛好就是 <span class="nb"><span class="math">\(\psi\)</span>，</span>位移 <span class="math">\(t'\)</span> 則滿足 <span class="nb"><span class="math">\(t=-R_\psi t'\)</span>。</span>少了這一步，角度全對，位移看起來卻全錯。</li>
-<li><strong>預設的搜尋半徑。</strong> ASPIRE 預設只找影像邊長的 <span class="nb"><span class="math">\(1/32\)</span>，</span>48 像素的影像只有 1 個像素，這裡改成 3。</li>
+<li><strong>預設的搜尋半徑。</strong> ASPIRE 預設只找影像邊長的 <span class="nb"><span class="math">\(1/32\)</span>，</span>影像邊長為 48 像素時，搜尋半徑只有 1 個像素，這裡改成 3。</li>
 </ul>
 </div>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>呼叫 ASPIRE 與 EMAN2 的對齊器</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;同一批影像，自寫的對齊、ASPIRE 的兩種對齊器與 EMAN2 的 e2simmx.py。&quot;&quot;&quot;</span>
@@ -329,7 +329,7 @@ EMAN2 rotate_translate   1.00 / 1.1°   0.82 / 2.4°   0.65 / 3.2°   0.43 / 4.5
 <details class="fold proof"><summary><span class="ftag">推導</span><span>峰值附近的線性化</span></summary><div class="fold-body">
 <p>令 <span class="math">\(b(\theta)\)</span> 是參考影像沿某個方向（水平位移、垂直位移或角度）變換 <span class="math">\(\theta\)</span> 的結果，真值取 <span class="nb"><span class="math">\(\theta=0\)</span>，</span><span class="nb"><span class="math">\(y=b(0)+\varepsilon\)</span>。</span>能量不隨 <span class="math">\(\theta\)</span> 改變，對 <span class="math">\(\|b(\theta)\|^2=\text{常數}\)</span> 微分一次、兩次：</p>
 <div class="math-block" tabindex="0">\[\langle b,b'\rangle=0,\qquad \langle b,b''\rangle=-\|b'\|^2 .\]</div>
-<p>估計值 <span class="math">\(\widehat\theta\)</span> 是 <span class="math">\(\langle y,b(\theta)\rangle\)</span> 的極大值，一階條件是 <span class="nb"><span class="math">\(\langle b(0)+\varepsilon,\,b'(\widehat\theta)\rangle=0\)</span>。</span>用 <span class="nb"><span class="math">\(b'(\widehat\theta)\approx b'(0)+\widehat\theta\,b''(0)\)</span>，</span>並略去 <span class="math">\(\widehat\theta\,\langle\varepsilon,b''\rangle\)</span> 這個二階小量：</p>
+<p>估計值 <span class="math">\(\widehat\theta\)</span> 讓 <span class="math">\(\langle y,b(\theta)\rangle\)</span> 達到最大，一階條件是 <span class="nb"><span class="math">\(\langle b(0)+\varepsilon,\,b'(\widehat\theta)\rangle=0\)</span>。</span>用 <span class="nb"><span class="math">\(b'(\widehat\theta)\approx b'(0)+\widehat\theta\,b''(0)\)</span>，</span>並略去 <span class="math">\(\widehat\theta\,\langle\varepsilon,b''\rangle\)</span> 這個二階小量：</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 0&amp;\approx\langle b,b'\rangle+\widehat\theta\langle b,b''\rangle+\langle\varepsilon,b'\rangle\\
 &amp;=-\widehat\theta\,\|b'\|^2+\langle\varepsilon,b'\rangle .
@@ -351,7 +351,7 @@ EMAN2 rotate_translate   1.00 / 1.1°   0.82 / 2.4°   0.65 / 3.2°   0.43 / 4.5
 <div class="math-block" tabindex="0">\[P(D&lt;0)=\Phi\Big(-\frac{\Delta^2/2}{\sigma\Delta}\Big)=\Phi\Big(-\frac{\Delta}{2\sigma}\Big).\]</div>
 <p>對所有錯誤候選取聯集上界，<span class="nb"><span class="math">\(P(\text{選錯})\le\sum_{g'}\Phi\big(-\|g\cdot a-g'\cdot a\|/2\sigma\big)\)</span>。</span>這個界不需要正交的假設，只要求 <span class="nb"><span class="math">\(\Delta&gt;0\)</span>。</span>影像本身有旋轉對稱時，有些姿態的 <span class="math">\(g\cdot a\)</span> 完全相同，要先當成同一個候選。</p>
 </div></details>
-<p>重點在 <span class="nb"><span class="math">\(\Delta\)</span>，</span>不在 SNR 本身。影像轉 180° 後若和原來很像，<span class="math">\(\Delta\)</span> 就小，這兩個角度就常常互相認錯。</p>
+<p>重點在 <span class="nb"><span class="math">\(\Delta\)</span>，</span>不在 SNR 本身。影像轉 180° 後若和原來很像，<span class="math">\(\Delta\)</span> 就小，這兩個角度就很容易混淆。</p>
 <p>候選很多時，要問的是一堆錯誤候選中最高的那一個。假設 <span class="math">\(M\)</span> 個候選的模板兩兩正交，每個分數除以 <span class="math">\(\sigma\|a\|\)</span> 之後，正確的是 <span class="nb"><span class="math">\(N(q,1)\)</span>，</span>其餘是 <span class="nb"><span class="math">\(N(0,1)\)</span>，</span>互相獨立，其中 <span class="nb"><span class="math">\(q=\|a\|/\sigma\)</span>。</span>於是</p>
 <div class="math-block numbered" id="eq-pc" tabindex="0">\[P(\text{選對})=\int_{-\infty}^\infty\phi(u-q)\,\Phi(u)^{M-1}du .\]<span class="eqno">(7.10)</span></div>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>最大值大約是 <span class="math">\(\sqrt{2\ln M}\)</span></span></summary><div class="fold-body">
@@ -494,7 +494,7 @@ SNR 0.0125 ：兩次對齊一致（誤差 &lt; 3 像素）0.09，和真值一致
 \text{功率譜}\quad&amp;P(k)=\widehat x(k)\overline{\widehat x(k)}=|\widehat x(k)|^2,\\
 \text{雙頻譜}\quad&amp;B(k_1,k_2)=\widehat x(k_1)\,\widehat x(k_2)\,\overline{\widehat x(k_1+k_2)} .
 \end{aligned}\]</div>
-<p>雙頻譜的三個相位是 <span class="nb"><span class="math">\(-2\pi\ell(k_1+k_2-(k_1+k_2))/L=0\)</span>。</span>功率譜給出每個頻率的振幅，但丟掉相位；雙頻譜留住了相位之間的關係。</p>
+<p>平移在雙頻譜的三項裡造成的相位加起來是 <span class="nb"><span class="math">\(-2\pi\ell(k_1+k_2-(k_1+k_2))/L=0\)</span>。</span>功率譜給出每個頻率的振幅，但丟掉相位；雙頻譜留住了相位之間的關係。</p>
 <p>不變量的好處是可以直接對觀測取平均，不用知道 <span class="nb"><span class="math">\(\ell_i\)</span>。</span>但雜訊會留下偏差，要扣掉。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>功率譜與雙頻譜的偏差</span></summary><div class="fold-body">
 <p><span class="math">\(\widehat y=\widehat x+\widehat\varepsilon\)</span>（把平移併入 <span class="nb"><span class="math">\(\widehat x\)</span>，</span>不變量不受影響）。DFT 不除以 <span class="math">\(L\)</span> 時，<span class="math">\(\E[\widehat\varepsilon(k)\overline{\widehat\varepsilon(k')}]=L\sigma^2\mathbf 1\{k=k'\}\)</span>，而且 <span class="nb"><span class="math">\(\overline{\widehat\varepsilon(k)}=\widehat\varepsilon(-k)\)</span>。</span>功率譜：</p>
@@ -505,7 +505,7 @@ SNR 0.0125 ：兩次對齊一致（誤差 &lt; 3 像素）0.09，和真值一致
 &amp;\widehat x(k_2)\,\E\big[\widehat\varepsilon(k_1)\overline{\widehat\varepsilon(k_1+k_2)}\big]=\widehat x(0)\,L\sigma^2\,\mathbf 1\{k_2=0\},\\
 &amp;\overline{\widehat x(k_1+k_2)}\,\E\big[\widehat\varepsilon(k_1)\widehat\varepsilon(k_2)\big]=\widehat x(0)\,L\sigma^2\,\mathbf 1\{k_1+k_2=0\}.
 \end{aligned}\]</div>
-<p>三項都正比於 <span class="nb"><span class="math">\(\widehat x(0)\)</span>，</span>也就是訊號平均的 <span class="math">\(L\)</span> 倍。先把每個觀測減去整體平均，偏差就消失了。這時估的是去掉平均之後那個訊號的雙頻譜，含有零頻率的組合都是 0；反演只用非零頻率，最後再把平均加回去。</p>
+<p>三項都正比於 <span class="nb"><span class="math">\(\widehat x(0)\)</span>，</span>也就是訊號平均的 <span class="math">\(L\)</span> 倍。先算出所有觀測共同的平均值，從每個觀測減掉，偏差就消失了。這時估的是去掉平均之後那個訊號的雙頻譜，含有零頻率的組合都是 0；反演只用非零頻率，最後再把平均加回去。</p>
 </div></details>
 <p>所以估計式是</p>
 <div class="math-block numbered" id="eq-inv" tabindex="0">\[\widehat P(k)=\frac1n\sum_i|\widehat y_i(k)|^2-L\sigma^2,\qquad
@@ -639,7 +639,7 @@ x\leftarrow\frac1n\sum_{i=1}^n\sum_{\ell=0}^{L-1}w_{i\ell}\,T_\ell^{-1}y_i .\]<s
 </div>
 </section>
 <section id="sync"><h2><span class="sec-num">7.11</span>從兩兩比較到整體一致：角度同步化</h2>
-<p>不想依賴初始參考，還有一個辦法：先把影像兩兩對齊，得到相對角度 <span class="nb"><span class="math">\(\delta_{ij}\approx\theta_i-\theta_j\)</span>，</span>再找一組最符合所有量測的 <span class="nb"><span class="math">\(\theta_1,\dots,\theta_n\)</span>。</span>這叫角度同步化（angular synchronization）（<a class="cite" href="#ref-singer2011">Singer, 2011</a>）。</p>
+<p>不想依賴初始參考，還有一個辦法：先把影像兩兩對齊，得到兩張影像的相對旋轉 <span class="nb"><span class="math">\(\delta_{ij}\approx\theta_i-\theta_j\)</span>，</span>再找一組最符合所有量測的 <span class="nb"><span class="math">\(\theta_1,\dots,\theta_n\)</span>。</span>這叫角度同步化（angular synchronization）（<a class="cite" href="#ref-singer2011">Singer, 2011</a>）。</p>
 <p>低 SNR 時，大部分兩兩量測是錯的。Singer 的模型假設每一對以機率 <span class="math">\(p\)</span> 正確，否則在 <span class="math">\([0,2\pi)\)</span> 均勻分布。把量測放進 Hermitian 矩陣</p>
 <div class="math-block" tabindex="0">\[H_{ij}=e^{i\delta_{ij}}\ (i\ne j),\qquad H_{ii}=0,\]</div>
 <p>並令 <span class="nb"><span class="math">\(z_i=e^{i\theta_i}\)</span>。</span>正確的量測滿足 <span class="nb"><span class="math">\(H_{ij}=z_i\overline{z_j}\)</span>。</span>最大化符合程度就是</p>
@@ -724,7 +724,7 @@ p = 0.13：最大特徵值 59.6（預測 np + (1−p²)/p = 59.6），雜訊半�
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR 0.5：剩下比例 0.927 0.136 0.005 0.001 0.000 0.000，計算量為窮舉的 4.6%，結果與窮舉相同 100%
 SNR 0.1：剩下比例 0.993 0.505 0.055 0.002 0.000 0.000，計算量為窮舉的 7.2%，結果與窮舉相同 100%
 SNR 0.03：剩下比例 1.000 0.796 0.258 0.009 0.001 0.000，計算量為窮舉的 11.2%，結果與窮舉相同 100%</pre></div>
-<p>SNR 0.1 時，總乘法次數是窮舉的 7%，找到的答案和窮舉完全相同。cryoSPARC 的三維精修用的是同一類想法：下界由低頻誤差與高頻模型的功率導出，並以機率方式處理雜訊；從約 24° 與 5 像素的格點開始，每次細分一倍，共七輪，低頻半徑從 12 個 Fourier 係數逐輪加倍（<a class="cite" href="#ref-punjani2017">Punjani et al., 2017</a>）。</p>
+<p>SNR 0.1 時，總乘法次數是窮舉的 7%，找到的答案和窮舉完全相同。CryoSPARC 的三維精修用的是同一類想法：下界由低頻誤差與高頻模型的功率導出，並以機率方式處理雜訊；從約 24° 與 5 像素的格點開始，每次細分一倍，共七輪，低頻半徑從 12 個 Fourier 係數逐輪加倍（<a class="cite" href="#ref-punjani2017">Punjani et al., 2017</a>）。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>分支界限搜尋</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;先看低頻，用上界刪掉不可能的角度與位移。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_al</span><span class="w"> </span><span class="kn">import</span> <span class="n">PART</span><span class="p">,</span> <span class="n">shift_grid</span>
@@ -769,7 +769,7 @@ SNR 0.03：剩下比例 1.000 0.796 0.258 0.009 0.001 0.000，計算量為窮舉
 <tr>
 <td>圓形遮罩直徑</td>
 <td>太小切掉結構；太大多收雜訊</td>
-<td>略大於粒子最長的徑</td>
+<td>略大於粒子的最長徑</td>
 </tr>
 <tr>
 <td>高頻截止</td>

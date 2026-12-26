@@ -57,7 +57,7 @@
 <p>數學上，假設資料 <span class="math">\(x_1,\dots,x_n\in\R^D\)</span> 是從一個 <span class="math">\(d\)</span> 維流形上的密度抽出來的，<span class="nb"><span class="math">\(d\le D\)</span>，</span>目標是由資料估計 <span class="nb"><span class="math">\(d\)</span>。</span>各種方法的整理見（<a class="cite" href="#ref-campadelli2015">Campadelli et al., 2015</a>）。</p>
 </section>
 <section id="ratio"><h2><span class="sec-num">R14.2</span>只靠距離的比</h2>
-<p>在 <span class="math">\(d\)</span> 維空間裡，半徑 <span class="math">\(r\)</span> 的球體積正比於 <span class="nb"><span class="math">\(r^d\)</span>。</span>維度越高，點越容易落在球的外緣，最近的幾個鄰居距離就越接近。這就是距離的線索。</p>
+<p>在 <span class="math">\(d\)</span> 維空間裡，半徑 <span class="math">\(r\)</span> 的球體積正比於 <span class="nb"><span class="math">\(r^d\)</span>。</span>維度越高，點越容易落在球的外緣，最近幾個鄰居的距離彼此就越接近。這就是距離的線索。</p>
 <p>令 <span class="math">\(r_1\le r_2\le\cdots\)</span> 是某點到各個鄰居的距離，取 <span class="nb"><span class="math">\(a&lt;b\)</span>。</span></p>
 <div class="box thm"><div class="box-label">距離比的分布</div>
 <p>若點附近的密度可視為常數，則</p>
@@ -137,7 +137,7 @@ von Mises   0.32321235  0.32321235
 <p>所以</p>
 <div class="math-block numbered" id="eq-cos" tabindex="0">\[\cos\theta\ \to\ \frac{R_i^2}{\sqrt{(R_i^2+R_j^2)(R_i^2+R_\ell^2)}} .\]<span class="eqno">(R14.3)</span></div>
 <p>長度都相同時，<span class="nb"><span class="math">\(\cos\theta\to1/2\)</span>，</span><span class="math">\(\theta\to60\)</span> 度，三個點形成正三角形。</p>
-<p>若中心點比兩個鄰居都長，分母的每個因子都小於 <span class="nb"><span class="math">\(2R_i^2\)</span>，</span><span class="nb"><span class="math">\(\cos\theta&gt;1/2\)</span>，</span>夾角小於 60 度。</p>
+<p>若中心點的向量比兩個鄰居的都長，分母的每個因子都小於 <span class="nb"><span class="math">\(2R_i^2\)</span>，</span><span class="nb"><span class="math">\(\cos\theta&gt;1/2\)</span>，</span>夾角小於 60 度。</p>
 </div></details>
 <p>高維、少樣本的資料會呈現這種幾何，先前已有系統的研究（<a class="cite" href="#ref-hall2005hdlss">Hall et al., 2005</a>）。<a class="eqref" href="#eq-cos">(R14.3)</a> 的後半段對影像很重要：每張影像的對比不同，等於把向量乘上不同的倍率。短的向量離大家都近，容易被選成鄰居，中心點因此常常比鄰居長，夾角就被壓低。振幅改變了角度，自由度卻沒有因此改變那麼多。</p>
 <figure id="fig-angle"><img src="img/lab_intrinsic_dim/angle.webp" alt="左：均勻球的平均夾角隨維度從 90 度移向 60 度。中：夾角的寬度。右：維度固定 20，只改變每個點的振幅。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R14.2</b>　左：均勻球的平均夾角隨維度從 90 度移向 60 度。中：夾角的寬度。右：維度固定 20，只改變每個點的振幅。</figcaption></figure>
@@ -258,7 +258,7 @@ von Mises   0.32321235  0.32321235
     4000     14.87     16.25     17.13     16.45</pre></div>
 <p>維度 2 與 5 時各方法都接近真值，瑞士捲也沒有因為彎曲而算錯。維度 20 時，MLE 得到 15.6、TWO-NN 得到 16.5；維度 50 時分別是 29.1 與 32.2。樣本數從 250 增加到 4,000，也就是 16 倍，MLE 只從 14.6 升到 16.3，還不到 20。局部 PCA 用 30 個鄰居，最多只能看到 30 個方向，低估更明顯，增加樣本也沒有幫助。</p>
 <p>這麼大的差距遠超過前面算的抽樣誤差 0.21，所以主要是系統性的偏差。</p>
-<p>雜訊的方向相反。雜訊往所有座標散開，在小尺度上資料看起來就是二十維的。</p>
+<p>雜訊的影響方向相反。雜訊往所有座標散開，在小尺度上資料看起來就是二十維的。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>多小的雜訊就會有影響</span></summary><div class="fold-body">
 <p>兩點各加上獨立雜訊 <span class="nb"><span class="math">\(N(0,\sigma^2I_D)\)</span>，</span>差向量多出一個長度約 <span class="math">\(\sigma\sqrt{2D}\)</span> 的隨機向量。它和最近鄰的距離相當時，鄰居的排序就由雜訊決定。</p>
 <p>三維球面的面積是 <span class="nb"><span class="math">\(2\pi^2\)</span>，</span>1,000 個點時，最近鄰的距離約是 <span class="nb"><span class="math">\(\{2\pi^2/(1000\cdot\tfrac43\pi)\}^{1/3}\approx0.17\)</span>。</span><span class="nb"><span class="math">\(D=20\)</span>、</span><span class="math">\(\sigma=0.05\)</span> 時，雜訊的長度約 <span class="nb"><span class="math">\(0.05\sqrt{40}\approx0.32\)</span>，</span>已經比它大。</p>
@@ -304,7 +304,7 @@ von Mises   0.32321235  0.32321235
 <td>Gride</td>
 <td>兩個較大的階數</td>
 <td>比較不怕雜訊</td>
-<td>需要鄰域更大時仍平坦</td>
+<td>需要在更大的鄰域內仍然平坦</td>
 </tr>
 <tr>
 <td>DANCo</td>
@@ -392,7 +392,7 @@ von Mises   0.32321235  0.32321235
 +\underbrace{A(\tau_1)\,\tau_2\bigl[1-\cos(\nu_2-\nu_1)\bigr]}_{\text{位置}} .\]<span class="eqno">(R14.5)</span></div>
 <p>第一塊是中心相同時的 KL，第二塊不小於 0，中心一致時是 0。允許參考分布任意平移，對平移取最小，第二塊就消失，只留第一塊。</p>
 </div></details>
-<p>集中度帶有維度的資訊。位置則會受振幅影響，而且參考球沒有這種振幅差異。觀測的中心低於所有參考值時，位置項對每個 <span class="math">\(m\)</span> 都是懲罰。中心隨維度升高而下降，懲罰乘上的 <span class="math">\(\tau_2\)</span> 又隨 <span class="math">\(m\)</span> 變大，兩者拉扯的結果可以把最小值推離正確的維度。</p>
+<p>集中度帶有維度的資訊。位置則會受振幅影響，而且參考球沒有這種振幅差異。觀測的中心低於所有參考值時，位置項對每個 <span class="math">\(m\)</span> 都是懲罰。中心隨維度升高而下降，懲罰乘上的 <span class="math">\(\tau_2\)</span> 又隨 <span class="math">\(m\)</span> 變大，兩者拉扯的結果，可能把最小值推離正確的維度。</p>
 <p>我們的做法是讓每一個部分都可以單獨選擇（<a class="cite" href="#ref-idcryo">Huang et al., 2026</a>）：</p>
 <ul>
 <li>距離可以用 MiND（<span class="nb"><span class="math">\(r_1/r_{k+1}\)</span>）</span>，或用 Gride（<span class="nb"><span class="math">\(r_{k/2}/r_k\)</span>）</span>。後者不看最近的那個鄰居，雜訊影響較小。</li>
@@ -572,7 +572,7 @@ von Mises   0.32321235  0.32321235
 </tbody>
 </table></div>
 <p>MiND 距離平均偏低 1.6%，Full 角度平均偏高 10.7%，方向相反，合併後誤差變小。資料乾淨時保留完整角度最準，振幅不齊時換成 Profiled，兩者互補。</p>
-<p>加入相對於鄰居間距 <span class="math">\(\eta\)</span> 倍的雜訊後，順序會改變。</p>
+<p>加入大小為鄰居間距 <span class="math">\(\eta\)</span> 倍的雜訊後，排名會改變。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>

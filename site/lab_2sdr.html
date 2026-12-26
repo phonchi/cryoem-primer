@@ -40,7 +40,7 @@
 <div class="math-block numbered" id="eq-levels" tabindex="0">\[\underbrace{\kappa_1+\sigma^2,\dots,\kappa_r+\sigma^2}_{r\text{ 個，訊號}},\quad
 \underbrace{c+\sigma^2,\dots,c+\sigma^2}_{p_0q_0-r\text{ 個，包絡裡的其餘變化}},\quad
 \underbrace{\sigma^2,\dots,\sigma^2}_{pq-p_0q_0\text{ 個，白雜訊}} .\]<span class="eqno">(R3.2)</span></div>
-<p><span class="math">\(c\)</span> 是中間那一層的高度。它代表侷限在 <span class="math">\(A,B\)</span> 張成的空間內、但沒有明顯主方向的變化。第一階段要把前兩層和第三層分開，第二階段要把第一層和第二層分開。<span class="math">\(c\)</span> 和 <span class="math">\(\sigma^2\)</span> 的相對大小決定第一階段有多難，後面的定理就是在說這件事。</p>
+<p><span class="math">\(c\)</span> 是中間那一層高出雜訊的部分。它代表侷限在 <span class="math">\(A,B\)</span> 張成的空間內、但沒有明顯主方向的變化。第一階段要把前兩層和第三層分開，第二階段要把第一層和第二層分開。<span class="math">\(c\)</span> 和 <span class="math">\(\sigma^2\)</span> 的相對大小決定第一階段有多難，後面的定理就是在說這件事。</p>
 </section>
 <section id="steps"><h2><span class="sec-num">R3.2</span>四個步驟</h2>
 <div class="pseudo" tabindex="0"><div class="ps-title">2SDR(X[1..n], pu, qu)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">X ← X − 平均影像</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">步驟 1　Au, Bu ← MPCA(X, pu, qu)                  <span class="com">// pu, qu 取寬鬆的上限</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">步驟 2　σ² ← 由雜訊特徵值估計</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">(p0, q0) ← 使 SURE 最小的一組，p0 ≤ pu、q0 ≤ qu</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">A, B ← Au 的前 p0 行、Bu 的前 q0 行</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch">步驟 3　U_i ← A' X_i B；對 vec(U_i) 做 PCA，得到特徵值與特徵向量</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch">步驟 4　r ← 使 GIC 最小的秩；G ← 前 r 個特徵向量</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> 分數 G' vec(U_i)，重建影像 = 平均 + A mat(G G' vec(U_i)) B'</span></div></div>
@@ -48,15 +48,15 @@
 <figure class="dia dia-flow" id="flow-sdr"><div class="flow "><div class="fl-seq"><div class="fl-n fl-io"><b>影像 <span class="math">\(X_i\)</span></b><div class="fl-d">先減平均</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span><span class="math">\(p\times q\)</span></span></div><div class="fl-n fl-op r-V"><b>MPCA</b><div class="fl-d">交替更新列、行兩組基底，先取寬鬆的 <span class="math">\(p_u,q_u\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span><span class="math">\(p_u\times q_u\)</span></span></div><div class="fl-n fl-pick"><b>SURE 選 <span class="math">\((p_0,q_0)\)</span></b><div class="fl-d">重建風險最小</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span><span class="math">\(U_i=A^{\mathsf T}X_iB\)</span></span></div><div class="fl-n fl-op r-V"><b>PCA</b><div class="fl-d">對 <span class="math">\(\vec(U_i)\)</span> 做，<span class="math">\(p_0q_0\)</span> 維</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span><span class="math">\(p_0q_0\)</span> 維</span></div><div class="fl-n fl-pick"><b>GIC 選 <span class="math">\(r\)</span></b><div class="fl-d">概似減去懲罰</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span><span class="math">\(r\)</span> 維</span></div><div class="fl-n fl-io"><b>每張影像 <span class="math">\(r\)</span> 個分數</b><div class="fl-d">同時得到去雜訊的重建</div></div></div></div><figcaption><span class="tag">流程圖</span><b>R3-A</b>　2SDR 的兩個階段。先利用矩陣結構縮小問題，再從小矩陣找出真正需要的方向。</figcaption></figure>
 <div class="steps" id="st-sdr-steps" role="group" aria-label="2SDR 的四個步驟。訊雜比 0.09，第一階段的上限是 (16,16)。">
 <div class="st-title">2SDR 的四個步驟。訊雜比 0.09，第一階段的上限是 (16,16)。</div>
-<div class="st-main"><div class="st-stage"><img src="img/lab_2sdr/sdr-steps-00.webp" alt="輸入 1,000 張 64×64 的粒子影像，訊雜比 0.09。右圖是列方向共變異數的特徵值，已經看得出前幾個方向比較大。"></div><div class="pseudo" tabindex="0" id="st-sdr-steps-ps"><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">輸入 X[1..n]，減去平均</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">A, B ← MPCA(X, pu, qu)</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">σ² ← 雜訊變異數估計</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">(p0, q0) ← SURE 最小的一組；A, B 只留前 p0、q0 行</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">U[k] ← A' X[k] B，拉直後求共變異數的特徵分解</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch">r ← GIC 最小的秩；G ← 前 r 個特徵向量</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch">輸出分數 G' vec(U[k]) 與重建影像</span></div></div></div>
-<div class="st-text" aria-live="polite">輸入 1,000 張 64×64 的粒子影像，訊雜比 0.09。右圖是列方向共變異數的特徵值，已經看得出前幾個方向比較大。</div>
+<div class="st-main"><div class="st-stage"><img src="img/lab_2sdr/sdr-steps-00.webp" alt="輸入 1,000 張 64×64 的粒子影像，訊雜比 0.09。右圖是列方向共變異數的特徵值，已經看得出前幾個明顯比較大。"></div><div class="pseudo" tabindex="0" id="st-sdr-steps-ps"><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">輸入 X[1..n]，減去平均</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">A, B ← MPCA(X, pu, qu)</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">σ² ← 雜訊變異數估計</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">(p0, q0) ← SURE 最小的一組；A, B 只留前 p0、q0 行</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">U[k] ← A' X[k] B，拉直後求共變異數的特徵分解</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch">r ← GIC 最小的秩；G ← 前 r 個特徵向量</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch">輸出分數 G' vec(U[k]) 與重建影像</span></div></div></div>
+<div class="st-text" aria-live="polite">輸入 1,000 張 64×64 的粒子影像，訊雜比 0.09。右圖是列方向共變異數的特徵值，已經看得出前幾個明顯比較大。</div>
 <div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
 <input type="range" min="0" max="4" value="0" aria-label="步驟"><span class="st-count">1 / 5</span></div>
-<script type="application/json">[{"img": "img/lab_2sdr/sdr-steps-00.webp", "text": "輸入 1,000 張 64×64 的粒子影像，訊雜比 0.09。右圖是列方向共變異數的特徵值，已經看得出前幾個方向比較大。", "line": [1]}, {"img": "img/lab_2sdr/sdr-steps-01.webp", "text": "步驟 1：用寬鬆的 (16,16) 做一次 MPCA。影像從 4,096 個數壓成 256 個，但裡面還有很多雜訊，相對誤差 0.79。", "line": [2]}, {"img": "img/lab_2sdr/sdr-steps-02.webp", "text": "步驟 2：估計 σ²，算出 256 組維度的 SURE，選最小的 (7,6)（紅星）。不必重做 MPCA，只取前幾行。相對誤差降到 0.21。", "line": [3, 4]}, {"img": "img/lab_2sdr/sdr-steps-03.webp", "text": "步驟 3：把 7×6 的係數拉成 42 維向量做 PCA，用 GIC 選出 r = 18。", "line": [5, 6]}, {"img": "img/lab_2sdr/sdr-steps-04.webp", "text": "步驟 4：只留前 18 個主成分，還原成影像。每張影像剩 18 個數，相對誤差 0.16。", "line": [7]}]</script></div>
+<script type="application/json">[{"img": "img/lab_2sdr/sdr-steps-00.webp", "text": "輸入 1,000 張 64×64 的粒子影像，訊雜比 0.09。右圖是列方向共變異數的特徵值，已經看得出前幾個明顯比較大。", "line": [1]}, {"img": "img/lab_2sdr/sdr-steps-01.webp", "text": "步驟 1：用寬鬆的 (16,16) 做一次 MPCA。影像從 4,096 個數壓成 256 個，但裡面還有很多雜訊，相對誤差 0.79。", "line": [2]}, {"img": "img/lab_2sdr/sdr-steps-02.webp", "text": "步驟 2：估計 σ²，算出 256 組維度的 SURE，選最小的 (7,6)（紅星）。不必重做 MPCA，只取前幾行。相對誤差降到 0.21。", "line": [3, 4]}, {"img": "img/lab_2sdr/sdr-steps-03.webp", "text": "步驟 3：把 7×6 的係數拉成 42 維向量做 PCA，用 GIC 選出 r = 18。", "line": [5, 6]}, {"img": "img/lab_2sdr/sdr-steps-04.webp", "text": "步驟 4：只留前 18 個主成分，還原成影像。每張影像剩 18 個數，相對誤差 0.16。", "line": [7]}]</script></div>
 <p>步驟 1 的係數裡，雜訊還很多，相對誤差 0.79。第一階段選到 <span class="math">\((7,6)\)</span> 後降到 0.21，第二階段只留 18 個主成分，再降到 0.16。相對誤差是均方誤差除以乾淨影像的變異數。</p>
 <p>這兩次下降可以直接從模型估計。保留一個純雜訊係數，就多出 <span class="math">\(\sigma^2\)</span> 的誤差。每張影像留 <span class="math">\(p_uq_u=256\)</span> 個係數時，雜訊誤差是 <span class="nb"><span class="math">\(256\sigma^2\)</span>；</span>留 18 個時，約是 <span class="nb"><span class="math">\(18\sigma^2\)</span>，</span>加上估計子空間的誤差。</p>
 <h3>為什麼先取大的 <span class="math">\(p_u,q_u\)</span></h3>
-<p>每一組 <span class="math">\((p_0,q_0)\)</span> 都重做一次 MPCA，要做 <span class="math">\(p_uq_u\)</span> 次。2SDR 只做一次大的，再從 <span class="math">\(\widehat A_u,\widehat B_u\)</span> 取前幾行。這樣做有兩個根據：</p>
+<p>如果每一組 <span class="math">\((p_0,q_0)\)</span> 都重做一次 MPCA，就要做 <span class="math">\(p_uq_u\)</span> 次。2SDR 只做一次大的，再從 <span class="math">\(\widehat A_u,\widehat B_u\)</span> 取前幾行。這樣做有兩個根據：</p>
 <ol>
 <li><a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>說明過，<span class="nb"><span class="math">\(p_u\ge p_0^*\)</span>、</span><span class="math">\(q_u\ge q_0^*\)</span> 時，母體解一定包住真實子空間，而且前 <span class="nb"><span class="math">\(p_0^*\)</span>、</span><span class="math">\(q_0^*\)</span> 行就張成它。星號代表真值。</li>
 <li>擬合誤差可以從係數直接累加，不必重建影像。</li>
@@ -233,7 +233,7 @@
 <p>懲罰項依參數分組：</p>
 <ul>
 <li><strong><span class="math">\(r\)</span> 個特徵值</strong>，每個貢獻 1。</li>
-<li><strong>雜訊變異數</strong>。真正的尾端特徵值若是 <span class="math">\(\delta_\ell\)</span> 而不是同一個常數，貢獻是平均平方除以平方平均。尾端全相等時等於 1，不相等時大於 1。</li>
+<li><strong>雜訊變異數</strong>。真正的尾端特徵值若是 <span class="math">\(\delta_\ell\)</span> 而不是同一個常數，貢獻是平方的平均除以平均的平方。尾端全相等時等於 1，不相等時大於 1。</li>
 <li><strong>前 <span class="math">\(r\)</span> 個方向之間的旋轉</strong>，每一對貢獻 1，共 <span class="nb"><span class="math">\(\binom r2\)</span>。</span></li>
 <li><strong>訊號方向轉進尾端方向</strong>，每一對 <span class="math">\((j,\ell)\)</span> 是一個旋轉參數。<a class="cite" href="#ref-hung2022gic">Hung et al.（2022）</a> 的原始推導中，它的貢獻是</li>
 </ul>
@@ -241,7 +241,7 @@
 <p><span class="math">\(\sigma_r^2\)</span> 是尾端平均。<span class="math">\(\delta_\ell=\sigma_r^2\)</span> 時等於 1，四項加起來是 <span class="nb"><span class="math">\(\binom r2+r(m-r)+r+1\)</span>，</span>恰是 PCA 模型的參數個數（不計平均）。</p>
 <p>2SDR 論文把這一項的 <span class="math">\(\sigma_r^2\)</span> 換成 <span class="nb"><span class="math">\(\widehat\delta_r\)</span>，</span>並把權重由 <span class="math">\(2/n\)</span> 換成 <span class="nb"><span class="math">\(\log n/n\)</span>。</span>前者是論文所稱的小幅修改，後者讓準則在 <span class="math">\(n\)</span> 變大時不會選太多。</p>
 </div></details>
-<p>論文的 Table 2 說明了 GIC 的用處。資料是常態時，BIC 與 GIC 都是百分之百選對。雜訊改成自由度 5 的 <span class="math">\(t\)</span> 分布，訊雜比 0.5 時，赤池資訊準則（Akaike information criterion，AIC）從來沒選對，BIC 是 0.85，GIC 是 0.97；訊雜比 0.1 時分別是 0.00、0.82 與 0.93。</p>
+<p>論文的 Table 2 說明了 GIC 的用處。資料是常態時，BIC 與 GIC 都是百分之百選對。雜訊改成自由度 5 的 <span class="math">\(t\)</span> 分布，訊雜比 0.5 時，赤池資訊準則（Akaike information criterion，AIC）一次也沒選對，BIC 是 0.85，GIC 是 0.97；訊雜比 0.1 時分別是 0.00、0.82 與 0.93。</p>
 </section>
 <section id="consistency"><h2><span class="sec-num">R3.5</span>一致性：為什麼需要 <span class="math">\(c&gt;\sigma^2\)</span></h2>
 <div class="box thm"><div class="box-label">第一階段的一致性（<a class="cite" href="#ref-chung2020">Chung et al., 2020a</a>）</div>
@@ -308,7 +308,7 @@ S_\infty(p_0,q_0)-S_\infty(p_0^*,q_0^*)
 <p><span class="math">\(c=2\)</span> 時真實維度最小；<span class="math">\(c=0.5\)</span> 時 <span class="math">\((1,1)\)</span> 較小，SURE 會把三個弱方向一起丟掉。</p>
 <p>這個例子也說明 <span class="math">\(c&gt;\sigma^2\)</span> 是充分條件，不是必要條件。把大主成分改成對角線 <span class="nb"><span class="math">\(\diag(1,1)/\sqrt2\)</span>，</span>丟掉第 2 列就會丟掉它一半的變異。只要 <span class="math">\(\kappa_1\)</span> 夠大，<span class="math">\(c=0.5\)</span> 也會選到 <span class="nb"><span class="math">\((2,2)\)</span>。</span></p>
 <h3>重做論文的模擬</h3>
-<p>論文的 Table 1(b) 用 <span class="nb"><span class="math">\(p=q=50\)</span>、</span><span class="nb"><span class="math">\(p_0^*=q_0^*=8\)</span>、</span><span class="nb"><span class="math">\(r^*=8\)</span>、</span><span class="nb"><span class="math">\(c=1.001\sigma^2\)</span>，</span>也就是剛好過門檻。我們依相同設定重做。</p>
+<p>論文的 Table 1(b) 用 <span class="nb"><span class="math">\(p=q=50\)</span>、</span><span class="nb"><span class="math">\(p_0^*=q_0^*=8\)</span>、</span><span class="nb"><span class="math">\(r^*=8\)</span>、</span><span class="nb"><span class="math">\(c=1.001\sigma^2\)</span>，</span>也就是剛好過門檻。我們依相同設定重做（左圖）。右圖換成較小的 <span class="nb"><span class="math">\(p=q=20\)</span>、</span><span class="nb"><span class="math">\(p_0^*=q_0^*=4\)</span>，</span>看選維度的成功率。</p>
 <figure id="fig-table1"><img src="img/lab_2sdr/table1.webp" alt="左：H_MPCA 資料的重建誤差，三種方法都給定真實維度。右：改變 c/sigma^2，SURE 選對 (4,4) 的比例；虛線是定理的門檻。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R3.2</b>　左：H_MPCA 資料的重建誤差，三種方法都給定真實維度。右：改變 <span class="math">\(c/\sigma^2\)</span>，SURE 選對 <span class="math">\((4,4)\)</span> 的比例；虛線是定理的門檻。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>   n   σ²     PCA    MPCA    2SDR
  1000  1.1  0.0174  0.0576  0.0089
@@ -362,7 +362,7 @@ c/σ²   0.02  0.05  0.10  0.20  0.40  0.70  1.00  1.50
 <li><strong>誰贏過誰，取決於影像數。</strong> <span class="math">\(n=1000\)</span> 時 MPCA 最差，因為它留下 64 個係數，每個都帶雜訊，影像再多也不會改善。<span class="math">\(n=100\)</span> 時 PCA 最差，因為 2,500 維的主成分方向估不準。2SDR 的兩階段各補一個弱點。</li>
 <li><strong>「真實影像」不含 <span class="nb"><span class="math">\(\varepsilon\)</span>。</span></strong> 要這樣定義才會重現論文的數字，所以 MPCA 保留的中間層也算誤差。</li>
 </ul>
-<p>右圖中，<span class="math">\(c/\sigma^2=1\)</span> 時選對的比例隨 <span class="math">\(n\)</span> 上升，1.5 時幾乎都對；0.4 以下則從來沒選對。</p>
+<p>右圖中，<span class="math">\(c/\sigma^2=1\)</span> 時選對的比例隨 <span class="math">\(n\)</span> 上升，1.5 時幾乎都對；0.4 以下則一次也沒選對。</p>
 <p>如果資料不是 H_MPCA，結果就不同。論文的 Table 1(a) 用一般的隨機主成分影像產生資料，主成分沒有列與行的結構。SURE 在 100 次中都選 <span class="nb"><span class="math">\((1,1)\)</span>，</span>改用指定的 <span class="math">\((10,10)\)</span> 後，<span class="nb"><span class="math">\(n=1000\)</span>、</span><span class="math">\(c=4\)</span> 時 2SDR 的誤差是 1.8070，PCA 只有 0.1831。只有在 <span class="nb"><span class="math">\(n=100\)</span>、</span><span class="math">\(c=20\)</span> 時，2SDR 的 3.1972 才低於 PCA 的 6.8777。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>程式：重做 Table 1(b) 與門檻實驗</span></summary><div class="fold-body">
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;重做 2SDR 論文的 H_MPCA 模擬，再把 c 往下調，看 SURE 何時選錯維度。&quot;&quot;&quot;</span>
@@ -434,7 +434,7 @@ c/σ²   0.02  0.05  0.10  0.20  0.40  0.70  1.00  1.50
 </div></details>
 </section>
 <section id="experiment"><h2><span class="sec-num">R3.7</span>在合成粒子影像上比較</h2>
-<p>以下用 1,000 張 <span class="math">\(64\times64\)</span> 的 ASPIRE 合成影像，30 個投影方向，每個方向約重複 33 次，同一方向的影像平面內角度一致。這和論文的合成資料同一種設計。2SDR 全部自動選維度，上限 <span class="nb"><span class="math">\((24,24)\)</span>。</span>比較的對象：</p>
+<p>以下用 1,000 張 <span class="math">\(64\times64\)</span> 的 ASPIRE 合成影像，30 個投影方向，每個方向約重複 33 次，同一方向的影像平面內旋轉角一致。這和論文的合成資料是同一種設計。2SDR 全部自動選維度，上限 <span class="nb"><span class="math">\((24,24)\)</span>。</span>比較的對象：</p>
 <ul>
 <li><strong>PCA</strong>：用 2SDR 選出的同一個 <span class="nb"><span class="math">\(r\)</span>。</span></li>
 <li><strong>PCA*</strong>：對照乾淨影像，挑誤差最小的秩。實際做不到，這是 PCA 能達到的最好結果。</li>
@@ -449,15 +449,15 @@ c/σ²   0.02  0.05  0.10  0.20  0.40  0.70  1.00  1.50
 0.09                             0.921   0.948   0.931   0.969   0.996  ARI
 0.06                             0.900   0.815   0.966   0.958   0.934  ARI
 0.03                             0.475   0.050   0.645   0.627   0.658  ARI
-與套件的相對差：取子行 6.0e-02 8.3e-02 1.9e-01 ；重新擬合 8.9e-05 1.3e-04 2.0e-02</pre></div>
+與套件的相對差：只取前幾行 6.0e-02 8.3e-02 1.9e-01 ；重新擬合 8.9e-05 1.3e-04 2.0e-02</pre></div>
 <p><strong>重建誤差。</strong> 三個訊雜比都是 2SDR 最小。訊雜比 0.09 時，2SDR 是 0.165，最好的 PCA 是 0.314。圖中 PCA 的重建帶有整片的細碎雜訊，因為它的每個主成分有 4,096 個像素要估；2SDR 的主成分影像只由少數平滑的列、行基底組成，背景乾淨。</p>
 <p><strong>同樣的秩，為什麼 PCA 差這麼多。</strong> 誤差由兩部分組成：沒有包含進來的訊號，以及包含進來的雜訊。<span class="math">\(r\)</span> 相同時，兩種方法每張影像留下的雜訊量差不多，差別在方向估得準不準。PCA 的一個主成分要避開 4,000 多個雜訊方向，1,000 張影像不夠，於是每個主成分影像都混進雜訊，連帶漏掉訊號。這也說明 PCA* 為什麼選較小的秩：後面的主成分幾乎都是雜訊，加進來只會變差。訊雜比 0.03 時，它最好的選擇是只留 1 個主成分，結果和直接用平均影像（0.50）差不多。</p>
 <p><strong>第二階段再把誤差往下壓。</strong> 訊雜比 0.09 時，2SDR 把 MPCA 的誤差由 0.212 降到 0.165；0.03 時由 0.398 降到 0.387，這時第一階段已經把影像縮到 <span class="math">\(3\times3=9\)</span> 維。</p>
 <p><strong>維度會隨資料調整。</strong> 雜訊越大，值得保留的方向越少，SURE 與 GIC 就選得越小。它們反映的是這批資料能支持幾個方向，所以同一種蛋白換一批影像，維度可以不同。訊雜比 0.03 時，2SDR 仍保住粒子的大致輪廓。</p>
-<p><strong>分類。</strong> 用 <span class="math">\(K\)</span> 平均法（給定正確的 <span class="nb"><span class="math">\(K=30\)</span>）</span>對分數分群，以調整後 Rand 指數（adjusted Rand index，ARI）和真正的方向比較。訊雜比 0.09 時四種方法都在 0.9 以上，沒有實質差別。0.03 時，PCA 是 0.48，MPCA 與 2SDR 是 0.65 與 0.63。兩個階段各有分工：第一階段讓各群分得更開，第二階段用更少的維度得到更準的重建，同時保住分群的結果。</p>
+<p><strong>分類。</strong> 用 <span class="math">\(k\)</span>-means（給定正確的 <span class="nb"><span class="math">\(K=30\)</span>）</span>對分數分群，以調整後 Rand 指數（adjusted Rand index，ARI）和真正的方向比較。訊雜比 0.09 時四種方法都在 0.9 以上，沒有實質差別。0.03 時，PCA 是 0.48，MPCA 與 2SDR 是 0.65 與 0.63。兩個階段各有分工：第一階段讓各群分得更開，第二階段用更少的維度得到更準的重建，同時保住分群的結果。</p>
 <figure id="fig-tsne"><img src="img/lab_2sdr/tsne.webp" alt="訊雜比 0.03 時，三種分數的 t-SNE。顏色是真正的投影方向，方法看不到。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R3.5</b>　訊雜比 0.03 時，三種分數的 t-SNE。顏色是真正的投影方向，方法看不到。</figcaption></figure>
 <p>圖中 PCA 的各群混得較多，MPCA 與 2SDR 較分開。t-SNE 的群間距離與群的大小沒有意義，這裡只用來看同色的點是否聚在一起，數字以 ARI 為準。</p>
-<p><strong>與套件對照。</strong> 教學版和套件的重建影像相差 6%、8% 與 19%。差異來自第一階段的做法：套件直接在 <span class="math">\((p_0,q_0)\)</span> 做交替更新，教學版則從 <span class="math">\((24,24)\)</span> 的解取前幾行。把教學版也改成直接擬合後，前兩個訊雜比的相差降到萬分之一左右，0.03 時是 2%。重新擬合的誤差略小，所以選好維度後值得再做一次 MPCA。</p>
+<p><strong>與套件對照。</strong> 教學版和套件的重建影像相差 6%、8% 與 19%。差異來自第一階段的做法：套件直接在 <span class="math">\((p_0,q_0)\)</span> 做交替更新，教學版則從 <span class="math">\((24,24)\)</span> 的解取前幾行。把教學版也改成直接擬合後，前兩個訊雜比的差距降到萬分之一左右，0.03 時是 2%。重新擬合的誤差略小，所以選好維度後值得再做一次 MPCA。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>程式：粒子影像的比較，含套件</span></summary><div class="fold-body">
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ASPIRE 粒子影像上的 PCA、MPCA、2SDR，並與 rsup_em 套件對照。&quot;&quot;&quot;</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">perf_counter</span>
@@ -541,7 +541,7 @@ c/σ²   0.02  0.05  0.10  0.20  0.40  0.70  1.00  1.50
 <ul>
 <li><strong>70S 核糖體</strong>，前 5,000 張，對齊後處理。上限 <span class="math">\((p_u,q_u)\)</span> 取解釋變異 35% 的維度，選到 <span class="math">\((25,25)\)</span> 與 <span class="nb"><span class="math">\(r=60\)</span>。</span>這裡沒有乾淨影像可對照，論文比較的是重建外觀、t-SNE，以及用 <a href="lab_gamma_sup.html">γ-SUP</a> 分群後得到的類別平均數量。</li>
 <li><strong>80S 核糖體</strong>，選到 <span class="math">\((26,26)\)</span> 與 <span class="nb"><span class="math">\(r=152\)</span>。</span>每張影像由 129,600 個像素變成 152 個數。</li>
-<li><strong>三維密度圖</strong>。論文也把 2SDR 推廣到三個方向：把五種構形的 9,453 張粒子影像重抽樣，重建出 11,000 個 <span class="math">\(75^3\)</span> 的密度圖，再比較 PCA 與 2SDR 的特徵密度圖。以 <span class="math">\(k\)</span> 平均法分五群，2SDR 的不純度與反向不純度都是 0.01，PCA 是 0.1995 與 0.2413。這裡的秩是用解釋變異 80% 與陡坡圖決定的，沒有用 SURE 與 GIC。</li>
+<li><strong>三維密度圖</strong>。論文也把 2SDR 推廣到三個方向：把五種構形的 9,453 張粒子影像重抽樣，重建出 11,000 個 <span class="math">\(75^3\)</span> 的密度圖，再比較 PCA 與 2SDR 的特徵密度圖。用 <span class="math">\(k\)</span>-means 分五群，2SDR 的不純度與反向不純度都是 0.01，PCA 是 0.1995 與 0.2413。這裡的秩是用解釋變異 80% 與陡坡圖決定的，沒有用 SURE 與 GIC。</li>
 </ul>
 </section>
 <section id="prepro"><h2><span class="sec-num">R3.9</span>Pre-Pro：把去雜訊放在分類之前</h2>
@@ -554,10 +554,10 @@ c/σ²   0.02  0.05  0.10  0.20  0.40  0.70  1.00  1.50
 <li>以原始影像再對齊兩次。</li>
 <li>把對齊後的原始影像交給 RELION 或 ISAC 做二維分類。</li>
 </ol>
-<p>這個流程的第一階段用高階奇異值分解（higher-order singular value decomposition，HOSVD）（<a class="cite" href="#ref-delathauwer2000">De Lathauwer et al., 2000</a>）代替交替更新，並固定 <span class="nb"><span class="math">\((p_0,q_0)=(25,25)\)</span>、</span><span class="nb"><span class="math">\(r=50\)</span>，</span>兩者都是為了速度。</p>
+<p>2SDR 的第一階段用高階奇異值分解（higher-order singular value decomposition，HOSVD）（<a class="cite" href="#ref-delathauwer2000">De Lathauwer et al., 2000</a>）代替交替更新，並固定 <span class="nb"><span class="math">\((p_0,q_0)=(25,25)\)</span>、</span><span class="nb"><span class="math">\(r=50\)</span>，</span>兩者都是為了速度。</p>
 <p>論文先用模擬影像測試：為每個參考找最像的影像，看它們是否真的來自同一個方向。訊雜比 0.01 時，去雜訊使正確率由 3.5% 升到 11.2%；訊雜比 0.05 時，由 61.5% 升到 94.4%。離焦較小、對比較差時，是 51.3% 對 93.7%。</p>
 <h3>小實驗：影像越多，幫助越大</h3>
-<p>2SDR 靠很多張相似的影像互相平均。以下用 <span class="math">\(48\times48\)</span> 的影像、20 個方向，看去雜訊之後，最像的另一張影像是不是來自同一個方向。左圖固定 600 張、改變訊雜比；右圖固定訊雜比 0.1、把張數由 300 加到 4,800，並比較同方向的影像平面內角度一致，或每張再隨機旋轉。比對時都搜尋所有平面內旋轉角。</p>
+<p>2SDR 靠很多張相似的影像互相平均。以下用 <span class="math">\(48\times48\)</span> 的影像、20 個方向，看去雜訊之後，最像的另一張影像是不是來自同一個方向。左圖固定 600 張、改變訊雜比；右圖固定訊雜比 0.1、把張數由 300 加到 4,800，並比較兩種情形：同方向的影像平面內旋轉角一致，或每張再隨機旋轉。比對時都搜尋所有平面內旋轉角。</p>
 <figure id="fig-prepro"><img src="img/lab_2sdr/prepro.webp" alt="最像的另一張影像來自同一投影方向的比例。灰線是隨便猜的 1/20。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R3.6</b>　最像的另一張影像來自同一投影方向的比例。灰線是隨便猜的 1/20。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>平面內角度一致，600 張
 SNR    直接  SURE+GIC   固定秩   (p0,q0,r)
@@ -578,7 +578,7 @@ SNR 0.1，張數增加
 隨機旋轉    1200   0.117    0.142
 隨機旋轉    2400   0.133    0.174
 隨機旋轉    4800   0.116    0.191</pre></div>
-<p><strong>平面內角度一致時，效果很明顯。</strong> 600 張、訊雜比 0.1 時，正確比例由 0.12 升到 0.49（固定秩）；訊雜比 0.2 時由 0.26 升到 0.74。</p>
+<p><strong>平面內旋轉角一致時，效果很明顯。</strong> 600 張、訊雜比 0.1 時，正確比例由 0.12 升到 0.49（固定秩）；訊雜比 0.2 時由 0.26 升到 0.74。</p>
 <p><strong>張數增加，2SDR 跟著進步。</strong> 直接比對兩張含雜訊影像，張數由 300 加到 4,800，正確比例只由 0.09 變成 0.14；先去雜訊則由 0.54 升到 0.70。600 張時略低，之後一路上升：影像多了，子空間估得更準，每一張都受益。</p>
 <p><strong>每張隨機旋轉時，需要更多影像。</strong> 旋轉讓 20 種影像各自變成一系列連續變化的影像，需要多得多的維度才能表示。4,800 張時，正確比例由 0.12 升到 0.19，而且還在隨張數增加。所以先粗略對齊、再做 2SDR，效果最好。</p>
 <p>SURE 與 GIC 求的是平均重建誤差最小，在這裡選的維度很小；要比對影像時，固定較大的秩通常更好。Pre-Pro 也用較大的固定秩，論文給的理由是速度。</p>
@@ -670,7 +670,7 @@ SNR 0.1，張數增加
 <p>改善從哪裡來，可以分三點說明：</p>
 <ul>
 <li>改善的是起點。RELION 與 ISAC 看到的仍是原始影像，高解析度的訊號一點也沒少。</li>
-<li>分類的概似函數有很多局部極大值，好的起點會落在較好的那一個，也收斂得較快。這和<a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a>談的初始值問題相同。</li>
+<li>分類的概似函數有很多局部極大值，從好的起點出發，會收斂到較好的那一個，也收斂得較快。這和<a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a>談的初始值問題相同。</li>
 <li>良好類別變多，留下的粒子就變多，解析度也跟著受益。</li>
 </ul>
 </section>
@@ -678,7 +678,7 @@ SNR 0.1，張數增加
 <p>照下面的順序準備資料，2SDR 的效果最好：</p>
 <ul>
 <li><strong>先白化與正規化。</strong> SURE 直接用到 <span class="nb"><span class="math">\(\sigma^2\)</span>，</span>各張顯微照片的雜訊強度要先調成一致。</li>
-<li><strong>先對齊。</strong> 同方向的影像平面內角度一致時，列與行的結構最清楚。RE2DC 把對齊和 2SDR 放進同一個迴圈，見<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>。影像還沒對齊時，也可以用<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>介紹的可轉向 PCA。</li>
+<li><strong>先對齊。</strong> 同方向的影像平面內旋轉角一致時，列與行的結構最清楚。RE2DC 把對齊和 2SDR 放進同一個迴圈，見<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>。影像還沒對齊時，也可以用<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>介紹的可轉向 PCA。</li>
 <li><strong>先校正 CTF 的相位。</strong> 不同離焦的影像才能放在一起找共同的方向。</li>
 <li><strong>依用途選維度。</strong> 要重建影像就用 SURE 與 GIC；要比對或分類，可以像 Pre-Pro 那樣固定較大的秩，把變異小但能分辨類別的方向也留下來。</li>
 </ul>

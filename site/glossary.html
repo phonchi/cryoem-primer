@@ -228,13 +228,13 @@
 <tr>
 <td>互相關</td>
 <td>cross-correlation</td>
-<td>平移後兩張影像的內積</td>
+<td>一張影像平移後與另一張的內積</td>
 <td><a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a></td>
 </tr>
 <tr>
 <td>多參考對齊</td>
 <td>multi-reference alignment, MRA</td>
-<td>把每張影像和多張參考影像比對，同時決定類別與姿態</td>
+<td>從位移或角度未知的多筆觀測估計訊號；參考有多張時，還要同時決定類別</td>
 <td><a title="二維分類" href="classification_2d.html">第 9 章</a></td>
 </tr>
 <tr>
@@ -258,7 +258,7 @@
 <tr>
 <td>可轉向主成分分析</td>
 <td>steerable PCA</td>
-<td>對所有平面旋轉後的影像做 PCA</td>
+<td>把每張影像的所有平面內旋轉都納入的 PCA</td>
 <td><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a></td>
 </tr>
 <tr>
@@ -368,7 +368,7 @@
 <tr>
 <td>分支界限</td>
 <td>branch and bound</td>
-<td>用下界排除不可能的姿態</td>
+<td>用誤差的下界（或相似度的上界）排除不可能的姿態</td>
 <td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 <tr>
@@ -392,7 +392,7 @@
 <tr>
 <td>手性</td>
 <td>handedness</td>
-<td>只看投影無法分辨左右手結構</td>
+<td>結構是左手還是右手；只看投影無法分辨</td>
 <td><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a></td>
 </tr>
 </tbody>
@@ -486,7 +486,7 @@
 <tr>
 <td>潛在空間</td>
 <td>latent space</td>
-<td>用少數座標描述每張影像的構形</td>
+<td>以少數座標描述每張影像構形的空間</td>
 <td><a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a></td>
 </tr>
 <tr>

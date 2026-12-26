@@ -1,4 +1,4 @@
-"""分類與角度一起當潛在變數的 EM（二維物體、一維投影）。"""
+"""類別與角度一起當潛在變數的 EM（二維物體、一維投影）。"""
 import numpy as np
 from _lab import plt, save, show, steps, value, BLUE, ORANGE, GREEN, RED, GRAY
 from _toy import radon, blobs
@@ -58,7 +58,7 @@ for t in cks:
     ax[3].set_title("屬於結構 1 的後驗機率"); ax[3].set_xlim(0, 1); ax[3].set_yticks([])
     txt = "起點：兩個結構都是共識圖加上小的低頻擾動，差異圖沒有意義。" if t == 0 else \
           f"第 {t} 輪之後。指派正確率 {acc(w):.1%}，平均最大類別機率 {w.sum(2).max(1).mean():.2f}。" + \
-          {1: "差異還很小，幾乎每張影像對兩類的機率都接近各半。", 3: "差異圖開始往兩個位置集中。"}.get(t, "")
+          {1: "差異還很小，幾乎每張影像屬於兩類的機率都接近一半。", 3: "差異圖開始往兩個位置集中。"}.get(t, "")
     frames.append((fig, txt, [1] if t == 0 else [3, 4, 5, 6, 7]))
 steps("em-steps", frames, """
     V[1..K] ← 共識圖 + 隨機低頻擾動;  π ← 1/K

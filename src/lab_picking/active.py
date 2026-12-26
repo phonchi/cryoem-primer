@@ -80,7 +80,7 @@ d = AP[1, :, -1] - AP[0, :, -1]
 target = AP[0].mean(0)[-1]
 need = [int(n[np.argmax(AP[a].mean(0) >= target)]) if (AP[a].mean(0) >= target).any() else -1 for a in range(4)]
 print("達到隨機取樣最後的平均 AP 所需標註數", dict(zip(RULES, need)))
-print(f"熵減隨機的 AP 差：{d.mean():.3f}，標準誤 {d.std(ddof=1) / np.sqrt(REP):.3f}")
+print(f"熵法減隨機法的 AP 差：{d.mean():.3f}，標準誤 {d.std(ddof=1) / np.sqrt(REP):.3f}")
 value(**{f"ap{a}": AP[a, :, -1].mean() for a in range(4)}, **{f"sd{a}": AP[a, :, -1].std(ddof=1) for a in range(4)},
       **{f"f{a}": F1[a, :, -1].mean() for a in range(4)}, **{f"acc{a}": ACC[a].mean() for a in range(4)},
       **{f"need{a}": need[a] for a in range(4)}, n=int(n[-1]), rep=REP, d=d.mean(), se=d.std(ddof=1) / np.sqrt(REP))

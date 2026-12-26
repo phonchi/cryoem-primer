@@ -29,7 +29,7 @@ if __name__ == "__main__":
     print(f"{len(Y)} 張 {P.L}×{P.L} 影像，5 個方向，SNR 0.1；每類 {P.G} 個姿態")
     for s in range(4):
         tr = []; A, r, ll, s2 = ml2d(Y, 5, P, 22, s, tr); c = r.argmax(1); runs.append((ll, ari(z, c), tr, A, s2))
-        print(f"起點 {s}：對數概似（減去最低者前）{ll[-1]:.0f}，ARI {runs[-1][1]:.2f}，各類張數 {np.bincount(c, minlength=5)}，平均最大機率 {r.max(1).mean():.2f}")
+        print(f"起點 {s}：對數概似（未減去最低值）{ll[-1]:.0f}，ARI {runs[-1][1]:.2f}，各類張數 {np.bincount(c, minlength=5)}，平均最大機率 {r.max(1).mean():.2f}")
     sec = (time.time() - t0) / 88; b = int(np.argmax([q[0][-1] for q in runs])); ll, a, tr, A, s2 = runs[b]
     print(f"概似最高的是起點 {b}；σ² 估計 {s2:.2f}，真值 {sig**2:.2f}；每輪 {sec:.2f} 秒")
     value(best=a, worst=min(q[1] for q in runs), s2=s2, s2t=sig ** 2, sec=sec, b=b, G=P.G)
@@ -40,7 +40,7 @@ if __name__ == "__main__":
     for q in ax: q.set_xlabel("迭代")
     save(fig, "ml2d")
     lab, _, _ = register(A, true, P); frames = []
-    txt = {0: "起點是隨機子集的平均。角度沒有對齊，五張都是一團圓形的模糊。", 1: "只更新一次，平均仍然接近圓形，但各類已經有微小的差異。"}
+    txt = {0: "起點是隨機子集的平均。角度沒有對齊，五張都是一團模糊的圓。", 1: "只更新一次，平均仍然接近圓形，但各類已經有微小的差異。"}
     for it in [0, 1, 2, 4, 6, 8, 11, 15, 21]:
         Ak, r, l = tr[it]; fig, ax = plt.subplots(1, 6, figsize=(10, 2.3), width_ratios=[1] * 5 + [1.35]); M = r.sum(0)
         for k in range(5): show(ax[k], Ak[k] * P.mask.reshape(P.L, P.L), f"{M[k]:.0f} 張")

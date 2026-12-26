@@ -19,7 +19,7 @@
 <article><div class="intro"><p>分子若會連續變形，每張影像背後都是一個不同的密度圖 <span class="nb"><span class="math">\(V_i\)</span>。</span>未知數的個數和影像一樣多，不加假設就解不出來。常用的假設是：所有 <span class="math">\(V_i\)</span> 都由少數幾個潛在變數決定。</p>
 <p><a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>與<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>介紹主要的模型與軟體。這一頁跟著三本碩士論文，看三個具體的問題：</p>
 <ul>
-<li><strong>蔡羽涵</strong> <a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 用自編碼器加三維高斯混合，找出讓分群最好的超參數組合。</li>
+<li><strong>蔡羽涵</strong> <a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 用自編碼器加三維高斯混合，找出分群效果最好的超參數組合。</li>
 <li><strong>黃聖勛</strong> <a class="cite" href="#ref-huang2024manifold">黃聖勛（2024）</a> 沿用 Laplacian spectral volumes 的兩階段流程，把第一階段的主成分分析（principal component analysis，PCA）換成機率主成分分析（probabilistic PCA，PPCA），並依密度重新定義圖的權重。</li>
 <li><strong>林暐庭</strong> <a class="cite" href="#ref-lin2024et">林暐庭（2024）</a> 把問題搬到低溫電子斷層掃描（cryo-electron tomography，cryo-ET），比較 tomoDRGN 與 cryoDRGN-ET。</li>
 </ul>
@@ -60,7 +60,7 @@
 <section id="gmm"><h2><span class="sec-num">R9.2</span>用高斯混合寫密度圖</h2>
 <p><a class="cite" href="#ref-chen2021">Chen &amp; Ludtke（2021）</a> 把密度圖寫成 <span class="math">\(N\)</span> 顆高斯的和，</p>
 <div class="math-block numbered" id="eq-gmm" tabindex="0">\[V(r)=\sum_{j=1}^Na_j\exp\Big(-\frac{\|r-c_j\|^2}{2w_j^2}\Big),\]<span class="eqno">(R9.2)</span></div>
-<p>每顆有 5 個參數：三個座標、振幅、寬度。解碼器把 <span class="math">\(z\)</span> 映到這 <span class="math">\(5N\)</span> 個數字，編碼器把影像映到 <span class="nb"><span class="math">\(z\)</span>，</span>損失函數是投影和影像的 Fourier 環相關（Fourier ring correlation，FRC）。編碼器的輸入不是影像本身，而是這個損失對中性結構的高斯參數的梯度，寫在結構的座標系裡，所以不受粒子的旋轉與位移影響。</p>
+<p>每顆有 5 個參數：三個座標、振幅、寬度。解碼器把 <span class="math">\(z\)</span> 映到這 <span class="math">\(5N\)</span> 個數字，編碼器把影像映到 <span class="nb"><span class="math">\(z\)</span>，</span>損失函數是投影和影像的 Fourier 環相關（Fourier ring correlation，FRC）。編碼器的輸入不是影像本身，而是這個損失對中性結構（neutral structure，所有粒子共用的參考結構）高斯參數的梯度。梯度算在結構的座標系裡，所以不受粒子的旋轉與位移影響。</p>
 <p>和體素相比，這種寫法有兩個好處。結構移動時只要改座標，不必讓一整片體素此消彼長；投影有閉式，不需要內插。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>高斯的投影仍是高斯</span></summary><div class="fold-body">
 <p>投影方向是 <span class="nb"><span class="math">\(R\)</span>，</span>影像座標為 <span class="nb"><span class="math">\(u=(u_1,u_2)\)</span>，</span>投影是沿旋轉後的第三軸積分：</p>
@@ -79,7 +79,7 @@
 \frac{\partial g_j}{\partial w_j}=g_j\Big(\frac1{w_j}+\frac{\|u-p_j\|^2}{w_j^3}\Big),\\
 \frac{\partial g_j}{\partial c_j}&amp;=R_{1:2}\T\,\frac{u-p_j}{w_j^2}\,g_j ,
 \end{aligned}\]<span class="eqno">(R9.3)</span></div>
-<p><span class="math">\(R_{1:2}\)</span> 是 <span class="math">\(R\)</span> 的前兩列。最後一式說明兩件事。單張影像對 <span class="math">\(c_j\)</span> 的梯度永遠落在影像平面內，深度方向的資訊要靠別的方向補。梯度大小正比於 <span class="nb"><span class="math">\(\frac{\|u-p_j\|}{w_j}g_j\)</span>，</span>在距離 <span class="math">\(w_j\)</span> 處最大，更遠就指數衰減。高斯離目標超過幾個 <span class="nb"><span class="math">\(w_j\)</span>，</span>幾乎不會被拉過去，所以寬度與初始位置都影響訓練。</p>
+<p><span class="math">\(R_{1:2}\)</span> 是 <span class="math">\(R\)</span> 的前兩列。最後一式說明兩件事。單張影像對 <span class="math">\(c_j\)</span> 的梯度永遠落在影像平面內，深度方向的資訊要靠其他投影方向的影像來補。梯度大小正比於 <span class="nb"><span class="math">\(\frac{\|u-p_j\|}{w_j}g_j\)</span>，</span>在距離 <span class="math">\(w_j\)</span> 處最大，更遠就指數衰減。高斯離目標超過幾個 <span class="nb"><span class="math">\(w_j\)</span>，</span>幾乎不會被拉過去，所以寬度與初始位置都影響訓練。</p>
 <div class="steps" id="st-gmm-steps" role="group" aria-label="由投影學出運動方向與潛在變數">
 <div class="st-title">由投影學出運動方向與潛在變數</div>
 <div class="st-main"><div class="st-stage"><img src="img/lab_heterogeneity/gmm-steps-00.webp" alt="起點：每顆高斯的運動方向是很小的隨機向量（圖中只畫夠長的箭頭），潛在變數全為 0。"></div><div class="pseudo" tabindex="0" id="st-gmm-steps-ps"><div class="ps-title">GMMFit(Y, R, 中心 c0)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">D ← 隨機；z ← 0</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch">畫出 c0 + z_i D 的投影，算殘差與導數</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">每張影像：用殘差更新 z_i（Gauss–Newton，先驗 N(0,1)）</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch">合併全部影像：解線性方程更新 D</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch"><span class="kw">until</span> 不再改變</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> D, z</span></div></div></div>
@@ -87,7 +87,7 @@
 <div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
 <input type="range" min="0" max="4" value="0" aria-label="步驟"><span class="st-count">1 / 5</span></div>
 <script type="application/json">[{"img": "img/lab_heterogeneity/gmm-steps-00.webp", "text": "起點：每顆高斯的運動方向是很小的隨機向量（圖中只畫夠長的箭頭），潛在變數全為 0。", "line": [1, 2]}, {"img": "img/lab_heterogeneity/gmm-steps-01.webp", "text": "第 1 輪：<span class=\"math\">\\(z\\)<\/span> 與真實轉角的相關 0.06，運動方向與真值的 <span class=\"math\">\\(\\cos\\)<\/span> 是 0.62。", "line": [4, 5, 6]}, {"img": "img/lab_heterogeneity/gmm-steps-02.webp", "text": "第 2 輪：<span class=\"math\">\\(z\\)<\/span> 與真實轉角的相關 0.16，運動方向與真值的 <span class=\"math\">\\(\\cos\\)<\/span> 是 0.77。", "line": [4, 5, 6]}, {"img": "img/lab_heterogeneity/gmm-steps-03.webp", "text": "第 4 輪：<span class=\"math\">\\(z\\)<\/span> 與真實轉角的相關 0.40，運動方向與真值的 <span class=\"math\">\\(\\cos\\)<\/span> 是 0.90。", "line": [4, 5, 6]}, {"img": "img/lab_heterogeneity/gmm-steps-04.webp", "text": "第 12 輪：<span class=\"math\">\\(z\\)<\/span> 與真實轉角的相關 0.60，運動方向與真值的 <span class=\"math\">\\(\\cos\\)<\/span> 是 0.98。", "line": [4, 5, 6]}]</script></div>
-<p>動畫用最簡單的線性解碼器 <span class="nb"><span class="math">\(c_j(z)=c_{j0}+zd_j\)</span>，</span>400 張 SNR 為 0.1 的投影，兩顆高斯繞著鉸鏈轉動。資料裡沒有告訴它誰在動。12 輪之後，潛在變數與真實轉角的相關是 0.60，學到的方向與真值的 <span class="math">\(\cos\)</span> 是 0.98。<span class="math">\(z\)</span> 與 <span class="math">\(D\)</span> 同時變號不改變影像，所以圖中先對齊了正負號。</p>
+<p>動畫用最簡單的線性解碼器 <span class="nb"><span class="math">\(c_j(z)=c_{j0}+zd_j\)</span>，</span>400 張 SNR 為 0.1 的投影，兩顆高斯繞著鉸鏈轉動。資料本身沒有標明是誰在動。12 輪之後，潛在變數與真實轉角的相關是 0.60，學到的方向與真實方向夾角的餘弦是 0.98。<span class="math">\(z\)</span> 與所有 <span class="math">\(d_j\)</span> 同時變號不改變影像，所以圖中先對齊了正負號。</p>
 <p>實際的程式用編碼器取代逐張更新：<span class="math">\(z_i=\mathrm{Enc}(\cdot)\)</span> 一次前向計算就得到。代價是所有影像共用同一組編碼器權重，<span class="math">\(z_i\)</span> 不再是每張影像各自的最佳解。</p>
 <h3 id="qgauss">換成 q-高斯</h3>
 <p><a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 後期的實驗把高斯換成 q-高斯。令</p>
@@ -133,12 +133,12 @@ q = 1.5：投影後 q′ = 1.667，閉式與數值積分最大差 4.9e-05</pre><
 </section>
 <section id="spectral"><h2><span class="sec-num">R9.3</span>兩階段流程：先座標，再流形</h2>
 <p><a class="cite" href="#ref-moscovich2020">Moscovich et al.（2020）</a> 的想法是把「估計每張影像在哪裡」和「估計密度圖」分開：</p>
-<div class="pseudo" tabindex="0"><div class="ps-title">SpectralVolumes(y[1..n], 姿態, r)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">估計平均密度圖 μ</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">由低解析度共變異數求 q 個主成分，得到每張影像的座標 β_i</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">用 β_i 建 k 近鄰圖，權重矩陣 W，度 D_ii = Σ_j W_ij</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">L ← I − D^(−1/2) W D^(−1/2)</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">φ_0, …, φ_(r−1) ← L 最小的 r 個特徵向量，長度 √n</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch">解最小平方：min Σ_i ‖ y_i − A_i Σ_l φ_l(i) α_l ‖²</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> V_i = Σ_l φ_l(i) α_l</span></div></div>
+<div class="pseudo" tabindex="0"><div class="ps-title">SpectralVolumes(y[1..n], 姿態, r)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">估計平均密度圖 μ</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">由低解析度共變異數求 q 個主成分，得到每張影像的座標 β_i</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">用 β_i 建 k 近鄰圖，權重矩陣 W，度數 D_ii = Σ_j W_ij</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">L ← I − D^(−1/2) W D^(−1/2)</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">φ_0, …, φ_(r−1) ← L 最小的 r 個特徵向量，長度 √n</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch">解最小平方：min Σ_i ‖ y_i − A_i Σ_l φ_l(i) α_l ‖²</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> V_i = Σ_l φ_l(i) α_l</span></div></div>
 <figure class="dia dia-flow" id="flow-spectral"><div class="flow "><div class="fl-seq"><div class="fl-n fl-io"><b>影像與姿態</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-z"><b>低解析度的線性座標</b><div class="fl-d">PCA 或 PPCA，每張影像一組座標</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span>座標</span></div><div class="fl-n fl-op"><b>近鄰圖</b><div class="fl-d">依密度調整權重</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span>圖拉普拉斯</span></div><div class="fl-n fl-op r-pose"><b>特徵向量當成基底</b><div class="fl-d"><span class="math">\(\varphi_0,\dots,\varphi_{r-1}\)</span> 沿著流形變化</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-V"><b>解 <span class="math">\(r\)</span> 張密度圖</b><div class="fl-d">線性最小平方</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>每張影像自己的密度圖</b><div class="fl-d"><span class="math">\(V_i=\sum_l\alpha_l\varphi_l(i)\)</span></div></div></div></div><figcaption><span class="tag">流程圖</span><b>R9-A</b>　兩階段流程：先用低維座標認出鄰居，再沿著流形解出每張影像的密度圖。</figcaption></figure>
 <h3>為什麼是拉普拉斯的特徵向量</h3>
 <p>構形若沿著一條曲線或曲面變化，<span class="math">\(V\)</span> 的每個體素都是流形上的平滑函數。要用少數基底表示平滑函數，最自然的是變化最慢的那些。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>特徵向量是最平滑的正交基底</span></summary><div class="fold-body">
-<p>對圖上的函數 <span class="nb"><span class="math">\(f\in\R^n\)</span>，</span>用相鄰點的差量平滑程度：</p>
+<p>對圖上的函數 <span class="nb"><span class="math">\(f\in\R^n\)</span>，</span>用相鄰點的差來衡量平滑程度：</p>
 <div class="math-block" tabindex="0">\[\frac12\sum_{i,j}W_{ij}(f_i-f_j)^2=\sum_if_i^2D_{ii}-\sum_{i,j}W_{ij}f_if_j=f\T(D-W)f .\]</div>
 <p>令 <span class="nb"><span class="math">\(f=D^{-1/2}\varphi\)</span>，</span>右邊變成 <span class="nb"><span class="math">\(\varphi\T L\varphi\)</span>，</span><span class="nb"><span class="math">\(L=I-D^{-1/2}WD^{-1/2}\)</span>。</span>在 <span class="math">\(\varphi\)</span> 互相正交且長度固定的條件下，依<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的 Rayleigh 商推導，最小值由 <span class="math">\(L\)</span> 最小特徵值的特徵向量依序達到。第一個是 <span class="nb"><span class="math">\(\varphi_0\propto D^{1/2}\mathbf 1\)</span>，</span>對應常數函數。</p>
 </div></details>
@@ -160,8 +160,8 @@ q = 1.5：投影後 q′ = 1.667，閉式與數值積分最大差 4.9e-05</pre><
 <p>元素只有 <span class="math">\(qN^3\)</span> 個。EM 的推導見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>，三維版本見<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>。和二維 PPCA 相比，加入投影後有兩處不同：</p>
 <div class="math-block numbered" id="eq-post" tabindex="0">\[\Cov(z_i\mid y_i)=\big(I+\sigma^{-2}W\T A_i\T A_iW\big)^{-1},\]<span class="eqno">(R9.6)</span></div>
 <div class="math-block" tabindex="0">\[\sum_m\Big[\sum_i\E[z_{il}z_{im}\mid y_i]\,A_i\T A_i\Big]W_m=\sum_i\E[z_{il}\mid y_i]\,A_i\T(y_i-A_i\mu).\]</div>
-<p>第一，每張影像的不確定性不同，從某些方向看不到運動，<span class="math">\(W\T A_i\T A_iW\)</span> 就很小。第二，M 步不能再逐像素解，而是和 spectral volumes 相同形式的線性系統，只是把 <span class="math">\(\varphi_l(i)\varphi_m(i)\)</span> 換成後驗二階動差。</p>
-<p>在直接觀測、張數夠多時，兩種做法給同樣的子空間。有投影時它們是不同的估計量，差別主要在解析度與記憶體。</p>
+<p>第一，每張影像的不確定性不同，從某些方向看不到運動，<span class="math">\(W\T A_i\T A_iW\)</span> 就很小。第二，M 步不能再逐像素解，而要解一個和 spectral volumes 形式相同的線性系統，只是把 <span class="math">\(\varphi_l(i)\varphi_m(i)\)</span> 換成後驗二階動差。</p>
+<p>若沒有投影、直接觀測到密度圖，而且張數夠多，兩種做法會得到同樣的子空間。有投影時它們是不同的估計量，差別主要在解析度與記憶體。</p>
 <figure id="fig-manifold"><img src="img/lab_heterogeneity/manifold.webp" alt="三維的小分子：主體固定，一支臂在 200 度範圍內轉動，2,000 張投影來自 120 個方向。左上：相對誤差，1 表示每個構形都猜平均。右上：第一階段的座標，顏色是真實轉角。下：SNR 0.3 時兩個構形的重建，沿一個方向投影。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R9.2</b>　三維的小分子：主體固定，一支臂在 200 度範圍內轉動，2,000 張投影來自 120 個方向。左上：相對誤差，1 表示每個構形都猜平均。右上：第一階段的座標，顏色是真實轉角。下：SNR 0.3 時兩個構形的重建，沿一個方向投影。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>相對誤差
        ------- 直接重建 -------   ---- 接上圖拉普拉斯 ----
@@ -174,8 +174,8 @@ SNR    低解析度PCA  PPCA  同解析度PCA   低解析度PCA  PPCA  同解析
 線性子空間的下限：3 維 0.153，8 維 0.003；基底數：低解析度 33，高解析度 160</pre></div>
 <p>低解析度 PCA 用 33 個寬間距的高斯基底，PPCA 用 160 個。最後一欄讓 PCA 也用同樣細的基底，用來分開「估計方法」與「解析度」兩個因素。</p>
 <p>先看直接重建。SNR 0.3 時，PPCA 的誤差是 0.41，低解析度 PCA 是 0.76；PCA 換成細基底後是 0.43，和 PPCA 很接近。所以 PPCA 的好處幾乎都來自解析度：它不必存整個共變異數，才能用解析度較高的基底。SNR 更低時，PPCA 才在同樣的基底下也比較穩，SNR 0.1 是 0.65 對 0.82。</p>
-<p>再看接上圖拉普拉斯。臂的轉動是彎的路徑，任何 3 維線性子空間的誤差都不會低於 0.15。同樣從三個座標出發，圖拉普拉斯用 8 個特徵函數描述這條路徑，SNR 1 時把 PPCA 的誤差從 0.29 降到 0.19，低解析度 PCA 從 0.67 降到 0.23。第一階段的座標即使粗略，只要鄰居關係大致正確，第二階段就能補回細節。</p>
-<p>所以可以依訊號強弱選做法。SNR 0.3 以上，接上圖拉普拉斯最好。SNR 0.1 時，直接用 PPCA 的 0.65 最準，接圖拉普拉斯會升到 0.96；到了 SNR 0.03，三種第一階段接圖拉普拉斯的誤差都超過 1，要先靠更多影像或更好的第一階段提高座標的訊號。</p>
+<p>再看接上圖拉普拉斯。臂轉動時走的是一條彎曲的路徑，任何 3 維線性子空間的誤差都不會低於 0.15。同樣從三個座標出發，圖拉普拉斯用 8 個特徵函數描述這條路徑，SNR 1 時把 PPCA 的誤差從 0.29 降到 0.19，低解析度 PCA 從 0.67 降到 0.23。第一階段的座標即使粗略，只要鄰居關係大致正確，第二階段就能補回細節。</p>
+<p>所以可以依訊號強弱選做法。SNR 0.3 以上，接上圖拉普拉斯最好。SNR 0.1 時，直接用 PPCA 的 0.65 最準，接圖拉普拉斯會升到 0.96；到了 SNR 0.03，三種第一階段接圖拉普拉斯的誤差都超過 1，要先靠更多影像或更好的第一階段，把座標估得更準。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>兩階段流程</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;低解析度共變異數 PCA、PPCA，以及接上圖拉普拉斯之後的重建：不同 SNR 的比較。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_rotations</span>
@@ -202,7 +202,7 @@ SNR    低解析度PCA  PPCA  同解析度PCA   低解析度PCA  PPCA  同解析
 </section>
 <section id="density"><h2><span class="sec-num">R9.4</span>圖的權重：密度的影響</h2>
 <p><a class="cite" href="#ref-huang2024manifold">黃聖勛（2024）</a> 的另一項修改，是依每個節點的密度定義權重。摘要沒有給出公式；目次中的方法名稱是 DensKNN。這裡不猜測它的形式，改用文獻裡有完整理論的一族權重，說明密度為什麼重要。</p>
-<p>假設座標 <span class="math">\(\beta_1,\dots,\beta_n\)</span> 由密度 <span class="math">\(p\)</span> 抽出。先用高斯核 <span class="nb"><span class="math">\(k_\epsilon\)</span>，</span>估計每點的密度 <span class="nb"><span class="math">\(\rho_i=\sum_jk_\epsilon(\beta_i,\beta_j)\)</span>，</span>再把權重改成</p>
+<p>假設座標 <span class="math">\(\beta_1,\dots,\beta_n\)</span> 由密度 <span class="math">\(p\)</span> 抽出。先用高斯核 <span class="math">\(k_\epsilon\)</span> 估計每點的密度 <span class="nb"><span class="math">\(\rho_i=\sum_jk_\epsilon(\beta_i,\beta_j)\)</span>，</span>再把權重改成</p>
 <div class="math-block numbered" id="eq-alpha" tabindex="0">\[W_{ij}^{(\alpha)}=\frac{k_\epsilon(\beta_i,\beta_j)}{(\rho_i\rho_j)^\alpha} .\]<span class="eqno">(R9.7)</span></div>
 <p>這是 diffusion maps 的 <span class="math">\(\alpha\)</span> 族（<a class="cite" href="#ref-coifman2006">Coifman &amp; Lafon, 2006</a>）。<span class="math">\(\alpha=0\)</span> 不修正，<span class="math">\(\alpha=1\)</span> 把密度完全除掉。令 <span class="math">\(M=D^{-1}W^{(\alpha)}\)</span> 是列和為 1 的矩陣，<span class="nb"><span class="math">\(\epsilon\to0\)</span>、</span><span class="math">\(n\to\infty\)</span> 時（<a class="cite" href="#ref-nadler2006">Nadler et al., 2006</a>）</p>
 <div class="math-block numbered" id="eq-limit" tabindex="0">\[\frac{M-I}{\epsilon}\psi\ \longrightarrow\ \text{常數}\times\Big[\Delta\psi+2(1-\alpha)\,\nabla\log p\cdot\nabla\psi\Big].\]<span class="eqno">(R9.8)</span></div>
@@ -224,8 +224,8 @@ SNR    低解析度PCA  PPCA  同解析度PCA   低解析度PCA  PPCA  同解析
 sklearn SpectralEmbedding 與自己算的相關 1.000000
 α = 0.5：第一個非常數特徵向量與極限特徵函數的相關 1.0000；稀疏區誤差 0.0209，稠密區 0.0067
 α = 1：第一個非常數特徵向量與極限特徵函數的相關 1.0000；稀疏區誤差 0.0100，稠密區 0.0033</pre></div>
-<p>三種 <span class="math">\(\alpha\)</span> 的特徵向量都和極限算子吻合（相關 1.000、1.000、1.000）。差別在密度圖估計的下一步才顯現：每張影像給同樣大小的雜訊，用前 6 個特徵向量做迴歸，稀疏區的平方誤差由 <span class="math">\(\alpha=0\)</span> 的 0.036 降到 <span class="math">\(\alpha=1\)</span> 的 0.010。由式 <a class="eqref" href="#eq-limit">(R9.8)</a>，<span class="math">\(\alpha=0\)</span> 的低階特徵函數在密集區幾乎不動、在稀疏區急速變化（中圖），只用 6 個就比較難描述沿座標平滑變化的函數。</p>
-<p>這個結果依賴目標函數。這裡要迴歸的是沿構形座標平滑、和密度無關的函數；若關心的是分出兩個密集狀態，<span class="math">\(\alpha=0\)</span> 反而直接。</p>
+<p>三種 <span class="math">\(\alpha\)</span> 的特徵向量都和極限算子吻合（相關 1.000、1.000、1.000）。差別要到下一步估計密度圖時才顯現：每張影像給同樣大小的雜訊，用前 6 個特徵向量做迴歸，稀疏區的平方誤差由 <span class="math">\(\alpha=0\)</span> 的 0.036 降到 <span class="math">\(\alpha=1\)</span> 的 0.010。由式 <a class="eqref" href="#eq-limit">(R9.8)</a>，<span class="math">\(\alpha=0\)</span> 的低階特徵函數在密集區幾乎不動、在稀疏區急速變化（中圖），只用 6 個就比較難描述沿座標平滑變化的函數。</p>
+<p>這個結果取決於要迴歸的是哪一種函數。這裡要迴歸的是沿構形座標平滑、和密度無關的函數；若關心的是分出兩個密集狀態，<span class="math">\(\alpha=0\)</span> 反而比較合適。</p>
 <p>另一類常見做法是讓核的寬度隨密度改變，例如自調尺度 <span class="nb"><span class="math">\(W_{ij}=\exp(-d_{ij}^2/\sigma_i\sigma_j)\)</span>，</span><span class="math">\(\sigma_i\)</span> 是到第 <span class="math">\(k\)</span> 個鄰居的距離（<a class="cite" href="#ref-zelnik2004">Zelnik-Manor &amp; Perona, 2004</a>）。二元的 <span class="math">\(k\)</span> 近鄰圖也有類似效果，因為稀疏處的鄰居自然比較遠。它們不屬於式 <a class="eqref" href="#eq-alpha">(R9.7)</a> 這一族，極限算子不同，但目的一致：不讓稀疏的過渡區和其他部分斷開。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>三種權重與極限算子</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;資料密度不均時，圖權重怎麼改變拉普拉斯的特徵向量與迴歸結果。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -251,7 +251,7 @@ sklearn SpectralEmbedding 與自己算的相關 1.000000
 <section id="et"><h2><span class="sec-num">R9.5</span>低溫電子斷層掃描：多張影像共用一個潛在變數</h2>
 <p>單粒子分析的每張影像來自不同分子。Cryo-ET 把樣品轉到一系列傾角各拍一張，同一顆粒子出現在 <span class="math">\(J\)</span> 張影像裡：</p>
 <div class="math-block numbered" id="eq-tilt" tabindex="0">\[y_{ij}=A_{ij}V(z_i)+\varepsilon_{ij},\qquad j=1,\dots,J,\qquad \varepsilon_{ij}\sim N(0,\sigma_j^2I).\]<span class="eqno">(R9.10)</span></div>
-<p>潛在變數只有下標 <span class="nb"><span class="math">\(i\)</span>。</span>姿態 <span class="math">\(R_{ij}=R^{\rm tilt}_jR_i\)</span> 由傾角與粒子的旋轉合成。<span class="math">\(\sigma_j^2\)</span> 隨傾角與累積劑量增加：傾斜後冰變厚，後拍的影像輻射損傷較重。</p>
+<p>潛在變數只有下標 <span class="nb"><span class="math">\(i\)</span>。</span>角度 <span class="math">\(R_{ij}=R^{\rm tilt}_jR_i\)</span> 由傾角與粒子的旋轉合成。<span class="math">\(\sigma_j^2\)</span> 隨傾角與累積劑量增加：傾斜後冰變厚，後拍的影像輻射損傷較重。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>精度相加</span></summary><div class="fold-body">
 <p>取線性模型 <span class="nb"><span class="math">\(V(z)=\mu+Wz\)</span>，</span><span class="nb"><span class="math">\(z_i\sim N(0,I)\)</span>，</span>給定 <span class="math">\(z_i\)</span> 時各張影像的雜訊獨立，概似相乘。令 <span class="nb"><span class="math">\(\widetilde y_{ij}=y_{ij}-A_{ij}\mu\)</span>、</span><span class="nb"><span class="math">\(B_{ij}=A_{ij}W\)</span>：</span></p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
@@ -298,10 +298,10 @@ sklearn SpectralEmbedding 與自己算的相關 1.000000
  11      0.396   0.396          0.218   0.218          0.255
  21      0.298   0.299          0.219   0.219          0.259
  41      0.219   0.219          0.219   0.219          0.260</pre></div></div></details>
-<p>這個計算把姿態當成已知，並忽略影像之間的對齊誤差。劑量太低時，傾斜影像本身對不準，張數多反而吃虧。<a class="cite" href="#ref-cryodrgnet2024">Rangan et al.（2024）</a> 的作法是只用每顆粒子前 10 張傾斜影像訓練，先拍的影像劑量累積較少，品質最好。</p>
+<p>這個計算把姿態當成已知，並忽略影像之間的對齊誤差。劑量太低時，傾斜影像本身對不準，張數多反而吃虧。<a class="cite" href="#ref-cryodrgnet2024">Rangan et al.（2024）</a> 的做法是只用每顆粒子前 10 張傾斜影像訓練，因為先拍的影像累積劑量較少，品質最好。</p>
 </section>
 <section id="metrics"><h2><span class="sec-num">R9.6</span>評估指標各自量什麼</h2>
-<p>連續異質性沒有現成的正確答案格式。三本論文各用一種指標，先弄清楚它們量的是什麼。</p>
+<p>連續異質性沒有現成的標準答案可以直接比對。三本論文各用一種指標，先弄清楚它們量的是什麼。</p>
 <p><strong>purity</strong> 把每一群的多數類別當成答案，算答對的比例。設群為 <span class="nb"><span class="math">\(C_k\)</span>、</span>真類別為 <span class="nb"><span class="math">\(L_c\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\mathrm{purity}=\frac1n\sum_k\max_c|C_k\cap L_c| .\]</div>
 <p>把一群再切開，purity 只會不變或上升；每群只有一張時恆為 1。因此只能在群數相同時比較，最好同時看調整後 Rand 指數（adjusted Rand index，ARI）（<a class="cite" href="#ref-hubert1985">Hubert &amp; Arabie, 1985</a>）。<a class="cite" href="#ref-tsai2023gmm">蔡羽涵（2023）</a> 以 purity 與 impurity 的平均值作為指標，impurity 的定義摘要沒有寫。</p>
@@ -383,11 +383,11 @@ ARI         0.26   0.67   0.37   0.21   0.11   0.06   0.03   0.02   0.01
 <h3>Cryo-ET 的敏感度</h3>
 <p><a class="cite" href="#ref-lin2024et">林暐庭（2024）</a> 先設計產生連續構形粒子的流程，再以加權 F1 比較 tomoDRGN 與 cryoDRGN-ET。摘要的結論是：</p>
 <ul>
-<li>影像乾淨、沒有雜訊時，兩者的異質性分析效果都良好，對傾角數量與投影角度數量不敏感。</li>
+<li>影像乾淨、沒有雜訊時，兩者的異質性分析效果都良好，對傾角數量與投影方向數量不敏感。</li>
 <li>加入雜訊後，效果明顯下降。</li>
 <li>連續構形越多樣、彼此越接近，效果越差。</li>
 </ul>
-<p>前兩點可以用精度相加來理解。沒有雜訊時 <span class="nb"><span class="math">\(\sigma_j\to0\)</span>，</span>一張影像的資訊就已足夠，多幾張看不出差別；有雜訊時，資訊量才成為限制。第三點則混合了兩個來源：構形接近時，影像的差異確實變小；同時，由上一節的推導，狀態切得越密，即使座標估得一樣準，加權 F1 也會下降。搭配不依賴切法的指標（例如等級相關），就能把兩者分開。</p>
+<p>前兩點可以用精度相加來理解。沒有雜訊時 <span class="nb"><span class="math">\(\sigma_j\to0\)</span>，</span>一張影像的資訊就已足夠，多幾張看不出差別；有雜訊時，資訊量才成為限制。第三點則混合了兩個原因：構形接近時，影像的差異確實變小；同時，由上一節的推導，狀態切得越密，即使座標估得一樣準，加權 F1 也會下降。搭配不依賴切法的指標（例如等級相關），就能把兩者分開。</p>
 </section>
 <section id="limits"><h2><span class="sec-num">R9.8</span>未來方向</h2>
 <ul>

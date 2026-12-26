@@ -33,7 +33,7 @@ cols = ["平均影像", "PCA", "PCA*", "MPCA", "2SDR", "套件"]
 print("SNR  (p0,q0)  r  r*   " + "  ".join(f"{c:>5s}" for c in cols))
 for d in D: print(f"{d['snr']:.2f}  {d['ranks'][:2]} {d['ranks'][2]:3d} {d['ranks'][3]:3d}" + "".join(f"{d['err'][c]:8.3f}" for c in cols) + "  相對誤差")
 for d in D: print(f"{d['snr']:.2f}                 " + " " * 9 + "".join(f"{d['ari'][c]:8.3f}" for c in cols[1:]) + "  ARI")
-print("與套件的相對差：取子行", " ".join(f"{d['gap']:.1e}" for d in D), "；重新擬合", " ".join(f"{d['gap2']:.1e}" for d in D))
+print("與套件的相對差：只取前幾行", " ".join(f"{d['gap']:.1e}" for d in D), "；重新擬合", " ".join(f"{d['gap2']:.1e}" for d in D))
 fig, ax = plt.subplots(3, 6, figsize=(9, 4.7))
 for i, d in enumerate(D):
     lim = np.percentile(d["C"][3], [1, 99.7])

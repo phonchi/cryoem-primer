@@ -1,7 +1,7 @@
 ---
 title: 座標、旋轉與檔案慣例
 short: 座標與慣例
-subtitle: 同一個旋轉在四套軟體裡可以有四種寫法。這一頁把本站的約定寫清楚，列出它和 RELION、cryoSPARC、EMAN2、ASPIRE 的換算，能驗證的都附上程式。
+subtitle: 同一個旋轉在四套軟體裡可以有四種寫法。這一頁把本站的約定寫清楚，列出它和 RELION、CryoSPARC、EMAN2、ASPIRE 的換算，能驗證的都附上程式。
 card: 陣列與座標、Euler 角、四元數、CTF 正負號、MRC 與 STAR 檔頭，以及各軟體的換算。
 ---
 在不同軟體之間轉換資料時，陣列形狀對、程式不報錯、影像看起來也合理，結果卻可能是錯的。原因多半是座標或正負號的約定不同。這類錯誤用眼睛看不出來，只能用已知答案的例子核對。
@@ -88,13 +88,13 @@ $L$ 為偶數、$c=L/2$ 時，$e^{-\pi\mathrm ij}=(-1)^j$，每隔一個頻率�
 
 ## Euler 角 {#euler}
 
+{{concept euler | 三個角各自的意思。前兩個決定從哪裡看，第三個決定影像在平面內轉多少。}}
+
 單粒子分析最常用 ZYZ 三個角，RELION 稱為 `rot`、`tilt`、`psi`。這套約定出自 2005 年提出的共同標準 [@heymann2005]；依 RELION 的文件，Xmipp、SPIDER 與 FREALIGN 也採用它。寫成矩陣是
 
 $$
 A(\text{rot},\text{tilt},\text{psi})=\big(R_z(\text{rot})\,R_y(\text{tilt})\,R_z(\text{psi})\big)\T ,
 $$ (eq:zyz)
-
-{{concept euler | 三個角各自的意思。前兩個決定從哪裡看，第三個決定影像在平面內轉多少。}}
 
 其中 $R_z,R_y$ 是主動的旋轉矩陣
 
@@ -188,7 +188,7 @@ $$
 
 {{run mirror | 對面方向的投影}}
 
-這個關係讓姿態搜尋只需要涵蓋半個球面，另一半用翻轉得到。二維分類時，也要決定鏡像影像算不算同一類。它和「結構本身的手性」是兩回事：這裡的結構沒有變，只是換了方向看；整個結構換成鏡像的證明在[[spa_overview]]。
+這個關係讓姿態搜尋只需要涵蓋半個球面，另一半用翻轉得到。二維分類時，也要決定鏡像影像算不算同一類。它和「結構本身的手性」是兩回事：這裡的結構沒有變，只是換了方向看；整個結構換成鏡像也能產生相同影像的證明在[[spa_overview]]。
 
 ## 各軟體怎麼換算 {#software}
 
@@ -203,7 +203,7 @@ $$
 | RELION | `rlnAngleRot`、`rlnAngleTilt`、`rlnAnglePsi`，度 | $R=A$，式 [[eq:zyz]] | 實跑 |
 | EMAN2 | `az`、`alt`、`phi`，度，ZXZ | `az = rot+90`、`alt = tilt`、`phi = psi−90` | 實跑 |
 | ASPIRE | 矩陣，或 ZYZ 弧度 | $R$ 是它的矩陣的轉置 | 實跑 |
-| cryoSPARC | `alignments3D/pose`，旋轉向量，弧度 | $R=\exp([v]_\times)\T$ | 公開原始碼，未實跑 |
+| CryoSPARC | `alignments3D/pose`，旋轉向量，弧度 | $R=\exp([v]_\times)\T$ | 公開原始碼，未實跑 |
 
 EMAN2 的角度關係可以由 $R_y(\beta)=R_z(90°)R_x(\beta)R_z(-90°)$ 得到：
 
@@ -211,7 +211,7 @@ $$
 R_z(\text{rot})R_y(\text{tilt})R_z(\text{psi})=R_z(\text{rot}+90°)\,R_x(\text{tilt})\,R_z(\text{psi}-90°) .
 $$
 
-EMAN2 的 `Transform` 也能直接接受 `"type":"spider"` 的角度，不必自己加減。cryoSPARC 這一列依據的是官方人員對格式的說明，以及轉檔工具 [pyem](https://github.com/asarnow/pyem) 的原始碼；要用之前，先轉一小批粒子做一次重建確認。
+EMAN2 的 `Transform` 也能直接接受 `"type":"spider"` 的角度，不必自己加減。CryoSPARC 這一列依據的是官方人員對格式的說明，以及轉檔工具 [pyem](https://github.com/asarnow/pyem) 的原始碼；要用之前，先轉一小批粒子做一次重建確認。
 
 ### 位移
 
@@ -220,7 +220,7 @@ EMAN2 的 `Transform` 也能直接接受 `"type":"spider"` 的角度，不必自
 | RELION 3.1 起 | `rlnOriginXAngst`、`rlnOriginYAngst` | Å | $t=-\text{origin}$ |
 | RELION 3.0 以前 | `rlnOriginX`、`rlnOriginY` | 像素 | $t=-\text{origin}$ |
 | ASPIRE | `offsets` | 像素 | $t=-\text{offset}$ |
-| cryoSPARC | `alignments3D/shift` | 像素，大小另存在 `psize_A` | 正負號以轉檔後的重建確認 |
+| CryoSPARC | `alignments3D/shift` | 像素，大小另存在 `psize_A` | 正負號以轉檔後的重建確認 |
 
 RELION 的 origin 是「要把影像移多少才能置中」，本站的 $t$ 是「粒子偏了多少」，所以差一個負號。
 
@@ -233,15 +233,15 @@ RELION 的 origin 是「要把影像移多少才能置中」，本站的 $t$ 是
 | EMAN2 | µm | 正 | $+w$ | 振幅對比用百分比 |
 | ASPIRE | Å | 正 | $-w$ | 像散角用弧度；$B$ 的定義是 $e^{-Bs^2}$，$s$ 用 1/nm |
 
-正負號相反的兩邊描述同一個物理現象。欠焦時蛋白質在原始影像裡是暗的；若先把影像反轉成亮粒子，CTF 就要取 $+w$ 的那一種。一套流程裡影像與 CTF 必須配對。實跑的對照見[[image_formation]]。
+正負號相反的兩種寫法描述同一個物理現象。欠焦時蛋白質在原始影像裡是暗的；若先把影像反轉成亮粒子，CTF 就要取 $+w$ 的那一種。一套流程裡影像與 CTF 必須配對。實跑的對照見[[image_formation]]。
 
 以 ASPIRE 的 $B$ 為例說明單位換算：$s$ 用 1/nm 時數值是用 1/Å 的 10 倍，而且少了除以 4，所以本站的 $B$（Å$^2$）要除以 400 才是它的輸入值。
 
-像散由兩個主軸的離焦 $\Delta f_U,\Delta f_V$ 與一個角度描述，角度量的是 $U$ 軸與 $x$ 軸的夾角 [@mindell2003]。若影像沿 $y$ 翻轉過，這個角度要變號，否則高解析度的圓環會和實際的像散方向不符。高階像差的參數在 RELION 與 cryoSPARC 之間格式不同，不能直接複製。
+像散由兩個主軸的離焦 $\Delta f_U,\Delta f_V$ 與一個角度描述，角度量的是 $U$ 軸與 $x$ 軸的夾角 [@mindell2003]。若影像沿 $y$ 翻轉過，這個角度要變號，否則高解析度的圓環會和實際的像散方向不符。高階像差的參數在 RELION 與 CryoSPARC 之間格式不同，不能直接複製。
 
-## 影像在照片上的座標 {#coords}
+## 粒子在照片上的座標 {#coords}
 
-挑粒子得到的是粒子在顯微照片上的位置，搬動前先確認三件事：
+挑粒子得到的是粒子在顯微照片上的位置，轉給別的軟體前先確認三件事：
 
 - **指中心還是角落。** RELION 的 `rlnCoordinateX/Y` 是粒子中心。EMAN 的 `.box` 檔記錄方框的一個角落與邊長，要加上半個方框；EMAN2 的 `.json` 記錄中心。
 - **原點在哪一邊。** RELION 以檔案裡第一個像素為原點，顯示在左上角。有些程式以另一端為原點，$y$ 往上增加，座標就要換成 $N_y-1-y$。只是顯示時上下相反、索引仍從檔案的第一列算起，則不必換。
@@ -283,7 +283,7 @@ STAR 是純文字的表格格式，由一到多個 `data_` 區塊組成 [@hall19
 
 程式裡的讀取器只有十幾行，用來說明格式。實際工作請用 [starfile](https://github.com/teamtomo/starfile) 與 [mrcfile](https://github.com/ccpem/mrcfile)，它們處理了引號、註解與大檔案。
 
-cryoSPARC 的 `.cs` 檔是 NumPy 的結構化陣列，用 `np.load` 就能打開。同一批粒子的資訊會拆成幾個檔案，靠 `uid` 欄位對應，不能假設列的順序相同。
+CryoSPARC 的 `.cs` 檔是 NumPy 的結構化陣列，用 `np.load` 就能打開。同一批粒子的資訊會拆成幾個檔案，靠 `uid` 欄位對應，不能假設列的順序相同。
 
 ## 搬資料時怎麼核對 {#check}
 

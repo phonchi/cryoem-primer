@@ -33,7 +33,7 @@
 </div></details>
 <div class="math-block numbered" id="eq-map" tabindex="0">\[\widehat V^{(t+1)}(\xi)=\frac{\displaystyle\sum_i\sum_\phi w_{i\phi}\big(P_\phi^*\,H_iy_i/\sigma_i^2\big)(\xi)}{\displaystyle\sum_i\sum_\phi w_{i\phi}\big(P_\phi^*\,H_i^2/\sigma_i^2\big)(\xi)+\frac1{\tau^2(|\xi|)}} .\]<span class="eqno">(12.1)</span></div>
 <p>雜訊變異數同時更新，<span class="math">\(\sigma_i^2(k)\)</span> 是後驗加權的殘差功率。兩者都從資料來，沒有任何手調的低通濾波：某個頻率的資料精度大，分母由第一項主導，幾乎不收縮；資料精度小，<span class="math">\(1/\tau^2\)</span> 主導，係數被壓向 0。</p>
-<p><span class="math">\(\tau^2\)</span> 怎麼給？原始的作法用目前重建自己的功率 <span class="math">\(|\widehat V|^2/2\)</span> 估計（<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012a</a>）。雜訊也算進功率裡，所以會高估。目前 RELION 的 auto-refine 改用兩張獨立半圖的 FSC （<a class="cite" href="#ref-scheres2012relion">Scheres, 2012b</a>）。半圖的訊雜比是 <span class="math">\(F/(1-F)\)</span>（<a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a>推導過），而 <span class="math">\(\tau^2=\mathrm{SSNR}\times\)</span> 雜訊功率，於是</p>
+<p><span class="math">\(\tau^2\)</span> 怎麼給？原始的做法用目前重建自己的功率 <span class="math">\(|\widehat V|^2/2\)</span> 估計（<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012a</a>）。雜訊也算進功率裡，所以會高估。目前 RELION 的 auto-refine 改用兩張獨立半圖的 FSC （<a class="cite" href="#ref-scheres2012relion">Scheres, 2012b</a>）。半圖的訊雜比是 <span class="math">\(F/(1-F)\)</span>（<a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a>推導過），而 <span class="math">\(\tau^2=\mathrm{SSNR}\times\)</span> 雜訊功率，於是</p>
 <div class="math-block numbered" id="eq-tau" tabindex="0">\[\tau^2(s)=\frac{F_s}{1-F_s}\cdot\Big[\frac1{N_s}\sum_{\xi\in s}\sum_i\sum_\phi w_{i\phi}\big(P_\phi^*H_i^2/\sigma_i^2\big)(\xi)\Big]^{-1} ,\]<span class="eqno">(12.2)</span></div>
 <p>括號是第 <span class="math">\(s\)</span> 殼的平均資料精度。代回式 <a class="eqref" href="#eq-map">(12.1)</a>，假設殼內精度均勻，收縮係數剛好是</p>
 <div class="math-block" tabindex="0">\[\frac{\bar D_s}{\bar D_s+1/\tau^2}=\frac{\mathrm{SSNR}_s}{\mathrm{SSNR}_s+1}=F_s .\]</div>
@@ -46,7 +46,7 @@
 <div class="math-block" tabindex="0">\[\E\,e^{-2\pi iw\cdot(r\times k)}=e^{-2\pi^2\sigma_w^2|r\times k|^2} .\]</div>
 <p><span class="nb"><span class="math">\(|r\times k|^2=r^2k^2\sin^2\beta\)</span>，</span><span class="math">\(\beta\)</span> 是 <span class="math">\(r\)</span> 與 <span class="math">\(k\)</span> 的夾角。對球面上均勻的方向平均，<span class="nb"><span class="math">\(\E\sin^2\beta=2/3\)</span>。</span>用平均值取代（指數小時成立），並把各處密度的衰減換成同一個平均值，振幅的衰減約為</p>
 <div class="math-block" tabindex="0">\[\exp\big(-2\pi^2k^2\sigma_w^2\cdot\tfrac23\langle r^2\rangle\big) ,\]</div>
-<p><span class="math">\(\langle r^2\rangle\)</span> 是密度加權的平均半徑平方。</p>
+<p><span class="math">\(\langle r^2\rangle\)</span> 是以密度加權的半徑平方平均值。</p>
 <p>第二個取代是整體的近似，要求細節散布在各個方向與位置。極端的反例是球對稱的物體，怎麼轉都一樣，姿態誤差不會讓它變模糊。</p>
 </div></details>
 <div class="math-block numbered" id="eq-envelope" tabindex="0">\[\text{包絡}\approx e^{-B_wk^2/4},\qquad B_w=\tfrac{16}3\pi^2\sigma_w^2\langle r^2\rangle .\]<span class="eqno">(12.3)</span></div>
@@ -59,7 +59,7 @@
 12　 0.90 / 0.89　　0.70 / 0.63　　0.36 / 0.16</pre></div>
 <p>誤差 2° 和 4° 時公式很準。8° 時公式在高頻低估了保留的振幅（第 8 殼 0.44，模擬 0.61），因為指數已經不小，把 <span class="math">\(|r\times k|^2\)</span> 換成平均值的近似不再成立：靠近中心的密度移動得少，仍保留高頻。這也是核心比外圍清楚的原因之一。</p>
 <p>由此可以倒推格點該多細。直徑 <span class="math">\(D\)</span> 的粒子在邊緣的位移是 <span class="nb"><span class="math">\(\Delta\cdot D/2\)</span>，</span>要小於解析度 <span class="math">\(d\)</span> 的一部分，常用的準則是 <span class="math">\(\Delta\lesssim 2d/D\)</span>（弧度）。<span class="math">\(D=150\)</span> Å、<span class="math">\(d=3\)</span> Å 時，<span class="math">\(\Delta\approx0.04\)</span> 弧度，約 2.3°；實際會取到更細，因為格點誤差只是總誤差的一部分。</p>
-<details class="fold codefold"><summary><span class="ftag">程式</span><span>姿態誤差的包絡</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;角度誤差等於一個隨頻率衰減的包絡：模擬與公式。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>姿態誤差的包絡</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;角度誤差相當於乘上一個隨頻率衰減的包絡：模擬與公式。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_rotations</span><span class="p">,</span> <span class="n">volume</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_ops</span><span class="w"> </span><span class="kn">import</span> <span class="n">disc</span><span class="p">,</span> <span class="n">ft2</span><span class="p">,</span> <span class="n">ft3</span><span class="p">,</span> <span class="n">images</span><span class="p">,</span> <span class="n">molecule</span><span class="p">,</span> <span class="n">shells</span><span class="p">,</span> <span class="n">solve</span>
@@ -87,7 +87,8 @@
 <li><strong>全域搜尋。</strong> 間隔 15° 或 7.5°，掃過所有角度。此時解析度低，可以用縮小的影像。</li>
 <li><strong>局部搜尋。</strong> 間隔小到一定程度（RELION 預設從 1.8° 起），只在上一輪姿態附近幾個標準差內找。</li>
 </ul>
-<p>什麼時候換到更細的間隔？RELION 的 auto-refine 同時看兩件事：解析度是否連續幾輪沒有進步，以及姿態的變化是否已經停下。另外它會估計角度的精確度：隨機抽一些影像，把姿態轉開多少度，概似比才會明顯下降。間隔已經比這個精確度更細時，再細分沒有意義，精修就停止（<a class="cite" href="#ref-scheres2012relion">Scheres, 2012b</a>）。這和<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>的 Fisher 資訊有關：概似在正確姿態附近越尖，轉開一點就分得出來。它量的是一次轉一個方向的靈敏度，沒有計入各個角度與位移誤差之間的牽連，所以不等於 Cramér–Rao 下界。</p>
+<p>什麼時候換到更細的間隔？RELION 的 auto-refine 同時看兩件事：解析度是否連續幾輪沒有進步，以及相鄰兩輪的姿態是否已經不太改變。</p>
+<p>另外，它會估計角度能估得多準：隨機抽一些影像，把姿態慢慢轉開，看轉了多少度，概似比才明顯下降。間隔已經比這個度數更細時，再細分沒有意義，精修就停止（<a class="cite" href="#ref-scheres2012relion">Scheres, 2012b</a>）。這和<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>的 Fisher 資訊有關：概似在正確姿態附近越尖，越容易分辨小幅度的旋轉。不過 RELION 一次只轉一個方向，沒有計入各個角度與位移誤差之間的關聯，所以得到的數字不等於 Cramér–Rao 下界。</p>
 <p>下面是一個完整的小型精修。兩半各自獨立，從只留第 3 殼的低解析度密度圖出發，依序做 15°、7.5° 的全域搜尋，再局部縮小到 1°。</p>
 <figure class="dia dia-flow" id="flow-refine"><div class="flow "><div class="fl-seq"><div class="fl-n fl-io"><b>共同的低解析度初始模型</b><div class="fl-d">粒子隨機分成兩半</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-loop"><div class="fl-back"><span>每一輪</span></div><div class="fl-lanes start" style="--k:2"><div class="fl-lane"><div class="fl-ltitle">第一組</div><div class="fl-n fl-op r-pose"><b>姿態搜尋</b><div class="fl-d"><span class="math">\(y_i\)</span> 和本組的參考比對，只用到頻率 <span class="math">\(k_{\max}\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-V"><b>重建 <span class="math">\(V_1\)</span></b><div class="fl-d">加權反投影，除以 <span class="math">\(\sum H^2\)</span></div></div></div><div class="fl-lane"><div class="fl-ltitle">第二組</div><div class="fl-n fl-op r-pose"><b>姿態搜尋</b><div class="fl-d"><span class="math">\(y_i\)</span> 和本組的參考比對，只用到頻率 <span class="math">\(k_{\max}\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-V"><b>重建 <span class="math">\(V_2\)</span></b><div class="fl-d">加權反投影，除以 <span class="math">\(\sum H^2\)</span></div></div></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-wall"><b>兩半只在這裡交換資訊</b><div class="fl-d"><span class="nb"><span class="math">\(F(k)=\mathrm{FSC}(V_1,V_2)\)</span>。</span>用它決定下一輪的 <span class="nb"><span class="math">\(k_{\max}\)</span>，</span>並把每半的參考乘上 <span class="math">\(F\)</span></div></div><div class="fl-test"><b>角度間隔已經夠細，<span class="math">\(F\)</span> 也不再改善？</b><span class="no">否：縮小角度間隔，由全域搜尋換成局部搜尋</span><span class="yes">是：離開</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>合併兩半做最後的重建</b><div class="fl-d">全圖的權重是 <span class="nb"><span class="math">\(2F/(1+F)\)</span>，</span>不是 <span class="math">\(F\)</span></div></div></div></div><figcaption><span class="tag">流程圖</span><b>12-A</b>　精修的一輪。兩半從頭到尾各走各的，中間只交換 FSC。</figcaption></figure>
 <div class="steps" id="st-refine-steps" role="group" aria-label="小型 auto-refine：1,000 張 32times32 影像，SNR 0.5">
@@ -167,7 +168,7 @@
 <section id="overfit"><h2><span class="sec-num">12.3</span>過度擬合怎麼發生</h2>
 <p>精修有一種特別的失敗：密度圖越來越有細節，FSC 越來越高，細節卻是假的。原因是參考密度圖的雜訊會透過對齊複製自己。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>對齊把雜訊疊成參考的樣子</span></summary><div class="fold-body">
-<p>極端情況最清楚：影像 <span class="math">\(y_i=\varepsilon_i\sim N(0,\sigma^2I)\)</span> 完全沒有訊號，參考的投影是 <span class="nb"><span class="math">\(T_\phi\)</span>，</span>能量都是 <span class="nb"><span class="math">\(\|T_\phi\|^2=u^2\)</span>。</span>投影比對對每張影像選</p>
+<p>極端情況最清楚：影像 <span class="math">\(y_i=\varepsilon_i\sim N(0,\sigma^2I)\)</span> 完全沒有訊號，參考的投影是 <span class="nb"><span class="math">\(T_\phi\)</span>，</span>能量都是 <span class="nb"><span class="math">\(\|T_\phi\|^2=u^2\)</span>。</span>做投影比對時，每張影像選取</p>
 <div class="math-block" tabindex="0">\[\widehat\phi_i=\argmax_\phi\langle\varepsilon_i,T_\phi\rangle .\]</div>
 <p>對固定的 <span class="nb"><span class="math">\(\phi\)</span>，</span><span class="nb"><span class="math">\(\langle\varepsilon_i,T_\phi\rangle\sim N(0,\sigma^2u^2)\)</span>。</span>若有 <span class="math">\(M\)</span> 個近似獨立的角度，最大值的期望約是</p>
 <div class="math-block" tabindex="0">\[\E\langle\varepsilon_i,T_{\widehat\phi_i}\rangle\approx\sigma u\sqrt{2\ln M}&gt;0 .\]</div>
@@ -176,12 +177,12 @@
 <p>依 <span class="math">\(\widehat\phi_i\)</span> 重建，得到的密度圖在量級上約是參考的 <span class="math">\(\sigma\sqrt{2\ln M}/u\)</span> 倍。影像張數再多，這個偏差也不會消失。</p>
 </div></details>
 <div class="math-block numbered" id="eq-einstein" tabindex="0">\[\widehat V\ \approx\ \frac{\sigma\sqrt{2\ln M}}{u}\;V_{\text{ref}}\qquad(\text{影像全是雜訊時}).\]<span class="eqno">(12.4)</span></div>
-<p>這就是「雜訊中的愛因斯坦」現象（<a class="cite" href="#ref-henderson2013">Henderson, 2013</a>；<a class="cite" href="#ref-balanov2026">Balanov et al., 2026</a>）。真實資料有訊號，所以低頻是對的；高頻的訊號弱，對齊時參考裡的高頻雜訊仍然會被影像的雜訊附和，一輪一輪加強（<a class="cite" href="#ref-stewart2004noise">Stewart &amp; Grigorieff, 2004</a>；<a class="cite" href="#ref-grigorieff2007">Grigorieff, 2007</a>）。這是參數估計的偏差，不是變異，所以增加影像也不會自動消除（<a class="cite" href="#ref-sorzano2022">Sorzano et al., 2022</a>）。</p>
+<p>這就是「雜訊中的愛因斯坦」現象（<a class="cite" href="#ref-henderson2013">Henderson, 2013</a>；<a class="cite" href="#ref-balanov2026">Balanov et al., 2026</a>）。真實資料有訊號，所以低頻是對的；高頻的訊號弱，對齊時，影像中的雜訊仍可能和參考中的高頻雜訊對齊，使這些雜訊逐輪增強（<a class="cite" href="#ref-stewart2004noise">Stewart &amp; Grigorieff, 2004</a>；<a class="cite" href="#ref-grigorieff2007">Grigorieff, 2007</a>）。這是參數估計的偏差，不是變異，所以增加影像也不會自動消除（<a class="cite" href="#ref-sorzano2022">Sorzano et al., 2022</a>）。</p>
 <p>從式 <a class="eqref" href="#eq-einstein">(12.4)</a> 可以看出防範方法。比對時，參考在頻率 <span class="math">\(k\)</span> 的雜訊要小：收縮參考，也就是乘上 FSC，會直接壓低這部分。比對只用到有訊號的頻率：RELION 每輪只用到目前解析度再加幾殼。</p>
-<figure class="dia dia-flow" id="flow-einstein"><div class="flow fl-row"><div class="fl-seq"><div class="fl-n fl-io r-V"><b>參考裡有一點雜訊</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-loop"><div class="fl-back"><span>每一輪都再放大一次</span></div><div class="fl-n fl-op r-pose"><b>每張影像挑最像的姿態</b><div class="fl-d"><span class="math">\(\widehat\phi_i=\argmax_\phi\langle\varepsilon_i,T_\phi\rangle\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-V"><b>被挑中的影像平均起來像參考</b><div class="fl-d">偏差約 <span class="nb"><span class="math">\(\sigma\sqrt{2\ln M}\)</span>，</span>不會隨影像數變小</div></div><div class="fl-test"><b>怎麼打斷它？</b><span class="no">兩半各自用自己的參考，雜訊就不會同步</span><span class="yes">把參考乘上 FSC，只用看得到訊號的頻率比對</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>沒有打斷的結局</b><div class="fl-d">看起來很細、其實是假的結構</div></div></div></div><figcaption><span class="tag">流程圖</span><b>12-B</b>　雜訊怎麼經過對齊複製自己，以及打斷它的兩個辦法。</figcaption></figure>
+<figure class="dia dia-flow" id="flow-einstein"><div class="flow fl-row"><div class="fl-seq"><div class="fl-n fl-io r-V"><b>參考裡有一點雜訊</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-loop"><div class="fl-back"><span>每一輪都再放大一次</span></div><div class="fl-n fl-op r-pose"><b>每張影像挑最像的姿態</b><div class="fl-d"><span class="math">\(\widehat\phi_i=\argmax_\phi\langle\varepsilon_i,T_\phi\rangle\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-V"><b>依挑中的姿態平均，結果就像參考</b><div class="fl-d">偏差約 <span class="nb"><span class="math">\(\sigma\sqrt{2\ln M}\)</span>，</span>不會隨影像數變小</div></div><div class="fl-test"><b>怎麼打斷它？</b><span class="no">兩半各自用自己的參考，雜訊就不會同步</span><span class="yes">把參考乘上 FSC，只用看得到訊號的頻率比對</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>沒有打斷的結局</b><div class="fl-d">看似有細節、其實是假的結構</div></div></div></div><figcaption><span class="tag">流程圖</span><b>12-B</b>　雜訊怎麼經過對齊複製自己，以及打斷它的兩個辦法。</figcaption></figure>
 <h3>FSC 也會被騙</h3>
 <p>更糟的是檢查工具一起失效。若全部影像對同一個參考對齊，再把影像分成兩半各自重建，兩張半圖都含有同一個參考的成分。它們的雜訊不再獨立，<a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a>推導 FSC 公式時的假設就不成立，FSC 會偏高。</p>
-<p>解法是從一開始就把資料分成兩半，各自用自己的參考、各自精修，中間不交換資訊。這樣兩張圖的雜訊來源獨立，FSC 才能當作訊雜比使用。模擬與實際資料的比較顯示，獨立精修報出來的解析度比較保守，最後的密度圖卻沒有比較差，因為決定角度的主要是中低頻，每半的參考在那裡都夠好（<a class="cite" href="#ref-scheres2012gold">Scheres &amp; Chen, 2012</a>）。</p>
+<p>解法是從一開始就把資料分成兩半，各自用自己的參考、各自精修，中間不交換資訊。這樣兩張圖的雜訊來源獨立，才能由 FSC 估計訊雜比。模擬與實際資料的比較顯示，獨立精修報出來的解析度比較保守，最後的密度圖卻沒有比較差，因為決定角度的主要是中低頻，每半的參考在那裡都夠好（<a class="cite" href="#ref-scheres2012gold">Scheres &amp; Chen, 2012</a>）。</p>
 <figure id="fig-overfit"><img src="img/refinement/overfit.webp" alt="1,200 張影像，6 輪投影比對，刻意不做 FSC 收縮。橘色是共用參考，藍色是兩半獨立；綠色虛線是由真值算出、FSC 應有的值。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 12.3</b>　1,200 張影像，6 輪投影比對，刻意不做 FSC 收縮。橘色是共用參考，藍色是兩半獨立；綠色虛線是由真值算出、FSC 應有的值。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>SNR　參考　　　報告的殼　應有的殼　第 10 殼 FSC　應有值
 0.3　共用　　　 12　　　  8　　　　0.17　　　　0.04
@@ -227,14 +228,14 @@
 <li>同一顆粒子被挑了兩次，分別落在兩半。</li>
 <li>共同的前處理錯誤，例如 CTF、像素大小或對稱設錯。</li>
 </ul>
-<p>RELION 還會故意讓兩半在很低的頻率（預設是比 40 Å 更粗的部分）交換平均，避免兩張密度圖漂移到不同方向。這個頻率遠低於目標解析度，影響可以忽略。FSC 的門檻、遮罩校正與更細的統計性質，留到<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。</p>
+<p>RELION 還會把兩張半圖的低頻成分（預設是比 40 Å 更粗的部分）取平均，讓兩半共用，避免兩張密度圖往不同方向漂移。這個頻率遠低於目標解析度，影響可以忽略。FSC 的門檻、遮罩校正與更細的統計性質，留到<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>。</p>
 </section>
 <section id="nonuniform"><h2><span class="sec-num">12.4</span>不均勻的分子：non-uniform refinement</h2>
 <p>式 <a class="eqref" href="#eq-map">(12.1)</a> 對整張密度圖用同一條濾波曲線。真正的分子不均勻：核心很剛硬，外圍的環會晃動，膜蛋白外面還包著無序的微胞。核心在 3 Å 仍有訊號，微胞在 10 Å 以下就只剩雜訊。用同一條曲線折衷，核心被過度平滑，微胞又留下雜訊，兩者都傷害對齊。</p>
 <p>Non-uniform refinement 讓濾波隨位置改變，並用交叉驗證選擇（<a class="cite" href="#ref-punjani2020">Punjani et al., 2020</a>）。令 <span class="math">\(m_1,m_2\)</span> 是兩張獨立的半圖，<span class="math">\(r_\theta\)</span> 是截止頻率由 <span class="math">\(\theta\)</span> 控制的低通濾波，每個位置挑一個 <span class="nb"><span class="math">\(\theta(x)\)</span>，</span>使</p>
 <div class="math-block numbered" id="eq-nu" tabindex="0">\[E(\theta)=\|r_\theta(m_1)-m_2\|^2+\|r_\theta(m_2)-m_1\|^2\]<span class="eqno">(12.5)</span></div>
 <p>在該位置附近最小。</p>
-<details class="fold proof"><summary><span class="ftag">推導</span><span>為什麼可以拿另一半的雜訊圖當答案</span></summary><div class="fold-body">
+<details class="fold proof"><summary><span class="ftag">推導</span><span>為什麼可以用另一張帶有雜訊的半圖當作目標</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(m_1=v+e_1\)</span>、</span><span class="nb"><span class="math">\(m_2=v+e_2\)</span>，</span><span class="math">\(e_1,e_2\)</span> 平均為 0、互相獨立，<span class="math">\(e_2\)</span> 也和 <span class="math">\(r_\theta(m_1)\)</span> 獨立。展開</p>
 <div class="math-block" tabindex="0">\[\begin{aligned}
 \E\|r_\theta(m_1)-m_2\|^2
@@ -283,9 +284,9 @@
 </section>
 <section id="blush"><h2><span class="sec-num">12.5</span>學習式的先驗：Blush</h2>
 <p>式 <a class="eqref" href="#eq-map">(12.1)</a> 的先驗只知道功率譜。人對蛋白質密度圖知道的多得多：溶劑是平的，鏈是連續的，螺旋有固定的粗細。這些很難寫成公式，但可以從已知的密度圖學。</p>
-<p>在 M 步裡，常態先驗等於對重建做線性收縮。把它換成別的去雜訊函數 <span class="nb"><span class="math">\(f\)</span>，</span>仍是合理的迭代：先算資料項的解，再由 <span class="math">\(f\)</span> 拉向「像密度圖」的密度圖。Blush regularisation 就是這樣，<span class="math">\(f\)</span> 是一個 U-net，用 422 對高解析度的半圖訓練，學的是由一張半圖預測另一張（<a class="cite" href="#ref-kimanius2024">Kimanius et al., 2024</a>）。訓練不需要沒有雜訊的真值，理由和式 <a class="eqref" href="#eq-nu">(12.5)</a> 相同（<a class="cite" href="#ref-noise2noise">Lehtinen et al., 2018</a>）：</p>
+<p>在 M 步裡，常態先驗等於對重建做線性收縮。把它換成別的去雜訊函數 <span class="nb"><span class="math">\(f\)</span>，</span>仍是合理的迭代：先算資料項的解，再用 <span class="math">\(f\)</span> 去雜訊，讓結果更接近典型的蛋白質密度圖。Blush regularisation 就是這樣，<span class="math">\(f\)</span> 是一個 U-net，用 422 對高解析度的半圖訓練，學的是由一張半圖預測另一張（<a class="cite" href="#ref-kimanius2024">Kimanius et al., 2024</a>）。訓練不需要沒有雜訊的真值，理由和式 <a class="eqref" href="#eq-nu">(12.5)</a> 相同（<a class="cite" href="#ref-noise2noise">Lehtinen et al., 2018</a>）：</p>
 <div class="math-block" tabindex="0">\[\argmin_f\E\|f(m_1)-m_2\|^2=\argmin_f\E\|f(m_1)-v\|^2 .\]</div>
-<p>最小值是條件期望 <span class="nb"><span class="math">\(f(m_1)=\E[v\mid m_1]\)</span>。</span>Wiener 濾波是把 <span class="math">\(f\)</span> 限制成線性且逐頻率時的答案，網路允許更複雜的函數。</p>
+<p>使它最小的函數是條件期望 <span class="nb"><span class="math">\(f(m_1)=\E[v\mid m_1]\)</span>。</span>Wiener 濾波是把 <span class="math">\(f\)</span> 限制成線性且逐頻率時的答案，網路允許更複雜的函數。</p>
 <figure id="fig-n2n"><img src="img/refinement/n2n.webp" alt="用 8 個假分子的半圖對訓練一個很小的去雜訊器（只看 5^3 鄰域與局部能量），再用在沒看過的分子。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 12.5</b>　用 8 個假分子的半圖對訓練一個很小的去雜訊器（只看 <span class="math">\(5^3\)</span> 鄰域與局部能量），再用在沒看過的分子。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>四個沒看過的分子，平均相對誤差　半圖 1.09　Wiener 0.37　學到的 0.24
 第 10 殼：去雜訊後兩半之間的 FSC 0.68，與真值的 FSC² 0.57，去雜訊前的半圖 FSC 0.05</pre></div>
@@ -335,12 +336,12 @@
 <p>把 <span class="math">\(\varphi\)</span> 寫成奇數階 Zernike 多項式的組合 <span class="nb"><span class="math">\(\varphi=\sum_bc_bZ_b\)</span>，</span>就是加權線性最小平方：</p>
 <div class="math-block" tabindex="0">\[\widehat c=(Z\T WZ)^{-1}Z\T W\arg q,\qquad W=\diag(|q|) .\]</div>
 </div></details>
-<p>這個推導的關鍵是<strong>先加總、再擬合</strong>。單張影像的相位完全被雜訊淹沒，但 <span class="math">\(q(k)\)</span> 把幾萬張影像的資訊壓縮成一張圖，之後改變擬合的階數也不必重讀影像。下面的程式把權重 <span class="math">\(|q|\)</span> 換成參考的能量 <span class="nb"><span class="math">\(\sum_i|X_i|^2\)</span>：</span>模型正確時兩者的期望值相同，後者不受影像雜訊影響，比較穩定。每顆粒子的離焦則相反，只有自己的影像可用，所以是一維的非線性最小平方，要靠先驗或同一張顯微照片的其他粒子來穩定。</p>
+<p>這個推導的關鍵是<strong>先加總、再擬合</strong>。單張影像的相位完全被雜訊淹沒，但 <span class="math">\(q(k)\)</span> 把幾萬張影像的資訊壓縮成一張圖，之後改變擬合的階數也不必重讀影像。下面的程式把權重 <span class="math">\(|q|\)</span> 換成參考的能量 <span class="nb"><span class="math">\(\sum_i|X_i|^2\)</span>：</span>模型正確、影像又夠多時，兩者很接近，而後者不受影像雜訊影響，比較穩定。每顆粒子的離焦則相反，只有自己的影像可用，所以是一維的非線性最小平方，要靠先驗或同一張顯微照片的其他粒子來穩定。</p>
 <figure id="fig-aberr"><img src="img/refinement/aberr.webp" alt="1,500 張影像、SNR 0.1，姿態與密度圖已知。左三張：真的彗差相位、逐頻率量到的 arg q、四項擬合。右：每顆粒子的離焦差。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 12.6</b>　1,500 張影像、SNR 0.1，姿態與密度圖已知。左三張：真的彗差相位、逐頻率量到的 <span class="math">\(\arg q\)</span>、四項擬合。右：每顆粒子的離焦差。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>像差係數　真值 [0.0, 0.0, 0.5, -0.3] 　估計 [-0.042, -0.037, 0.482, -0.317]
 離焦差：相關 0.53，修正前標準差 61 nm，修正後 51 nm</pre></div>
 <p>單張影像看不到任何相位差，加總後的 <span class="math">\(q(k)\)</span> 卻清楚顯示彗差的形狀。兩個彗差係數的真值是 0.50 與 −0.30，估到 0.48 與 -0.32，四個係數的最大誤差是 0.04 弧度。</p>
-<p>每顆粒子的離焦難得多。估計值和真值的相關只有 0.53，修正之後離焦誤差的標準差由 61 nm 降到 51 nm。這裡的影像小、解析度只到 6 Å，離焦造成的相位差 <span class="math">\(\pi\lambda k^2\delta z\)</span> 很小。解析度越高、粒子越大，這一步才越有用。估計時加了標準差 60 nm 的先驗；不加的話，雜訊會讓修正後的誤差比修正前還大。</p>
+<p>要估計每顆粒子的離焦就難得多。估計值和真值的相關只有 0.53，修正之後離焦誤差的標準差由 61 nm 降到 51 nm。這裡的影像小、解析度只到 6 Å，離焦造成的相位差 <span class="math">\(\pi\lambda k^2\delta z\)</span> 很小。解析度越高、粒子越大，這一步才越有用。估計時加了標準差 60 nm 的先驗；不加的話，雜訊會讓修正後的誤差比修正前還大。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>像差與離焦的線性化估計</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;CTF refinement：由殘餘相位估電子束傾斜，由線性化估每顆粒子的離焦。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">ctf</span><span class="p">,</span> <span class="n">random_rotations</span><span class="p">,</span> <span class="n">volume</span>
@@ -374,7 +375,7 @@
 <p>除了離焦與像差，粒子的運動也可以在這個階段重新估計。Bayesian polishing 用精修後的密度圖當參考，重新對齊每顆粒子在影片各影格的位置，以速度的高斯過程先驗讓鄰近粒子的軌跡相似，再依每個影格的 B-factor 加權合成（<a class="cite" href="#ref-zivanov2019">Zivanov et al., 2019</a>）。推導在<a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>。實務上，CTF refinement 與 polishing 會和精修輪流做一到三次，直到解析度不再進步。每做完一次都要重跑精修，因為姿態是在舊的影像與參數下估的。兩半的分組要從頭到尾保持不變，否則獨立性就破壞了。</p>
 </section>
 <section id="preferred"><h2><span class="sec-num">12.7</span>偏好方向</h2>
-<p>粒子常常以固定的一面貼在氣水界面，於是投影方向集中在少數角度。影像再多，某些方向的 Fourier 係數仍沒有量到。</p>
+<p>粒子常常以固定的一面貼在氣水界面，於是投影方向集中在球面上的少數區域。影像再多，某些方向的 Fourier 係數仍沒有量到。</p>
 <p><a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a>推導過，一張影像只量到垂直於投影方向 <span class="math">\(\nu_i\)</span> 的平面。設投影方向的機率密度是 <span class="nb"><span class="math">\(p(\nu)\)</span>，</span>沿單位方向 <span class="math">\(\omega\)</span> 的取樣密度正比於</p>
 <div class="math-block numbered" id="eq-sampling" tabindex="0">\[s(\omega)=2\int_{S^2}\delta(\omega\cdot\nu)\,p(\nu)\,d\nu ,\]<span class="eqno">(12.6)</span></div>
 <p>投影方向均勻時 <span class="math">\(\omega\cdot\nu\)</span> 在 <span class="math">\([-1,1]\)</span> 上均勻分布，<span class="nb"><span class="math">\(s\equiv1\)</span>。</span>實際只有 <span class="math">\(n\)</span> 張影像，<span class="math">\(s\)</span> 是把每個切片攤到有厚度的格點上算出來的平滑版本。</p>
@@ -389,8 +390,8 @@
 </div></details>
 <div class="math-block numbered" id="eq-scf" tabindex="0">\[\mathrm{SSNR}(k)=\mathrm{SCF}\cdot\mathrm{SSNR}_{\text{均勻}}(k) .\]<span class="eqno">(12.7)</span></div>
 <p>SCF 是取樣補償因子（sampling compensation factor）（<a class="cite" href="#ref-baldwin2020">Baldwin &amp; Lyumkis, 2020</a>）。它有很直接的解讀：SCF 為 0.5 時，要兩倍的粒子才能達到相同的 SSNR。這只在每個方向都有資料時成立。只有側視圖的例子 SCF 仍有 0.81，因為繞赤道一圈的切片合起來會填滿整個 Fourier 空間。只有俯視圖就不同了：<span class="math">\(\nu\)</span> 全在 <span class="math">\(z\)</span> 軸附近，沿 <span class="math">\(k_z\)</span> 的圓錐沒有任何切片，<span class="nb"><span class="math">\(s=0\)</span>，</span>增加粒子也沒有用。</p>
-<p>衡量方向性的工具還有兩個。把 FSC 限制在某個方向的圓錐內計算，就是方向性 FSC （<a class="cite" href="#ref-tan2017">Tan et al., 2017</a>），它能指出哪個方向差。另一個是由角度分布算點擴散函數，看它在各方向的寬度（<a class="cite" href="#ref-naydenova2017">Naydenova &amp; Russo, 2017</a>）；其中的效率指標 <span class="nb"><span class="math">\(E_{od}=1-2\sigma/\bar r\)</span>，</span><span class="math">\(\bar r\)</span> 與 <span class="math">\(\sigma\)</span> 是點擴散函數半徑的平均與標準差，約 0.5 是該文建議的分界。</p>
-<p>最有效的補救是傾斜載台。粒子還是同一面貼著界面，但電子束斜著進去，投影方向就繞著原方向散開成一個圓錐。代價是冰的路徑變長、離焦隨位置改變、電子束造成的運動也比較大，所以每張影像的品質較差。原始研究用 40° 傾斜，讓只有俯視圖的血球凝集素得到可解讀的密度（<a class="cite" href="#ref-tan2017">Tan et al., 2017</a>）。</p>
+<p>衡量方向性的工具還有兩個。把 FSC 限制在某個方向的圓錐內計算，就是方向性 FSC （<a class="cite" href="#ref-tan2017">Tan et al., 2017</a>），它能指出哪個方向差。另一個是由投影方向的分布算出點擴散函數，看它在各方向的寬度（<a class="cite" href="#ref-naydenova2017">Naydenova &amp; Russo, 2017</a>）；其中的效率指標 <span class="nb"><span class="math">\(E_{od}=1-2\sigma/\bar r\)</span>，</span><span class="math">\(\bar r\)</span> 與 <span class="math">\(\sigma\)</span> 是點擴散函數半徑的平均與標準差，約 0.5 是該文建議的分界。</p>
+<p>最有效的補救是傾斜載台。粒子還是同一面貼著界面，但電子束斜著進去，投影方向就繞著原方向散開成一個圓錐。代價是電子束穿過冰層的路徑變長、離焦隨位置改變、電子束造成的運動也比較大，所以每張影像的品質較差。原始研究用 40° 傾斜，讓只有俯視圖的血球凝集素得到可解讀的密度（<a class="cite" href="#ref-tan2017">Tan et al., 2017</a>）。</p>
 <figure id="fig-preferred"><img src="img/refinement/preferred.webp" alt="三種角度分布，影像張數與雜訊相同。上排：投影方向。下排：重建的 x–z 切面。右上：全部方向的半圖 FSC。右下：和真值的相對誤差，分別只看 k_z 與 k_x 附近的圓錐。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 12.7</b>　三種角度分布，影像張數與雜訊相同。上排：投影方向。下排：重建的 x–z 切面。右上：全部方向的半圖 FSC。右下：和真值的相對誤差，分別只看 <span class="math">\(k_z\)</span> 與 <span class="math">\(k_x\)</span> 附近的圓錐。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>角度　　　　　　SCF　沒有資料的方向　FSC 0.143：全部／沿 kx／沿 kz（殼）　第 4 殼誤差：沿 kx／沿 kz
 均勻       　 0.99　　0.00　　　　　　10／9／10　　　　　0.22／0.20
@@ -445,10 +446,10 @@
 均勻       　 0.99　　0.00　　　　　　10／9／10　　　　　0.22／0.20
 集中       　 0.05　　0.25　　　　　　11／12／15　　　　　0.15／1.00
 集中後傾斜 40°　 0.49　　0.01　　　　　　10／11／8　　　　　0.20／0.69</pre></div></div></details>
-<p>這裡有一個容易犯的錯。角度分布圖看起來不均勻，不代表有問題，要看的是 <span class="math">\(s(\omega)\)</span> 有沒有接近 0 的區域。反過來，分布圖也只反映<strong>估到的</strong>角度，粒子若被大量指派錯誤，圖可以看起來很均勻。</p>
+<p>這裡有一個容易犯的錯。角度分布圖看起來不均勻，不代表有問題，要看的是 <span class="math">\(s(\omega)\)</span> 有沒有接近 0 的區域。反過來，分布圖也只反映<strong>估到的</strong>投影方向。即使很多粒子的投影方向都估錯了，分布圖仍可能看起來很均勻。</p>
 </section>
 <section id="local"><h2><span class="sec-num">12.8</span>局部精修與訊號扣除</h2>
-<p>分子若由兩個相對晃動的剛體組成，用單一姿態去對齊，結果由大的那塊主導，小的那塊模糊。局部精修用遮罩只讓一部分參與比對。但影像是投影，遮罩只能套在三維參考上，影像裡仍含有另一部分的訊號，對比對來說是一種和姿態有關的結構性雜訊。訊號扣除（signal subtraction）先把它減掉（<a class="cite" href="#ref-bai2015subtraction">Bai et al., 2015</a>）。過程的示意圖見<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html#focus">第 14 章</a>。</p>
+<p>分子若由兩個相對晃動的剛體組成，用單一姿態去對齊，結果由大的那塊主導，小的那塊模糊。局部精修用遮罩只讓一部分參與比對。但影像是投影，遮罩只能套在三維參考上，影像裡仍含有另一部分的訊號。比對時，這些訊號就成了隨姿態改變的結構性雜訊。訊號扣除（signal subtraction）先把它減掉（<a class="cite" href="#ref-bai2015subtraction">Bai et al., 2015</a>）。過程的示意圖見<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html#focus">第 14 章</a>。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>扣除之後還剩什麼</span></summary><div class="fold-body">
 <p>令 <span class="nb"><span class="math">\(V=V_1+V_2\)</span>，</span><span class="math">\(V_2\)</span> 是要去掉的部分，影像是</p>
 <div class="math-block" tabindex="0">\[y_i=A_{\phi_i}V_1+A_{\phi_i'}V_2+\varepsilon_i ,\]</div>
@@ -456,7 +457,7 @@
 <div class="math-block" tabindex="0">\[y_i-A_{\widehat\phi_i}\widehat V_2=A_{\phi_i}V_1+\varepsilon_i+\underbrace{\big(A_{\phi_i'}V_2-A_{\widehat\phi_i}\widehat V_2\big)}_{\text{殘留}} .\]</div>
 <p>殘留有兩個來源：<span class="nb"><span class="math">\(\widehat\phi_i\ne\phi_i'\)</span>，</span>以及 <span class="nb"><span class="math">\(\widehat V_2\ne V_2\)</span>。</span>前者在大的部分主導整體對齊時很小。雜訊 <span class="math">\(\varepsilon_i\)</span> 完全沒有減少，所以小區塊的 SNR 並沒有提高，改善的只是少了一個會干擾比對的訊號。</p>
 </div></details>
-<p>因此局部精修有大小的下限。留下的部分仍要靠自己的訊號決定姿態，<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>推導的精度下界照樣適用。常見的作法是只在整體姿態附近 5°–10° 內搜尋，避免小區塊完全對錯。多個剛體可以輪流扣除、各自精修，稱為 multi-body refinement （<a class="cite" href="#ref-nakane2018">Nakane et al., 2018</a>），兩個剛體之間姿態差的主成分還能描述運動。連續而非剛體的變化見<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>。</p>
+<p>因此局部精修有大小的下限。留下的部分仍要靠自己的訊號決定姿態，<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>推導的精度下界照樣適用。常見的做法是只在整體姿態附近 5°–10° 內搜尋，避免把小區塊對齊到完全錯誤的姿態。多個剛體可以輪流扣除、各自精修，稱為 multi-body refinement （<a class="cite" href="#ref-nakane2018">Nakane et al., 2018</a>），兩個剛體之間姿態差的主成分還能描述運動。連續而非剛體的變化見<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>。</p>
 <p>用遮罩時要記得，遮罩的邊緣也會產生 FSC。局部精修報出來的解析度，一定要做相位隨機化的校正。</p>
 </section>
 <section id="reslog"><h2><span class="sec-num">12.9</span>粒子數與 B-factor</h2>
@@ -469,7 +470,7 @@
    400　　     615　　     793　　     656
    800　　    1015　　    1290　　    1105</pre></div>
 <p>假分子由高斯球組成，本身就等於有 <span class="math">\(B=215\)</span> Å² 的衰減，所以應有的總 B 是 215、615 與 1015 Å²。直接用 <span class="math">\(\ln n\)</span> 的斜率，後兩組得到 793 與 1290，高估了約三成。原因在式 <a class="eqref" href="#eq-rh">(12.8)</a> 的第三項：高頻的球殼比較大，需要的張數多了一個 <span class="nb"><span class="math">\(k\)</span>。</span>先扣掉 <span class="nb"><span class="math">\(\ln k\)</span>，</span>得到 656 與 1105，和應有值相差不到一成。</p>
-<p>這一項造成的偏差約是 <span class="nb"><span class="math">\(1/k^2=d^2\)</span>，</span>單位是 Å²。<span class="math">\(d=12\)</span> Å 時是 144，<span class="math">\(d=3\)</span> Å 時只有 9，所以高解析度的資料可以忽略它，低解析度時不行。<span class="math">\(B=0\)</span> 的那組解析度已接近取樣極限，資料點少，估計值 144 並不準。實際的分子還有結構因子的起伏，10 Å 以下的頻率不符合指數衰減，也不應該拿來擬合。</p>
+<p>這一項造成的偏差約是 <span class="nb"><span class="math">\(1/k^2=d^2\)</span>，</span>單位是 Å²。<span class="math">\(d=12\)</span> Å 時是 144，<span class="math">\(d=3\)</span> Å 時只有 9，所以高解析度的資料可以忽略它，低解析度時不行。<span class="math">\(B=0\)</span> 的那組解析度已接近取樣極限，資料點少，估計值 144 並不準。實際的分子還有結構因子的起伏，比 10 Å 更粗的低頻不符合指數衰減，也不應該拿來擬合。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>由張數與解析度估 B-factor</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;粒子數與解析度：由 ln n 對 1/d² 的斜率估 B-factor。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_rotations</span><span class="p">,</span> <span class="n">volume</span>
@@ -509,7 +510,7 @@
 <li><strong>GPU。</strong> 比對是大量獨立的內積，很適合平行，速度提升可達一個數量級以上（<a class="cite" href="#ref-kimanius2016">Kimanius et al., 2016</a>）。</li>
 <li><strong>兩半分開跑。</strong> 兩半獨立，可以在兩組機器上同時跑。</li>
 </ul>
-<p>記憶體的瓶頸在 M 步的三維陣列，見<a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a>。影像張數增加時，E 步的時間正比增加，記憶體不變。</p>
+<p>記憶體的瓶頸在 M 步的三維陣列，見<a title="已知姿態的三維重建：從投影解回密度圖" href="reconstruction.html">第 10 章</a>。E 步所需的時間與影像張數成正比，記憶體用量則不變。</p>
 </section>
 <section id="practice"><h2><span class="sec-num">12.11</span>實務檢查</h2>
 <p>精修結束後，在相信解析度數字之前，依序檢查：</p>
@@ -517,9 +518,9 @@
 <li><strong>半圖與遮罩。</strong> FSC 曲線應平順下降到 0 附近。高頻不歸零，通常是遮罩太緊或重複的粒子。</li>
 <li><strong>密度的樣子是否符合解析度。</strong> 約 9 Å 看得到螺旋的管狀，4.8 Å 以下 β 股分開，3.5 Å 以下看得到大的側鏈。報 3 Å 卻看不到側鏈，數字就有問題。</li>
 <li><strong>角度分布與方向性 FSC。</strong> 有沒有沿某個方向拉長的密度。</li>
-<li><strong>局部解析度。</strong> 整張圖是否由少數很好的區域拉高平均。</li>
+<li><strong>局部解析度。</strong> 整體解析度是否主要由少數特別清楚的區域決定。</li>
 <li><strong>姿態是否收斂。</strong> 用不同的隨機種子重跑，看姿態與密度圖差多少。</li>
-<li><strong>換一個低通更多的起點。</strong> 結果應該相同，否則起點有殘留的影響。</li>
+<li><strong>改用截止頻率更低的初始模型。</strong> 結果應該相同，否則起點有殘留的影響。</li>
 <li><strong>減少粒子數。</strong> 去掉一半品質差的粒子，解析度若不變或變好，那些粒子就沒有貢獻。</li>
 </ol>
 <p>常見的狀況與方向：</p>

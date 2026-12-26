@@ -170,7 +170,7 @@ def slice():
     return """<div class="ifig" data-fig="slice"><div class="cps" style="--n:3">
 <div class="cp"><svg viewBox="0 0 300 220" data-p="real" role="img" aria-label="結構與投影方向"></svg><div class="cp-t"><b>實空間。</b>紫色箭頭是投影方向。</div></div>
 <div class="cp"><canvas width="120" height="120" data-p="proj" role="img" aria-label="沿投影方向的投影"></canvas><div class="cp-t"><b>投影。</b>沿著箭頭把密度加起來。</div></div>
-<div class="cp"><svg viewBox="0 0 300 220" data-p="four" role="img" aria-label="Fourier 空間的切面"></svg><div class="cp-t"><b>Fourier 空間。</b>這張投影的頻譜，就是垂直箭頭的那一片。</div></div></div>
+<div class="cp"><svg viewBox="0 0 300 220" data-p="four" role="img" aria-label="Fourier 空間的切面"></svg><div class="cp-t"><b>Fourier 空間。</b>這張投影的頻譜，就是垂直於箭頭的那一片。</div></div></div>
 <div class="if-bar"><label>傾角 <input type="range" min="0" max="180" value="55" data-k="tilt"><output></output></label><label>方位角 <input type="range" min="0" max="360" value="60" data-k="az"><output></output></label>
 <span><button type="button" data-b="keep">留下這一片</button><button type="button" data-b="clear">清除</button></span></div><p class="if-read" aria-live="polite"></p></div>"""
 
@@ -187,7 +187,7 @@ def crowther():
 def hardsoft():
     return """<div class="ifig two" data-fig="hardsoft"><div><svg viewBox="0 0 420 330" data-p="plot" role="img" aria-label="觀測、後驗權重與對齊結果"></svg></div>
 <div><div class="if-bar col"><label>雜訊 σ <input type="range" min="0.2" max="4" step="0.1" value="1.2" data-k="s"><output></output></label><span><button type="button" data-b="new">換一組雜訊</button></span></div>
-<p class="if-read" aria-live="polite"></p><p>上：一筆觀測。中：64 個可能位移的後驗權重，紅色是硬指派選中的那一個，三角形是真正的位移。下：灰線是真訊號，紅線是硬指派轉正後的觀測，藍線是用全部權重加權的平均。</p></div></div>"""
+<p class="if-read" aria-live="polite"></p><p>上：一筆觀測。中：64 個可能位移的後驗權重，紅色是硬指派選中的那一個，三角形是真正的位移。下：灰線是真訊號，紅線是依硬指派移回的觀測，藍線是用全部權重加權的平均。</p></div></div>"""
 
 
 @fig(2)
@@ -216,7 +216,7 @@ def commonline():
                    arc(150, 100, 34, 0, degrees(atan2(v, u)) % 180, INK, 1.8), tx(196, 122 if degrees(atan2(v, u)) % 180 < 90 else 128, al, INK, "start", True, 17), tx(40, 32, lab, c, "start"))
     return [(A, "**三維 Fourier 空間。** 兩張影像各是一片過原點的切面，相交在一條線上，方向是 $q_{ij}\\propto\\nu_i\\times\\nu_j$。"),
             (flat(Ri, V, "影像 i", sub("α", "ij")), "**在影像 $i$ 裡**，這條線的角度是 $\\alpha_{ij}$。"),
-            (flat(Rj, Z, "影像 j", sub("α", "ji")), "**在影像 $j$ 裡**，角度通常不同，線上的數值卻完全相同。兩張影像只差雜訊。")]
+            (flat(Rj, Z, "影像 j", sub("α", "ji")), "**在影像 $j$ 裡**，角度通常不同，線上的數值卻應該相同，兩邊只差雜訊。")]
 
 
 @fig(1)

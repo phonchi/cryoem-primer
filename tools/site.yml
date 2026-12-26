@@ -2,7 +2,7 @@ base_url: https://phonchi.github.io/cryoem-primer
 groups:
   - id: prereq
     name: 先備知識
-    desc: 影像處理四章是整站的起點。統計與線代先備整理後面會反覆用到的工具和符號，需要時再回來查。
+    desc: 影像處理四章是整站的起點。「統計與線代先備」整理後面會反覆用到的工具和符號，需要時再回來查。
     pages:
       - {stem: 01_image_basics, num: P1}
       - {stem: 02_filter_segment, num: P2}

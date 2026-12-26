@@ -20,7 +20,7 @@ for _ in range(20):
 h = np.mean(err["hard"], 0); sh, orc = np.mean(err["shrink"]), np.mean(err["oracle"])
 fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.3))
 y = np.linspace(0, 3.6, 400)
-ax[0].plot(y, np.where(y > 1 + np.sqrt(b), y, 0), color=ORANGE, label="截斷：留下就原樣保留")
+ax[0].plot(y, np.where(y > 1 + np.sqrt(b), y, 0), color=ORANGE, label="截斷：留下的原樣保留")
 ax[0].plot(y, eta(y), color=BLUE, label="最佳收縮（Frobenius 損失）")
 ax[0].axvline(1 + np.sqrt(b), color=GRAY, ls=":"); ax[0].set_xlabel("觀測奇異值"); ax[0].set_ylabel("使用的奇異值"); ax[0].set_ylim(-.1, 4.6); ax[0].legend(fontsize=9, loc="upper left")
 ax[1].plot(range(13), h, "o-", color=ORANGE, label="截斷到秩 k")

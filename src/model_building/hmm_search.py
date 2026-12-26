@@ -1,4 +1,4 @@
-"""從 250 條候選序列認出一段片段：硬指派、Viterbi 與前向的比較。"""
+"""從 250 條候選序列找出片段屬於哪一條：硬指派、Viterbi 與前向的比較。"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, RED, GRAY
 from _hmm import scan, background, predict, AA

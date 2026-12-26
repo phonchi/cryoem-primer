@@ -21,12 +21,12 @@
 <p>圖中有兩條承接關係最長的線，起點都是中央研究院統計科學研究所團隊與合作者的工作。</p>
 <p><strong>第一條線是保留矩陣結構的降維。</strong> 影像本來是矩陣，拉成向量後共變異數有 <span class="math">\(d(d+1)/2\)</span> 個參數，樣本數很快就不夠用。</p>
 <ol>
-<li>MPCA 假設共變異數可以拆成列方向與行方向，要估的投影參數從 <span class="math">\(d\)</span> 的量級降到 <span class="math">\(\sqrt d\)</span> 的量級。2012 年的論文建立它的漸近分布與效率（<a class="cite" href="#ref-hung2012">Hung et al., 2012</a>）。</li>
+<li>MPCA 把影像當成矩陣，列方向與行方向各估一組投影，要估的參數從 <span class="math">\(d\)</span> 的量級降到 <span class="math">\(\sqrt d\)</span> 的量級。2012 年的論文建立它的漸近分布與效率（<a class="cite" href="#ref-hung2012">Hung et al., 2012</a>）。</li>
 <li>2SDR 先用 MPCA 投影，再對壓縮後的係數做 PCA。第一階段省參數，第二階段補回 MPCA 沒有處理的係數相關（<a class="cite" href="#ref-chung2020">Chung et al., 2020a</a>）。</li>
 <li>Pre-Pro 把 2SDR 放在二維分類前面當作前處理，檢查分類速度、可用粒子數與最後的解析度（<a class="cite" href="#ref-prepro2020">Chung et al., 2020b</a>）。</li>
 <li>EM-2SDR 把同一個結構用在三維：特徵密度圖以張量形式表示，再和投影模型一起用 EM 估計，直接從二維影像區分構形（<a class="cite" href="#ref-em2sdr2025">Chen et al., 2025</a>）。</li>
 </ol>
-<p><strong>第二條線是穩健分群。</strong> 對齊失敗的影像、冰汙染和誤挑的背景，都會拉走類別平均。</p>
+<p><strong>第二條線是穩健分群。</strong> 對齊失敗的影像、冰汙染和誤挑的背景，都會把類別平均拉偏。</p>
 <ol>
 <li>γ-SUP 用 q-高斯混合模型描述資料，以最小 γ-divergence 估計。距離太遠的點權重恰好是零，群數由資料決定（<a class="cite" href="#ref-chen2014">Chen et al., 2014</a>）。</li>
 <li>RE2DC 把 2SDR 和動態版的 γ-SUP 放進二維對齊迴圈，讓整個二維分類都用穩健的權重（<a class="cite" href="#ref-re2dc">Chung et al., 2022</a>）。</li>
@@ -125,7 +125,7 @@
 </table></div>
 </section>
 <section id="routes"><h2><span class="sec-num">R1.3</span>依興趣選路線</h2>
-<p><strong>想做統計理論。</strong> 先讀<a title="統計、線代與最佳化工具箱" href="prereq_stats.html">統計與線代</a>和<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>，再讀<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>與<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>。關鍵概念是隨機矩陣、有效參數個數與選秩準則。<a title="本徵維度：一群高維資料到底有幾個自由度" href="lab_intrinsic_dim.html">本徵維度</a>處理相鄰的問題，但用的是局部幾何。</p>
+<p><strong>想做統計理論。</strong> 先讀<a title="統計、線代與最佳化工具箱" href="prereq_stats.html">統計與線代</a>和<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>，再讀<a title="MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定" href="lab_mpca.html">MPCA 理論</a>與<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>。關鍵概念是隨機矩陣、有效參數個數與選秩準則。<a title="本徵維度：一群高維資料到底有幾個自由度" href="lab_intrinsic_dim.html">本徵維度</a>處理相關的問題，但用的是局部幾何。</p>
 <p><strong>想做演算法與計算。</strong> 先讀<a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>和<a title="二維分類" href="classification_2d.html">第 9 章</a>，再讀<a title="γ-SUP：不必先給類別數的穩健分群" href="lab_gamma_sup.html">γ-SUP 分群</a>與<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>。重點在複雜度從哪裡來，以及怎樣減少運算量又不犧牲穩健性。</p>
 <p><strong>想做深度學習。</strong> 影像這一側讀<a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a>、<a title="挑粒子：分割、主動學習與偽標籤" href="lab_picking.html">挑粒子的方法</a>與<a title="去雜訊：自監督學習、雜訊模型，以及怎麼放進重建流程" href="lab_denoise.html">去雜訊</a>。三維這一側讀<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>、<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>，再接<a title="Cryo-forum：用神經網路直接估計角度與不確定性" href="lab_cryoforum.html">角度迴歸</a>、<a title="連續異質性：高斯混合、圖拉普拉斯與傾斜影像系列" href="lab_heterogeneity.html">連續異質性</a>與<a title="CLEAPA：在潛在空間裡找低能量路徑" href="lab_cleapa.html">CLEAPA 路徑</a>。這兩側共同的問題是標籤少，以及怎麼讓模型說出自己有多確定。</p>
 <p><strong>想做結構與建模。</strong> 讀<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>、<a title="後處理與原子建模：從密度圖到座標" href="model_building.html">第 16 章</a>，再讀<a title="原子定位與建模：從密度圖到原子座標" href="lab_modeling.html">原子定位</a>。</p>

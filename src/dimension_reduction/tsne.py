@@ -1,4 +1,4 @@
-"""t-SNE 的群可以是假的，距離也不能量。"""
+"""t-SNE 的群可以是假的，距離也不能拿來量。"""
 import numpy as np
 from sklearn.manifold import TSNE
 from _lab import plt, save, BLUE, ORANGE, GREEN

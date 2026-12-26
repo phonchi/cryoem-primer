@@ -1,4 +1,4 @@
-"""收斂速度：資料跟著動，差距是三次方縮小"""
+"""收斂速度：資料跟著動，差距以三次方縮小"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GRAY
 from _gsup import sqdist

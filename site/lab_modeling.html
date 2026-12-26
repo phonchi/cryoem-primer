@@ -20,9 +20,9 @@
 <ul>
 <li>孫瑞鴻（<a class="cite" href="#ref-sun2025sharpen">孫瑞鴻, 2025</a>）比較密度圖經深度學習銳化之後，各種品質指標怎麼變、該選哪幾個。</li>
 <li>傅慧晴（<a class="cite" href="#ref-fu2026atom">傅慧晴, 2026</a>）改良原子候選點的分群與配對，目標是讓自動建模的起點更乾淨。</li>
-<li>pMMO 的結構分析（<a class="cite" href="#ref-pmmo2021">Chang et al., 2021</a>）是密度圖加上原子模型回答化學問題的例子。</li>
+<li>pMMO 的結構分析（<a class="cite" href="#ref-pmmo2021">Chang et al., 2021</a>）是用密度圖加上原子模型回答化學問題的例子。</li>
 </ul>
-<p>孫瑞鴻的部分依公開摘要；傅慧晴的數值取自定稿前的檔案，本頁所有這部分的數字都是草稿版數字。</p>
+<p>孫瑞鴻的部分依公開摘要；傅慧晴的數值取自定稿前的檔案，本頁中這部分的數字都是草稿版。</p>
 </div>
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#quality"><span>R13.1</span>密度圖品質怎麼量</a><a href="#density"><span>R13.2</span>原子在密度圖裡長什麼樣子</a><a href="#candidates"><span>R13.3</span>從機率圖到候選原子</a><a href="#adaptive"><span>R13.4</span>自適應門檻與回饋式抑制</a><a href="#details"><span>R13.5</span>轉成整數座標、配對與評分</a><a href="#results"><span>R13.6</span>論文的結果</a><a href="#relation"><span>R13.7</span>和其他方法的關係</a><a href="#pmmo"><span>R13.8</span>應用：在密度圖裡找銅</a><a href="#limits"><span>R13.9</span>未來方向</a></div></nav>
 <section id="quality"><h2><span class="sec-num">R13.1</span>密度圖品質怎麼量</h2>
@@ -42,9 +42,9 @@
 <div class="math-block" tabindex="0">\[\mathrm{CC}=\frac{\sum_kg(k)\,C(k)}{\sqrt{\sum_kg(k)^2A(k)}\sqrt{\sum_kB(k)}},\]</div>
 <p>其中 <span class="nb"><span class="math">\(C\)</span>、</span><span class="nb"><span class="math">\(A\)</span>、</span><span class="math">\(B\)</span> 是各殼層的交互功率與自功率。<span class="math">\(g\)</span> 改變各殼層的權重，CC 就跟著變。</p>
 </div></details>
-<p>所以全域銳化之後 FSC 提高，一定不是銳化本身的效果，可能是遮罩或參考模型變了。深度學習的銳化是非線性的，<span class="math">\(F\)</span> 不再只乘上 <span class="nb"><span class="math">\(g(k)\)</span>，</span>FSC 可以真的改變；但改變也可能來自網路補進去的、像蛋白質卻不在資料裡的細節。</p>
+<p>所以全域銳化之後 FSC 若提高，一定不是銳化本身的效果，可能是遮罩或參考模型變了。深度學習的銳化是非線性的，<span class="math">\(F\)</span> 不再只乘上 <span class="nb"><span class="math">\(g(k)\)</span>，</span>FSC 可以真的改變；但改變也可能來自網路補進去的、像蛋白質卻不在資料裡的細節。</p>
 <figure id="fig-quality"><img src="img/lab_modeling/quality.webp" alt="教學示範。同一個雙螺旋模型，做出 v quality.nmap 張不同模糊、雜訊與銳化量的圖。左、中：指標之間的等級相關與階層式分群。右：同一張圖改變銳化量，每條線各自縮放到 0–1；不變的 FSC 畫在 0.5。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R13.1</b>　教學示範。同一個雙螺旋模型，做出 45 張不同模糊、雜訊與銳化量的圖。左、中：指標之間的等級相關與階層式分群。右：同一張圖改變銳化量，每條線各自縮放到 0–1；不變的 FSC 畫在 0.5。</figcaption></figure>
-<p>以模糊 80 Å²、雜訊 0.1 的圖為例，整個方框的 CC 選的銳化量是 0，遮罩內與峰值區的 CC 都選 40 Å²，沿原子周圍剖面計算的分數一路升到 120 Å²，原子處的訊雜比則偏好最模糊的 <span class="math">\(-40\)</span> Å²。FSC 完全不動。沒有單一指標能代表品質：它們量的對象不同，有些甚至是負相關。</p>
+<p>以模糊 80 Å²、雜訊 0.1 的圖為例，整個方框的 CC 選的銳化量是 0 Å²，遮罩內與峰值區的 CC 都選 40 Å²，沿原子周圍剖面計算的分數一路升到 120 Å²，原子處的訊雜比則偏好最模糊的 <span class="math">\(-40\)</span> Å²。FSC 完全不動。沒有單一指標能代表品質：它們量的對象不同，有些甚至是負相關。</p>
 <p>這裡用的剖面分數是簡化版本，不是 Q-score 程式的輸出。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>六種指標與階層式分群</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;密度圖品質指標：同一個模型、不同的銳化與雜訊，看指標彼此是否一致。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -131,12 +131,12 @@
 <ul>
 <li>深度學習方法在解析度類指標（FSC、d99）與 CC 上提升明顯，在只看座標的指標上不穩定。</li>
 <li>深度學習方法中 EMReady 整體最好；Auto_sharpen 對不同輸入都穩定，但解析度改善較小。</li>
-<li>先銳化再銳化一次，可以改善部分與 FSC 正相關的指標，對 CC 的負面影響較大。</li>
+<li>銳化之後再銳化一次，可以改善部分與 FSC 正相關的指標，對 CC 的負面影響較大。</li>
 </ul>
-<p>論文建議評估銳化時同時報告 CC(box)、CC(volume)、CC(peaks)、MAPQ、EMRinger 與 FSC；座標類優先使用 Rotamer 與 CaBLAM，避免使用 Chiral。英文摘要另外也不建議 Clashscore。這和上面的示範一致：從不同群各挑幾個指標，比重複報告同一群的指標更有用。</p>
+<p>論文建議評估銳化時同時報告 CC(box)、CC(volume)、CC(peaks)、MAPQ、EMRinger 與 FSC；座標類優先使用 Rotamer 與 CaBLAM，避免使用 Chiral。英文摘要還另外不建議使用 Clashscore。這和上面的示範一致：從不同群各挑幾個指標，比重複報告同一群的指標更有用。</p>
 </section>
 <section id="density"><h2><span class="sec-num">R13.2</span>原子在密度圖裡長什麼樣子</h2>
-<p>原子的靜電位經過有限解析度後，可以近似為一顆高斯球：</p>
+<p>在有限的解析度下，原子的靜電位可以近似為一顆高斯球：</p>
 <div class="math-block numbered" id="eq-density" tabindex="0">\[\rho(\mathbf r)=\sum_{j=1}^NA_j\exp\Big(-\frac{\|\mathbf r-\mathbf r_j\|^2}{2s^2}\Big)+\varepsilon(\mathbf r).\]<span class="eqno">(R13.1)</span></div>
 <p>寬度 <span class="math">\(s\)</span> 和 B 因子的關係是 <span class="nb"><span class="math">\(B=8\pi^2s^2\)</span>。</span>以模擬圖常用的換算 <span class="nb"><span class="math">\(s\approx0.225\,d\)</span>，</span><span class="math">\(d=3\)</span> Å 時 <span class="math">\(s\approx0.68\)</span> Å。</p>
 <figure id="fig-density"><img src="img/lab_modeling/density.webp" alt="用 gemmi 的電子散射因子計算兩段 α 螺旋的 N、Cα、C 原子（教學示範）。解析度由 2 Å 降到 4 Å，主鏈原子先糊在一起，螺旋的走向仍然可見。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R13.2</b>　用 gemmi 的電子散射因子計算兩段 α 螺旋的 N、Cα、C 原子（教學示範）。解析度由 2 Å 降到 4 Å，主鏈原子先糊在一起，螺旋的走向仍然可見。</figcaption></figure>
@@ -149,11 +149,11 @@
 <div class="math-block" tabindex="0">\[f''(0)=\frac{2}{s^2}\Big(\frac{D^2}{4s^2}-1\Big)e^{-D^2/8s^2}.\]</div>
 <p><span class="math">\(D&gt;2s\)</span> 時 <span class="nb"><span class="math">\(f''(0)&gt;0\)</span>，</span>中點是谷，有兩個峰；<span class="math">\(D\le2s\)</span> 時中點是最高點，只剩一個峰。</p>
 </div></details>
-<p>主鏈的 N–Cα 是 1.46 Å、Cα–C 是 1.53 Å，相鄰 Cα 相距 3.8 Å。要讓 Cα 與鄰居分成兩個峰，<span class="math">\(s\)</span> 得小於約 0.75 Å；讓相鄰 Cα 分開，<span class="math">\(s&lt;1.9\)</span> Å 就夠。這解釋了為什麼 3–4 Å 的圖常能定出 Cα 的走向，卻分不出每一顆主鏈原子。自動建模因此需要神經網路，從周圍的密度形狀推測原子位置。</p>
+<p>主鏈的 N–Cα 是 1.46 Å、Cα–C 是 1.53 Å，相鄰 Cα 相距 3.8 Å。要讓 Cα 和相鄰的 N 或 C 各自成峰，<span class="math">\(s\)</span> 得小於約 0.75 Å；讓相鄰 Cα 分開，<span class="math">\(s&lt;1.9\)</span> Å 就夠。這解釋了為什麼 3–4 Å 的圖常能定出 Cα 的走向，卻分不出每一顆主鏈原子。自動建模因此需要神經網路，從周圍的密度形狀推測原子位置。</p>
 <h3>位置最準能到多少</h3>
 <p>假設只有一顆原子，振幅 <span class="math">\(A\)</span> 與寬度 <span class="math">\(s\)</span> 已知，每個體素的雜訊獨立、標準差為 <span class="nb"><span class="math">\(\sigma\)</span>，</span>體素邊長為 <span class="nb"><span class="math">\(a\)</span>。</span></p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>定位的 Cramér–Rao 下界</span></summary><div class="fold-body">
-<p>對數概似對 <span class="math">\(x\)</span> 座標的 Fisher 資訊，是期望值對 <span class="math">\(x\)</span> 的微分平方加總：</p>
+<p>對數概似對 <span class="math">\(x\)</span> 座標的 Fisher 資訊，是各體素的期望值對 <span class="math">\(x\)</span> 微分後的平方和：</p>
 <div class="math-block" tabindex="0">\[\mathcal I_x=\frac1{\sigma^2}\sum_{\text{體素}}\Big(\frac{\partial\rho}{\partial x_0}\Big)^2
 \approx\frac{A^2}{\sigma^2a^3}\int\frac{x^2}{s^4}\,e^{-\|\mathbf r\|^2/s^2}\,\mathrm d\mathbf r .\]</div>
 <p><span class="math">\(e^{-\|\mathbf r\|^2/s^2}\)</span> 是變異數 <span class="math">\(s^2/2\)</span> 的高斯，積分是 <span class="nb"><span class="math">\(\pi^{3/2}s^3\)</span>，</span>乘上 <span class="math">\(x^2\)</span> 的平均 <span class="nb"><span class="math">\(s^2/2\)</span>：</span></p>
@@ -267,7 +267,7 @@
 <p>所以把 <span class="math">\(z\)</span> 移到鄰居的加權平均，等於沿 <span class="math">\(\nabla\hat f\)</span> 走一步，步長 <span class="math">\(h^2/\hat f(z)\)</span> 在稀疏處較大、稠密處較小（<a class="cite" href="#ref-comaniciu2002">Comaniciu &amp; Meer, 2002</a>）。高斯核下每一步 <span class="math">\(\hat f\)</span> 都不下降，最後停在局部極大。換成均勻核，就是反覆取半徑內的平均。</p>
 </div></details>
 <p>DBSCAN 把鄰近的稠密點串成一群（<a class="cite" href="#ref-schubert2017dbscan">Schubert et al., 2017</a>）。兩顆原子的高機率區一旦相連，就會被併成同一群。Cryo2Struct 的合併只做一次平均，可以看成 mean shift 走一步的近似。</p>
-<p>三者都先用固定門檻。換一張品質較差的密度圖，網路整體的機率降低，同一個門檻就可能刪掉所有原子。</p>
+<p>這幾種做法都先用固定門檻。換一張品質較差的密度圖，網路整體的機率降低，同一個門檻就可能刪掉所有原子。</p>
 </section>
 <section id="adaptive"><h2><span class="sec-num">R13.4</span>自適應門檻與回饋式抑制</h2>
 <p>傅慧晴的論文改用序列長度決定門檻。蛋白質序列是已知的，它有 <span class="math">\(N\)</span> 個殘基，就應該有 <span class="math">\(N\)</span> 個 Cα。令</p>
@@ -293,7 +293,7 @@ r_k\ \text{並停止}, &amp; \text{其他}.
 \end{cases}\]<span class="eqno">(R13.3)</span></div>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>0.8 與 1.2 為什麼合理</span></summary><div class="fold-body">
 <p>NMS 保留的點彼此距離都超過 <span class="nb"><span class="math">\(r\)</span>。</span>若候選點填滿一個體積 <span class="nb"><span class="math">\(\Omega\)</span>，</span>保留數大致正比於 <span class="nb"><span class="math">\(\Omega/r^3\)</span>。</span>半徑乘 1.2，數目變成 <span class="math">\(1.2^{-3}\approx0.58\)</span> 倍；乘 0.8，變成 <span class="math">\(0.8^{-3}\approx1.95\)</span> 倍。</p>
-<p>剛超過上界 <span class="math">\(1.5N_t\)</span> 時，下一步約為 <span class="nb"><span class="math">\(0.87N_t\)</span>；</span>剛低於下界 <span class="math">\(0.7N_t\)</span> 時，下一步約為 <span class="nb"><span class="math">\(1.37N_t\)</span>。</span>兩者都落回範圍內，不會來回跳動。離範圍很遠時需要好幾步，五次最多讓半徑變成 <span class="math">\(1.2^{4}\approx2.1\)</span> 倍或 <span class="math">\(0.8^{4}\approx0.41\)</span> 倍。</p>
+<p>剛超過上界 <span class="math">\(1.5N_t\)</span> 時，下一步約為 <span class="nb"><span class="math">\(0.87N_t\)</span>；</span>剛低於下界 <span class="math">\(0.7N_t\)</span> 時，下一步約為 <span class="nb"><span class="math">\(1.37N_t\)</span>。</span>兩者都落回範圍內，不會來回跳動。離範圍很遠時需要好幾步。最多迭代五次，中間調整四次，半徑最多變成 <span class="math">\(1.2^{4}\approx2.1\)</span> 倍或 <span class="math">\(0.8^{4}\approx0.41\)</span> 倍。</p>
 <p>候選點若是一團一團分開的，<span class="math">\(r\)</span> 只要大過團的大小、小於團的間距，保留數就等於團數，與 <span class="math">\(r\)</span> 無關。</p>
 </div></details>
 <div class="steps" id="st-nms_steps" role="group" aria-label="回饋式 NMS，由 1.1 Å 開始">
@@ -544,7 +544,7 @@ r_k\ \text{並停止}, &amp; \text{其他}.
 </table></div>
 <p>四種上游模型全部改善，原本的輸出越冗餘，改善越多。中間那欄是選超參數用的 10 張圖；最右欄的 EMD-14147 沒有參與選參數，改善的方向相同。</p>
 <h3>三種主鏈原子</h3>
-<p>同時處理 Cα、C、N 時，EMD-14147 的平均 IoU 在第一版由 0.14 變成 0.15，第二版由 0.07 變成 0.17。拆開來看，自適應分群主要影響 Cα，幾何配對則增加 C 與 N 的配對數。目前改善主要來自 Cα，C 與 N 還有空間。</p>
+<p>同時處理 Cα、C、N 時，EMD-14147 的平均 IoU 在 Cryo2Struct 第一版由 0.14 變成 0.15，第二版由 0.07 變成 0.17。拆開來看，自適應分群主要影響 Cα，幾何配對則增加 C 與 N 的配對數。目前改善主要來自 Cα，C 與 N 還有空間。</p>
 <h3>原子定位變準之後，下一個瓶頸在主鏈搜尋</h3>
 <p>TM-score （<a class="cite" href="#ref-zhang2004tm">Zhang &amp; Skolnick, 2004</a>）衡量整條鏈的走向：</p>
 <div class="math-block numbered" id="eq-tm" tabindex="0">\[\mathrm{TM}=\max_{\text{疊合}}\frac1L\sum_{i}\frac1{1+(d_i/d_0)^2},\qquad d_0=1.24\sqrt[3]{L-15}-1.8 .\]<span class="eqno">(R13.5)</span></div>
@@ -590,10 +590,10 @@ r_k\ \text{並停止}, &amp; \text{其他}.
 <p>距離偏離 <span class="math">\(\Delta\)</span> 時，對數轉移機率少掉 <span class="nb"><span class="math">\(\Delta^2/2\sigma_T^2\)</span>。</span>正確的鄰居平均就會被扣 <span class="nb"><span class="math">\(0.41^2/(2\times0.36^2)\approx0.64\)</span>，</span>偏離兩個標準差時扣 2.6。把 <span class="math">\(\lambda_{\rm hmm}\)</span> 提高到 30，<span class="math">\(\sigma_T=1.08\)</span> Å，扣分降到九分之一；代價是距離不對的鄰居也較容易通過。</p>
 </div></details>
 <p>以模擬的螺旋檢查，取整數後相鄰 Cα 距離的標準差是 0.43 Å，和估計相符。原本的流程取一團體素的平均，誤差較小；改用單一體素之後，同一個轉移寬度就偏緊。這是本頁依兩邊的設定推得的解釋，論文沒有單獨檢驗它。</p>
-<p>論文的消融實驗和這個方向一致。只加幾何配對時 TM-score 與原流程相同，換上新的分群才下降；把 <span class="math">\(\lambda_{\rm hmm}\)</span> 由 10 提高到 30–40，10 張圖的平均 TM-score 回升約 0.04，EMD-14147 在 30 時由 0.18 回到 0.25，仍低於原流程的 0.49。</p>
+<p>論文的消融實驗和這個方向一致：把 <span class="math">\(\lambda_{\rm hmm}\)</span> 由 10 提高到 30–40，10 張圖的平均 TM-score 回升約 0.04，EMD-14147 在 30 時由 0.18 回到 0.25，仍低於原流程的 0.49。</p>
 <p>最終流程在 11 個樣本的 Phenix RMSD 都比原流程大；兩邊配對到的原子數不同，改良流程多配到了一些原子，所以要連同配對數一起看。</p>
 <p>定稿摘要的結論是：局部的原子配置與配對完整度可以改善，整體拓樸的提升還不一致，主鏈搜尋與序列比對是下一個要處理的環節。</p>
-<p>論文還找到兩個容易忽略、卻影響很大的細節。FASTA 檔的鏈標籤解析錯誤會讓多鏈樣本對錯序列，修正之後，兩個樣本的 TM-score 由 0.10 變成 0.24、0.08 變成 0.25，不必改動任何原子。CryoAtom 換亂數種子重跑，同一樣本的 TM-score 在 0.63 到 0.80 之間變動，所以比較方法時要多跑幾個種子。</p>
+<p>論文還找到兩個容易忽略、卻影響很大的細節。FASTA 檔的鏈標籤解析錯誤會讓多鏈樣本對到錯的序列，修正之後，兩個樣本的 TM-score 由 0.10 變成 0.24、0.08 變成 0.25，不必改動任何原子。CryoAtom 換亂數種子重跑，同一樣本的 TM-score 在 0.63 到 0.80 之間變動，所以比較方法時要多跑幾個種子。</p>
 </section>
 <section id="relation"><h2><span class="sec-num">R13.7</span>和其他方法的關係</h2>
 <ul>
@@ -607,7 +607,7 @@ r_k\ \text{並停止}, &amp; \text{其他}.
 <p>有了密度圖與原子模型，就能問化學問題。顆粒型甲烷單加氧酶（particulate methane monooxygenase，pMMO）把甲烷轉成甲醇，活性中心有銅，但銅在哪裡、有幾個一直有爭議。這個研究以單粒子 cryo-EM 解出 2.5 Å 的結構（<a class="cite" href="#ref-pmmo2021">Chang et al., 2021</a>）。</p>
 <p>電子看到的是靜電位，銅離子的峰值和氮原子接近，不像 X 光那樣特別亮。只調高等值面門檻找不到銅。論文改用定量的靜電位剖面：取出未歸屬密度的數值，和附近配位的氮原子比較。</p>
 <ul>
-<li><strong>A 位。</strong> 候選銅的峰值是 2.52，兩個配位氮是 2.19 與 2.06，比值約 1.20；孤立原子的理論值略小於 1.40。論文據此認為這是一顆銅。</li>
+<li><strong>A 位。</strong> 候選銅的峰值是 2.52，兩個配位氮是 2.19 與 2.06。銅的峰值約是兩個氮平均的 1.19 倍（論文寫 1.20）；孤立原子的理論值略小於 1.40。論文據此認為這是一顆銅。</li>
 <li><strong>B 位。</strong> 二維剖面有兩個峰，至少要用兩個高斯才能描述，論文解釋為兩顆銅。這正是<a href="#density">第 R13.2 節</a>兩顆原子能不能分開的問題。</li>
 </ul>
 <p>論文另外在膜內與 PmoB 的 C 端指認了更多銅。剖面分不出一價與二價銅，氧化態是由電子順磁共振等其他實驗推定的。</p>

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>軟體、資料與讀物｜Cryo-EM 計算與統計自學</title><meta name="description" content="依流程順序整理常用工具，說明它背後是哪一種估計方法、什麼時候選它，以及到哪裡拿資料。">
+<title>軟體、資料與讀物｜Cryo-EM 計算與統計自學</title><meta name="description" content="依流程順序整理常用工具，說明每個工具背後是哪一種估計方法、什麼時候選用，以及到哪裡拿資料。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
@@ -12,7 +12,7 @@
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
 <nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details open><summary>查閱</summary><a href="tools_data.html" aria-current="page"><span>A1</span>軟體與資料</a><div class="side-secs"><a href="#platforms">先認識幾個整合平台</a><a href="#steps">依步驟選工具</a><a href="#data">公開資料</a><a href="#reading">讀物</a></div><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">查閱　A1</div><h1>軟體、資料與讀物</h1>
-<p class="sub">依流程順序整理常用工具，說明它背後是哪一種估計方法、什麼時候選它，以及到哪裡拿資料。</p></header>
+<p class="sub">依流程順序整理常用工具，說明每個工具背後是哪一種估計方法、什麼時候選用，以及到哪裡拿資料。</p></header>
 <article><div class="intro"><p>這一頁從<a href="https://github.com/phonchi/Computational-CryoEM">Computational-CryoEM</a>清單挑出和本站各章直接相關的項目。清單本身收錄更多方法，也持續更新，找最新的論文與程式碼時從那裡開始。</p>
 </div>
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#platforms"><span>A1.1</span>先認識幾個整合平台</a><a href="#steps"><span>A1.2</span>依步驟選工具</a><a href="#data"><span>A1.3</span>公開資料</a><a href="#reading"><span>A1.4</span>讀物</a></div></nav>
@@ -160,7 +160,7 @@ conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </
 </tr>
 <tr>
 <td>Topaz （<a class="cite" href="#ref-bepler2019">Bepler et al., 2019</a>）</td>
-<td>正例與未標記資料學習</td>
+<td>只用正例與未標記資料學習</td>
 <td>只標了少量粒子</td>
 </tr>
 <tr>
@@ -198,7 +198,7 @@ conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </
 </tr>
 <tr>
 <td>CL2D （<a class="cite" href="#ref-sorzano2010">Sorzano et al., 2010</a>）</td>
-<td>階層分裂，用 correntropy 取代平方距離</td>
+<td>階層分裂，用相關熵（correntropy）取代平方距離</td>
 <td>想要大量、大小相近的類別</td>
 </tr>
 <tr>
@@ -353,7 +353,7 @@ conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </
 <tr>
 <td><a href="https://github.com/3dem/model-angelo">ModelAngelo</a> （<a class="cite" href="#ref-jamali2024">Jamali et al., 2024</a>）</td>
 <td>圖神經網路加隱藏馬可夫模型</td>
-<td>約 4 Å 以內、想自動建模或辨認未知蛋白</td>
+<td>解析度約 4 Å 或更好、想自動建模或辨認未知蛋白</td>
 </tr>
 <tr>
 <td>Phenix （<a class="cite" href="#ref-afonine2018">Afonine et al., 2018</a>）、Coot</td>

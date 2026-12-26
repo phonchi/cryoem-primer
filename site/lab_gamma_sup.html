@@ -10,7 +10,7 @@
 </head>
 <body class="z-lab"><a class="skip" href="#main">跳到內容</a>
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
-<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html" aria-current="page"><span>R4</span>γ-SUP 分群</a><div class="side-secs"><a href="#problem">問題：很多小類別，加上不屬於任何類別的影像</a><a href="#divergence">用 γ-divergence 量兩個分布的差距</a><a href="#weight">從 q-Gaussian 推出權重</a><a href="#sup">從逐一估計到自我更新</a><a href="#phase">τ 怎麼選：相變</a><a href="#algorithm">演算法與計算量</a><a href="#four">重現論文的四群模擬</a><a href="#outlier">離群影像：沒對齊的粒子</a><a href="#paper">論文的影像實驗</a><a href="#limits">後續發展：把對齊一起處理</a></div><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
+<nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html" aria-current="page"><span>R4</span>γ-SUP 分群</a><div class="side-secs"><a href="#problem">問題：很多小類別，加上不屬於任何類別的影像</a><a href="#divergence">用 γ-divergence 量兩個分布的差距</a><a href="#weight">從 q-高斯 推出權重</a><a href="#sup">從逐一估計到自我更新</a><a href="#phase">τ 怎麼選：相變</a><a href="#algorithm">演算法與計算量</a><a href="#four">重現論文的四群模擬</a><a href="#outlier">離群影像：沒對齊的粒子</a><a href="#paper">論文的影像實驗</a><a href="#limits">後續發展：把對齊一起處理</a></div><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R4</div><h1><span class="nb">γ-SUP</span>：不必先給類別數的穩健分群</h1>
 <p class="sub">粒子影像的類別又多又小，還混著沒對齊的影像。γ-SUP 讓每張影像自己移向鄰居，離得太遠的影像權重直接是 0。</p><div class="box win"><div class="box-label">核心優勢</div>
 <p>不必給類別數，也不必挑起始中心；離得太遠的影像權重恰好是 0。論文刻意讓兩成影像沒對齊時，SNR 0.19 下 γ-SUP 一張都沒有分錯，給了正確類別數的 CL2D 則有四百多張正常影像跟著分錯。</p>
@@ -19,10 +19,10 @@
 <article><div class="intro"><p>二維分類要把投影方向相近的影像放在一起平均。這一步常用 <span class="math">\(k\)</span>-means 或它的變形，而粒子影像偏偏不符合 <span class="math">\(k\)</span>-means 喜歡的條件：雜訊大、類別多、各類大小懸殊，還有一些影像根本沒對齊。</p>
 <p><a class="cite" href="#ref-chen2014">Chen et al.（2014）</a> 提出的 γ-SUP 處理的是<strong>影像已經對齊之後</strong>的分群。它做了兩個選擇：用 γ-divergence 估計每一群的中心，讓離群點失去影響力；用自我更新程序（self-updating process，SUP）求解，因此不必指定類別數，也沒有隨機的起始中心。這一頁先推導權重，再看演算法、模擬與論文的實驗。</p>
 <div class="box info"><div class="box-label">這一頁的 γ 不是第 8 章的 γ</div>
-<p><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的 <span class="math">\(\gamma=d/n\)</span> 是像素數與張數的比例。這裡的 <span class="math">\(\gamma&gt;0\)</span> 是 γ-divergence 的參數，控制離群點被壓低多少。兩者只是用了同一個字母。實驗室的程式把這個方法叫 rSUP。</p>
+<p><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的 <span class="math">\(\gamma=d/n\)</span> 是像素數與張數的比值。這裡的 <span class="math">\(\gamma&gt;0\)</span> 是 γ-divergence 的參數，控制離群點的權重被壓低多少。兩者只是用了同一個字母。實驗室的程式把這個方法叫 rSUP。</p>
 </div>
 </div>
-<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>R4.1</span>問題：很多小類別，加上不屬於任何類別的影像</a><a href="#divergence"><span>R4.2</span>用 γ-divergence 量兩個分布的差距</a><a href="#weight"><span>R4.3</span>從 q-Gaussian 推出權重</a><a href="#sup"><span>R4.4</span>從逐一估計到自我更新</a><a href="#phase"><span>R4.5</span>τ 怎麼選：相變</a><a href="#algorithm"><span>R4.6</span>演算法與計算量</a><a href="#four"><span>R4.7</span>重現論文的四群模擬</a><a href="#outlier"><span>R4.8</span>離群影像：沒對齊的粒子</a><a href="#paper"><span>R4.9</span>論文的影像實驗</a><a href="#limits"><span>R4.10</span>後續發展：把對齊一起處理</a></div></nav>
+<nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>R4.1</span>問題：很多小類別，加上不屬於任何類別的影像</a><a href="#divergence"><span>R4.2</span>用 γ-divergence 量兩個分布的差距</a><a href="#weight"><span>R4.3</span>從 q-高斯 推出權重</a><a href="#sup"><span>R4.4</span>從逐一估計到自我更新</a><a href="#phase"><span>R4.5</span>τ 怎麼選：相變</a><a href="#algorithm"><span>R4.6</span>演算法與計算量</a><a href="#four"><span>R4.7</span>重現論文的四群模擬</a><a href="#outlier"><span>R4.8</span>離群影像：沒對齊的粒子</a><a href="#paper"><span>R4.9</span>論文的影像實驗</a><a href="#limits"><span>R4.10</span>後續發展：把對齊一起處理</a></div></nav>
 <section id="problem"><h2><span class="sec-num">R4.1</span>問題：很多小類別，加上不屬於任何類別的影像</h2>
 <p>設已經對齊、並降到 <span class="math">\(d\)</span> 維的影像係數是 <span class="nb"><span class="math">\(x_1,\dots,x_n\in\R^d\)</span>。</span>常見的模型是混合分布</p>
 <div class="math-block numbered" id="eq-mix" tabindex="0">\[f(x)=\sum_{k=1}^K\pi_kf(x;\mu_k,\sigma^2),\]<span class="eqno">(R4.1)</span></div>
@@ -30,7 +30,7 @@
 <p><strong>類別數不知道。</strong> 投影方向是連續的，要切成 50 類還是 200 類沒有標準答案。<span class="math">\(K\)</span> 給少了，不同方向會被迫合併；給多了，大類會被拆開。</p>
 <p><strong>結果依賴起點。</strong> <span class="math">\(k\)</span>-means 從 <span class="math">\(K\)</span> 個隨機中心出發。若每類大小相同，<span class="math">\(K\)</span> 個起始點剛好每類落一個的機率是</p>
 <div class="math-block" tabindex="0">\[\frac{K!}{K^K}\approx\sqrt{2\pi K}\,e^{-K},\]</div>
-<p><span class="math">\(K=128\)</span> 時約 <span class="nb"><span class="math">\(10^{-54}\)</span>。</span>某些類別一開始就有兩個中心、某些沒有，後續的局部更新很難搬過去。多跑幾次或改用較分散的起點會改善，但類別越多越不容易。</p>
+<p><span class="math">\(K=128\)</span> 時約 <span class="nb"><span class="math">\(10^{-54}\)</span>。</span>某些類別一開始就有兩個中心、某些沒有，後續的局部更新很難把多出來的中心搬到缺中心的類別。多跑幾次或改用較分散的起點會改善，但類別越多越不容易。</p>
 <p><strong>離群點一定要有去處。</strong> 沒對齊的影像、冰汙染、兩顆黏在一起的粒子，都會被指派到某一類。平均影像對每張成員一視同仁，一個離群點就能把中心拉走。設某類有 <span class="math">\(m\)</span> 張正常影像，中心是 <span class="nb"><span class="math">\(\mu\)</span>，</span>再加入一張在 <span class="math">\(\mu+\Delta\)</span> 的離群影像，樣本平均變成 <span class="nb"><span class="math">\(\mu+\Delta/(m+1)\)</span>。</span><span class="math">\(\Delta\)</span> 有多大，偏移就跟著有多大，沒有上限。</p>
 <p>γ-SUP 對這三點的回答是：每個分量分開估計、每個資料點都當起點、離群點的權重降到 0。</p>
 </section>
@@ -66,7 +66,7 @@ L_\gamma(g)&amp;\approx-\frac1\gamma\ln\Big\{\pi_1\int g^\gamma f_1\Big\}+\frac1
 \end{aligned}\]</div>
 <p>中括號是「資料只有 <span class="nb"><span class="math">\(f_1\)</span>」</span>時的 γ-loss，<span class="math">\(\pi_1\)</span> 只貢獻常數。所以在 <span class="math">\(f_1\)</span> 附近最小化，得到的就是 <span class="math">\(f_1\)</span> 的參數，不必知道 <span class="nb"><span class="math">\(\pi_1\)</span>，</span>也不必知道還有幾個分量。KL 散度的 <span class="math">\(\int f\ln g=\sum_k\pi_k\int f_k\ln g\)</span> 做不到，因為 <span class="math">\(g\)</span> 越小，<span class="math">\(\ln g\)</span> 的絕對值越大，遠處的分量反而貢獻最多。</p>
 </div></details>
-<figure id="fig-locality"><img src="img/lab_gamma_sup/locality.webp" alt="三個常態分量（比例 0.6、0.3、0.1）的一維資料，用單一常態模型去配。γ 很小時只有一個谷，落在全體平均附近；γ 夠大時，每個分量各有一個谷。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R4.1</b>　三個常態分量（比例 0.6、0.3、0.1）的一維資料，用單一常態模型去配。γ 很小時只有一個谷，落在全體平均附近；γ 夠大時，每個分量各有一個谷。</figcaption></figure>
+<figure id="fig-locality"><img src="img/lab_gamma_sup/locality.webp" alt="三個常態分量（比例 0.6、0.3、0.1）的一維資料，用單一常態模型擬合。γ 很小時只有一個谷，落在全體平均附近；γ 夠大時，每個分量各有一個谷。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R4.1</b>　三個常態分量（比例 0.6、0.3、0.1）的一維資料，用單一常態模型擬合。γ 很小時只有一個谷，落在全體平均附近；γ 夠大時，每個分量各有一個谷。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre> γ      局部極小的位置
 0.01    [2.64]
 0.20    [0.12]
@@ -95,12 +95,12 @@ L_\gamma(g)&amp;\approx-\frac1\gamma\ln\Big\{\pi_1\int g^\gamma f_1\Big\}+\frac1
 1.00    [ 0.    5.94 10.78]
 樣本平均 2.88</pre></div></div></details>
 </section>
-<section id="weight"><h2><span class="sec-num">R4.3</span>從 q-Gaussian 推出權重</h2>
-<p>模型 <span class="math">\(g\)</span> 用 q-Gaussian。先把指數函數換成 q 指數</p>
+<section id="weight"><h2><span class="sec-num">R4.3</span>從 q-高斯 推出權重</h2>
+<p>模型 <span class="math">\(g\)</span> 用 q-高斯（q-Gaussian）。先把指數函數換成 q 指數</p>
 <div class="math-block" tabindex="0">\[\exp_q(u)=\{1+(1-q)u\}_+^{1/(1-q)},\qquad \{x\}_+=\max(x,0),\]</div>
-<p><span class="math">\(q\to1\)</span> 時它回到 <span class="nb"><span class="math">\(e^u\)</span>。</span>q-Gaussian 的密度是</p>
+<p><span class="math">\(q\to1\)</span> 時它回到 <span class="nb"><span class="math">\(e^u\)</span>。</span>q-高斯 的密度是</p>
 <div class="math-block" tabindex="0">\[f_q(x;\mu,\Sigma)=\frac{c_{d,q}}{(2\pi)^{d/2}|\Sigma|^{1/2}}\exp_q\{u(x)\},\qquad u(x)=-\tfrac12(x-\mu)\T\Sigma^{-1}(x-\mu).\]</div>
-<p><span class="math">\(q&gt;1\)</span> 時是多變量 <span class="math">\(t\)</span> 分布，尾巴比常態重。γ-SUP 選的是 <span class="nb"><span class="math">\(q&lt;1\)</span>，</span>這時大括號會變成 0：密度只在</p>
+<p><span class="math">\(q&gt;1\)</span> 時是多變量 <span class="math">\(t\)</span> 分布，尾巴比常態重。γ-SUP 選的是 <span class="nb"><span class="math">\(q&lt;1\)</span>，</span>這時大括號裡的量可能是負的，會被截成 0：密度只在</p>
 <div class="math-block" tabindex="0">\[(x-\mu)\T\Sigma^{-1}(x-\mu)&lt;\frac2{1-q}\]</div>
 <p>的範圍內大於 0，稱為緊支撐（compact support）。論文取 <span class="nb"><span class="math">\(\Sigma=\sigma^2I\)</span>，</span>因為高維時整個共變異數矩陣估不準，而目標只是找中心。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>最小 γ-divergence 給出加權平均</span></summary><div class="fold-body">
@@ -180,7 +180,7 @@ w_{ij}^{(\ell)}=\exp_{1-s}\Big(-\frac{\|\mu_i^{(\ell)}-\mu_j^{(\ell)}\|^2}{\tau^
 <div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
 <input type="range" min="0" max="6" value="0" aria-label="步驟"><span class="st-count">1 / 7</span></div>
 <script type="application/json">[{"img": "img/lab_gamma_sup/sup-steps-00.webp", "text": "開始時 40 個點各自是一群。藍、橘是兩個常態群，灰點是雜訊，紅色十字是兩群的樣本平均。", "line": [1]}, {"img": "img/lab_gamma_sup/sup-steps-01.webp", "text": "每個點移到鄰居的加權平均。現在有 37 個不同的位置。", "line": [3, 4, 5]}, {"img": "img/lab_gamma_sup/sup-steps-02.webp", "text": "每個點移到鄰居的加權平均。現在有 26 個不同的位置。", "line": [3, 4, 5]}, {"img": "img/lab_gamma_sup/sup-steps-03.webp", "text": "每個點移到鄰居的加權平均。現在有 16 個不同的位置。", "line": [3, 4, 5]}, {"img": "img/lab_gamma_sup/sup-steps-04.webp", "text": "每個點移到鄰居的加權平均。現在有 13 個不同的位置。", "line": [3, 4, 5]}, {"img": "img/lab_gamma_sup/sup-steps-05.webp", "text": "每個點移到鄰居的加權平均。現在有 13 個不同的位置。", "line": [3, 4, 5]}, {"img": "img/lab_gamma_sup/sup-steps-06.webp", "text": "每個點移到鄰居的加權平均。現在有 11 個不同的位置。位置不再改變，停在同一點的就是同一群。", "line": [6, 7]}]</script></div>
-<p>這個例子仿照論文的示意圖：兩個各 10 點的常態群，中心在 <span class="math">\((0,0)\)</span> 與 <span class="nb"><span class="math">\((2.355,2.355)\)</span>，</span>外圍散落 20 個雜訊點。群內的點幾輪就聚攏；外圍的點自成小群，或孤零零地留在原地，沒有影響到兩個主要的中心。最後得到 11 群，兩個樣本平均離最近的中心不超過 0.42。<span class="math">\(k\)</span>-means 取 <span class="math">\(K=2,3,4\)</span> 時，較差的那個中心分別差了 3.01、2.44 和 2.44，因為雜訊點也得分配出去。</p>
+<p>這個例子仿照論文的示意圖：兩個各 10 點的常態群，中心在 <span class="math">\((0,0)\)</span> 與 <span class="nb"><span class="math">\((2.355,2.355)\)</span>，</span>外圍散落 20 個雜訊點。群內的點幾輪就聚攏；外圍的點自成小群，或孤零零地留在原地，沒有影響到兩個主要的中心。最後得到 11 群，兩個常態群的樣本平均，離最近的中心不超過 0.42。<span class="math">\(k\)</span>-means 取 <span class="math">\(K=2,3,4\)</span> 時，較差的那個中心分別差了 3.01、2.44 和 2.44，因為雜訊點也得分配出去。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>點的移動軌跡</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;資料點怎麼移動：兩群加上散落的雜訊點&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
@@ -248,7 +248,7 @@ k-means K=4： [0.22 2.44]</pre></div></div></details>
 </div></details>
 <figure id="fig-rate"><img src="img/lab_gamma_sup/rate.webp" alt="單一常態群，tau=sqrt2,h=1。資料跟著動時，五輪就縮到 10^-10；資料固定時，每輪只縮成三分之二。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R4.3</b>　單一常態群，<span class="math">\(\tau=\sqrt2\,h=1\)</span>。資料跟著動時，五輪就縮到 <span class="math">\(10^{-10}\)</span>；資料固定時，每輪只縮成三分之二。</figcaption></figure>
 <p>高斯核的這個三次方速率最早由 <a class="cite" href="#ref-carreira2006">Carreira-Perpiñán（2006）</a> 分析。模擬第 4 輪的標準差是 3.7e-04，公式給 3.1e-04。</p>
-<details class="fold codefold"><summary><span class="ftag">程式</span><span>收斂速度的模擬</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;收斂速度：資料跟著動，差距是三次方縮小&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>收斂速度的模擬</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;收斂速度：資料跟著動，差距以三次方縮小&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_gsup</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqdist</span>
 
@@ -317,7 +317,7 @@ k-means K=4： [0.22 2.44]</pre></div></div></details>
 </tr>
 </tbody>
 </table></div>
-<p>blurring mean shift 可以看成更新規則對所有點都相同的 SUP。γ-SUP 的更新式落在這一類；它多給的是權重的來源（最小 γ-divergence 配 q-Gaussian），以及「超過某距離就完全不理會」這個條件。</p>
+<p>blurring mean shift 可以看成更新規則對所有點都相同的 SUP。γ-SUP 的更新式落在這一類；它多給的是權重的來源（最小 γ-divergence 配 q-高斯），以及「超過某距離就完全不理會」這個條件。</p>
 </section>
 <section id="phase"><h2><span class="sec-num">R4.5</span>τ 怎麼選：相變</h2>
 <p><span class="math">\(\tau\)</span> 太小，沒有任何兩張影像互相吸引，<span class="math">\(n\)</span> 張就是 <span class="math">\(n\)</span> 群；<span class="math">\(\tau\)</span> 太大，全部合成一群。中間會有一個突然的轉變，論文把群數對 <span class="math">\(\tau\)</span> 畫成圖，稱為相變圖，並建議從轉變處開始找合適的範圍。</p>
@@ -337,9 +337,9 @@ k-means K=4： [0.22 2.44]</pre></div></div></details>
 <div class="math-block numbered" id="eq-tauc" tabindex="0">\[\tau_c\approx\sigma\sqrt{\frac{2r}{\ln(2mT)}} .\]<span class="eqno">(R4.7)</span></div>
 <p>這個式子說明三件事：</p>
 <ul>
-<li><strong>類別大小幾乎不影響。</strong> <span class="math">\(m\)</span> 在對數裡。用完整的遞迴計算（<span class="nb"><span class="math">\(r=12\)</span>、</span><span class="nb"><span class="math">\(T=30\)</span>）</span>，一類 25 張的臨界 <span class="math">\(\tau\)</span> 是 1.70，400 張是 1.50，差 16 倍的大小只差一成多。所以同一個 <span class="math">\(\tau\)</span> 可以同時處理大類和小類。</li>
+<li><strong>類別大小幾乎不影響。</strong> <span class="math">\(m\)</span> 在對數裡。用完整的遞迴計算（<span class="nb"><span class="math">\(r=12\)</span>、</span><span class="nb"><span class="math">\(T=30\)</span>）</span>，一類 25 張的臨界 <span class="math">\(\tau\)</span> 是 1.70，400 張是 1.50，類別大小差 16 倍，臨界值只差一成多。所以同一個 <span class="math">\(\tau\)</span> 可以同時處理大類和小類。</li>
 <li><strong>維度影響很大。</strong> <span class="math">\(\tau_c\)</span> 隨 <span class="math">\(\sqrt r\)</span> 增加，<span class="nb"><span class="math">\(r=12\)</span>、</span>50、200 分別是 1.64、3.34、6.68。</li>
-<li><strong>上限由類別間距決定。</strong> 類內塌縮之後，剩下的是類別平均之間的吸引。相鄰兩類的平方距離若小於 <span class="nb"><span class="math">\(2r\sigma^2\)</span>，</span>還沒等到類內合併，兩類就先混在一起了。降維把 <span class="math">\(r\)</span> 變小、訊號距離大致不變，正好拉開這兩件事，這就是分群前先降維的理由。</li>
+<li><strong>上限由類別間距決定。</strong> 類內塌縮之後，剩下的是類別平均之間的吸引。相鄰兩類的平方距離若小於 <span class="nb"><span class="math">\(2r\sigma^2\)</span>，</span>還沒等到類內合併，兩類就先混在一起了。降維把 <span class="math">\(r\)</span> 變小、訊號距離大致不變，正好把類內距離和類間距離拉開，這就是分群前先降維的理由。</li>
 </ul>
 <figure id="fig-phase"><img src="img/lab_gamma_sup/phase.webp" alt="20 個方向各 50 張的合成粒子影像，降到 12 維。左：群數在臨界值附近從上百掉到 20 左右，之後和「只拿 20 個類別平均來跑」的結果大致相同。右：和真實類別的一致程度。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R4.4</b>　20 個方向各 50 張的合成粒子影像，降到 12 維。左：群數在臨界值附近從上百掉到 20 左右，之後和「只拿 20 個類別平均來跑」的結果大致相同。右：和真實類別的一致程度。</figcaption></figure>
 <p>影像由 ASPIRE 的 <code>Simulation</code> 產生：<span class="math">\(32\times32\)</span> 像素、離焦 2 μm、SNR 為 0.2，用 MPCA 接 PCA 降維。公式預測的臨界值 1.64 和曲線的轉折吻合。<span class="math">\(\tau=2.0\)</span> 時得到 19 群，調整後 Rand 指數（adjusted Rand index，ARI，1 表示與真值完全相同）是 0.95。</p>
@@ -407,7 +407,7 @@ ARI     0.01  0.13  0.71  0.83  0.91  0.94  0.95  0.90  0.78  0.78  0.30
     <span class="k">return</span> <span class="n">mu</span> <span class="o">*</span> <span class="n">tau</span>                      <span class="c1"># 停在同一處的是同一群</span>
 </code></pre></div>
 <p>每輪要算 <span class="math">\(n(n-1)/2\)</span> 個距離，時間 <span class="nb"><span class="math">\(O(n^2r)\)</span>，</span>存權重要 <span class="math">\(O(n^2)\)</span> 的記憶體。<span class="math">\(n=5{,}000\)</span> 時雙精度權重矩陣是 200 MB，<span class="math">\(n=10^5\)</span> 時是 80 GB，不能直接用。<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>會看到怎麼利用權重的稀疏性，把它降到接近線性。</p>
-<p>停止條件也會影響群數。兩群若相距三、四個 <span class="nb"><span class="math">\(\tau\)</span>，</span>權重約 <span class="math">\(10^{-5}\)</span> 或更小，每輪只靠近一點點。門檻訂得極嚴，迭代幾百輪後它們仍會合併。所以群數要連同 <span class="nb"><span class="math">\(\tau\)</span>、</span>最大輪數和停止門檻一起報告。</p>
+<p>停止條件也會影響群數。兩群若相距三、四個 <span class="nb"><span class="math">\(\tau\)</span>，</span>權重約 <span class="math">\(10^{-5}\)</span> 或更小，每輪只靠近一點點。門檻若訂得極嚴，迭代幾百輪後它們還是會合併。所以群數要連同 <span class="nb"><span class="math">\(\tau\)</span>、</span>最大輪數和停止門檻一起報告。</p>
 </section>
 <section id="four"><h2><span class="sec-num">R4.7</span>重現論文的四群模擬</h2>
 <p>論文 §4.1 比較三種做法的估計效率。每次抽 100 個二維點，來自</p>
@@ -457,7 +457,7 @@ ARI     0.01  0.13  0.71  0.83  0.91  0.94  0.95  0.90  0.78  0.78  0.30
 <li><strong><span class="math">\(k\)</span>-means 給了正確的 <span class="nb"><span class="math">\(K\)</span>，</span>誤差仍然最大。</strong> 80% 的點屬於同一群，<span class="math">\(k\)</span>-means 為了降低平方和，寧可把大群切開。論文在 <span class="math">\(c=4\)</span> 時認為 <span class="math">\(k\)</span>-means 的結果尚可，但均方誤差也是最大；這裡重跑的差距更明顯。</li>
 <li><strong>用 gap statistic （<a class="cite" href="#ref-tibshirani2001gap">Tibshirani et al., 2001</a>）選 <span class="math">\(K\)</span> 也幫不上忙。</strong> 它在 <span class="math">\(c=2\)</span> 時有 97% 選 <span class="nb"><span class="math">\(K=1\)</span>，</span><span class="math">\(c=4\)</span> 時選中 <span class="math">\(K=4\)</span> 的比例只有 7%。</li>
 </ol>
-<p>橫軸要看趨勢，不要逐點對照。論文沒有寫停止條件與判定「同一點」的門檻：它的圖裡，資料固定的版本在 <span class="math">\(\tau\)</span> 約 0.5 時誤差最小，這裡則是一路下降。</p>
+<p>和論文的圖比較時只看趨勢，不要逐點對照。論文沒有寫停止條件與判定「同一點」的門檻：它的圖裡，資料固定的版本在 <span class="math">\(\tau\)</span> 約 0.5 時誤差最小，這裡則是一路下降。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>四個分量的模擬、<span class="math">\(k\)</span>-means 與 gap statistic</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;重現論文 4.1 節：四個分量、樣本數 100、重複 100 次&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_gsup</span><span class="w"> </span><span class="kn">import</span> <span class="n">gamma_sup</span><span class="p">,</span> <span class="n">groups</span>
@@ -510,7 +510,7 @@ c = 4
 <p>論文用兩個數字評分。設真類別是 <span class="nb"><span class="math">\(c_i\)</span>、</span>輸出的群是 <span class="nb"><span class="math">\(\omega_j\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\text{impurity}=n-\sum_j\max_i|c_i\cap\omega_j|,\qquad
 \text{c-impurity}=n-\sum_i\max_j|c_i\cap\omega_j| .\]</div>
-<p>第一個數混進別類的張數，第二個數同類被拆散的張數。只看第一個會被騙：把每張影像各自當成一群，impurity 就是 0。</p>
+<p>第一個算的是混進別類的張數，第二個算的是同類被拆散的張數。只看第一個會被騙：把每張影像各自當成一群，impurity 就是 0。</p>
 <p><span class="math">\(\tau\)</span> 用不看答案的規則決定：掃幾個值，選「至少 10 張的群」最多的那個。<span class="math">\(k\)</span>-means 直接給真正的類別數 20，並重跑 10 次取最好的一次；另外也試 40 與 120，讓它有多餘的群可以收容離群點。</p>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>γ-SUP 選到 τ = 1.7；200 張沒對齊
 方法                    群數  ≥10張   混雜    拆散   離群排除  誤排正常影像  平均影像偏差
@@ -559,7 +559,7 @@ k-means K=20             20      20     232       0      0.00      0.00     0.00
 k-means K=40             40      36     199     145      0.13      0.00     0.001
 k-means K=120           120      46     185     533      0.77      0.32     0.001</pre></div></div></details>
 <h3>換成套件跑一次</h3>
-<p>上面用的是教學版。以實驗室的 RE2DC 套件對同一批影像再跑一次，降維用套件的兩階段降維，分群用動態 γ-SUP。它每輪只看最近的若干個鄰居，而且近鄰搜尋是近似的，作法見<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>。這個套件的原始碼目前沒有公開，下面的程式只列出呼叫方式。</p>
+<p>上面用的是教學版。以實驗室的 RE2DC 套件對同一批影像再跑一次，降維用套件的兩階段降維，分群用動態 γ-SUP。它每輪只看最近的若干個鄰居，而且近鄰搜尋是近似的，做法見<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>。這個套件的原始碼目前沒有公開，下面的程式只列出呼叫方式。</p>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>降維係數的差距（不計正負號） 1.2e-01
 
   τ     教學版 群數  ARI |  套件動態版 群數  ARI
@@ -679,19 +679,19 @@ k-means K=120           120      46     185     533      0.77      0.32     0.00
 </tr>
 </tbody>
 </table></div>
-<p>CL2D 的 643 不代表它把正常影像分錯，而是它只有 128 群，沒有額外的類別放離群影像，這 643 是必然的分數。真正的差別在兩成沒對齊時才明顯：離群影像的基本分是 <span class="nb"><span class="math">\(1410-128=1282\)</span>，</span>CL2D 得到 1703 到 1743，多出的 421 到 461 張是正常影像也跟著分錯了。γ-SUP 是 0、36、214，γ-SUP⁺ 是 0、1、11。</p>
+<p>CL2D 的 643 不代表它把正常影像分錯，而是它只有 128 群，沒有額外的類別放離群影像，這 643 是免不了的。真正的差別在兩成沒對齊時才明顯：這時共 1410 類，只有 128 群時免不了的 impurity 是 <span class="nb"><span class="math">\(1410-128=1282\)</span>，</span>CL2D 得到 1703 到 1743，多出的 421 到 461 張是正常影像也跟著分錯了。γ-SUP 是 0、36、214，γ-SUP⁺ 是 0、1、11。</p>
 <p><strong>相變。</strong> SNR 0.19 時，<span class="math">\(\tau&lt;83\)</span> 得到 6,400 群，<span class="math">\(\tau=83\)</span> 時直接變成 128 群，並維持到 105。<span class="math">\(\tau\)</span> 的數值取決於影像係數的單位，不能搬到別的資料。</p>
 <p><strong>實際影像。</strong> 5,000 張大腸桿菌 70S 核糖體影像，以 SPIDER 粗略對齊，MPCA 降到 <span class="nb"><span class="math">\(15\times15\)</span>，</span>再用 PCA 降到 20 維。取 <span class="nb"><span class="math">\(s=0.025\)</span>、</span><span class="nb"><span class="math">\(\tau=1\)</span>，</span>得到 24 群，每群 23 到 219 張。這裡沒有真值，作者拿平均影像和已知結構的投影比較，屬於定性的檢查。</p>
 </section>
 <section id="limits"><h2><span class="sec-num">R4.10</span>後續發展：把對齊一起處理</h2>
 <p>γ-SUP 最適合類別多、大小懸殊、混有離群影像的資料，粒子影像正是如此。如果資料就是幾個大小相近的常態群，論文建議用一般的分群法即可。</p>
 <p>它會把沒對齊的影像挑出來，下一步自然是把這些影像轉回去。後續有兩條路。一條是在 γ-SUP 外面加上對齊迴圈，用「大小合理的群數」自動選 <span class="nb"><span class="math">\(\tau\)</span>，</span>並把 <span class="math">\(O(n^2)\)</span> 的計算降下來，這是<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>的 RE2DC。</p>
-<p>另一條是 γ-EM。錢映伶的碩士論文（<a class="cite" href="#ref-chien2023gammaem">錢映伶, 2023</a>）研究怎麼加速它。依公開摘要與目次，γ-EM 建立在同樣的兩個基礎上：q-Gaussian 與 γ-divergence。它和 γ-SUP 一樣對離群值較不敏感、能自動決定群數，並以期望值最大化的方式進行參數估計（見<a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a>），和最大概似二維分類（ML2D）處理的是同一個問題。這篇論文用四件事縮短運算時間並改善分群：</p>
+<p>另一條是 γ-EM。錢映伶的碩士論文（<a class="cite" href="#ref-chien2023gammaem">錢映伶, 2023</a>）研究怎麼加速它。依公開摘要與目次，γ-EM 建立在同樣的兩個基礎上：q-高斯 與 γ-divergence。它和 γ-SUP 一樣對離群值較不敏感、能自動決定群數，並用期望最大化估計參數（見<a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a>），和最大概似二維分類（ML2D）處理的是同一個問題。這篇論文用四個做法縮短運算時間並改善分群：</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
 <th>步驟</th>
-<th>作法</th>
+<th>做法</th>
 <th>目的</th>
 </tr>
 </thead>
@@ -722,13 +722,13 @@ k-means K=120           120      46     185     533      0.77      0.32     0.00
 <div class="box key"><div class="box-label">這一頁的重點</div>
 <ul>
 <li>γ-divergence 對遠處的資料不敏感，所以可以用單一分量的模型逐一找出混合分布的各個中心。</li>
-<li>配上 <span class="math">\(q&lt;1\)</span> 的 q-Gaussian，估計式變成加權平均，距離超過 <span class="math">\(\tau/\sqrt s\)</span> 的權重是 0。</li>
+<li>配上 <span class="math">\(q&lt;1\)</span> 的 q-高斯，估計式變成加權平均，距離超過 <span class="math">\(\tau/\sqrt s\)</span> 的權重是 0。</li>
 <li>讓資料跟著中心一起移動，收斂從線性變成三次方，每張影像都是起點，群數由資料決定。</li>
 <li><span class="math">\(\tau\)</span> 決定結果。類內合併會突然發生，臨界值隨 <span class="math">\(\sqrt r\)</span> 增加，對類別大小不敏感。</li>
 <li>類別多、大小懸殊、有離群影像時，它的優勢最明顯：不必給類別數，還能把多數離群影像挑出來，不讓它們混進類別平均。</li>
 </ul>
 </div>
-<p>降維的部分見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>與<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>，二維分類的其他作法見<a title="二維分類" href="classification_2d.html">第 9 章</a>。下一頁<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>把 γ-SUP 放進完整的對齊與分類流程。</p>
+<p>降維的部分見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>與<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>，二維分類的其他做法見<a title="二維分類" href="classification_2d.html">第 9 章</a>。下一頁<a title="二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC" href="lab_alignment.html">對齊與 RE2DC</a>把 γ-SUP 放進完整的對齊與分類流程。</p>
 </section>
 <section id="refs"><h2>參考文獻</h2><ol class="refs"><li id="ref-carreira2006">Carreira-Perpiñán, M. Á. (2006). <a href="https://doi.org/10.1145/1143844.1143864">Fast nonparametric clustering with Gaussian blurring mean-shift</a>. <i>Proceedings of the 23rd international conference on Machine learning - ICML &#x27;06</i>, 153–160.</li><li id="ref-chen2015bms">Chen, T. (2015). <a href="https://doi.org/10.1007/s10463-013-0443-8">On the convergence and consistency of the blurring mean-shift process</a>. <i>Annals of the Institute of Statistical Mathematics</i>, 67(1), 157–176.</li><li id="ref-chen2014">Chen, T., Hsieh, D., Hung, H., Tu, I., Wu, P., Wu, Y., Chang, W., Huang, S. (2014). <a href="https://doi.org/10.1214/13-AOAS680">$\gamma$-SUP: A Clustering Algorithm for Cryo-Electron Microscopy Images of Asymmetric Particles</a>. <i>The Annals of Applied Statistics</i>, 8(1), 259–285.</li><li id="ref-fujisawa2008">Fujisawa, H., Eguchi, S. (2008). <a href="https://doi.org/10.1016/j.jmva.2008.02.004">Robust parameter estimation with a small bias against heavy contamination</a>. <i>Journal of Multivariate Analysis</i>, 99(9), 2053–2081.</li><li id="ref-fukunaga1975">Fukunaga, K., Hostetler, L. (1975). <a href="https://doi.org/10.1109/tit.1975.1055330">The estimation of the gradient of a density function, with applications in pattern recognition</a>. <i>IEEE Transactions on Information Theory</i>, 21(1), 32–40.</li><li id="ref-shiu2015">Shiu, S., Chen, T. (2015). <a href="https://doi.org/10.1080/00949655.2015.1049605">On the strengths of the self-updating process clustering algorithm</a>. <i>Journal of Statistical Computation and Simulation</i>, 86(5), 1010–1031.</li><li id="ref-sorzano2010">Sorzano, C. O. S., Bilbao-Castro, J. R., Shkolnisky, Y., Alcorlo, M., Melero, R., Caffarena-Fernandez, G., Li, M., …, Carazo, J. M. (2010). <a href="https://doi.org/10.1016/j.jsb.2010.03.011">A Clustering Approach to Multireference Alignment of Single-Particle Projections in Electron Microscopy</a>. <i>Journal of Structural Biology</i>, 171, 197–206.</li><li id="ref-tibshirani2001gap">Tibshirani, R., Walther, G., Hastie, T. (2001). <a href="https://doi.org/10.1111/1467-9868.00293">Estimating the Number of Clusters in a Data Set Via the Gap Statistic</a>. <i>Journal of the Royal Statistical Society Series B: Statistical Methodology</i>, 63(2), 411–423.</li><li id="ref-cheng1995">Yizong Cheng (1995). <a href="https://doi.org/10.1109/34.400568">Mean shift, mode seeking, and clustering</a>. <i>IEEE Transactions on Pattern Analysis and Machine Intelligence</i>, 17(8), 790–799.</li><li id="ref-chien2023gammaem">錢映伶 (2023). <a href="https://ethesys.lis.nsysu.edu.tw/ETD-db/ETD-search-c/view_etd?URN=etd-0610123-135454">透過加速 γ-EM 演算法提高 Cryo-EM 2D 分類效能</a>. <i>國立中山大學應用數學系</i>.　碩士論文</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_2sdr.html"><small>上一章</small>2SDR：先壓列與行，再壓主成分</a><a class="next" href="lab_alignment.html"><small>下一章</small>二維對齊與分類：從 Cryo-RALib、rAMI 到 RE2DC</a></nav></article>
 <footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>

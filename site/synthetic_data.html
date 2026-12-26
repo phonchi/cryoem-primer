@@ -64,8 +64,8 @@
 各類張數 [139, 101, 30, 30]</pre></div></div></details>
 <h3>投影方向要怎麼抽</h3>
 <p>旋轉用三個角 <span class="math">\((\mathrm{rot},\mathrm{tilt},\mathrm{psi})\)</span> 表示，前兩個決定投影方向。想要方向在球面上均勻，三個角各自均勻抽樣是錯的。</p>
-<details class="fold proof"><summary><span class="ftag">推導</span><span>球面均勻等價於 <span class="math">\(\cos(\mathrm{tilt})\)</span> 均勻</span></summary><div class="fold-body">
-<p>球面上的面積元素是 <span class="nb"><span class="math">\(\sin\theta\,d\theta\,d\varphi\)</span>，</span><span class="math">\(\theta\)</span> 是 tilt，<span class="math">\(\varphi\)</span> 是 rot，總面積 <span class="nb"><span class="math">\(4\pi\)</span>。</span>均勻分布在 <span class="math">\((\theta,\varphi)\)</span> 上的密度是</p>
+<details class="fold proof"><summary><span class="ftag">推導</span><span>球面均勻時，<span class="math">\(\cos(\mathrm{tilt})\)</span> 是均勻分布</span></summary><div class="fold-body">
+<p>球面上的面積元素是 <span class="nb"><span class="math">\(\sin\theta\,d\theta\,d\varphi\)</span>，</span><span class="math">\(\theta\)</span> 是 tilt，<span class="math">\(\varphi\)</span> 是 rot，總面積 <span class="nb"><span class="math">\(4\pi\)</span>。</span>球面上的均勻分布換成 <span class="math">\((\theta,\varphi)\)</span> 座標後，聯合機率密度是</p>
 <div class="math-block" tabindex="0">\[f(\theta,\varphi)=\frac{\sin\theta}{4\pi}=\underbrace{\frac{1}{2\pi}}_{\varphi}\cdot\underbrace{\frac{\sin\theta}2}_{\theta} .\]</div>
 <p>令 <span class="nb"><span class="math">\(u=\cos\theta\)</span>，</span><span class="nb"><span class="math">\(|du|=\sin\theta\,d\theta\)</span>，</span>所以</p>
 <div class="math-block" tabindex="0">\[f_U(u)=\frac{\sin\theta}2\cdot\frac1{\sin\theta}=\frac12,\qquad u\in[-1,1].\]</div>
@@ -74,9 +74,9 @@
 <figure id="fig-views"><img src="img/synthetic_data/views.webp" alt="左、中：各 1,500 個方向，由側面看球面。右：把點數除以面積之後的密度。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 17.2</b>　左、中：各 1,500 個方向，由側面看球面。右：把點數除以面積之後的密度。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>落在兩極 30° 以內的比例：理論 13.4%；tilt 均勻 33.0%；cos(tilt) 均勻 13.3%；ASPIRE 13.0%</pre></div>
 <p>兩極 30° 以內只占球面的 13.4%，tilt 均勻時卻有 33% 的影像落在那裡。這等於人為造成投影方向不均，重建後的解析度會隨方向改變（<a title="三維精修：交替更新、過度擬合與品質控制" href="refinement.html">第 12 章</a>），而且原因很難從結果看出來。</p>
-<p>隨機抽樣還有一個特性：有限個方向一定有疏有密。這不是錯誤，真實資料也是這樣。如果研究的問題需要排除疏密的影響，可以改用規則的球面格點，但要記得它的行為比獨立抽樣整齊。</p>
+<p>隨機抽樣還有一個特性：有限個方向一定有疏有密。這不是錯誤，真實資料也是這樣。如果研究的問題需要排除疏密的影響，可以改用規則的球面格點，但要記得，規則格點的分布比獨立隨機抽樣得到的方向更均勻。</p>
 <h3>位移、CTF 與兩種構形</h3>
-<p>位移從標準差 1.5 像素的常態分布抽。每張影像從八個離焦值（1.0 到 2.6 µm）中隨機取一個。離焦不同，CTF 的零點就落在不同頻率，合併之後才沒有哪個頻率全部是 0。</p>
+<p>位移從標準差 1.5 像素的常態分布抽。每張影像從八個離焦值（1.0 到 2.6 µm）中隨機取一個。離焦不同，CTF 的零點就落在不同頻率，合併不同離焦的影像後，就能用其他影像的訊號補足某張影像在 CTF 零點缺少的資訊。</p>
 <p>密度圖是假分子，由 64 個小高斯球組成。構形 A 與 B 只差一條手臂轉了 50 度。另外加入兩種不該存在的影像：什麼都沒有的空框，以及一團沒有細節的聚集體。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -122,7 +122,7 @@
 <h3>訊雜比要先說清楚</h3>
 <p>最常見的定義是變異數的比，</p>
 <div class="math-block" tabindex="0">\[\mathrm{SNR}=\frac{\Var(\text{乾淨影像})}{\Var(\text{雜訊})} .\]</div>
-<p>這個數字有三個含糊的地方。第一，它隨方框大小改變：方框變大，背景變多，訊號的變異數下降，粒子卻沒有變難。第二，它是整批影像的平均，每張影像投影的大小不同，各自的訊雜比也不同。第三，雜訊有顏色時，它和偵測的難易沒有固定的關係。</p>
+<p>這個數字有三個含糊的地方。第一，它隨方框大小改變：方框變大，背景變多，訊號的變異數下降，但偵測同一顆粒子並沒有變得更難。第二，它是整批影像的平均，每張影像投影的大小不同，各自的訊雜比也不同。第三，雜訊是有色雜訊時，整體訊雜比和偵測的難易程度沒有固定的關係。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>有色雜訊下，真正有用的量是逐頻率的比</span></summary><div class="fold-body">
 <p>已知模板 <span class="nb"><span class="math">\(T\)</span>，</span>雜訊係數 <span class="math">\(\widehat\varepsilon(k)\)</span> 獨立，變異數 <span class="nb"><span class="math">\(\sigma^2(k)\)</span>。</span>取線性統計量 <span class="nb"><span class="math">\(s=\operatorname{Re}\sum_kw(k)\overline{\widehat T(k)}\,\widehat y(k)\)</span>，</span><span class="math">\(w\)</span> 是實數權重。在 <span class="math">\(\widehat y=\widehat T+\widehat\varepsilon\)</span> 之下，</p>
 <div class="math-block" tabindex="0">\[\E s=\sum_kw(k)|\widehat T(k)|^2,\qquad \Var s=\tfrac12\sum_kw(k)^2|\widehat T(k)|^2\sigma^2(k) .\]</div>
@@ -135,7 +135,7 @@
 <div class="math-block numbered" id="eq-dprime" tabindex="0">\[d^2=2\sum_{k}\frac{|\widehat T(k)|^2}{\sigma^2(k)} .\]<span class="eqno">(17.3)</span></div>
 <p>同樣的總變異數，雜訊集中在低頻或平均分散，<span class="math">\(d\)</span> 會差很多。所以報告模擬設定時，至少要寫出方框、遮罩、雜訊的頻譜，以及訊雜比在加入 CTF 之前或之後計算。</p>
 <h3>從背景估雜訊頻譜</h3>
-<p>真實資料不會告訴我們 <span class="nb"><span class="math">\(\sigma^2(k)\)</span>。</span>作法是只看粒子以外的像素。</p>
+<p>真實資料不會告訴我們 <span class="nb"><span class="math">\(\sigma^2(k)\)</span>。</span>做法是只看粒子以外的像素。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>遮罩外的功率是模糊過的雜訊頻譜</span></summary><div class="fold-body">
 <p>令 <span class="math">\(m(x)\in\{0,1\}\)</span> 是背景的遮罩，<span class="nb"><span class="math">\(b=m\,\varepsilon\)</span>，</span>這裡用不除以 <span class="math">\(L\)</span> 的 DFT。實空間相乘等於 Fourier 空間卷積，</p>
 <div class="math-block" tabindex="0">\[\widehat b(k)=\frac1{L^2}\sum_{q}\widehat m(k-q)\,\widehat\varepsilon(q).\]</div>
@@ -183,12 +183,12 @@
 <div class="math-block" tabindex="0">\[\sum_k\frac{|\widehat y_i(k)-H_i(k)S_\theta(k)|^2}{\sigma^2(k)}
 =\sum_k\Big|\frac{\widehat y_i(k)}{\sigma(k)}-\frac{H_i(k)}{\sigma(k)}S_\theta(k)\Big|^2
 =\sum_k\big|\widetilde y_i(k)-\widetilde H_i(k)S_\theta(k)\big|^2 .\]</div>
-<p>右邊正是白雜訊、CTF 為 <span class="math">\(\widetilde H_i\)</span> 的概似。<span class="math">\(\sigma(k)\)</span> 只和資料有關，和 <span class="math">\(\theta\)</span> 無關，所以每個 <span class="math">\(\theta\)</span> 的概似值都相同。</p>
+<p>右邊正是白雜訊、CTF 為 <span class="math">\(\widetilde H_i\)</span> 的概似。<span class="math">\(\sigma(k)\)</span> 只和資料有關，和 <span class="math">\(\theta\)</span> 無關，所以白化前後的對數概似只差一個常數，最大概似解與概似比都不變。</p>
 </div></details>
 <p>要點是<strong>影像和 CTF 必須一起除</strong>。只白化影像，模型就不成立，重建的高頻會被放大。兩者一起處理之後，前面各章假設白雜訊的演算法全部可以直接使用。</p>
 </section>
 <section id="pipeline"><h2><span class="sec-num">17.3</span>接成一條流程</h2>
-<p>流程的輸入是影像、CTF 參數與一組粗略的初始姿態。初始姿態本來應該由<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>的方法產生；這裡用真值加上每軸 5 度、0.7 像素的誤差代替，讓後面的步驟可以在一分鐘內跑完。除此之外，流程不使用任何真值。</p>
+<p>流程的輸入是影像、CTF 參數與一組粗略的初始姿態。初始姿態本來應該由<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>的方法產生；這裡改用真實姿態，另加每軸 5 度的旋轉誤差和 0.7 像素的位移誤差，讓後面的步驟可以在一分鐘內跑完。除此之外，流程不使用任何真值。</p>
 <div class="steps" id="st-pipeline-steps" role="group" aria-label="從 1,500 張影像到兩張密度圖">
 <div class="st-title">從 1,500 張影像到兩張密度圖</div>
 <div class="st-main"><div class="st-stage"><img src="img/synthetic_data/pipeline-steps-00.webp" alt="輸入 1500 張影像。流程看不到上方的類別名稱。"></div><div class="pseudo" tabindex="0" id="st-pipeline-steps-ps"><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">讀入影像與 CTF；估雜訊頻譜並白化</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">用初始模型算比對分數，去掉空框與聚集體</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch">姿態固定，兩類 EM</span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:0ch">兩半分開：重建 → 局部搜尋姿態，重複四輪</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:0ch">合併兩半重建，計算 FSC</span></div></div></div>
@@ -205,7 +205,7 @@
 <p>是獨立常態的和，變異數 <span class="nb"><span class="math">\(\sum_k\frac12|T(k)|^2=\frac12\|T\|^2\)</span>。</span>乘上 <span class="math">\(\sqrt2/\|T\|\)</span> 之後變異數是 1，所以 <span class="nb"><span class="math">\(s\sim N(0,1)\)</span>。</span></p>
 <p>影像真的含有 <span class="math">\(T\)</span> 時，<span class="math">\(\operatorname{Re}\langle T+\widetilde\varepsilon,T\rangle=\|T\|^2+\operatorname{Re}\langle\widetilde\varepsilon,T\rangle\)</span>，所以 <span class="nb"><span class="math">\(s\sim N(\sqrt2\|T\|,1)\)</span>。</span>平均就是式 <a class="eqref" href="#eq-dprime">(17.3)</a> 的 <span class="nb"><span class="math">\(d\)</span>。</span></p>
 </div></details>
-<p>分數的單位是標準差，和影像大小、對比、CTF 都無關，門檻因此有明確的意義。這裡不手動設門檻，而是用兩個成分的一維常態混合去擬合全部分數，取後驗機率超過一半的那一群。</p>
+<p>分數的單位是標準差，和影像大小、對比、CTF 都無關，門檻因此有明確的意義。這裡不手動設門檻，而是用含兩個成分的一維常態混合模型擬合所有分數，留下屬於高分成分的後驗機率超過一半的影像。</p>
 <p>嚴格說，<span class="math">\(V_0\)</span> 是由同一批影像重建的，每張影像都對自己的模板有一點貢獻，空框的分數會略高於標準常態。影像很多時這個偏差很小；只有幾十張時，應該把要評分的影像排除在外再重建。</p>
 <p>1,500 張留下 1270 張，好粒子保留 99.8%，壞影像混入 0.4%。這個例子裡挑選很容易，因為空框與聚集體都和粒子差很多。真實資料的壞影像往往是破損的粒子，分數和好粒子重疊。</p>
 <h3>兩類 EM</h3>
@@ -229,7 +229,7 @@ V_c\leftarrow\arg\min_V\sum_i\gamma_{ic}\|\widetilde y_i-\widetilde H_iS_i(V)\|^
   EM 自己求參考圖、真姿態　　　　　99.9%
 角度誤差中位數：初始 7.6°，用真密度圖當參考搜尋四輪後 2.8°</pre></div>
 <p>在這組設定下 <span class="math">\(\|D\|\)</span> 的中位數是 8.2，參考圖與姿態都正確時幾乎不會分錯，所以影像的資訊是夠的。問題出在姿態：不給類別、只給正確的姿態，EM 自己就能分對 99.9%；換成有誤差的初始姿態，只剩 83%。姿態的誤差同時弄糊了參考圖，也讓比對的方向錯開，手臂轉動造成的差異就被蓋過去了。用真類別重建參考圖的那一列，正確率雖高，但每張影像都參與了自己的參考圖，數字偏樂觀。</p>
-<p>所以分類與姿態應該一起更新，這正是<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>裡三維分類的作法。那一章也建議保留機率 <span class="nb"><span class="math">\(\gamma_{ic}\)</span>，</span>不要急著四捨五入成標籤。</p>
+<p>所以分類與姿態應該一起更新，這正是<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>裡三維分類的做法。那一章也建議保留機率 <span class="nb"><span class="math">\(\gamma_{ic}\)</span>，</span>不要急著四捨五入成標籤。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>分類與姿態各自的極限</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;流程停在 80% 與 6 度，是資料的極限還是流程的極限？把參考圖或姿態換成真值再算一次。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
@@ -274,8 +274,9 @@ V_c\leftarrow\arg\min_V\sum_i\gamma_{ic}\|\widetilde y_i-\widetilde H_iS_i(V)\|^
 角度誤差中位數：初始 7.6°，用真密度圖當參考搜尋四輪後 2.8°</pre></div></div></details>
 <h3>兩半分開的局部精修</h3>
 <p>最後把每一類的粒子分成兩半，各自重複四輪「重建、在目前姿態附近搜尋」。每輪比較 27 個旋轉與 9 個位移，步長由 4 度縮到 1.2 度，用到的頻率由第 10 殼放寬到第 17 殼。</p>
-<p>角度誤差的中位數由 7.6 度降到 6.1 度，位移誤差由 0.70 降到 0.39 像素。角度的進步很快就停了，但這不是單張影像的極限：用真密度圖當參考、從同樣的初始姿態搜尋，誤差可以降到 2.8 度。</p>
-<p>差別在參考圖。這裡的參考圖由同一批帶誤差的姿態重建，每一份約 300 張，還混著分錯類的粒子；粒子自己也在參考圖裡，搜尋時會偏向留在原來的姿態。參考圖和姿態很快就彼此一致，再細的格點也推不動。實際的軟體會從低頻開始逐步放寬頻率、對姿態取加權平均而不是只取最好的一個，並使用多得多的粒子，見<a title="三維精修：交替更新、過度擬合與品質控制" href="refinement.html">第 12 章</a>。</p>
+<p>角度誤差的中位數由 7.6 度降到 6.1 度，位移誤差由 0.70 降到 0.39 像素。角度誤差很快就不再下降，但這不是單張影像的極限：用真密度圖當參考、從同樣的初始姿態搜尋，誤差可以降到 2.8 度。</p>
+<p>差別在搜尋時用的參考圖。這裡每一半只有約 300 張影像，重建用的姿態已有誤差，還混著分錯類的粒子。每顆粒子也參與了自己參考圖的重建，所以重新搜尋時，原來的姿態容易得到較高的分數。參考圖和姿態很快就彼此一致，再縮小格點間隔，誤差也不再下降。</p>
+<p>實際的軟體會從低頻開始逐步放寬頻率，重建時讓各個候選姿態依權重共同貢獻，不只用最好的一個，粒子也多得多，見<a title="三維精修：交替更新、過度擬合與品質控制" href="refinement.html">第 12 章</a>。</p>
 <figure id="fig-pipeline"><img src="img/synthetic_data/pipeline.webp" alt="三條曲線：兩個半圖之間、合併後對真值，以及用真姿態與真類別重建時對真值。橫虛線是 0.5 與 0.143。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 17.4</b>　三條曲線：兩個半圖之間、合併後對真值，以及用真姿態與真類別重建時對真值。橫虛線是 0.5 與 0.143。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>影像 1500 張：留下 1270；好粒子保留 99.8%，壞影像混入 0.4%；分類正確率 79.7%
 輪數　角度誤差（度）　位移誤差（像素）
@@ -287,7 +288,7 @@ V_c\leftarrow\arg\min_V\sum_i\gamma_{ic}\|\widetilde y_i-\widetilde H_iS_i(V)\|^
 解析度（Å）　兩半 0.143　對真值 0.5　真參數、對真值 0.5
   構形 A　　  11.2　　  11.7　　　  10.3
   構形 B　　  12.0　　  12.1　　　  10.7</pre></div>
-<p>有真值時，可以直接檢查<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>的門檻。半圖 FSC 等於 0.143 的位置，應該和全圖對真值相關等於 0.5 的位置一致。兩個構形的半圖解析度是 11.2 與 12.0 Å，對真值是 11.7 與 12.1 Å，半圖的數字略為樂觀。兩半並非完全獨立：白化、挑選與分類用的都是全部影像，分錯類的粒子在兩半造成相同的混合。這是<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>說的共同偏差，兩個半圖彼此比較時看不出來。</p>
+<p>有真值時，可以直接檢查<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>的門檻。半圖 FSC 等於 0.143 的位置，應該和全圖對真值相關等於 0.5 的位置一致。兩個構形的半圖解析度是 11.2 與 12.0 Å，對真值是 11.7 與 12.1 Å，半圖的數字略為樂觀。兩半並非完全獨立：白化、挑選與分類用的都是全部影像，分錯類的粒子在兩半造成相同的混合。這是<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>說的共同偏差，只比較兩張半圖，看不出這種偏差。</p>
 <p>灰色虛線是同樣的影像能達到的上限，10.3 與 10.7 Å。現在知道還差多少，接著要問差在哪裡。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>完整流程與逐步核對</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;從 1,500 張影像走到兩張密度圖，每一步都和真值核對。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -327,7 +328,7 @@ V_c\leftarrow\arg\min_V\sum_i\gamma_{ic}\|\widetilde y_i-\widetilde H_iS_i(V)\|^
 真值　真值　估計 　 11.92　　　 11.7
 真值　真值　真值 　 13.33　　　 10.5
 平均貢獻： 挑選 -0.00，類別 +0.16，姿態 +1.37 ；總差距 1.53</pre></div>
-<p>只換一項時，貢獻的大小和「其他步驟目前是不是真值」有關。先換姿態再換類別，和反過來，得到的數字不同。要給每一步一個公平的數字，可以對所有次序平均。這個作法在賽局理論裡叫 Shapley 值。</p>
+<p>只把一個步驟的輸出換成真值時，能改善多少取決於其他步驟是否也已改用真值。先換姿態再換類別，和反過來，得到的數字不同。要給每一步一個公平的數字，可以對所有次序平均。這個做法在賽局理論裡叫 Shapley 值。</p>
 <figure class="dia dia-concept" id="concept-shapley"><div class="scrollx" tabindex="0"><p class="swipe">左右滑動看完整張圖</p><svg viewBox="0 0 740 330" aria-hidden="true"><line x1="150.0" y1="275.0" x2="270.0" y2="205.0" stroke="#c3cede" stroke-width="1.6"/><line x1="150.0" y1="275.0" x2="150.0" y2="125.0" stroke="#c3cede" stroke-width="1.6"/><line x1="150.0" y1="275.0" x2="480.0" y2="275.0" stroke="#c3cede" stroke-width="1.6"/><line x1="480.0" y1="275.0" x2="600.0" y2="205.0" stroke="#c3cede" stroke-width="1.6"/><line x1="480.0" y1="275.0" x2="480.0" y2="125.0" stroke="#c3cede" stroke-width="1.6"/><line x1="150.0" y1="125.0" x2="270.0" y2="55.0" stroke="#c3cede" stroke-width="1.6"/><line x1="150.0" y1="125.0" x2="480.0" y2="125.0" stroke="#c3cede" stroke-width="1.6"/><line x1="480.0" y1="125.0" x2="600.0" y2="55.0" stroke="#c3cede" stroke-width="1.6"/><line x1="270.0" y1="205.0" x2="270.0" y2="55.0" stroke="#c3cede" stroke-width="1.6"/><line x1="270.0" y1="205.0" x2="600.0" y2="205.0" stroke="#c3cede" stroke-width="1.6"/><line x1="600.0" y1="205.0" x2="600.0" y2="55.0" stroke="#c3cede" stroke-width="1.6"/><line x1="270.0" y1="55.0" x2="600.0" y2="55.0" stroke="#c3cede" stroke-width="1.6"/><line x1="174.2" y1="260.9" x2="239.8" y2="222.6" stroke="var(--c-pose)" stroke-width="3"/><polygon points="245.8,219.1 235.9,220.2 240.0,227.2" fill="var(--c-pose)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="224.0" y="260.0" fill="var(--c-pose)" text-anchor="start" font-size="15" font-weight=700>挑選 −0.02</text><line x1="270.0" y1="177.0" x2="270.0" y2="90.0" stroke="var(--c-pose)" stroke-width="3"/><polygon points="270.0,83.0 265.9,92.1 274.1,92.1" fill="var(--c-pose)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="258.0" y="136.0" fill="var(--c-pose)" text-anchor="end" font-size="15" font-weight=700>類別 +0.14</text><line x1="298.0" y1="55.0" x2="565.0" y2="55.0" stroke="var(--c-pose)" stroke-width="3"/><polygon points="572.0,55.0 562.9,50.9 562.9,59.1" fill="var(--c-pose)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="435.0" y="45.0" fill="var(--c-pose)" text-anchor="middle" font-size="15" font-weight=700>姿態 +1.41</text><line x1="178.0" y1="275.0" x2="445.0" y2="275.0" stroke="var(--c-z)" stroke-width="3"/><polygon points="452.0,275.0 442.9,270.9 442.9,279.1" fill="var(--c-z)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="315.0" y="299.0" fill="var(--c-z)" text-anchor="middle" font-size="15" font-weight=700>姿態 +1.33</text><line x1="480.0" y1="247.0" x2="480.0" y2="160.0" stroke="var(--c-z)" stroke-width="3"/><polygon points="480.0,153.0 475.9,162.1 484.1,162.1" fill="var(--c-z)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="492.0" y="206.0" fill="var(--c-z)" text-anchor="start" font-size="15" font-weight=700>類別 +0.19</text><line x1="504.2" y1="110.9" x2="569.8" y2="72.6" stroke="var(--c-z)" stroke-width="3"/><polygon points="575.8,69.1 565.9,70.2 570.0,77.2" fill="var(--c-z)" stroke="none" stroke-width="2" fill-opacity="1" stroke-linejoin="round"/><text x="554.0" y="110.0" fill="var(--c-z)" text-anchor="start" font-size="15" font-weight=700>挑選 +0.01</text><rect x="124.0" y="261.0" width="52.0" height="28.0" rx="7" fill="#fff" fill-opacity="1" stroke="var(--ink)" stroke-width="3"/><text x="150.0" y="280.0" fill="var(--ink)" text-anchor="middle" font-size="15" font-weight=700>11.80</text><rect x="454.0" y="261.0" width="52.0" height="28.0" rx="7" fill="#fff" fill-opacity="1" stroke="#8fa0b8" stroke-width="1.5"/><text x="480.0" y="280.0" fill="var(--ink)" text-anchor="middle" font-size="15">13.13</text><rect x="124.0" y="111.0" width="52.0" height="28.0" rx="7" fill="#fff" fill-opacity="1" stroke="#8fa0b8" stroke-width="1.5"/><text x="150.0" y="130.0" fill="var(--ink)" text-anchor="middle" font-size="15">11.93</text><rect x="454.0" y="111.0" width="52.0" height="28.0" rx="7" fill="#fff" fill-opacity="1" stroke="#8fa0b8" stroke-width="1.5"/><text x="480.0" y="130.0" fill="var(--ink)" text-anchor="middle" font-size="15">13.32</text><rect x="244.0" y="191.0" width="52.0" height="28.0" rx="7" fill="#fff" fill-opacity="1" stroke="#8fa0b8" stroke-width="1.5"/><text x="270.0" y="210.0" fill="var(--ink)" text-anchor="middle" font-size="15">11.78</text><rect x="574.0" y="191.0" width="52.0" height="28.0" rx="7" fill="#fff" fill-opacity="1" stroke="#8fa0b8" stroke-width="1.5"/><text x="600.0" y="210.0" fill="var(--ink)" text-anchor="middle" font-size="15">13.13</text><rect x="244.0" y="41.0" width="52.0" height="28.0" rx="7" fill="#fff" fill-opacity="1" stroke="#8fa0b8" stroke-width="1.5"/><text x="270.0" y="60.0" fill="var(--ink)" text-anchor="middle" font-size="15">11.92</text><rect x="574.0" y="41.0" width="52.0" height="28.0" rx="7" fill="#fff" fill-opacity="1" stroke="var(--ink)" stroke-width="3"/><text x="600.0" y="60.0" fill="var(--ink)" text-anchor="middle" font-size="15" font-weight=700>13.33</text><text x="150.0" y="316.0" fill="var(--ink)" text-anchor="middle" font-size="15">三項都用估計</text><text x="600.0" y="28.0" fill="var(--ink)" text-anchor="middle" font-size="15">三項都換成真值</text></svg></div><figcaption><span class="tag">示意圖</span><b>17-B</b>　八種組合排成立方體，數字是到達的殼層。兩條路徑的起點與終點相同，但同一步換在前面或後面，增加的量不一樣。三步共有六種次序，Shapley 值就是六條路徑的平均。</figcaption></figure>
 <p>令 <span class="math">\(N=\{1,\dots,p\}\)</span> 是所有步驟，<span class="math">\(S(A)\)</span> 是把集合 <span class="math">\(A\)</span> 裡的步驟換成真值之後的成績。對一個次序 <span class="nb"><span class="math">\(\pi\)</span>，</span>令 <span class="math">\(A_i^\pi\)</span> 是排在 <span class="math">\(i\)</span> 之前的步驟，</p>
 <div class="math-block numbered" id="eq-shapley" tabindex="0">\[\phi_i=\frac1{p!}\sum_\pi\big[S(A_i^\pi\cup\{i\})-S(A_i^\pi)\big] .\]<span class="eqno">(17.5)</span></div>
@@ -338,8 +339,8 @@ V_c\leftarrow\arg\min_V\sum_i\gamma_{ic}\|\widetilde y_i-\widetilde H_iS_i(V)\|^
 </div></details>
 <figure id="fig-budget"><img src="img/synthetic_data/budget.webp" alt="換成真值之後增加的殼層數。只換一項、最後才換，以及所有次序的平均。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 17.5</b>　換成真值之後增加的殼層數。只換一項、最後才換，以及所有次序的平均。</figcaption></figure>
 <p>總差距是 1.53 個殼層，姿態占 1.37，類別占 0.16，挑選幾乎是 0。藍色與灰色的長條差距不大，表示這三步的交互作用很小；兩者差很多時，就不能單獨談某一步的貢獻。</p>
-<p>這個結果和直覺不太一樣。分類錯了兩成，損失卻不大，因為兩種構形的主體相同，錯放的粒子對主體仍有貢獻，只有手臂那一塊變糊。FSC 是整張密度圖的平均，反映不出局部的損失。若關心的是手臂，就要在手臂的遮罩內計算 FSC，結論可能反過來。<strong>誤差歸因的答案取決於用什麼指標。</strong></p>
-<p>在這批資料上，花力氣改進挑選不會有回報。換一批壞影像更多、更像粒子的資料，答案又會改變。這張圖的價值在於作法：改進之前先量一次，知道上限在哪裡。</p>
+<p>這個結果和直覺不太一樣。分類錯了兩成，損失卻不大，因為兩種構形的主體相同，錯放的粒子對主體仍有貢獻，只有手臂那一塊變糊。全圖的 FSC 主要由不變的主體決定，反映不出局部的損失。若關心的是手臂，就要在手臂的遮罩內計算 FSC，結論可能反過來。<strong>誤差歸因的答案取決於用什麼指標。</strong></p>
+<p>在這批資料上，花力氣改進挑選不會有回報。換一批壞影像更多、更像粒子的資料，答案又會改變。這張圖的價值在於做法：改進之前先量一次，知道上限在哪裡。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>逐項換成真值</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;把流程的某個輸出換成真值，看最後的解析度改善多少。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -384,7 +385,7 @@ V_c\leftarrow\arg\min_V\sum_i\gamma_{ic}\|\widetilde y_i-\widetilde H_iS_i(V)\|^
 <div class="math-block" tabindex="0">\[\Var\widehat e_j=8\cdot\frac{\tau^2}{16}=\frac{\tau^2}2 .\]</div>
 <p>若一次只改一個因子，需要基準一組、每個因子各一組，共四種設定。同樣做八次實驗，每種設定只能重複兩次，效應的變異數是</p>
 <div class="math-block" tabindex="0">\[\frac{\tau^2}2+\frac{\tau^2}2=\tau^2 .\]</div>
-<p>同樣的計算量，因子設計的變異數只有一半，因為每個效應都用到全部八次實驗。而且不同欄的係數向量互相正交，<span class="nb"><span class="math">\(\sum_xx_j\cdot x_jx_l=\sum_xx_l=0\)</span>，</span>主效應與交互作用可以分開估計。</p>
+<p>同樣的計算量，因子設計的變異數只有一半，因為每個效應都用到全部八次實驗（這裡假設交互作用很小，兩種做法估的效應才會相近）。而且不同欄的係數向量互相正交，<span class="nb"><span class="math">\(\sum_xx_j\cdot x_jx_l=\sum_xx_l=0\)</span>，</span>主效應與交互作用可以分開估計。</p>
 </div></details>
 <figure id="fig-design"><img src="img/synthetic_data/design.webp" alt="左：六個效應與 95% 信賴區間。中：40 組種子，相同與不同種子的比較。右：試了 M 種其實一樣好的設定，只報最好的一次。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 17.6</b>　左：六個效應與 95% 信賴區間。中：40 組種子，相同與不同種子的比較。右：試了 <span class="math">\(M\)</span> 種其實一樣好的設定，只報最好的一次。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>因子               效應    標準誤
@@ -403,7 +404,7 @@ V_c\leftarrow\arg\min_V\sum_i\gamma_{ic}\|\widetilde y_i-\widetilde H_iS_i(V)\|^
 <details class="fold proof"><summary><span class="ftag">推導</span><span>配對抵消共同的波動</span></summary><div class="fold-body">
 <p>兩個方法的成績 <span class="nb"><span class="math">\(A\)</span>、</span><span class="nb"><span class="math">\(B\)</span>，</span>變異數都是 <span class="nb"><span class="math">\(\tau^2\)</span>，</span>相關係數 <span class="nb"><span class="math">\(r\)</span>。</span></p>
 <div class="math-block" tabindex="0">\[\Var(A-B)=\Var A+\Var B-2\Cov(A,B)=2\tau^2(1-r) .\]</div>
-<p>不同種子時 <span class="nb"><span class="math">\(r=0\)</span>，</span>變異數 <span class="nb"><span class="math">\(2\tau^2\)</span>。</span>同一個種子時，角度的疏密與雜訊的起伏對兩者的影響相似，<span class="math">\(r\)</span> 接近 1。</p>
+<p>不同種子時 <span class="nb"><span class="math">\(r=0\)</span>，</span>變異數 <span class="nb"><span class="math">\(2\tau^2\)</span>。</span>同一個種子時，投影方向分布不均與雜訊起伏對兩種方法的影響相似，<span class="math">\(r\)</span> 接近 1。</p>
 <p>重複 <span class="math">\(n\)</span> 次，平均差的標準誤是 <span class="nb"><span class="math">\(s/\sqrt n\)</span>，</span><span class="math">\(s\)</span> 是單次差的標準差。要以 5% 的雙尾檢定、80% 的機率偵測到大小為 <span class="math">\(\delta\)</span> 的差，需要</p>
 <div class="math-block" tabindex="0">\[\frac{\delta}{s/\sqrt n}\ge1.96+0.84
 \quad\Rightarrow\quad n\ge\Big(\frac{2.8\,s}\delta\Big)^2 .\]</div>
@@ -418,7 +419,7 @@ V_c\leftarrow\arg\min_V\sum_i\gamma_{ic}\|\widetilde y_i-\widetilde H_iS_i(V)\|^
 <p>取對數再除以 <span class="nb"><span class="math">\(a\)</span>，</span><span class="nb"><span class="math">\(\E\max_mZ_m\le\frac{\ln M}a+\frac{a\tau^2}2\)</span>。</span>右邊在 <span class="math">\(a=\sqrt{2\ln M}/\tau\)</span> 時最小，得到</p>
 <div class="math-block" tabindex="0">\[\E\max_mZ_m\le\tau\sqrt{2\ln M} .\]</div>
 </div></details>
-<p>單次實驗的標準差是 0.14 個殼層，20 種等價的設定取最好的，平均虛增 0.26 個，已經有影像數加倍的一半。補救很簡單：選設定用一組種子，報告成績用另一組沒看過的種子，並且寫出試過幾種。</p>
+<p>單次實驗的標準差是 0.14 個殼層，20 種等價的設定取最好的，平均虛增 0.26 個，相當於影像數加倍所帶來的改善幅度的一半。補救很簡單：選設定用一組種子，報告成績用另一組沒看過的種子，並且寫出試過幾種。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>因子設計、配對與挑選偏差</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;小型因子設計：訊雜比、影像數、姿態誤差對解析度的影響，以及配對比較與挑選偏差。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -503,7 +504,7 @@ RELION：FSC = 0.5 在 9.9 Å
 <li><strong>構形。</strong> 真實的分子連續地變形，不是兩個固定的形狀。</li>
 <li><strong>參數誤差。</strong> 離焦、像素大小、像差在這裡都是正確的，實際上每個都要估計。</li>
 </ul>
-<p>所以比較穩當的作法是逐步靠近真實情況：</p>
+<p>所以比較穩當的做法是逐步靠近真實情況：</p>
 <ol>
 <li>用本章的小型模擬檢查程式，確認慣例與正負號。</li>
 <li>每次加入一種困難，看方法在哪裡開始失敗。至少有一種要刻意違反方法的假設。</li>
@@ -517,7 +518,7 @@ RELION：FSC = 0.5 在 9.9 Å
 <li>合成資料用來檢查程式、量每一步的損失、比較方法。它不能證明方法在真實資料上有效。</li>
 <li>前向模型用兩條獨立的路徑各算一次。旋轉矩陣轉置、位移與 CTF 的正負號寫錯，程式都不會報錯。</li>
 <li>雜訊頻譜由粒子以外的像素估計。白化時影像與 CTF 要一起除，第 0 殼要特別處理。</li>
-<li>把各步驟輪流換成真值，對所有次序平均，得到加總等於總差距的貢獻。答案會隨指標與資料改變。</li>
+<li>把各步驟輪流換成真值，把每一步在各種次序下帶來的改善量取平均，就得到該步的貢獻。所有步驟的貢獻加起來，剛好等於總差距。答案會隨指標與資料改變。</li>
 <li>流程停下來不代表資料已經用盡。換上真的參考圖或姿態再算一次，才知道卡在哪裡；這個例子卡在姿態。</li>
 <li>因子設計讓每次實驗重複利用，相同種子的配對讓小差異看得見。選設定與報成績要用不同的種子。</li>
 <li>真值另存檔案。寫出的角度、位移與正負號，用往返測試與另一套軟體的重建確認。</li>

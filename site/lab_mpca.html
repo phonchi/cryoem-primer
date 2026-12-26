@@ -13,7 +13,7 @@
 <nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details><summary>單粒子分析</summary><a href="spa_overview.html"><span>1</span>問題總覽</a><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details open><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html" aria-current="page"><span>R2</span>MPCA 理論</a><div class="side-secs"><a href="#model">模型：包住主成分的最小矩陣子空間</a><a href="#population">母體解：MPCA 找的是什麼</a><a href="#algorithm">演算法與計算量</a><a href="#asymptotic">漸近分布</a><a href="#efficiency">和另外兩種 PCA 比效率</a><a href="#test">解釋變異與維度檢定</a><a href="#olivetti">Olivetti 人臉：100 張影像學出 576 個基底</a><a href="#limits">適用設定與未來方向</a><a href="#links">接到主線</a></div><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">我們的研究　R2</div><h1>MPCA 的統計理論：Kronecker 包絡、漸近分布與維度檢定</h1>
 <p class="sub">影像本來是矩陣。這一頁說明多線性主成分分析在母體上找的是什麼、樣本估計有多準，以及為什麼它比另外兩種 PCA 需要的樣本少。</p><div class="box win"><div class="box-label">核心優勢</div>
-<p>估計的參數從 <span class="math">\(pq\)</span> 的量級降到 <span class="math">\(p+q\)</span> 的量級，而且省多少有公式可以算。<span class="math">\(64\times64\)</span> 的影像、訊雜比 0.1 時，把子空間誤差壓到 5%，MPCA 只要 51 張影像，向量化 PCA 要 14,569 張。</p>
+<p>估計的參數從 <span class="math">\(pq\)</span> 的量級降到 <span class="math">\(p+q\)</span> 的量級，而且省多少有公式可以算。<span class="math">\(64\times64\)</span> 的影像、訊雜比 0.1 時，要把子空間誤差壓到 5%，MPCA 只要 51 張影像，向量化 PCA 要 14,569 張。</p>
 </div>
 <div class="hero-f"><span class="math">\(\vec(X)=\vec(M)+(B_0\otimes A_0)\vec(U)+\vec(E)\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究對應的步驟：二維分類</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>位移校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="on cut" aria-current="step"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class=""><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_mpca.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_mpca.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p><a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>介紹過多線性主成分分析（multilinear principal component analysis，MPCA）的交替更新，也看到它在影像很少時比主成分分析（principal component analysis，PCA）準。那裡留下兩個沒有回答的問題：它估計的母體量到底是什麼？準多少，能不能算出來？</p>
@@ -35,7 +35,7 @@
 <p>因此 <span class="math">\(A_0\)</span> 必須包含所有 <span class="math">\(G_j\)</span> 的行空間，<span class="math">\(B_0\)</span> 必須包含所有 <span class="math">\(G_j\T\)</span> 的行空間。最小的選擇是</p>
 <div class="math-block" tabindex="0">\[\operatorname{span}(A_0)=\operatorname{span}[G_1,\dots,G_{r_0}],\qquad
 \operatorname{span}(B_0)=\operatorname{span}[G_1\T,\dots,G_{r_0}\T] .\]</div>
-<p>兩個空間都由 <span class="math">\(\operatorname{span}(\Gamma)\)</span> 唯一決定，換一組 <span class="math">\(\Gamma\)</span> 的基底只是重新組合 <span class="nb"><span class="math">\(G_j\)</span>，</span>不改變它們。</p>
+<p>兩個空間都由 <span class="math">\(\operatorname{span}(\Gamma)\)</span> 唯一決定，換一組 <span class="math">\(\Gamma\)</span> 的基底只是重新組合 <span class="nb"><span class="math">\(G_j\)</span>，</span>不改變這兩個空間。</p>
 </div></details>
 <p>寫成 <span class="nb"><span class="math">\(\Gamma=(B_0\otimes A_0)G\)</span>，</span><span class="nb"><span class="math">\(G\in\R^{p_0q_0\times r_0}\)</span>，</span>並令 <span class="nb"><span class="math">\(\vec(U)=G\nu\)</span>，</span>式 <a class="eqref" href="#eq-pcamodel">(R2.1)</a> 就變成</p>
 <div class="math-block numbered" id="eq-mpcamodel" tabindex="0">\[X=M+A_0UB_0\T+E,\qquad U\in\R^{p_0\times q_0} .\]<span class="eqno">(R2.2)</span></div>
@@ -52,7 +52,7 @@
 <div class="math-block" tabindex="0">\[G_1=\begin{pmatrix}1&amp;0&amp;0\\0&amp;0&amp;0\\0&amp;0&amp;0\end{pmatrix},\qquad
 G_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix}.\]</div>
 <p><span class="math">\(G_1\)</span> 只用到第 1 列第 1 行，<span class="math">\(G_2\)</span> 只用到第 2 列第 2 行。合起來的行空間是前兩個座標，列空間也是，所以 <span class="nb"><span class="math">\(p_0=q_0=2\)</span>，</span>包絡有 4 維。多出來的兩維是第 1 列第 2 行與第 2 列第 1 行，那裡沒有訊號。這是 Kronecker 結構的代價：只要某一列和某一行都用得到，它們的交叉位置就必須一起留下。</p>
-<p>對角線並不比水平線複雜，只是它不順著像素的列與行。以下用 ASPIRE 的 <code>Simulation</code> 產生沒有雜訊的投影影像，量保留 95% 變異各需要幾維。</p>
+<p>對角線並不比水平線複雜，只是它不順著像素的列與行。以下用 ASPIRE 的 <code>Simulation</code> 產生沒有雜訊的投影影像，看兩種方法保留 95% 變異各需要幾維。</p>
 <figure id="fig-envelope"><img src="img/lab_mpca/envelope.webp" alt="左邊三張是三組資料各取一例。右圖比較達到 95% 變異時，兩種子空間各有多少自由參數；縱軸是對數。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R2.1</b>　左邊三張是三組資料各取一例。右圖比較達到 95% 變異時，兩種子空間各有多少自由參數；縱軸是對數。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>保留 95% 變異            PCA 維度   MPCA (k,k)   k×k   參數 PCA / MPCA
 只有位移　　　　           3         3        9      3063 / 174
@@ -123,7 +123,8 @@ G_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix}.\]</
 \text{(2D)²PCA：}\quad&amp;\E\{(X-M)(X-M)\T\}=A_0\E(UU\T)A_0\T+q\,\sigma^2I_p,\\
 \text{MPCA：}\quad&amp;\E\{(X-M)P_{B}(X-M)\T\}=A_0\E(UU\T)A_0\T+\tilde q\,\sigma^2I_p\qquad(\tilde q\ge q_0).
 \end{aligned}\]<span class="eqno">(R2.4)</span></div>
-<p>兩個矩陣的特徵向量相同，特徵值只差常數 <span class="nb"><span class="math">\((q-\tilde q)\sigma^2\)</span>。</span>所以在母體上，兩種方法的答案一樣。差別在雜訊底：(2D)²PCA 把 <span class="math">\(q\)</span> 行的雜訊全部加進來，MPCA 只加 <span class="math">\(\tilde q\)</span> 行。有限樣本下，雜訊底越高，特徵向量的估計變異越大。下一節把這句話變成公式。</p>
+<p>兩個矩陣的特徵向量相同，特徵值只差常數 <span class="nb"><span class="math">\((q-\tilde q)\sigma^2\)</span>。</span>所以在母體上，兩種方法的答案一樣。差別在雜訊底：(2D)²PCA 把 <span class="math">\(q\)</span> 行的雜訊全部加進來，MPCA 只加 <span class="math">\(\tilde q\)</span> 行。有限樣本下，雜訊底越高，特徵向量的估計變異越大。後面的漸近分布一節把這句話變成公式。</p>
+<p>向量化 PCA 瞄準的則是比較小的 <span class="nb"><span class="math">\(\operatorname{span}(\Gamma)\)</span>。</span>只有 <span class="math">\(r_0=p_0q_0\)</span> 時，三種方法才瞄準同一個子空間。</p>
 <h3>在含雜訊的影像上看雜訊底</h3>
 <p>式 <a class="eqref" href="#eq-noisefloor">(R2.4)</a> 可以直接在影像上看到。以下用 ASPIRE 產生 150 張 <span class="math">\(48\times48\)</span> 的投影影像，加入白雜訊，訊雜比 0.05，然後比較兩種列方向矩陣的特徵值。</p>
 <figure id="fig-floor"><img src="img/lab_mpca/floor.webp" alt="左：列方向矩陣的特徵值，除以 sigma^2；虛線是理論雜訊底 48 與 6。右：每個估計出來的列方向，有多少落在乾淨影像的 6 維列子空間裡。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R2.2</b>　左：列方向矩陣的特徵值，除以 <span class="math">\(\sigma^2\)</span>；虛線是理論雜訊底 48 與 6。右：每個估計出來的列方向，有多少落在乾淨影像的 6 維列子空間裡。</figcaption></figure>
@@ -152,7 +153,6 @@ G_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix}.\]</
 <span class="n">same</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">U</span><span class="p">,</span> <span class="n">V</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">U</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">V</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">k</span>
 </code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>列子空間與乾淨影像的一致程度：(2D)²PCA 0.317，MPCA 0.465
 行子空間　　　　　　　　　　：(2D)²PCA 0.352，MPCA 0.472</pre></div></div></details>
-<p>向量化 PCA 的目標是比較小的 <span class="nb"><span class="math">\(\operatorname{span}(\Gamma)\)</span>。</span>只有 <span class="math">\(r_0=p_0q_0\)</span> 時，三種方法才瞄準同一個子空間。</p>
 <h3>主成分之間沒有共同的排序</h3>
 <p>PCA 的主成分按特徵值排序，MPCA 的 <span class="math">\(a_i\)</span> 與 <span class="math">\(b_j\)</span> 也各自排序，兩種順序不能直接互換。設 <span class="math">\(U\)</span> 的元素互不相關，變異數排成矩陣</p>
 <div class="math-block" tabindex="0">\[C=\begin{pmatrix}4&amp;4\\7&amp;0.5\end{pmatrix},\qquad C_{ij}=\Var(U_{ij}).\]</div>
@@ -160,7 +160,7 @@ G_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix}.\]</
 <p>所以不能拿「MPCA 的第一個基底」和「第一主成分」對照，也不能假設 <span class="math">\((\tilde p,\tilde q)\)</span> 取小一點，留下的就是變異最大的幾個方向。</p>
 </section>
 <section id="algorithm"><h2><span class="sec-num">R2.3</span>演算法與計算量</h2>
-<p>母體解沒有閉式，因為 <span class="math">\(A\)</span> 的方程式裡有 <span class="nb"><span class="math">\(B\)</span>，</span><span class="math">\(B\)</span> 的方程式裡有 <span class="nb"><span class="math">\(A\)</span>。</span>實作採用 Ye 的交替最小平方：固定一邊，另一邊就是普通的特徵值問題。</p>
+<p>母體解沒有閉式解，因為 <span class="math">\(A\)</span> 的方程式裡有 <span class="nb"><span class="math">\(B\)</span>，</span><span class="math">\(B\)</span> 的方程式裡有 <span class="nb"><span class="math">\(A\)</span>。</span>實作採用 Ye 的交替最小平方：固定一邊，另一邊就是普通的特徵值問題。</p>
 <div class="pseudo" tabindex="0"><div class="ps-title">MPCA(X[1..n], p0, q0)</div><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">Xbar ← X 的平均；每張影像減去 Xbar</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:0ch">A, B ← 列、行共變異數的前 p0、q0 個特徵向量    <span class="com">// (2D)²PCA 當起點</span></span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:0ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:2ch">A ← Σ X_k B B' X_k' 的前 p0 個特徵向量</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:2ch">B ← Σ X_k' A A' X_k 的前 q0 個特徵向量</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:0ch"><span class="kw">until</span> ‖B B' − 上一輪的 B B'‖ 夠小</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:0ch"><span class="kw">return</span> A, B, U_k = A' X_k B</span></div></div>
 <p>論文從隨機的 <span class="math">\(A\)</span> 開始，並建議多試幾個起點。這裡改用 (2D)²PCA 的解，因為上一節說明過，維度給夠時它在母體上就是正確答案，通常離解不遠。</p>
 <p>每一輪的計算量分三部分：</p>
@@ -172,7 +172,7 @@ G_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix}.\]</
 <p>另一側對稱。<span class="math">\(p=q\)</span> 時每輪約 <span class="nb"><span class="math">\(O(np^2(p_0+q_0)+p^3)\)</span>，</span>也就是對像素數線性、對影像張數線性，外加一個小矩陣的特徵分解。向量化 PCA 若把共變異數建出來，矩陣是 <span class="nb"><span class="math">\(p^2\times p^2\)</span>，</span>光儲存就要 <span class="math">\(p^4\)</span> 個數。<span class="math">\(p=q=256\)</span> 時，前者的矩陣有 6.6 萬個元素，後者有 43 億個。</p>
 <p>以下是本頁各個模擬共用的程式。<code>two_d_pca</code> 是起點，也是比較的對象。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>共用程式</span></summary><div class="fold-body">
-<div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;三種估計子空間的作法：MPCA、(2D)²PCA、向量化 PCA。&quot;&quot;&quot;</span>
+<div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;三種估計子空間的做法：MPCA、(2D)²PCA、向量化 PCA。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">top</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
@@ -235,7 +235,7 @@ G_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix}.\]</
 </div></details>
 <div class="math-block numbered" id="eq-angle" tabindex="0">\[\sqrt n\;a_\ell\T\widehat a_i\ \to\ N\Big(0,\ \frac{\sigma^2(d_i+q_0\sigma^2)}{d_i^2}\Big),\qquad \ell&gt;p_0\ge i .\]<span class="eqno">(R2.5)</span></div>
 <p>分子有兩項。<span class="math">\(\sigma^2d_i\)</span> 來自雜訊乘訊號，<span class="math">\(q_0\sigma^4\)</span> 來自雜訊乘雜訊。訊雜比低的時候第二項主導，它的係數正是投影後剩下的行數 <span class="nb"><span class="math">\(q_0\)</span>。</span>推導沒有要求 <span class="math">\(U\)</span> 是常態，只用到雜訊是白的常態雜訊。</p>
-<p>代入數字會比較有感覺。取 <span class="nb"><span class="math">\(p=q=64\)</span>、</span><span class="nb"><span class="math">\(p_0=q_0=8\)</span>、</span><span class="nb"><span class="math">\(\sigma^2=1\)</span>、</span><span class="nb"><span class="math">\(T=\tau I\)</span>，</span>訊雜比 0.1 對應 <span class="nb"><span class="math">\(\tau=0.1\times4096/64=6.4\)</span>，</span>所以 <span class="nb"><span class="math">\(d_i=8\tau=51.2\)</span>。</span><span class="math">\(n=100\)</span> 張影像時：</p>
+<p>代入數字會比較有感覺。取 <span class="nb"><span class="math">\(p=q=64\)</span>、</span><span class="nb"><span class="math">\(p_0=q_0=8\)</span>、</span><span class="nb"><span class="math">\(\sigma^2=1\)</span>，</span>並設 <span class="nb"><span class="math">\(\Cov(\vec U)=T=\tau I\)</span>，</span>訊雜比 0.1 對應 <span class="nb"><span class="math">\(\tau=0.1\times4096/64=6.4\)</span>，</span>所以 <span class="nb"><span class="math">\(d_i=8\tau=51.2\)</span>。</span><span class="math">\(n=100\)</span> 張影像時：</p>
 <ul>
 <li>MPCA 的每個夾角，變異數是 <span class="nb"><span class="math">\((51.2+8)/51.2^2/100\approx0.00023\)</span>。</span>與 <span class="math">\(A_0\)</span> 正交的方向有 56 個，加總後 <span class="math">\(\widehat a_i\)</span> 偏離子空間的 <span class="math">\(\sin^2\)</span> 約 0.0126，也就是大約 <span class="nb"><span class="math">\(6.5^\circ\)</span>。</span></li>
 <li>把 <span class="math">\(q_0=8\)</span> 換成 <span class="math">\(q=64\)</span>（下一節的 (2D)²PCA），<span class="math">\(\sin^2\)</span> 約 0.0246，大約 <span class="nb"><span class="math">\(9^\circ\)</span>。</span></li>
@@ -280,7 +280,7 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 <p>右邊就是兩種子空間的自由參數個數之比。參數少幾倍，誤差就小幾倍，和訊雜比無關。以 <span class="nb"><span class="math">\(p=q=64\)</span>、</span><span class="math">\(p_0=q_0=8\)</span> 為例，比值是 <span class="nb"><span class="math">\(64\times4032/896=288\)</span>。</span></p>
 <p>列方向對 (2D)²PCA 的比值則是</p>
 <div class="math-block" tabindex="0">\[\frac{\tau+(q/q_0)\,\sigma^2}{\tau+\sigma^2},\]</div>
-<p>訊號強時接近 1，雜訊主導時接近 <span class="nb"><span class="math">\(q/q_0\)</span>。</span>這兩條比值是由上面的展開直接得到的特例，論文只以參數個數比較 PCA，沒有列出這個式子。</p>
+<p>訊號強時接近 1，雜訊主導時接近 <span class="nb"><span class="math">\(q/q_0\)</span>。</span>這兩個比值是由上面的展開直接得到的特例，論文只以參數個數比較 PCA，沒有列出這兩個式子。</p>
 <h3>換算成需要的影像張數</h3>
 <p>誤差以 <span class="math">\(1/n\)</span> 下降，所以漸近公式可以反過來用：先決定能接受的誤差，再算要幾張影像。把 <span class="math">\(\|\widehat P-P\|_F^2\)</span> 除以它的上限 <span class="nb"><span class="math">\(2p_0q_0\)</span>，</span>要求不超過 5%。設定同上，<span class="nb"><span class="math">\(p=q=64\)</span>、</span><span class="nb"><span class="math">\(p_0=q_0=8\)</span>、</span><span class="nb"><span class="math">\(T=\tau I\)</span>，</span>訊雜比定義為 <span class="nb"><span class="math">\(\tau p_0q_0/(pq\sigma^2)\)</span>。</span></p>
 <figure id="fig-plan"><img src="img/lab_mpca/plan.webp" alt="把子空間誤差壓到 5% 需要的影像張數，由式 [[eq:mse]] 與 [[eq:pcamse]] 反推。兩軸都是對數。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R2.3</b>　把子空間誤差壓到 5% 需要的影像張數，由式 <a class="eqref" href="#eq-mse">(R2.6)</a> 與 <a class="eqref" href="#eq-pcamse">(R2.8)</a> 反推。兩軸都是對數。</figcaption></figure>
@@ -289,7 +289,7 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
   0.10       51        98     14569
   0.05      115       306     33075
   0.01     1121      5906    322875</pre></div>
-<p>訊雜比 0.1 時，MPCA 只要 51 張，PCA 要 14569 張。訊雜比降到 0.01，MPCA 要 1121 張，(2D)²PCA 要 5906 張，差 5.3 倍；PCA 則要三十多萬張。曲線的斜率介於 <span class="math">\(-1\)</span> 與 <span class="math">\(-2\)</span> 之間，訊雜比越低越陡；圖中最低處 MPCA 約為 <span class="nb"><span class="math">\(-1.7\)</span>。</span></p>
+<p>訊雜比 0.1 時，MPCA 只要 51 張，PCA 要 14569 張。訊雜比降到 0.01，MPCA 要 1121 張，(2D)²PCA 要 5906 張，差 5.3 倍；PCA 則要三十多萬張。曲線的斜率介於 <span class="math">\(-1\)</span> 與 <span class="math">\(-2\)</span> 之間，訊雜比越低越陡；圖中訊雜比最低處，MPCA 的斜率約為 <span class="nb"><span class="math">\(-1.7\)</span>。</span></p>
 <p>這張表的設定是 Kronecker 模型成立、<span class="math">\(p_0,q_0\)</span> 已知。訊號有一部分落在包絡之外時，把 <span class="math">\((p_0,q_0)\)</span> 取大一些就能減少截斷偏差，參數仍遠少於向量化 PCA。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>程式：由公式反推張數</span></summary><div class="fold-body">
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;由漸近公式反推：要把子空間誤差壓到 5% 需要幾張影像。&quot;&quot;&quot;</span>
@@ -359,7 +359,7 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 \Phi(\tilde p,\tilde q)=\max_{A,B}\tr(P_{B\otimes A}\Sigma),\quad \Phi(p,q)=\tr\Sigma .\]</div>
 <p>樣本版 <span class="math">\(\widehat\rho\)</span> 把 <span class="math">\(\Sigma\)</span> 換成 <span class="nb"><span class="math">\(S_n\)</span>。</span>論文檢定</p>
 <div class="math-block" tabindex="0">\[H_0:\rho(\tilde p,\tilde q)\le\rho_0\qquad\text{對}\qquad H_1:\rho(\tilde p,\tilde q)&gt;\rho_0 .\]</div>
-<p>拒絕 <span class="math">\(H_0\)</span> 表示有足夠證據說這個維度已經達到要求的解釋比例 <span class="nb"><span class="math">\(\rho_0\)</span>。</span>做法是從小的維度開始依序檢定，第一個拒絕的就是選出的維度。</p>
+<p>拒絕 <span class="math">\(H_0\)</span> 表示有足夠證據說這個維度已經達到要求的解釋比例 <span class="nb"><span class="math">\(\rho_0\)</span>。</span>做法是從小的維度開始依序檢定，第一個拒絕 <span class="math">\(H_0\)</span> 的維度就是選出的維度。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span><span class="math">\(\widehat\rho\)</span> 的漸近分布</span></summary><div class="fold-body">
 <p>先求 <span class="math">\(\Phi\)</span> 對 <span class="math">\(\Sigma\)</span> 的導數。<span class="math">\(\Phi\)</span> 是一族線性函數 <span class="math">\(\tr(P\Sigma)\)</span> 的最大值。<span class="math">\(\Sigma\)</span> 變動 <span class="math">\(\dot\Sigma\)</span> 時，</p>
 <div class="math-block" tabindex="0">\[\dot\Phi=\tr(P_{B\otimes A}\dot\Sigma)+\tr(\dot P\,\Sigma) .\]</div>
@@ -441,13 +441,13 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 (24,24) 0.9551   0.9523  拒絕 H0
 
 新影像的誤差：MPCA 24×24 為 472 ± 3，PCA 99 維為 982 ± 7，平均臉為 2226</pre></div>
-<p>檢定表和論文的 Table 1 四位小數都相同，<span class="math">\((24,24)\)</span> 是第一個 <span class="math">\(\widehat\rho\)</span> 超過臨界值的維度（0.9551 對 0.9523）。這個結果要用全部 400 張影像計算才會重現。</p>
-<p>重建誤差的部分，論文報告的平均測試誤差是 MPCA <span class="nb"><span class="math">\(452\pm4\)</span>、</span>PCA <span class="nb"><span class="math">\(2870\pm43\)</span>。</span>我們的重算是 MPCA 472、PCA 982，而只用平均臉就是 2226。MPCA 的數字接近，優勢的方向也一致；PCA 的數字差很多。投影到正交基底不會比只用平均臉更差，所以這裡以重算的 2.1 倍差距來解讀，不用原文的六倍。</p>
+<p>檢定表和論文的 Table 1 到小數第四位都相同，<span class="math">\((24,24)\)</span> 是第一個 <span class="math">\(\widehat\rho\)</span> 超過臨界值的維度（0.9551 對 0.9523）。這個結果要用全部 400 張影像計算才會重現。</p>
+<p>重建誤差的部分，論文報告的平均測試誤差是 MPCA <span class="nb"><span class="math">\(452\pm4\)</span>、</span>PCA <span class="nb"><span class="math">\(2870\pm43\)</span>。</span>我們的重算是 MPCA 472、PCA 982，而只用平均臉就是 2226。MPCA 的數字接近，MPCA 較好這一點也一致；PCA 的數字差很多。投影到正交基底不會比只用平均臉更差，論文的 PCA 誤差卻比平均臉還大，所以這裡以重算的 2.1 倍差距來解讀，不用原文的六倍。</p>
 <figure id="fig-olivetti"><img src="img/lab_mpca/olivetti.webp" alt="100 張訓練、300 張測試，六次隨機分割的平均。橫軸是基底影像的個數，PCA 在 99 個之後就沒有新的方向可用。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R2.6</b>　100 張訓練、300 張測試，六次隨機分割的平均。橫軸是基底影像的個數，PCA 在 99 個之後就沒有新的方向可用。</figcaption></figure>
 <p>圖上有兩件事：</p>
 <ol>
 <li><strong>基底個數相同而且不多時，PCA 比較好。</strong> 64 個基底時，PCA 的誤差是 1043，MPCA 是 1126。這很合理：PCA 的基底不受 Kronecker 結構限制，每一個都能表達更多。</li>
-<li><strong>PCA 停在 99 個。</strong> 100 張影像扣掉平均，樣本共變異數的秩最多 99。再多的主成分對應零特徵值，方向是任意的。MPCA 的 576 個基底只用到 <span class="math">\(2\times24\times40=1920\)</span> 個自由參數，100 張影像提供的 <span class="math">\(100\times64\)</span> 個列與行足夠估計它們，誤差可以繼續下降。</li>
+<li><strong>PCA 停在 99 個。</strong> 100 張影像扣掉平均，樣本共變異數的秩最多 99。再多的主成分對應零特徵值，方向是任意的。MPCA 的 576 個基底只用到 <span class="math">\(2\times24\times40=1920\)</span> 個自由參數，100 張影像各有 64 列、64 行，足夠估計它們，誤差可以繼續下降。</li>
 </ol>
 <p>所以 MPCA 的優勢是能用更多基底而不過度擬合。論文把這個現象描述為 MPCA 將資訊分散到較多的基底，有利於局部修正。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>程式：檢定與重建誤差的重算</span></summary><div class="fold-body">
@@ -481,10 +481,10 @@ n\,\E\|P_{\widehat B\otimes\widehat A}-P_{B_0\otimes A_0}\|_F^2\to{}&amp;
 <li><strong>幾十張影像就能用。</strong> 每張影像對列方向提供 <span class="math">\(q_0\)</span> 行資料，所以模擬中 <span class="math">\(n\)</span> 只有幾十，MPCA 就已接近 <span class="math">\(n\to\infty\)</span> 的理論。</li>
 <li><strong>先白化。</strong> 雜訊是白的，式 <a class="eqref" href="#eq-noisefloor">(R2.4)</a> 的雜訊項才是單位矩陣的倍數，不改變特徵向量。</li>
 <li><strong>特徵值接近時，看子空間。</strong> <span class="math">\(d_1\approx d_2\)</span> 時，<span class="math">\(\widehat a_1\)</span> 與 <span class="math">\(\widehat a_2\)</span> 會互相混合，兩者張成的平面仍然穩定，因為式 <a class="eqref" href="#eq-mse">(R2.6)</a> 只牽涉訊號與雜訊之間的間距 <span class="nb"><span class="math">\(d_i\)</span>。</span></li>
-<li><strong>從 (2D)²PCA 出發。</strong> 交替更新收斂到駐點，而 (2D)²PCA 在母體上已經是正確答案，是現成的好起點。</li>
+<li><strong>從 (2D)²PCA 出發。</strong> 交替更新只保證收斂到駐點，而 (2D)²PCA 在母體上已經是正確答案，是現成的好起點。</li>
 <li><strong>每個維度各擬合一次。</strong> 樣本的 <span class="math">\((5,5)\)</span> 解不保證包含 <span class="math">\((4,4)\)</span> 解，換維度時重新擬合即可。</li>
 </ul>
-<p>接下來可以往兩個方向延伸。一是<strong>很弱的方向</strong>：<span class="math">\(d_i\)</span> 很小時，式 <a class="eqref" href="#eq-angle">(R2.5)</a> 的分母 <span class="math">\(d_i^2\)</span> 會讓變異數變大，低訊雜比下怎麼選維度是下一個問題，<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>給了一個答案。二是<strong>包絡很大的訊號</strong>：訊號繞圓轉或沿對角線變化時，<span class="math">\((p_0,q_0)\)</span> 會接近 <span class="nb"><span class="math">\((p,q)\)</span>，</span>在包絡裡再做一次降維就能把多餘的方向去掉，這也是 2SDR 的第二階段。</p>
+<p>接下來可以往兩個方向延伸。一是<strong>很弱的方向</strong>：<span class="math">\(d_i\)</span> 很小時，式 <a class="eqref" href="#eq-angle">(R2.5)</a> 的分母 <span class="math">\(d_i^2\)</span> 會讓變異數變大，低訊雜比下怎麼選維度是下一個問題，<a title="2SDR：先壓列與行，再壓主成分" href="lab_2sdr.html">2SDR</a>給了一個答案。二是<strong>包絡很大的訊號</strong>：影像有平面內旋轉、或訊號沿對角線變化時，<span class="math">\((p_0,q_0)\)</span> 會接近 <span class="nb"><span class="math">\((p,q)\)</span>，</span>在包絡裡再做一次降維就能把多餘的方向去掉，這也是 2SDR 的第二階段。</p>
 </section>
 <section id="links"><h2><span class="sec-num">R2.9</span>接到主線</h2>
 <p>這一頁補的是<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的理論：那裡看到 MPCA 用較少影像就能估準子空間，這裡算出準多少、需要幾張。</p>

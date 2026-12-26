@@ -26,7 +26,7 @@ Ru = random_rotations(n, rng)
 tilt = np.arccos(1 - rng.uniform(0, 1 - np.cos(np.radians(50)), n)); c, s = np.cos(tilt), np.sin(tilt); o, i = 0 * c, 0 * c + 1
 Rc = rot_z(rng.uniform(0, 2 * np.pi, n)) @ np.stack([np.stack([c, o, -s], -1), np.stack([o, i, o], -1), np.stack([s, o, c], -1)], 1) @ rot_z(rng.uniform(0, 2 * np.pi, n))
 fig, ax = plt.subplots(1, 2, figsize=(9.6, 3.4)); out = {}
-for R, nm, ls in ((Ru, "投影方向均勻", "-"), (Rc, "只有 50° 圓錐內的角度", "--")):
+for R, nm, ls in ((Ru, "投影方向均勻", "-"), (Rc, "只有 50° 圓錐內的方向", "--")):
     Y, sg = data(R, 2)
     for pc, col in ((False, ORANGE), (True, BLUE)):
         tr = run(Y, R, pc, 40); out[nm, pc] = tr
@@ -36,8 +36,8 @@ ax[0].set_xlabel("迭代次數"); ax[0].set_ylabel("相對殘差"); ax[0].legend
 save(fig, "cg")
 it = lambda tr: next((j + 1 for j, t in enumerate(tr) if t[1] < 1e-4), 99)
 r = {k: it(v) for k, v in out.items()}; print("殘差降到萬分之一所需的迭代次數"); [print(f"  {k[0]}{'，預條件' if k[1] else ''}：{v if v < 99 else '超過 40'}") for k, v in r.items()]
-ec = [err(t[0]) for t in out["只有 50° 圓錐內的角度", True]]; print(f"圓錐角度、預條件：誤差最低 {min(ec):.2f}（第 {int(np.argmin(ec)) + 1} 次），第 40 次 {ec[-1]:.2f}")
-value(u0=r["投影方向均勻", False], u1=r["投影方向均勻", True], c0=r["只有 50° 圓錐內的角度", False], c1=r["只有 50° 圓錐內的角度", True], cmin=min(ec), cat=int(np.argmin(ec)) + 1, cend=ec[-1])
+ec = [err(t[0]) for t in out["只有 50° 圓錐內的方向", True]]; print(f"圓錐方向、預條件：誤差最低 {min(ec):.2f}（第 {int(np.argmin(ec)) + 1} 次），第 40 次 {ec[-1]:.2f}")
+value(u0=r["投影方向均勻", False], u1=r["投影方向均勻", True], c0=r["只有 50° 圓錐內的方向", False], c1=r["只有 50° 圓錐內的方向", True], cmin=min(ec), cat=int(np.argmin(ec)) + 1, cend=ec[-1])
 tr = out["投影方向均勻", False]; frames = []; pick = [1, 2, 3, 5, 8, 12, 20, 40]
 for j in pick:
     j0 = min(j, len(tr)) - 1; U = tr[j0][0]

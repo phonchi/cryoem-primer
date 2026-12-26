@@ -10,7 +10,7 @@ import numpy as np
 RELION = os.environ.get("RELION_BIN") or os.path.dirname(shutil.which("relion_reconstruct") or "")
 
 def euler(R):
-    """R = Rz(psi) Ry(tilt) Rz(rot) 的三個角（度）。"""
+    """R = [Rz(rot) Ry(tilt) Rz(psi)]ᵀ 的三個角（度）。"""
     return np.degrees(np.stack([np.arctan2(R[:, 2, 1], R[:, 2, 0]), np.arccos(np.clip(R[:, 2, 2], -1, 1)), np.arctan2(R[:, 1, 2], -R[:, 0, 2])], 1))
 
 def half_maps(y, R, pixel=3.0):

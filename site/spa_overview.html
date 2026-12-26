@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>單粒子分析總覽：把整條流程寫成一個反問題｜Cryo-EM 計算與統計自學</title><meta name="description" content="手上有幾十萬張幾乎全是雜訊的投影，每張的方向都不知道，要還原同一個分子的三維結構。這一章把未知、已知和看不出來的東西分清楚，後面各章才知道自己在估什麼。">
+<title>單粒子分析總覽：把整條流程寫成一個反問題｜Cryo-EM 計算與統計自學</title><meta name="description" content="手上有幾十萬張幾乎全是雜訊的投影，每張的方向都不知道，要還原同一個分子的三維結構。這一章把未知、已知和看不出來的東西分清楚，讀後面各章時，才知道每一步在估什麼。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{R:'\\mathbb{R}',C:'\\mathbb{C}',E:'\\mathbb{E}',T:'^{\\mathsf T}',tr:'\\operatorname{tr}',vec:'\\operatorname{vec}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',argmin:'\\operatorname*{arg\\,min}',argmax:'\\operatorname*{arg\\,max}',SO:'\\mathrm{SO}',F:'\\mathcal{F}',diag:'\\operatorname{diag}',rank:'\\operatorname{rank}'}},options:{ignoreHtmlClass:'no-math',processHtmlClass:'math'},chtml:{displayAlign:'center'}};</script>
@@ -12,7 +12,7 @@
 <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">目錄</button>
 <nav class="side" id="side" aria-label="全站目錄"><a class="brand" href="index.html">Cryo-EM<span>計算與統計自學</span></a><details><summary>先備知識</summary><a href="01_image_basics.html"><span>P1</span>影像基礎</a><a href="02_filter_segment.html"><span>P2</span>濾波與分割</a><a href="03_fourier.html"><span>P3</span>Fourier、金字塔與特徵</a><a href="04_wavelet.html"><span>P4</span>小波與去雜訊</a><a href="prereq_stats.html"><span>P5</span>統計與線代</a></details><details open><summary>單粒子分析</summary><a href="spa_overview.html" aria-current="page"><span>1</span>問題總覽</a><div class="side-secs"><a href="#background">影像從哪裡來</a><a href="#model">觀測模型的每一項</a><a href="#snr">雜訊有多大</a><a href="#known">姿態已知時，這是線性問題</a><a href="#nuisance">姿態未知時，難在哪裡</a><a href="#ident">哪些量估不出來</a><a href="#samples">需要多少影像</a><a href="#cost">需要多少計算</a><a href="#pipeline">整條流程</a><a href="#simulator">共用的模擬分子與模擬器</a><a href="#routes">各章在講什麼，可以怎麼讀</a></div><a href="image_formation.html"><span>2</span>成像模型</a><a href="likelihood.html"><span>3</span>概似與模板比對</a><a href="preprocessing.html"><span>4</span>前處理</a><a href="particle_picking.html"><span>5</span>挑粒子</a><a href="em_inference.html"><span>6</span>EM 與 MAP</a><a href="alignment_2d.html"><span>7</span>二維對齊</a><a href="dimension_reduction.html"><span>8</span>高維降維</a><a href="classification_2d.html"><span>9</span>二維分類</a><a href="reconstruction.html"><span>10</span>三維重建</a><a href="orientation.html"><span>11</span>角度與初始模型</a><a href="refinement.html"><span>12</span>三維精修</a><a href="resolution.html"><span>13</span>解析度與驗證</a><a href="heterogeneity_discrete.html"><span>14</span>異質性：分類與線性</a><a href="heterogeneity_continuous.html"><span>15</span>異質性：連續與生成</a><a href="model_building.html"><span>16</span>後處理與建模</a><a href="synthetic_data.html"><span>17</span>合成資料與全流程</a></details><details><summary>我們的研究</summary><a href="lab_map.html"><span>R1</span>研究地圖</a><a href="lab_mpca.html"><span>R2</span>MPCA 理論</a><a href="lab_2sdr.html"><span>R3</span>2SDR</a><a href="lab_gamma_sup.html"><span>R4</span>γ-SUP 分群</a><a href="lab_alignment.html"><span>R5</span>對齊與 RE2DC</a><a href="lab_network.html"><span>R6</span>網路分析</a><a href="lab_em2sdr.html"><span>R7</span>EM-2SDR 與 UQ</a><a href="lab_cryoforum.html"><span>R8</span>角度迴歸</a><a href="lab_heterogeneity.html"><span>R9</span>連續異質性</a><a href="lab_cleapa.html"><span>R10</span>CLEAPA 路徑</a><a href="lab_picking.html"><span>R11</span>挑粒子的方法</a><a href="lab_denoise.html"><span>R12</span>去雜訊</a><a href="lab_modeling.html"><span>R13</span>原子定位</a><a href="lab_intrinsic_dim.html"><span>R14</span>本徵維度</a><a href="lab_next.html"><span>R15</span>接續研究</a></details><details><summary>查閱</summary><a href="tools_data.html"><span>A1</span>軟體與資料</a><a href="conventions.html"><span>A2</span>座標與慣例</a><a href="glossary.html"><span>A3</span>名詞對照</a></details></nav>
 <main id="main"><header class="hero"><div class="kicker">單粒子分析　1</div><h1>單粒子分析總覽：把整條流程寫成一個反問題</h1>
-<p class="sub">手上有幾十萬張幾乎全是雜訊的投影，每張的方向都不知道，要還原同一個分子的三維結構。這一章把未知、已知和看不出來的東西分清楚，後面各章才知道自己在估什麼。</p><div class="hero-f"><span class="math">\(y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這一章看整條流程</p><ol><li class="all"><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class="all"><a href="preprocessing.html"><i>2</i><span>位移校正</span></a></li><li class="all"><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="all"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="all cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class="all"><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class="all"><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="all"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class="all cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class="all"><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/spa_overview.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/spa_overview.ipynb">在 Colab 開啟</a></div></header>
+<p class="sub">手上有幾十萬張幾乎全是雜訊的投影，每張的方向都不知道，要還原同一個分子的三維結構。這一章把未知、已知和看不出來的東西分清楚，讀後面各章時，才知道每一步在估什麼。</p><div class="hero-f"><span class="math">\(y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這一章看整條流程</p><ol><li class="all"><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class="all"><a href="preprocessing.html"><i>2</i><span>位移校正</span></a></li><li class="all"><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class="all"><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class="all cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class="all"><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class="all"><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class="all"><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class="all cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class="all"><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/spa_overview.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/spa_overview.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p>低溫電子顯微鏡（cryogenic electron microscopy，cryo-EM，簡稱低溫電顯）的單粒子分析（single-particle analysis，SPA）要回答一個問題：同一種分子的許多份複本，各自以未知的方向躺在冰裡，每一份只拍到一張很模糊的投影，怎麼算出它的三維結構？</p>
 <p>全站都用同一個式子描述這件事：</p>
 <div class="math-block numbered" id="eq-model" tabindex="0">\[y_i=H_iT_{t_i}P_{R_i}V+\varepsilon_i,\qquad i=1,\dots,n .\]<span class="eqno">(1.1)</span></div>
@@ -23,7 +23,7 @@
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#background"><span>1.1</span>影像從哪裡來</a><a href="#model"><span>1.2</span>觀測模型的每一項</a><a href="#snr"><span>1.3</span>雜訊有多大</a><a href="#known"><span>1.4</span>姿態已知時，這是線性問題</a><a href="#nuisance"><span>1.5</span>姿態未知時，難在哪裡</a><a href="#ident"><span>1.6</span>哪些量估不出來</a><a href="#samples"><span>1.7</span>需要多少影像</a><a href="#cost"><span>1.8</span>需要多少計算</a><a href="#pipeline"><span>1.9</span>整條流程</a><a href="#simulator"><span>1.10</span>共用的模擬分子與模擬器</a><a href="#routes"><span>1.11</span>各章在講什麼，可以怎麼讀</a></div></nav>
 <section id="background"><h2><span class="sec-num">1.1</span>影像從哪裡來</h2>
 <h3>樣品：很多份相同的分子，凍在薄冰裡</h3>
-<p>把純化過的蛋白質溶液滴在有小孔的金屬網上，吸掉多餘液體，只剩一層薄膜，再快速投入液態乙烷。冷得夠快，水分子來不及排成晶格，會形成玻璃態冰（vitreous ice）（<a class="cite" href="#ref-dubochet1988">Dubochet et al., 1988</a>）。常見的液膜厚度是 200–600 Å （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>），一顆 1 MDa 的複合體直徑約 200 Å，所以冰只比分子厚一點。</p>
+<p>把純化過的蛋白質溶液滴在有小孔的金屬網上，吸掉多餘液體，只剩一層薄膜，再快速投入液態乙烷。冷得夠快，水分子來不及排成晶格，會形成玻璃態冰（vitreous ice）（<a class="cite" href="#ref-dubochet1988">Dubochet et al., 1988</a>）。常見的液膜厚度是 200–600 Å （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>），一顆 1 MDa 的複合體直徑約 200 Å，所以冰的厚度是分子直徑的一到三倍。</p>
 <p>這個步驟決定了三件和統計有關的事：</p>
 <ul>
 <li><strong>每顆粒子（particle）是一個樣本。</strong> 同一張影像裡有幾百顆，彼此方向不同。晶體學靠晶格把上億個分子排整齊，這裡的「排整齊」要靠計算。</li>
@@ -34,7 +34,7 @@
 <p>電子穿過樣品時，大多數沒有發生作用，少數被彈性散射，帶著結構的資訊；還有一些發生非彈性散射，把能量留在樣品裡，打斷化學鍵。照得越久，累積的訊號越多，分子也壞得越多。傳統的低劑量影像約用每 Å<span class="math">\(^2\)</span> 20 個電子（<a class="cite" href="#ref-sigworth2016">Sigworth, 2016</a>），現在常用到數十個，分散在一段影片裡。</p>
 <p>影片來自直接電子偵測器（direct electron detector，DED）。它讀得夠快，可以把一次曝光拆成數十個影格。電子束打上去時冰會移動，拆成影片後就能把每個影格對齊再加起來，這是<a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>的第一步。</p>
 <h3>對比：蛋白質和冰差不多</h3>
-<p>電子感受到的是靜電位。玻璃態冰的平均內電位約 5 V，蛋白質約 7.5 V （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>），影像裡看到的是這兩者的差。蛋白質又薄又輕，幾乎不吸收電子，只讓電子波的相位偏一點點。偵測器只記錄強度，量不到相位，所以要刻意讓物鏡離焦，把相位差換成明暗。失焦的代價是不同尺度的對比忽正忽負，這個調變就是 <span class="nb"><span class="math">\(H_i\)</span>，</span><a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>會一步步推導。</p>
+<p>電子感受到的是靜電位。玻璃態冰的平均內電位約 5 V，蛋白質約 7.5 V （<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>），影像裡看到的是這兩者的差。蛋白質又薄又輕，幾乎不吸收電子，只讓電子波的相位偏一點點。偵測器只記錄強度，量不到相位，所以要刻意讓物鏡離焦，把相位差換成明暗。離焦的代價是不同尺度的對比忽正忽負，這個調變就是 <span class="nb"><span class="math">\(H_i\)</span>，</span><a title="成像模型：從電子波到可以計算的前向算子" href="image_formation.html">第 2 章</a>會一步步推導。</p>
 <div class="box info"><div class="box-label">三個層級的影像</div>
 <p><strong>影片</strong>（movie）是偵測器的原始輸出。對齊相加後得到一張<strong>顯微照片</strong>（micrograph），大小從幾千萬到一億像素。從照片上把每顆粒子裁出來，就是<strong>粒子影像</strong> <span class="nb"><span class="math">\(y_i\)</span>，</span>邊長通常是 200–500 個像素。式 <a class="eqref" href="#eq-model">(1.1)</a> 描述的是最後這一層。</p>
 </div>
@@ -140,8 +140,8 @@ P_R(aV+bW)(x,y)&amp;=\int\big[aV(R\T(x,y,z)\T)+bW(R\T(x,y,z)\T)\big]dz\\
     20          180        0.450         0.0048
     50          450        1.125         0.0121
   1000         9000       22.500         0.2412</pre></div>
-<p>20 個電子/Å<span class="math">\(^2\)</span> 時，連最濃的那個像素，訊號功率也只有雜訊的 0.45 倍；把粒子外面的空白算進來，整張影像的 SNR 是 0.0048。文獻常說粒子影像的 SNR 可以低到 0.01（<span class="math">\(-20\)</span> dB）（<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>），和這個粗估是同一個數量級。</p>
-<p>這個計算也說明比較 SNR 前要先問定義。方框加大一倍，空白變多，<span class="math">\(\Var_j(c)\)</span> 就變小，資料沒變、數字卻變了。像素合併成兩倍大時 <span class="math">\(a^2\)</span> 變四倍，SNR 通常跟著上升，因為丟掉的高頻大多是雜訊。</p>
+<p>20 個電子/Å<span class="math">\(^2\)</span> 時，即使是對比最強的像素，訊號功率也只有雜訊的 0.45 倍；把粒子外面的空白算進來，整張影像的 SNR 是 0.0048。文獻常說粒子影像的 SNR 可以低到 0.01（<span class="math">\(-20\)</span> dB）（<a class="cite" href="#ref-bendory2020">Bendory et al., 2020</a>），和這個粗估是同一個數量級。</p>
+<p>這個計算也說明比較 SNR 前要先問定義。方框加大一倍，空白變多，<span class="math">\(\Var_j(c)\)</span> 就變小，資料沒變、數字卻變了。合併像素使邊長變成兩倍時， <span class="math">\(a^2\)</span> 變四倍，SNR 通常跟著上升，因為丟掉的高頻大多是雜訊。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>Poisson 計數的模擬</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;電子計數有多少？Poisson 雜訊下的單張影像。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span>
@@ -182,7 +182,7 @@ J(V)&amp;=\sum_i\big(y_i\T y_i-2V\T A_i\T y_i+V\T A_i\T A_iV\big),\\
 <div class="math-block" tabindex="0">\[\Var(\widehat V)=M^{-1}\Big(\sum_iA_i\T\sigma^2A_i\Big)M^{-1}=\sigma^2M^{-1} .\]</div>
 <p><span class="math">\(M\)</span> 是 <span class="math">\(n\)</span> 項的和。各張影像的角度與離焦從同一個分布抽出時，<span class="nb"><span class="math">\(M\approx n\,\E[A\T A]\)</span>，</span>所以變異數以 <span class="math">\(1/n\)</span> 下降。</p>
 </div></details>
-<p><span class="math">\(A_i\T\)</span> 先乘上 CTF、把位移移回來，再做反投影：把影像沿光束方向抹回三維。右邊是「所有影像抹回去相加」，左邊的 <span class="math">\(M\)</span> 記錄每個頻率累積了多少資訊，看過的次數越多、CTF 越大，累積越多。</p>
+<p><span class="math">\(A_i\T\)</span> 先乘上 CTF、把位移移回來，再做反投影：把影像沿光束方向抹回三維。右邊是「所有影像抹回去相加」，左邊的 <span class="math">\(M\)</span> 記錄每個頻率累積了多少資訊，看過的次數越多、CTF 的絕對值越大，累積越多。</p>
 <h3 id="illposed">看得少的地方，雜訊會被放大</h3>
 <p><span class="math">\(M\)</span> 可逆不代表問題好解。若有某個方向幾乎沒有影像看過，<span class="math">\(M\)</span> 在那個方向的特徵值就很小，<span class="math">\(\sigma^2M^{-1}\)</span> 很大。這種反問題稱為<strong>病態</strong>（ill-conditioned）。單粒子分析有兩個主要來源：CTF 在某些頻率等於 0，那些頻率在這張影像裡完全沒有訊號；角度分布不均時，三維 Fourier 空間有些區域的切片很少，嚴重時完全沒有切片經過。</p>
 <p>常用的補救是加進先驗。用一個頻率上的純量問題就能看清楚它做了什麼。</p>
@@ -317,7 +317,7 @@ J(V)&amp;=\sum_i\big(y_i\T y_i-2V\T A_i\T y_i+V\T A_i\T A_iV\big),\\
 <div class="math-block numbered" id="eq-marg" tabindex="0">\[p(y_i\mid V)=\int p(y_i\mid\phi,V)\,p(\phi)\,d\phi,\qquad \phi=(R,t) .\]<span class="eqno">(1.3)</span></div>
 <p>干擾參數被積分掉，剩下的參數只有 <span class="math">\(V\)</span> 和少數共用的量，個數不再隨 <span class="math">\(n\)</span> 增加。這叫邊際概似，<a title="概似、白化與模板比對的統計基礎" href="likelihood.html">第 3 章</a>和<a title="潛在變數、EM 與 MAP" href="em_inference.html">第 6 章</a>會完整說明怎麼算、怎麼最大化。RELION 的精修走的是這條路線（<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012a</a>）。</p>
 <h3>兩種做法實際差多少</h3>
-<p>用一維的例子看。「結構」是 32 個數，每次觀測被循環平移一個未知的量，再加上雜訊，SNR 是 0.2。兩種做法都從真正的結構出發，輪流更新位移與結構，差別只在位移是選一個還是加權。</p>
+<p>用一維訊號當例子。「結構」是 32 個數。每次觀測先把它循環平移一段未知的距離，再加上雜訊，SNR 是 0.2。兩種做法都從真正的結構出發，輪流更新位移與結構。差別只在於，一種只選最可能的那個位移，另一種依機率對所有可能的位移加權。</p>
 <figure id="fig-pose_avg"><img src="img/spa_overview/pose_avg.webp" alt="左：選一個最像的，誤差停在固定的水準。右：停下來的地方，尖峰被拉高，平坦處長出起伏。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 1.3</b>　左：選一個最像的，誤差停在固定的水準。右：停下來的地方，尖峰被拉高，平坦處長出起伏。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>   張數   位移已知   選一個   加權平均   （相對誤差）
     100      0.203    0.539      0.489
@@ -371,7 +371,7 @@ J(V)&amp;=\sum_i\big(y_i\T y_i-2V\T A_i\T y_i+V\T A_i\T A_iV\big),\\
 &amp;=\int V\big(R\T(x,y,z)\T\big)\,dz=(P_RV)(x,y).
 \end{aligned}\]</div>
 <p>第三行用 <span class="math">\(V^Q\)</span> 的定義，第四行用 <span class="nb"><span class="math">\(Q\T Q=I\)</span>。</span>把每張影像的 <span class="math">\(R_i\)</span> 都換成 <span class="nb"><span class="math">\(R_iQ\T\)</span>，</span>所有 <span class="math">\(A_iV\)</span> 不變，概似也不變。</p>
-<p>在邊際概似 <a class="eqref" href="#eq-marg">(1.3)</a> 裡還需要先驗的對稱性。若角度的先驗是均勻（Haar）的，<span class="math">\(R\)</span> 與 <span class="math">\(RQ\T\)</span> 的分布相同，<span class="nb"><span class="math">\(p(y\mid V^Q)=p(y\mid V)\)</span>。</span>若先驗的密度是 <span class="nb"><span class="math">\(\rho(R)\)</span>，</span>則 <span class="math">\(V^Q\)</span> 要搭配 <span class="math">\(\rho(RQ)\)</span> 才不可分辨，而 <span class="math">\(\rho\)</span> 通常也未知。</p>
+<p>在邊際概似 <a class="eqref" href="#eq-marg">(1.3)</a> 裡還需要先驗的對稱性。若旋轉的先驗是均勻分布（Haar 分布），<span class="math">\(R\)</span> 與 <span class="math">\(RQ\T\)</span> 的分布相同，<span class="nb"><span class="math">\(p(y\mid V^Q)=p(y\mid V)\)</span>。</span>若先驗的密度是 <span class="nb"><span class="math">\(\rho(R)\)</span>，</span>則 <span class="math">\(V^Q\)</span> 要搭配 <span class="math">\(\rho(RQ)\)</span> 才不可分辨，而 <span class="math">\(\rho\)</span> 通常也未知。</p>
 </div></details>
 <p>所以結構只能確定到「差一個整體旋轉」。兩次獨立的重建要先對齊才能相減；拿估計的姿態和真值比較時，也要先找出最好的共同 <span class="nb"><span class="math">\(Q\)</span>。</span></p>
 <h3>鏡像</h3>
@@ -430,7 +430,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 <h3>潛在座標的刻度</h3>
 <p>結構連續變化時，常寫成 <span class="nb"><span class="math">\(V_i=D(z_i)\)</span>，</span><span class="math">\(z_i\in\R^q\)</span> 是潛在座標（latent coordinate），<span class="math">\(D\)</span> 是把座標變成密度圖的函數。取任何可逆函數 <span class="nb"><span class="math">\(g\)</span>，</span>令 <span class="nb"><span class="math">\(\widetilde z_i=g(z_i)\)</span>、</span><span class="nb"><span class="math">\(\widetilde D=D\circ g^{-1}\)</span>，</span>則</p>
 <div class="math-block" tabindex="0">\[\widetilde D(\widetilde z_i)=D\big(g^{-1}(g(z_i))\big)=D(z_i) .\]</div>
-<p>影像的分布完全相同。假如 <span class="math">\(z_i\)</span> 的先驗密度是 <span class="nb"><span class="math">\(p_z\)</span>，</span>而且 <span class="math">\(g\)</span> 可微，變換後的密度依變數變換公式是</p>
+<p>影像的分布完全相同。假如 <span class="math">\(z_i\)</span> 的先驗密度是 <span class="nb"><span class="math">\(p_z\)</span>，</span>而且 <span class="math">\(g\)</span> 和它的反函數都可微，變換後的密度依變數變換公式是</p>
 <div class="math-block" tabindex="0">\[p_{\widetilde z}(\widetilde z)=p_z\big(g^{-1}(\widetilde z)\big)\,\big|\det\nabla g^{-1}(\widetilde z)\big| .\]</div>
 <p>這個 Jacobian 很重要。有人會把 <span class="math">\(-\log p(z)\)</span> 當成自由能，但換一個 <span class="nb"><span class="math">\(g\)</span>，</span>密度的高低就會改變。座標圖上哪裡粒子多、哪裡是谷，會隨參數化而變；沿著路徑看到的密度圖 <span class="math">\(D(z)\)</span> 才不受影響。<a title="異質性 II：非線性與生成模型" href="heterogeneity_continuous.html">第 15 章</a>會再回到這一點。</p>
 <h3>整理</h3>
@@ -492,9 +492,9 @@ J R J 的行列式 1.0</pre></div></div></details>
 <div class="math-block" tabindex="0">\[\frac{n\cdot2\pi|k|\cdot(1/D)}{4\pi|k|^2}=\frac{n}{2|k|D}=\frac{nd}{2D}\]</div>
 <p>次。把上面的 <span class="math">\(n\)</span> 換成 <span class="nb"><span class="math">\(nd/(2D)\)</span>，</span>得到 <span class="nb"><span class="math">\(n=\dfrac{2D}{d}\cdot\dfrac\tau{\rho_0}\,e^{B/(2d^2)}\)</span>。</span>多了一個溫和的 <span class="nb"><span class="math">\(1/d\)</span>，</span>指數項仍然主導；嚴格說，這時 <span class="math">\(\ln n\)</span> 對 <span class="math">\(1/d^2\)</span> 不再是完全的直線，斜率比 <span class="math">\(B/2\)</span> 略大。</p>
 </div></details>
-<p>這個關係由 Rosenthal 與 Henderson 拿來估計資料的 B 因子（<a class="cite" href="#ref-rosenthal2003">Rosenthal &amp; Henderson, 2003</a>）。下圖用頻譜平坦的測試影像模擬：把 <span class="math">\(n\)</span> 張已對齊的影像分成兩半各自平均，算兩個平均在每個頻率的相關，以低於 0.143 的位置當作解析度（這個門檻的來由見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>）。</p>
+<p>這個關係由 Rosenthal 與 Henderson 拿來估計資料的 B 因子（<a class="cite" href="#ref-rosenthal2003">Rosenthal &amp; Henderson, 2003</a>）。下圖用頻譜平坦的測試影像模擬：把 <span class="math">\(n\)</span> 張已對齊的影像分成兩半各自平均，算兩張平均影像在各頻率的相關係數，以低於 0.143 的位置當作解析度（這個門檻的來由見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>）。</p>
 <figure id="fig-bfactor"><img src="img/spa_overview/bfactor.webp" alt="左：影像越多，兩組一致的範圍越往高頻延伸。右：張數取對數後，對 1/d^2 是直線。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 1.5</b>　左：影像越多，兩組一致的範圍越往高頻延伸。右：張數取對數後，對 <span class="math">\(1/d^2\)</span> 是直線。</figcaption></figure>
-<p>模擬的斜率是 58.8，理論值 <span class="math">\(B/2\)</span> 是 60。指數裡的 <span class="math">\(1/d^2\)</span> 讓最後幾埃非常昂貴。<span class="math">\(B=120\)</span> Å<span class="math">\(^2\)</span> 時，從 4 Å 進步到 3 Å，影像要多 <span class="math">\(e^{60(1/9-1/16)}\)</span> 倍，約 18 倍；從 3 Å 到 2 Å 要 <span class="math">\(e^{60(1/4-1/9)}\)</span> 倍，約 4,160 倍。把 <span class="math">\(B\)</span> 降低一點，比多收幾倍資料更有效，這是影片對齊、劑量加權和改善樣品受重視的原因。</p>
+<p>模擬的斜率是 58.8，理論值 <span class="math">\(B/2\)</span> 是 60。指數裡的 <span class="math">\(1/d^2\)</span> 讓最後幾埃非常昂貴。<span class="math">\(B=120\)</span> Å<span class="math">\(^2\)</span> 時，從 4 Å 進步到 3 Å，所需的影像張數是原來的 <span class="math">\(e^{60(1/9-1/16)}\)</span> 倍，約 18 倍；從 3 Å 到 2 Å 要 <span class="math">\(e^{60(1/4-1/9)}\)</span> 倍，約 4,160 倍。把 <span class="math">\(B\)</span> 降低一點，比多收幾倍資料更有效，這是影片對齊、劑量加權和改善樣品受重視的原因。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>張數、解析度與 B 因子</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;姿態已知時，要多少張影像才能看到更細的尺度？&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -584,7 +584,7 @@ J R J 的行列式 1.0</pre></div></div></details>
    3 Å   1.5    200     1.72°   2.92e+06      205        1.9e+18</pre></div>
 <p>表中 <span class="nb"><span class="math">\(n=10^5\)</span>、</span><span class="math">\(D=200\)</span> Å、位移範圍 <span class="math">\(\pm10\)</span> Å。假設每秒能做 <span class="math">\(10^{12}\)</span> 次乘法，20 Å 時掃一輪要 6 秒，3 Å 時要 22 天，而且精修要重複很多輪。這張表說明了省計算的方向：</p>
 <ul>
-<li><strong>由粗到細</strong>：先用低解析度和大間隔，排除絕大多數角度，再只在附近細分。</li>
+<li><strong>由粗到細</strong>：先用低解析度和大間隔，排除絕大多數候選角度，再只在留下的角度附近細分。</li>
 <li><strong>分支界限</strong>（branch and bound）：證明某一區的角度不可能是最佳解，整區跳過（<a class="cite" href="#ref-punjani2017">Punjani et al., 2017</a>）。</li>
 <li><strong>共用計算</strong>：同一個投影方向的平面內旋轉可以用 FFT 一次算完。這樣一輪比對的成本約 <span class="nb"><span class="math">\(O(nL^4\log L)\)</span>，</span>還沒算位移（<a class="cite" href="#ref-singer2020">Singer &amp; Sigworth, 2020</a>），見<a title="二維對齊與低訊雜比的極限" href="alignment_2d.html">第 7 章</a>。</li>
 <li><strong>攤銷推論</strong>（amortized inference）：訓練一個網路直接從影像預測姿態，見<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>。</li>
@@ -685,7 +685,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 </table></div>
 <p>有兩點值得先知道。</p>
 <p><strong>前一步的不確定性多半沒有往後傳。</strong> CTF 估好之後，後面的步驟通常把它當成真值。最後報告的解析度，因此沒有完整反映前面每一步的估計誤差。</p>
-<p><strong>流程會繞圈。</strong> 有了好的 <span class="nb"><span class="math">\(V\)</span>，</span>可以回頭改善前面的步驟：用 <span class="math">\(V\)</span> 的投影重新估每顆粒子的離焦與移動、重新挑粒子、重新分類。每繞一次，資料都被 <span class="math">\(V\)</span> 看過一次，所以驗證要在精修一開始就把資料分成兩半，全程不混用（見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>）。</p>
+<p><strong>流程會繞圈。</strong> 有了好的 <span class="nb"><span class="math">\(V\)</span>，</span>可以回頭改善前面的步驟：用 <span class="math">\(V\)</span> 的投影重新估每顆粒子的離焦與移動、重新挑粒子、重新分類。每重做一次，就是拿同一批資料再更新一次 <span class="nb"><span class="math">\(V\)</span>，</span>所以驗證要在精修一開始就把資料分成兩半，全程不混用（見<a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>）。</p>
 <h3>每一步的資料縮了多少</h3>
 <p>用整數估一次。假設 5,000 段影片，每段 40 個影格，每個影格 <span class="math">\(4{,}096\times4{,}096\)</span> 像素：</p>
 <ul>
@@ -733,7 +733,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 </table></div>
 <p>這張表的用處是反過來查：看到現象，先問式 <a class="eqref" href="#eq-model">(1.1)</a> 的哪個假設不成立，再決定要收資料、改模型，還是換演算法。</p>
 <h3>有哪些軟體</h3>
-<p>沒有哪個套件的演算法完全相同，但介面上的步驟大致對應上面的流程表。</p>
+<p>各套件採用的演算法不盡相同，但介面上的步驟大致對應上面的流程表。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -749,7 +749,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 <td>開放原始碼</td>
 </tr>
 <tr>
-<td>cryoSPARC</td>
+<td>CryoSPARC</td>
 <td>隨機梯度下降做初始模型，分支界限加速姿態搜尋（<a class="cite" href="#ref-punjani2017">Punjani et al., 2017</a>）</td>
 <td>商業軟體，學術可申請免費授權</td>
 </tr>
@@ -783,7 +783,7 @@ J R J 的行列式 1.0</pre></div></div></details>
 <section id="simulator"><h2><span class="sec-num">1.10</span>共用的模擬分子與模擬器</h2>
 <p>演算法對不對，要有真值才驗得出來。真實資料沒有真值，所以全站的例子大多用同一個小型模擬器 <code>_spa.py</code>。它的模擬分子（phantom）是六顆三維高斯球：</p>
 <div class="math-block" tabindex="0">\[V(r)=\sum_{j=1}^6a_j\exp\Big(-\frac{\|r-c_j\|^2}{2w_j^2}\Big) .\]</div>
-<p>選高斯球是因為投影有公式，不必內插，也就沒有數值誤差混進來。</p>
+<p>選高斯球是因為投影有公式，不必內插，也就沒有內插誤差混進來。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>高斯球的投影</span></summary><div class="fold-body">
 <p>旋轉只移動球心：<span class="math">\(V(R\T u)\)</span> 的指數是 <span class="nb"><span class="math">\(\|R\T u-c_j\|^2=\|u-Rc_j\|^2\)</span>，</span>因為 <span class="math">\(R\)</span> 保持長度。令 <span class="nb"><span class="math">\(q_j=Rc_j\)</span>，</span><span class="nb"><span class="math">\(u=(x,y,z)\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\begin{aligned}

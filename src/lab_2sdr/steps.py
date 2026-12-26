@@ -17,7 +17,7 @@ lim = np.percentile(C[j], [1, 99.7]); kw = dict(cmap="gray", vmin=lim[0], vmax=l
 def canvas(w=(1, 1, 1.35)): return plt.subplots(1, 3, figsize=(8.4, 2.9), gridspec_kw={"width_ratios": w})
 fig, ax = canvas(); show(ax[0], C[j], "乾淨影像（方法看不到）", **kw); show(ax[1], Y[j], "一張輸入影像", cmap="gray", vmin=-3, vmax=3)
 ax[2].plot(np.linalg.eigvalsh(np.einsum("nij,nkj->ik", X, X) / n)[::-1], ".-", color=GRAY); ax[2].set_title("列方向的特徵值"); ax[2].set_xlabel("序號")
-frames.append((fig, "輸入 1,000 張 64×64 的粒子影像，訊雜比 0.09。右圖是列方向共變異數的特徵值，已經看得出前幾個方向比較大。", [1]))
+frames.append((fig, "輸入 1,000 張 64×64 的粒子影像，訊雜比 0.09。右圖是列方向共變異數的特徵值，已經看得出前幾個明顯比較大。", [1]))
 fig, ax = canvas(); show(ax[0], U[j], "16×16 的係數 $U$", cmap="RdBu_r", vmin=-6, vmax=6); show(ax[1], back(pu, qu)[j], "只做 MPCA (16,16)", **kw)
 ax[2].plot(np.arange(1, 65), lam, ".-", color=BLUE, label="列"); ax[2].plot(np.arange(1, 65), xi, ".-", color=GREEN, label="行"); ax[2].axvline(pu + .5, color=GRAY, ls=":"); ax[2].set_title("投影後的特徵值"); ax[2].set_xlabel("序號"); ax[2].legend(fontsize=9)
 frames.append((fig, f"步驟 1：用寬鬆的 (16,16) 做一次 MPCA。影像從 4,096 個數壓成 256 個，但裡面還有很多雜訊，相對誤差 {err(back(pu, qu)):.2f}。", [2]))

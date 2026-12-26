@@ -1,4 +1,4 @@
-"""類別數設太少或太多，和換起點重跑的一致性。"""
+"""類別數設得太少或太多的後果，以及換起點重跑的一致性。"""
 import numpy as np
 from sklearn.metrics import adjusted_rand_score, homogeneity_completeness_v_measure
 from _cl import Poses, make_data

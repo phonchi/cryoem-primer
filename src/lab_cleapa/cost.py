@@ -1,4 +1,4 @@
-"""每走一單位長度要付多少成本：能量總和、能量線積分的差別。"""
+"""每走一單位長度要付多少成本：能量總和與能量線積分的差別。"""
 import numpy as np
 from _lab import plt, save, value, BLUE, ORANGE, GREEN, RED, GRAY, PURPLE
 from _land import A, B, C, energy

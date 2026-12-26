@@ -1,4 +1,4 @@
-"""資料洩漏：共享參考、重複粒子與共享雜訊各把 FSC 抬高多少。"""
+"""資料洩漏：共用參考、重複粒子與共同的雜訊各把 FSC 抬高多少。"""
 import numpy as np
 from _lab import plt, save, show, value, BLUE, ORANGE, GREEN, RED, GRAY
 from _fsc import fsc

@@ -25,7 +25,7 @@
 <div class="math-block" tabindex="0">\[\mathrm{SNR}_{\text{平均}}=\frac{\Var(A)}{\sigma^2/M}=M\cdot\mathrm{SNR}_{\text{單張}} .\]</div>
 <p>單張 0.05、一類 200 張，平均的 SNR 就是 10。影像變清楚，後面估計角度的共同線方法才有機會成功，見<a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>。</p>
 <p><strong>先看一眼資料。</strong> 有沒有各種方向、是單體還是二聚體、哪些區域不穩定，類別平均通常是第一個線索。</p>
-<p>二維分類也有它做不到的事。類別是人為切出來的，投影方向其實是連續的球面；不同的類別可能是不同方向，也可能是同一方向的不同構形，單靠二維影像不一定分得開。構形要在三維裡處理，見<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>。</p>
+<p>二維分類也有它做不到的事。類別是人為切出來的，投影方向其實可以在球面上連續變化；不同的類別可能是不同方向，也可能是同一方向的不同構形，單靠二維影像不一定分得開。構形要在三維裡處理，見<a title="異質性 I：離散類別與線性變異" href="heterogeneity_discrete.html">第 14 章</a>。</p>
 </section>
 <section id="mra"><h2><span class="sec-num">9.2</span>對齊加 <span class="math">\(k\)</span>-means</h2>
 <p>最直接的想法是把每張影像和 <span class="math">\(K\)</span> 張參考比較，選最像的那張與對應的姿態，再重新平均：</p>
@@ -75,12 +75,12 @@
 <figure class="dia dia-flow" id="flow-ml2d"><div class="flow fl-row"><div class="fl-seq"><div class="fl-n fl-io"><b><span class="math">\(K\)</span> 個起始平均</b><div class="fl-d">由隨機分組或挑幾張影像得到</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-loop"><div class="fl-back"><span>每一輪</span></div><div class="fl-n fl-op"><b>和所有變換後的平均比對</b><div class="fl-d">類別 <span class="nb"><span class="math">\(k\)</span>、</span>角度與位移 <span class="math">\(g\)</span> 全部都試</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span>距離</span></div><div class="fl-n fl-op r-pose"><b>換成權重</b><div class="fl-d"><span class="math">\(w_{ikg}\propto\pi_k\,e^{-\|y_i-g A_k\|^2/2\sigma^2}\)</span><br>對全部 <span class="math">\((k,g)\)</span> 正規化</div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span><span class="math">\(w_{ikg}\)</span></span></div><div class="fl-n fl-op r-V"><b>轉正後加權平均</b><div class="fl-d">更新 <span class="nb"><span class="math">\(A_k\)</span>、</span><span class="math">\(\pi_k\)</span> 與 <span class="math">\(\sigma^2\)</span></div></div><div class="fl-test"><b>概似不再增加？</b><span class="no">否：用新的平均再比一次</span><span class="yes">是：輸出</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b>類別平均，以及每張影像屬於各類的機率</b></div></div><p class="fl-note"><span class="math">\(k\)</span>-means 只留權重最大的 <span class="nb"><span class="math">\((k,g)\)</span>。</span>RELION 在比對時加入 CTF 與有色雜訊，在平均時加入 <span class="math">\(1/\tau^2\)</span> 的先驗。三者的骨架相同。</p></div><figcaption><span class="tag">流程圖</span><b>9-A</b>　ML2D 的一輪。類別與姿態一起猜、一起加權。</figcaption></figure>
 <div class="steps" id="st-ml2d-steps" role="group" aria-label="ML2D：1,000 張 SNR 0.1 的影像、5 個類別，類別、角度與位移都未知">
 <div class="st-title">ML2D：1,000 張 SNR 0.1 的影像、5 個類別，類別、角度與位移都未知</div>
-<div class="st-main"><div class="st-stage"><img src="img/classification_2d/ml2d-steps-00.webp" alt="起點是隨機子集的平均。角度沒有對齊，五張都是一團圓形的模糊。"></div><div class="pseudo" tabindex="0" id="st-ml2d-steps-ps"><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">ML2D(影像 y_1..n, 類別數 K, 姿態格點 G)</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:2ch">每類平均 A_k ← 隨機子集的平均；σ²、π_k 設初值</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:4ch"><span class="kw">for</span> <span class="kw">each</span> 影像 i、類別 k、姿態 g</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:6ch">w[i,k,g] ∝ π_k · exp(−‖y_i − g·A_k‖² / 2σ²)</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:4ch">A_k ← Σ_i Σ_g w[i,k,g] · g⁻¹·y_i / Σ_i Σ_g w[i,k,g]</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:4ch">π_k ← 第 k 類的權重總和 / n</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:4ch">σ² ← 加權殘差平方和 / (n·d)</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:2ch"><span class="kw">until</span> 概似不再增加</span></div><div class="ps-line" data-l="10"><span class="ps-no">10</span><span class="ps-txt" style="--ind:2ch"><span class="kw">return</span> A, w</span></div></div></div>
-<div class="st-text" aria-live="polite">起點是隨機子集的平均。角度沒有對齊，五張都是一團圓形的模糊。</div>
+<div class="st-main"><div class="st-stage"><img src="img/classification_2d/ml2d-steps-00.webp" alt="起點是隨機子集的平均。角度沒有對齊，五張都是一團模糊的圓。"></div><div class="pseudo" tabindex="0" id="st-ml2d-steps-ps"><div class="ps-line" data-l="1"><span class="ps-no">1</span><span class="ps-txt" style="--ind:0ch">ML2D(影像 y_1..n, 類別數 K, 姿態格點 G)</span></div><div class="ps-line" data-l="2"><span class="ps-no">2</span><span class="ps-txt" style="--ind:2ch">每類平均 A_k ← 隨機子集的平均；σ²、π_k 設初值</span></div><div class="ps-line" data-l="3"><span class="ps-no">3</span><span class="ps-txt" style="--ind:2ch"><span class="kw">repeat</span></span></div><div class="ps-line" data-l="4"><span class="ps-no">4</span><span class="ps-txt" style="--ind:4ch"><span class="kw">for</span> <span class="kw">each</span> 影像 i、類別 k、姿態 g</span></div><div class="ps-line" data-l="5"><span class="ps-no">5</span><span class="ps-txt" style="--ind:6ch">w[i,k,g] ∝ π_k · exp(−‖y_i − g·A_k‖² / 2σ²)</span></div><div class="ps-line" data-l="6"><span class="ps-no">6</span><span class="ps-txt" style="--ind:4ch">A_k ← Σ_i Σ_g w[i,k,g] · g⁻¹·y_i / Σ_i Σ_g w[i,k,g]</span></div><div class="ps-line" data-l="7"><span class="ps-no">7</span><span class="ps-txt" style="--ind:4ch">π_k ← 第 k 類的權重總和 / n</span></div><div class="ps-line" data-l="8"><span class="ps-no">8</span><span class="ps-txt" style="--ind:4ch">σ² ← 加權殘差平方和 / (n·d)</span></div><div class="ps-line" data-l="9"><span class="ps-no">9</span><span class="ps-txt" style="--ind:2ch"><span class="kw">until</span> 概似不再增加</span></div><div class="ps-line" data-l="10"><span class="ps-no">10</span><span class="ps-txt" style="--ind:2ch"><span class="kw">return</span> A, w</span></div></div></div>
+<div class="st-text" aria-live="polite">起點是隨機子集的平均。角度沒有對齊，五張都是一團模糊的圓。</div>
 <div class="st-bar"><button type="button" class="st-prev">上一步</button><button type="button" class="st-play">播放</button><button type="button" class="st-next">下一步</button>
 <input type="range" min="0" max="8" value="0" aria-label="步驟"><span class="st-count">1 / 9</span></div>
-<script type="application/json">[{"img": "img/classification_2d/ml2d-steps-00.webp", "text": "起點是隨機子集的平均。角度沒有對齊，五張都是一團圓形的模糊。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-01.webp", "text": "只更新一次，平均仍然接近圓形，但各類已經有微小的差異。", "line": [4, 5]}, {"img": "img/classification_2d/ml2d-steps-02.webp", "text": "第 2 輪：和真類別的 ARI 是 0.18，每張影像的最大類別機率平均 0.71。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-03.webp", "text": "第 4 輪：和真類別的 ARI 是 0.31，每張影像的最大類別機率平均 0.87。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-04.webp", "text": "第 6 輪：和真類別的 ARI 是 0.39，每張影像的最大類別機率平均 0.93。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-05.webp", "text": "第 8 輪：和真類別的 ARI 是 0.58，每張影像的最大類別機率平均 0.96。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-06.webp", "text": "第 11 輪：和真類別的 ARI 是 0.78，每張影像的最大類別機率平均 0.98。", "line": [4, 5]}, {"img": "img/classification_2d/ml2d-steps-07.webp", "text": "第 15 輪：和真類別的 ARI 是 0.92，每張影像的最大類別機率平均 0.99。", "line": [4, 5]}, {"img": "img/classification_2d/ml2d-steps-08.webp", "text": "第 21 輪：和真類別的 ARI 是 0.95，每張影像的最大類別機率平均 1.00。", "line": [4, 5]}]</script></div>
-<p>前幾輪五張平均幾乎一樣，接著某些類別忽然長出不對稱的形狀，之後很快分開。這個「忽然」是典型的行為：對稱的狀態不穩定，微小的差異會自我放大。</p>
+<script type="application/json">[{"img": "img/classification_2d/ml2d-steps-00.webp", "text": "起點是隨機子集的平均。角度沒有對齊，五張都是一團模糊的圓。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-01.webp", "text": "只更新一次，平均仍然接近圓形，但各類已經有微小的差異。", "line": [4, 5]}, {"img": "img/classification_2d/ml2d-steps-02.webp", "text": "第 2 輪：和真類別的 ARI 是 0.18，每張影像的最大類別機率平均 0.71。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-03.webp", "text": "第 4 輪：和真類別的 ARI 是 0.31，每張影像的最大類別機率平均 0.87。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-04.webp", "text": "第 6 輪：和真類別的 ARI 是 0.39，每張影像的最大類別機率平均 0.93。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-05.webp", "text": "第 8 輪：和真類別的 ARI 是 0.58，每張影像的最大類別機率平均 0.96。", "line": [6, 7, 8]}, {"img": "img/classification_2d/ml2d-steps-06.webp", "text": "第 11 輪：和真類別的 ARI 是 0.78，每張影像的最大類別機率平均 0.98。", "line": [4, 5]}, {"img": "img/classification_2d/ml2d-steps-07.webp", "text": "第 15 輪：和真類別的 ARI 是 0.92，每張影像的最大類別機率平均 0.99。", "line": [4, 5]}, {"img": "img/classification_2d/ml2d-steps-08.webp", "text": "第 21 輪：和真類別的 ARI 是 0.95，每張影像的最大類別機率平均 1.00。", "line": [4, 5]}]</script></div>
+<p>前幾輪的五張類別平均影像幾乎一樣，接著某些類別忽然長出不對稱的形狀，之後很快分開。這個「忽然」是典型的行為：對稱的狀態不穩定，微小的差異會自我放大。</p>
 <div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;ML2D：類別、平面內角度、位移都當成潛在變數的 EM。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_cl</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poses</span><span class="p">,</span> <span class="n">make_data</span><span class="p">,</span> <span class="n">register</span>
@@ -105,20 +105,20 @@
 </code></pre></div>
 <figure id="fig-ml2d"><img src="img/classification_2d/ml2d.webp" alt="四個不同的隨機起點。左：對數概似。右：和真類別的調整後 Rand 指數（adjusted Rand index，ARI），1 是完全一致，定義見 [[#stability]]。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 9.1</b>　四個不同的隨機起點。左：對數概似。右：和真類別的調整後 Rand 指數（adjusted Rand index，ARI），1 是完全一致，定義見 <a href="#stability">第 9.13 節</a>。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>1000 張 40×40 影像，5 個方向，SNR 0.1；每類 468 個姿態
-起點 0：對數概似（減去最低者前）-2926643，ARI 0.94，各類張數 [207 203 202 178 210]，平均最大機率 1.00
-起點 1：對數概似（減去最低者前）-2926645，ARI 0.94，各類張數 [207 208 201 203 181]，平均最大機率 1.00
-起點 2：對數概似（減去最低者前）-2926634，ARI 0.95，各類張數 [203 208 200 180 209]，平均最大機率 1.00
-起點 3：對數概似（減去最低者前）-2927846，ARI 0.67，各類張數 [172 158 223 390  57]，平均最大機率 0.99
-概似最高的是起點 2；σ² 估計 10.31，真值 10.35；每輪 0.27 秒</pre></div>
+起點 0：對數概似（未減去最低值）-2926643，ARI 0.94，各類張數 [207 203 202 178 210]，平均最大機率 1.00
+起點 1：對數概似（未減去最低值）-2926645，ARI 0.94，各類張數 [207 208 201 203 181]，平均最大機率 1.00
+起點 2：對數概似（未減去最低值）-2926634，ARI 0.95，各類張數 [203 208 200 180 209]，平均最大機率 1.00
+起點 3：對數概似（未減去最低值）-2927846，ARI 0.67，各類張數 [172 158 223 390  57]，平均最大機率 0.99
+概似最高的是起點 2；σ² 估計 10.31，真值 10.35；每輪 0.22 秒</pre></div>
 <p>三個起點得到 ARI 0.95 左右的好答案，一個停在 0.67，類別的大小與內容明顯和真值不符。不需要真值也看得出來，因為它的概似明顯比較低。這說明了多跑幾個起點、選概似最高者的價值。EM 只保證每一輪不變差（旋轉用內插時只是近似），不保證找到最好的。</p>
 <p>ML2D 原來的假設是白雜訊，也沒有放進 CTF；作者自己指出點擴散函數會違反這個假設（<a class="cite" href="#ref-scheres2005">Scheres et al., 2005</a>）。</p>
 </section>
 <section id="relion"><h2><span class="sec-num">9.4</span>RELION：放進 CTF 與先驗</h2>
 <p>RELION 的二維分類用同一個 EM 架構，改在 Fourier 空間計算（<a class="cite" href="#ref-scheres2012bayes">Scheres, 2012</a>）。頻率 <span class="math">\(\nu\)</span> 的係數滿足</p>
 <div class="math-block" tabindex="0">\[\widehat y_i(\nu)=H_i(\nu)\,\widehat{(g\cdot A_k)}(\nu)+\widehat\varepsilon_i(\nu),\qquad \widehat\varepsilon_i(\nu)\sim\mathcal{CN}\big(0,\sigma_i^2(\nu)\big).\]</div>
-<p>有三個改變：雜訊的功率 <span class="math">\(\sigma_i^2(\nu)\)</span> 隨頻率變化；每張影像用自己的 CTF；類別平均有高斯先驗 <span class="nb"><span class="math">\(\widehat A_k(\nu)\sim\mathcal{CN}(0,\tau_k^2(\nu))\)</span>，</span>不讓雜訊主導的頻率隨意長大。</p>
+<p>有三個改變：雜訊的功率 <span class="math">\(\sigma_i^2(\nu)\)</span> 隨頻率變化；每張影像用自己的 CTF；類別平均有高斯先驗 <span class="nb"><span class="math">\(\widehat A_k(\nu)\sim\mathcal{CN}(0,\tau_k^2(\nu))\)</span>，</span>避免雜訊占優勢的頻率成分被過度放大。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>含 CTF 的 M 步</span></summary><div class="fold-body">
-<p>把影像先移回、轉回參考的座標，CTF 也跟著旋轉（圓對稱時不變），雜訊功率譜假設各方向相同，記為 <span class="math">\(\widetilde y_{ig}(\nu)\)</span> 與 <span class="nb"><span class="math">\(H_{ig}(\nu)\)</span>。</span>固定類別 <span class="math">\(k\)</span> 與頻率 <span class="nb"><span class="math">\(\nu\)</span>，</span>對數後驗中和 <span class="math">\(A=\widehat A_k(\nu)\)</span> 有關的部分是</p>
+<p>先把影像平移、旋轉回參考的座標系，CTF 也跟著旋轉（圓對稱時不變）。變換後的影像 Fourier 係數與 CTF 分別記為 <span class="math">\(\widetilde y_{ig}(\nu)\)</span> 與 <span class="nb"><span class="math">\(H_{ig}(\nu)\)</span>。</span>假設雜訊功率譜在各方向都相同。固定類別 <span class="math">\(k\)</span> 與頻率 <span class="nb"><span class="math">\(\nu\)</span>，</span>對數後驗中和 <span class="math">\(A=\widehat A_k(\nu)\)</span> 有關的部分是</p>
 <div class="math-block" tabindex="0">\[Q(A)=-\sum_i\sum_gw_{ikg}\frac{|\widetilde y_{ig}-H_{ig}A|^2}{\sigma_i^2}-\frac{|A|^2}{\tau_k^2}.\]</div>
 <p>對共軛變數 <span class="math">\(\overline A\)</span> 微分，<span class="math">\(\partial|\widetilde y-HA|^2/\partial\overline A=-H(\widetilde y-HA)\)</span>（<span class="math">\(H\)</span> 是實數）：</p>
 <div class="math-block" tabindex="0">\[\sum_i\sum_gw_{ikg}\frac{H_{ig}\big(\widetilde y_{ig}-H_{ig}A\big)}{\sigma_i^2}-\frac A{\tau_k^2}=0 .\]</div>
@@ -178,7 +178,7 @@ relion_refine --K 5，亂數種子 1：ARI 0.68，各類張數 [354  10 235 202 
 兩套程式的分類互相比較 ARI 0.67
 ML2D 類別平均和最像的真投影，相關係數 0.99 0.98 0.98 0.98 0.98；對到的方向 4 5 3 1 2
 RELION 類別平均和最像的真投影，相關係數 0.98 0.94 0.97 0.97 0.99；對到的方向 5 3 4 2 3</pre></div>
-<p>RELION 這次得到 ARI 0.68，低於自寫版的 0.94。看各類的張數就知道不對：最大的一類有 354 張，另有一類只剩 10 張，而且有兩類的平均最像同一個真方向。這和自寫版那個失敗的起點類似。它不代表 RELION 比較差，因為兩邊都只有一個隨機起點，而自寫版用的是四個起點中較好的一個，影像也沒有 CTF 和有色雜訊，RELION 的長處用不上。</p>
+<p>RELION 這次得到 ARI 0.68，低於自寫版的 0.94。看各類的張數就知道不對：最大的一類有 354 張，另有一類只剩 10 張，而且有兩類的平均最像同一個真方向。這和自寫版那個失敗的起點類似。它不代表 RELION 比較差，因為 RELION 只跑了一個隨機起點，自寫版用的卻是四個起點中較好的一個，而且影像沒有 CTF 和有色雜訊，RELION 的長處用不上。</p>
 <p>實務上的補救是把類別設多一點。同一批影像、同一個種子，只把 <span class="math">\(K\)</span> 改成 8：</p>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>RELION K = 8 的列聯表（列是真方向，行是類別）
 [[  3   1 190   0   0   1   0   0]
@@ -236,8 +236,8 @@ RELION 類別平均和最像的真投影，相關係數 0.98 0.94 0.97 0.97 0.99
 <p>這個差小於 0 時，影像平均而言離錯的類別比較近。條件是</p>
 <div class="math-block" tabindex="0">\[\frac{\Delta^2}{d\sigma^2}&lt;\frac1{M_1}-\frac1{M_0}.\]</div>
 </div></details>
-<p>左邊是兩類差異的每像素訊雜比，右邊是平均影像雜訊的差距。小類別的平均雜訊比較大，沒有參與平均的影像，和它的距離都平白多出 <span class="nb"><span class="math">\(d\sigma^2/M_1\)</span>。</span>它不需要類別內容有錯，只要張數懸殊就會發生。</p>
-<p>解出臨界張數，<span class="nb"><span class="math">\(M_1^*=1/(\Delta^2/d\sigma^2+1/M_0)\)</span>。</span>取 <span class="nb"><span class="math">\(d=1200\)</span>、</span><span class="nb"><span class="math">\(\Delta^2=16\sigma^2\)</span>、</span><span class="nb"><span class="math">\(M_0=1000\)</span>，</span><span class="math">\(M_1^*\approx\)</span>70。小類別少於這個數，同方向的新影像過半會投奔大類。已經在類別裡的影像則相反：平均裡有自己的雜訊，距離反而變小，所以下表最後一欄幾乎沒有影像離開。張數一旦因為別的原因變少，<span class="math">\(M_1\)</span> 變小、平均的雜訊變大，新影像就更難進來。</p>
+<p>左邊是兩類訊號差異的每像素訊雜比，右邊是兩張類別平均的雜訊變異數之差，以單張影像的雜訊變異數為單位。小類別張數少，平均後留下的雜訊比較多；沒有參與平均的新影像，和它的期望平方距離就多了 <span class="nb"><span class="math">\(d\sigma^2/M_1\)</span>。</span>所以即使每張影像都分對了類，只要張數夠懸殊，吸引效應仍會發生。</p>
+<p>解出臨界張數，<span class="nb"><span class="math">\(M_1^*=1/(\Delta^2/d\sigma^2+1/M_0)\)</span>。</span>取 <span class="nb"><span class="math">\(d=1200\)</span>、</span><span class="nb"><span class="math">\(\Delta^2=16\sigma^2\)</span>、</span><span class="nb"><span class="math">\(M_0=1000\)</span>，</span><span class="math">\(M_1^*\approx\)</span>70。小類別少於這個數，同方向的新影像到大類的期望平方距離反而較小；平方距離的差近似常態，所以過半會投奔大類。已經在類別裡的影像則相反：平均裡有自己的雜訊，距離反而變小，所以下表最後一欄幾乎沒有影像離開。張數一旦因為別的原因變少，<span class="math">\(M_1\)</span> 變小、平均的雜訊變大，新影像就更難進來。</p>
 <figure class="dia dia-flow" id="flow-attract"><div class="flow fl-row"><div class="fl-seq"><div class="fl-n fl-io"><b>某一類剛好多幾張影像</b></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-loop"><div class="fl-back"><span>大類別越來越大</span></div><div class="fl-n fl-op r-V"><b>它的平均比較乾淨</b><div class="fl-d">平均的雜訊是 <span class="math">\(d\sigma^2/M_k\)</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-op r-pose"><b>每張影像到它的距離都小一點</b><div class="fl-d">小類影像到大類與到自己類的距離平方差，平均是<br><span class="math">\(\Delta^2+d\sigma^2(1/M_0-1/M_1)\)</span></div></div><div class="fl-test"><b>訊號差距 <span class="math">\(\Delta^2\)</span> 夠大嗎？</b><span class="no">不夠：別類的影像也被吸過來</span><span class="yes">夠：小類別留得住</span></div></div><div class="fl-e"><svg class="ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6H20"/><path class="hd" d="M19 1.5 27 6 19 10.5z"/></svg><span></span></div><div class="fl-n fl-io"><b><span class="math">\(\Delta^2\)</span> 不夠大時的結局</b><div class="fl-d">小類別消失，少見的投影方向也流失</div></div></div></div><figcaption><span class="tag">流程圖</span><b>9-B</b>　吸引效應的因果：張數多、平均乾淨、距離更小，再吸來更多影像。</figcaption></figure>
 <figure id="fig-attractor"><img src="img/classification_2d/attractor.webp" alt="兩個類別，大類固定 1,000 張。藍線是把距離差近似成常態得到的理論值，圓點是模擬。每像素的平方差平均只有 0.013（雜訊變異數為 1）。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 9.4</b>　兩個類別，大類固定 1,000 張。藍線是把距離差近似成常態得到的理論值，圓點是模擬。每像素的平方差平均只有 0.013（雜訊變異數為 1）。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>d = 1200，‖μ1−μ0‖² = 16 σ²，大類 1000 張
@@ -255,7 +255,7 @@ RELION 類別平均和最像的真投影，相關係數 0.98 0.94 0.97 0.97 0.99
 <p>表的最後一欄是「已經參與平均的影像」，它們幾乎不會離開。原因是自己的雜訊也在平均裡面：</p>
 <div class="math-block" tabindex="0">\[y-\widehat A_1=\varepsilon-\frac1{M_1}\sum_{j\in C_1}\varepsilon_j,\qquad
 \E\|y-\widehat A_1\|^2=d\sigma^2\Big(1-\frac1{M_1}\Big).\]</div>
-<p>同樣是第 1 類的影像，在平均裡的比不在的近了 <span class="nb"><span class="math">\(2d\sigma^2/M_1\)</span>。</span>所以硬分派的 <span class="math">\(k\)</span>-means 有慣性：分錯的人不容易改過來，分對的人也不容易被帶走。兩個效應方向相反，都來自平均影像裡的雜訊。初始分派越亂，慣性就越像是把錯誤固定住。</p>
+<p>同樣是第 1 類的影像，在平均裡的比不在的近了 <span class="nb"><span class="math">\(2d\sigma^2/M_1\)</span>。</span>所以硬分派的 <span class="math">\(k\)</span>-means 有慣性：分錯類的影像不容易改過來，分對類的影像也不容易被帶走。兩個效應方向相反，都來自平均影像裡的雜訊。初始分派越亂，慣性就越像是把錯誤固定住。</p>
 <h3>雜訊與壞粒子去哪裡</h3>
 <p>一張純雜訊的影像 <span class="nb"><span class="math">\(y=\varepsilon\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\E\|\varepsilon-\widehat A_k\|^2=d\sigma^2+\|\mu_k\|^2+\frac{d\sigma^2}{M_k}.\]</div>
@@ -266,8 +266,8 @@ RELION 類別平均和最像的真投影，相關係數 0.98 0.94 0.97 0.97 0.99
 <li><strong>扣掉平均影像的雜訊能量。</strong> 把距離減去 <span class="nb"><span class="math">\(d\sigma^2/M_k\)</span>。</span>模擬中，<span class="math">\(M_1=50\)</span> 時錯誤率由 72% 降到 12%。剩下的錯誤來自隨機波動，不是偏差。</li>
 <li><strong>收縮平均影像。</strong> 式 <a class="eqref" href="#eq-wiener">(9.5)</a> 的先驗在證據少時把高頻壓低，小類別的 <span class="math">\(\|\bar\varepsilon_k\|^2\)</span> 變小，偏差也跟著小。低通濾波的效果類似。</li>
 <li><strong>先降維。</strong> 雜訊能量是 <span class="nb"><span class="math">\(d\sigma^2/M_k\)</span>，</span>把 <span class="math">\(d\)</span> 從幾千降到幾十，而 <span class="math">\(\Delta^2\)</span> 大致保留，偏差就小了幾十倍。這是<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>的方法在這裡的好處。</li>
-<li><strong>改用名次而不是距離。</strong> 這是 CL2D 的作法。</li>
-<li><strong>限制類別大小。</strong> 這是 ISAC 的作法。</li>
+<li><strong>改用名次而不是距離。</strong> 這是 CL2D 的做法。</li>
+<li><strong>限制類別大小。</strong> 這是 ISAC 的做法。</li>
 </ul>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>吸引效應的模擬與補救</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;大類別平均比較乾淨，會把別類的影像吸過去；和理論值比較，並試三種補救。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -321,7 +321,7 @@ a_p=\frac{\sum_iu_{ip}x_{ip}}{\sum_iu_{ip}},\quad u_{ip}=e^{-(x_{ip}-a_p)^2/2h^2
 <p>CL2D 指出相關熵同樣有吸引效應，所以分派時不比較絕對的相似度，而是問「和這一類的成員比，這張影像有多接近平均」：</p>
 <div class="math-block numbered" id="eq-rank" tabindex="0">\[\widehat z_i=\argmax_k\ \Pr_{x\in C_k}\!\big\{V(x,\widehat A_k)&lt;V(y_i,\widehat A_k)\big\}\cdot\Pr_{x\notin C_k}\!\big\{V(x,\widehat A_k)&lt;V(y_i,\widehat A_k)\big\}.\]<span class="eqno">(9.7)</span></div>
 <p>小類別的平均雜訊比較大，所有影像和它的相似度都低，名次卻不受這個共同的平移影響。上圖的橘線用平方距離代替相關熵，效果和直接扣掉雜訊能量相當：<span class="math">\(M_1=50\)</span> 時錯誤率 14%。</p>
-<p>這裡有一個細節影響很大。成員自己參與過平均，距離天生就近了 <span class="nb"><span class="math">\(2d\sigma^2/M_k\)</span>，</span>外來的影像和它們比名次，永遠排在後面。模擬裡把成員的距離換成「和不含自己的平均」的距離，<span class="nb"><span class="math">\(\|x-\widehat A_k^{(-x)}\|^2=\big(\frac{M_k}{M_k-1}\big)^2\|x-\widehat A_k\|^2\)</span>，</span>名次法才有效；不修正的話，<span class="math">\(M_1=50\)</span> 的錯誤率反而更高，見上方輸出的「不修正成員」欄。</p>
+<p>這裡有一個細節影響很大。成員自己參與過平均，距離天生就近了 <span class="nb"><span class="math">\(2d\sigma^2/M_k\)</span>，</span>外來的影像和它們比名次，總是吃虧。模擬裡把成員的距離換成「和不含自己的平均」的距離，<span class="nb"><span class="math">\(\|x-\widehat A_k^{(-x)}\|^2=\big(\frac{M_k}{M_k-1}\big)^2\|x-\widehat A_k\|^2\)</span>，</span>名次法才有效；不修正的話，<span class="math">\(M_1=50\)</span> 的錯誤率反而更高，見上方輸出的「不修正成員」欄。</p>
 <h3>由少到多的分裂</h3>
 <p>第三個改變是階層式的起步。先分成很少的類別，收斂後把最大的一類拆開，再讓所有影像重新選類，直到達到指定的類別數。拆分時，把類別內的影像依相似度排序，前後各半當成兩個新類別的起點。過程中張數低於門檻的類別會被移除，改去拆目前最大的類別。</p>
 <p>這比一開始就放 <span class="math">\(K\)</span> 個隨機起點穩定，因為前幾次分裂處理的是最大的差異，每次只要解一個兩類的小問題。</p>
@@ -334,14 +334,14 @@ a_p=\frac{\sum_iu_{ip}x_{ip}}{\sum_iu_{ip}},\quad u_{ip}=e^{-(x_{ip}-a_p)^2/2h^2
 <div class="math-block" tabindex="0">\[\min_{z}\ \sum_i\|x_i-\widehat A_{z_i}\|^2\qquad\text{限制}\quad|C_1|=\cdots=|C_K|=n/K .\]</div>
 <p>張數都一樣，<span class="math">\(d\sigma^2/M_k\)</span> 對每一類相同，吸引效應的偏差就約掉了。這個貪婪的分派不保證是上式的最小值，但算得快。</p>
 <figure id="fig-kmeans_eqk"><img src="img/classification_2d/kmeans_eqk.webp" alt="10 個方向、2,000 張已對齊的影像。左：每個方向張數相近。右：最大與最小方向的抽樣機率差 20 倍。五次隨機起點的平均。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 9.5</b>　10 個方向、2,000 張已對齊的影像。左：每個方向張數相近。右：最大與最小方向的抽樣機率差 20 倍。五次隨機起點的平均。</figcaption></figure>
-<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>10 個方向、2,000 張已對齊的影像，5 次起點的平均
+<div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>10 個方向、2,000 張已對齊的影像，5 個起點的平均
 各方向一樣多：真實張數 [209 209 207 206 203 202 195 194 193 182]
   k-means  ARI 0.63，由大到小的平均張數 484 376 300 191 166 161 140 109 60 14
   等大小      ARI 0.92，由大到小的平均張數 200 200 200 200 200 200 200 200 200 200
 大小懸殊：真實張數 [564 415 308 223 172 104  64  60  57  33]
   k-means  ARI 0.67，由大到小的平均張數 474 347 302 252 214 156 122 59 42 33
   等大小      ARI 0.48，由大到小的平均張數 200 200 200 200 200 200 200 200 200 200</pre></div>
-<p>方向均勻時，等大小的限制把 ARI 從 0.63 提高到 0.92。真實張數懸殊時，結果反過來，0.67 變成 0.48：大的方向被迫拆成好幾類，小的方向被迫湊進別人的影像。所以 ISAC 不能只靠等大小，還要接著檢查。</p>
+<p>方向均勻時，等大小的限制把 ARI 從 0.63 提高到 0.92。真實張數懸殊時，結果反過來，0.67 變成 0.48：影像多的方向被迫拆成好幾類，影像少的方向被迫和別的方向湊成一類。所以 ISAC 不能只靠等大小，還要接著檢查。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span><span class="math">\(k\)</span>-means 與等大小 <span class="math">\(k\)</span>-means</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;已對齊的影像做 k-means、球面 k-means 與等大小 k-means（ISAC 的核心）。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -361,7 +361,7 @@ a_p=\frac{\sum_iu_{ip}x_{ip}}{\sum_iu_{ip}},\quad u_{ip}=e^{-(x_{ip}-a_p)^2/2h^2
         <span class="k">if</span> <span class="n">z</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">new</span> <span class="o">==</span> <span class="n">z</span><span class="p">):</span> <span class="k">break</span>
         <span class="n">z</span> <span class="o">=</span> <span class="n">new</span><span class="p">;</span> <span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">X</span><span class="p">[</span><span class="n">z</span> <span class="o">==</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">z</span> <span class="o">==</span> <span class="n">k</span><span class="p">)</span> <span class="k">else</span> <span class="n">X</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">))]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)])</span>
     <span class="k">return</span> <span class="n">z</span><span class="p">,</span> <span class="n">A</span>
-</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>10 個方向、2,000 張已對齊的影像，5 次起點的平均
+</code></pre></div><div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>10 個方向、2,000 張已對齊的影像，5 個起點的平均
 各方向一樣多：真實張數 [209 209 207 206 203 202 195 194 193 182]
   k-means  ARI 0.63，由大到小的平均張數 484 376 300 191 166 161 140 109 60 14
   等大小      ARI 0.92，由大到小的平均張數 200 200 200 200 200 200 200 200 200 200
@@ -470,8 +470,8 @@ SNR 1.0  ：鄰居的方向差中位數  7.3°（直接比像素 86.1°），15�
 SNR 0.4  ：鄰居的方向差中位數 11.9°（直接比像素 88.6°），15° 以內的比例 0.57，2 秒
 SNR 0.1  ：鄰居的方向差中位數 87.7°（直接比像素 89.9°），15° 以內的比例 0.04，1 秒
 SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></div></div></details>
-<p><strong>向量擴散圖。</strong> 雜訊會讓部分鄰居是假的。向量擴散圖（vector diffusion maps，VDM）（<a class="cite" href="#ref-singer2012vdm">Singer &amp; Wu, 2012</a>）用一致性來挑錯：把影像當成節點，鄰居之間連邊，邊上記兩張影像的相對旋轉 <span class="nb"><span class="math">\(O_{ij}\)</span>。</span>如果 <span class="math">\(i\)</span> 與 <span class="math">\(j\)</span> 真的相近，從 <span class="math">\(i\)</span> 經過其他節點走到 <span class="math">\(j\)</span> 的各條路徑，累積的旋轉應該差不多；假的邊則會得到互相矛盾的旋轉。這可以寫成矩陣的特徵向量問題，和角度同步化是同一家的方法。</p>
-<p><strong>多變量統計分析與 EMPCA。</strong> 更早的作法是先把影像對齊到幾張共同的參考，做 PCA，再於主成分空間分群，電顯領域稱為多變量統計分析（multivariate statistical analysis，MSA）（<a class="cite" href="#ref-vanheel1984">van Heel, 1984</a>）。主成分可以用奇異值分解算，也可以用 EM 迭代（expectation–maximization PCA，EMPCA）避免存下整個共變異數矩陣，做法見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>。它的弱點是分群前的對齊用的是共同的參考，對不準的影像會讓主成分混進角度的變化。</p>
+<p><strong>向量擴散圖。</strong> 雜訊會讓部分鄰居是假的。向量擴散圖（vector diffusion maps，VDM）（<a class="cite" href="#ref-singer2012vdm">Singer &amp; Wu, 2012</a>）用一致性來挑錯：把影像當成節點，鄰居之間連邊，邊上記兩張影像的相對旋轉 <span class="nb"><span class="math">\(O_{ij}\)</span>。</span>如果 <span class="math">\(i\)</span> 與 <span class="math">\(j\)</span> 真的相近，從 <span class="math">\(i\)</span> 經過其他節點走到 <span class="math">\(j\)</span> 的各條路徑，累積的旋轉應該差不多；假的邊則會得到互相矛盾的旋轉。這可以寫成矩陣的特徵向量問題，和角度同步化用的是同一類方法。</p>
+<p><strong>多變量統計分析與 EMPCA。</strong> 更早的做法是先把影像對齊到幾張共同的參考，做 PCA，再於主成分空間分群，電顯領域稱為多變量統計分析（multivariate statistical analysis，MSA）（<a class="cite" href="#ref-vanheel1984">van Heel, 1984</a>）。主成分可以用奇異值分解算，也可以用 EM 迭代（expectation–maximization PCA，EMPCA）避免存下整個共變異數矩陣，做法見<a title="高維影像的降維：PCA、收縮與矩陣結構" href="dimension_reduction.html">第 8 章</a>。它的弱點是分群前的對齊用的是共同的參考，對不準的影像會讓主成分混進角度的變化。</p>
 </section>
 <section id="distance"><h2><span class="sec-num">9.10</span>換一種距離</h2>
 <h3>Wasserstein <span class="math">\(k\)</span>-means</h3>
@@ -486,7 +486,7 @@ SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></d
 平移像素數       2      4      8      16
 歐氏距離           0.59   1.00   1.38   1.51
 小波 W1          0.48   1.00   2.04   3.09</pre></div>
-<p>方向差從 20° 增加到 60°，歐氏距離只變成 1.45 倍，<span class="math">\(W_1\)</span> 是 2.08 倍；平移 16 像素與 4 像素相比，前者 1.5 倍，後者 3.1 倍。這張圖沒有雜訊。<span class="math">\(W_1\)</span> 原本要求影像非負且總和相同，含雜訊的影像有負值，小波公式雖然仍算得出數字，意義就不再是搬運的工作量。論文在 SNR 1/8 到 1/16 的 10,000 張核糖體投影上測試，類別大小比歐氏距離平均，每輪時間約增加四成（1,676 秒對 1,204 秒）。</p>
+<p>方向差從 20° 增加到 60°，歐氏距離只變成 1.45 倍，<span class="math">\(W_1\)</span> 是 2.08 倍；平移量從 4 像素增加到 16 像素時，歐氏距離變成原來的 1.5 倍，<span class="math">\(W_1\)</span> 變成原來的 3.1 倍。這張圖沒有雜訊。<span class="math">\(W_1\)</span> 原本要求影像非負且總和相同，含雜訊的影像有負值，小波公式雖然仍算得出數字，意義就不再是搬運的工作量。論文在 SNR 1/8 到 1/16 的 10,000 張核糖體投影上測試，各類的影像張數比用歐氏距離分群時更均勻，每輪時間約增加四成（1,676 秒對 1,204 秒）。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>小波近似的 Wasserstein 距離</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用小波係數近似 Wasserstein-1 距離，和像素的歐氏距離比較。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pywt</span>
@@ -644,7 +644,7 @@ SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></d
 <p>一個估法是從角度倒推。球面積約 41,253 平方度，若每類涵蓋直徑 <span class="math">\(\delta\)</span> 度的圓，面積約 <span class="nb"><span class="math">\(\pi\delta^2/4\)</span>，</span>沒有對稱時需要的類別數大約是</p>
 <div class="math-block" tabindex="0">\[K\approx\frac{41253}{\pi\delta^2/4} .\]</div>
 <p><span class="math">\(\delta=20^\circ\)</span> 時約 131 類。鏡像方向若合併計算則減半，有對稱性時再除以對稱數，偏好方向嚴重時需要的也少。再看張數：每類至少要幾十到幾百張，平均才看得清楚。兩個條件衝突時，先縮小影像、分批處理，或接受比較粗的分類。</p>
-<details class="fold codefold"><summary><span class="ftag">程式</span><span>掃描類別數並計算一致性</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;類別數設太少或太多，和換起點重跑的一致性。&quot;&quot;&quot;</span>
+<details class="fold codefold"><summary><span class="ftag">程式</span><span>掃描類別數並計算一致性</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;類別數設得太少或太多的後果，以及換起點重跑的一致性。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">adjusted_rand_score</span><span class="p">,</span> <span class="n">homogeneity_completeness_v_measure</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_cl</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poses</span><span class="p">,</span> <span class="n">make_data</span>
@@ -752,9 +752,9 @@ SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></d
 <section id="stability"><h2><span class="sec-num">9.13</span>重跑一次會不會一樣</h2>
 <p>真實資料沒有標準答案。能做的是換起點、換亂數種子、換子集重跑，看哪些影像總是在一起。比較兩次分類需要一個指標，它不能受類別編號影響，也不能在亂分時給出高分。</p>
 <h3>調整後的 Rand 指數</h3>
-<p>設兩次分類把 <span class="math">\(n\)</span> 張影像分成 <span class="math">\(\{U_a\}\)</span> 與 <span class="nb"><span class="math">\(\{V_b\}\)</span>，</span><span class="nb"><span class="math">\(n_{ab}=|U_a\cap V_b|\)</span>，</span><span class="math">\(n_{a\cdot}\)</span> 與 <span class="math">\(n_{\cdot b}\)</span> 是列和與行和。想法是數影像對：兩次都在同一類的對數是 <span class="nb"><span class="math">\(S=\sum_{a,b}\binom{n_{ab}}2\)</span>。</span>只看 <span class="math">\(S\)</span> 不夠，因為類別很大時，隨便分也有很多對湊在一起，要扣掉碰巧的部分（<a class="cite" href="#ref-hubert1985">Hubert &amp; Arabie, 1985</a>）。</p>
+<p>設兩次分類把 <span class="math">\(n\)</span> 張影像分成 <span class="math">\(\{U_a\}\)</span> 與 <span class="nb"><span class="math">\(\{V_b\}\)</span>，</span><span class="nb"><span class="math">\(n_{ab}=|U_a\cap V_b|\)</span>，</span><span class="math">\(n_{a\cdot}\)</span> 與 <span class="math">\(n_{\cdot b}\)</span> 是列和與行和。先數兩次都分在同一類的影像對，共有 <span class="nb"><span class="math">\(S=\sum_{a,b}\binom{n_{ab}}2\)</span>。</span>只看 <span class="math">\(S\)</span> 不夠，因為類別很大時，隨便分也有很多對湊在一起，要扣掉碰巧的部分（<a class="cite" href="#ref-hubert1985">Hubert &amp; Arabie, 1985</a>）。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>碰巧一致的期望值</span></summary><div class="fold-body">
-<p>令 <span class="math">\(T=\binom n2\)</span> 是所有的影像對，<span class="math">\(P=\sum_a\binom{n_{a\cdot}}2\)</span> 是第一次分類中同類的對數，<span class="math">\(Q=\sum_b\binom{n_{\cdot b}}2\)</span> 是第二次的。</p>
+<p>令 <span class="math">\(T=\binom n2\)</span> 是所有的影像對，<span class="math">\(P=\sum_a\binom{n_{a\cdot}}2\)</span> 是第一次分類中同類的影像對數，<span class="math">\(Q=\sum_b\binom{n_{\cdot b}}2\)</span> 是第二次的。</p>
 <p>固定兩次分類的各類張數，把第二次的標籤隨機打散。任取一對影像 <span class="nb"><span class="math">\((i,j)\)</span>。</span>它在第一次同類與否是固定的；打散之後，它在第二次同類的機率是</p>
 <div class="math-block" tabindex="0">\[\sum_b\frac{n_{\cdot b}(n_{\cdot b}-1)}{n(n-1)}=\frac QT ,\]</div>
 <p>和是哪一對無關。第一次同類的對有 <span class="math">\(P\)</span> 對，每一對有 <span class="math">\(Q/T\)</span> 的機率第二次也同類，由期望值的線性性質，</p>
@@ -791,7 +791,7 @@ SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></d
 <section id="cost"><h2><span class="sec-num">9.14</span>計算量與 GPU</h2>
 <p>窮舉的 E 步要比較 <span class="math">\(n\)</span> 張影像、<span class="math">\(K\)</span> 個類別、<span class="math">\(N_\psi\)</span> 個角度、<span class="math">\(N_t\)</span> 個位移，每次 <span class="math">\(d\)</span> 個數：</p>
 <div class="math-block" tabindex="0">\[\text{一輪的乘法數}\approx n\,K\,N_\psi N_t\,d .\]</div>
-<p>自寫的 ML2D 有 <span class="nb"><span class="math">\(n=1000\)</span>、</span><span class="nb"><span class="math">\(K=5\)</span>、</span>每類 468 個姿態、<span class="nb"><span class="math">\(d=1600\)</span>，</span>約 <span class="math">\(3.7\times10^9\)</span> 次，兩個執行緒每輪 0.27 秒。同樣的設定放大到 <span class="nb"><span class="math">\(n=2\times10^5\)</span>、</span><span class="nb"><span class="math">\(K=100\)</span>，</span>每輪多 4,000 倍，約 20 分鐘，25 輪要八小時；影像再加大到 64 像素、角度細分一倍，就要一天半。</p>
+<p>自寫的 ML2D 有 <span class="nb"><span class="math">\(n=1000\)</span>、</span><span class="nb"><span class="math">\(K=5\)</span>、</span>每類 468 個姿態、<span class="nb"><span class="math">\(d=1600\)</span>，</span>約 <span class="math">\(3.7\times10^9\)</span> 次，兩個執行緒每輪 0.22 秒。同樣的設定放大到 <span class="nb"><span class="math">\(n=2\times10^5\)</span>、</span><span class="nb"><span class="math">\(K=100\)</span>，</span>每輪多 4,000 倍，約 20 分鐘，25 輪要八小時；影像再加大到 64 像素、角度細分一倍，就要一天半。</p>
 <p>加速的方向正好對應式子裡的每個因子：</p>
 <ul>
 <li><strong>減少 <span class="math">\(n\)</span></strong>：小批次更新，前期只用一部分影像。</li>
@@ -839,7 +839,7 @@ SNR 0.4：20 張平均後和真投影的相關 0.92，單張影像 0.52</pre></d
 </tr>
 <tr>
 <td>高頻限制</td>
-<td>對齊只用 8–12 Å 以下的頻率</td>
+<td>對齊只用比 8–12 Å 更低頻的部分</td>
 <td>避免把高頻雜訊對齊成假細節</td>
 </tr>
 <tr>

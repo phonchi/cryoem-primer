@@ -83,7 +83,7 @@ ax[0].invert_yaxis(); ax[0].set_xlabel("x（像素）"); ax[0].set_ylabel("y（�
 k = np.arange(40, L, 80); q = np.ix_(k, k)
 D = true(T - 1) - true(0) - (glob[-1] - glob[0]); E = P[-1] + mine[-1] - (glob[-1] - glob[0])
 ax[1].quiver(xx[q], yy[q], D[q][..., 0], D[q][..., 1], angles="xy", scale=0.12, scale_units="xy", color=GRAY, width=.008); ax[1].quiver(xx[q], yy[q], E[q][..., 0], E[q][..., 1], angles="xy", scale=0.12, scale_units="xy", color=ORANGE, width=.004)
-ax[1].set_aspect("equal"); ax[1].invert_yaxis(); ax[1].set_xticks([]); ax[1].set_yticks([]); ax[1].set_title("最後一格的局部位移：真值（灰）與估計（橘）", fontsize=10)
+ax[1].set_aspect("equal"); ax[1].invert_yaxis(); ax[1].set_xticks([]); ax[1].set_yticks([]); ax[1].set_title("最後一個影格的局部位移：真值（灰）與估計（橘）", fontsize=10)
 for n, (a, c, ls) in im.items():
     r = frc(a); curves[n] = r; ax[2].plot(mid, r, ls, color=c, label=n, lw=1.8)
 ax[2].set_xlabel("空間頻率（1/Å）"); ax[2].set_title("與無雜訊影像的相關"); ax[2].legend(fontsize=7.5); ax[2].set_ylim(-.05, 1)

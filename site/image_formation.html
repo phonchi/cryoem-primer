@@ -27,7 +27,7 @@
 <p>電壓 <span class="math">\(U\)</span>（伏特）加速的電子，考慮相對論修正後波長是</p>
 <div class="math-block" tabindex="0">\[\lambda=\frac{12.2643}{\sqrt{U\,(1+0.978466\times10^{-6}\,U)}}\ \text{Å} .\]</div>
 <p>100、200、300 kV 分別是 0.0370、0.0251、0.0197 Å。它比原子間距短了將近一百倍，所以波長本身不限制解析度，限制來自透鏡、樣品與雜訊。</p>
-<p>電子進到正的靜電位 <span class="math">\(V\)</span> 裡，位能降低，速度稍微變快，波長稍微變短，走完樣品後相位比真空中多一點。沿光束方向（<span class="nb"><span class="math">\(z\)</span>）</span>累積起來，出射波是</p>
+<p>電子進到正的靜電位 <span class="math">\(V\)</span> 裡，位能降低，速度稍微變快，波長稍微變短，穿過樣品後，累積的相位比在真空中走過相同距離時多一點。沿光束方向（<span class="nb"><span class="math">\(z\)</span>）</span>累積起來，出射波是</p>
 <div class="math-block numbered" id="eq-exit" tabindex="0">\[\psi(x,y)=\exp\big(\mathrm i\,\phi(x,y)\big),\qquad \phi(x,y)=\sigma_e\int V(x,y,z)\,dz .\]<span class="eqno">(2.2)</span></div>
 <p><span class="math">\(\sigma_e\)</span> 是交互作用常數，只和電壓有關。這裡的 <span class="math">\(V\)</span> 已經依旋轉 <span class="math">\(R\)</span> 轉好，所以 <span class="math">\(\phi\)</span> 就是投影 <span class="math">\(P_RV\)</span> 乘上常數。從現在起把常數併進 <span class="nb"><span class="math">\(V\)</span>，</span>直接寫 <span class="nb"><span class="math">\(\phi=P_RV\)</span>。</span></p>
 <p>式 <a class="eqref" href="#eq-exit">(2.2)</a> 叫<strong>投影近似</strong>：電子沿直線前進，各高度的貢獻直接相加，忽略波在樣品內部的擴散與多次散射。什麼厚度開始出錯，留到<a href="#ewald">第 2.9 節</a>。</p>
@@ -36,7 +36,7 @@
 <p>先不考慮相對論。動能 <span class="math">\(eU\)</span> 的電子波長是 <span class="nb"><span class="math">\(\lambda=h/\sqrt{2meU}\)</span>。</span>進到電位 <span class="math">\(V\)</span> 的區域，動能變成 <span class="nb"><span class="math">\(e(U+V)\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[\frac1{\lambda'}=\frac1\lambda\sqrt{1+\frac VU}\approx\frac1\lambda\Big(1+\frac V{2U}\Big) .\]</div>
 <p>走過厚度 <span class="nb"><span class="math">\(dz\)</span>，</span>多出的相位是 <span class="nb"><span class="math">\(2\pi\big(\frac1{\lambda'}-\frac1\lambda\big)dz=\dfrac{\pi}{\lambda U}V\,dz\)</span>，</span>所以 <span class="nb"><span class="math">\(\sigma_e=\pi/(\lambda U)\)</span>。</span></p>
-<p>加上相對論，用總能量與動量的關係重做一次，會多一個因子 <span class="nb"><span class="math">\(\dfrac{2(U_0+U)}{2U_0+U}\)</span>，</span><span class="math">\(U_0=511\)</span> kV 是電子的靜止能量。300 kV 時</p>
+<p>加上相對論，用總能量與動量的關係重做一次，會多一個因子 <span class="nb"><span class="math">\(\dfrac{2(U_0+U)}{2U_0+U}\)</span>，</span><span class="math">\(U_0=511\)</span> kV 對應電子的靜止能量。300 kV 時</p>
 <div class="math-block" tabindex="0">\[\sigma_e=\frac{\pi}{0.01969\times3\times10^5}\times\frac{2\times811}{1322}\approx5.32\times10^{-4}\times1.227\approx6.5\times10^{-4}\ \text{弧度}/(\text{V}\cdot\text{Å}) .\]</div>
 <p>蛋白質比冰高約 2.5 V。光束穿過 100 Å 的蛋白質，相對於旁邊的冰多出 <span class="math">\(6.5\times10^{-4}\times2.5\times100\approx0.16\)</span> 弧度；穿過 200 Å 是 0.33 弧度。</p>
 </div></details>
@@ -57,8 +57,8 @@
 =\frac1\lambda\Big(1-\frac{\lambda^2s^2}2-\frac{\lambda^4s^4}8-\cdots\Big).\]</div>
 <p>沿 <span class="math">\(z\)</span> 走距離 <span class="nb"><span class="math">\(\Delta z\)</span>，</span>相位增加 <span class="nb"><span class="math">\(2\pi\kappa\Delta z\)</span>。</span>扣掉所有頻率共同的 <span class="nb"><span class="math">\(2\pi\Delta z/\lambda\)</span>，</span>剩下</p>
 <div class="math-block" tabindex="0">\[2\pi\Delta z\Big(-\frac{\lambda s^2}2+O(\lambda^3s^4)\Big)\approx-\pi\lambda\Delta z\,s^2 .\]</div>
-<p>欠焦等於影像平面看到的是往回傳播 <span class="math">\(\Delta f\)</span> 的波，<span class="nb"><span class="math">\(\Delta z=-\Delta f\)</span>，</span>得到 <span class="nb"><span class="math">\(+\pi\lambda\Delta f\,s^2\)</span>。</span>在 300 kV、<span class="math">\(s=1/3\)</span> 處，<span class="nb"><span class="math">\(\lambda s\approx0.007\)</span>，</span>下一項只有這一項的 <span class="nb"><span class="math">\(\lambda^2s^2/4\approx10^{-5}\)</span>，</span>可以忽略。</p>
-<p><strong>球差。</strong> 頻率 <span class="math">\(s\)</span> 的波以角度 <span class="math">\(\theta\approx\lambda s\)</span> 進入透鏡。理想透鏡把同一點出發的光線全部匯聚到一點。實際磁透鏡對大角度彎得太多，光線在影像平面偏離的距離（換算回樣品）是 <span class="nb"><span class="math">\(C_s\theta^3\)</span>。</span>光程差對角度的導數等於橫向偏移，所以光程差是</p>
+<p>欠焦時，影像平面上的波相當於從正焦位置往回傳播 <span class="math">\(\Delta f\)</span> 的結果，<span class="nb"><span class="math">\(\Delta z=-\Delta f\)</span>，</span>得到 <span class="nb"><span class="math">\(+\pi\lambda\Delta f\,s^2\)</span>。</span>在 300 kV、<span class="math">\(s=1/3\)</span> 處，<span class="nb"><span class="math">\(\lambda s\approx0.007\)</span>，</span>下一項只有這一項的 <span class="nb"><span class="math">\(\lambda^2s^2/4\approx10^{-5}\)</span>，</span>可以忽略。</p>
+<p><strong>球差。</strong> 頻率 <span class="math">\(s\)</span> 的波以角度 <span class="math">\(\theta\approx\lambda s\)</span> 進入透鏡。理想透鏡把同一點出發的光線全部匯聚到一點。實際的磁透鏡會把散射角大的電子偏折得太多，光線在影像平面偏離的距離（換算回樣品）是 <span class="nb"><span class="math">\(C_s\theta^3\)</span>。</span>光程差對角度的導數等於橫向偏移，所以光程差是</p>
 <div class="math-block" tabindex="0">\[\int_0^\theta C_s\theta'^3\,d\theta'=\frac{C_s\theta^4}4 .\]</div>
 <p>乘上 <span class="math">\(2\pi/\lambda\)</span> 變成相位，大小是 <span class="nb"><span class="math">\(\dfrac{2\pi}\lambda\cdot\dfrac{C_s(\lambda s)^4}4=\dfrac\pi2C_s\lambda^3s^4\)</span>。</span>彎得太多等於焦點變近，和欠焦（透鏡太弱）相反，所以符號為負。</p>
 </div></details>
@@ -77,7 +77,7 @@
 <div class="math-block" tabindex="0">\[\widehat{I-1}(k)=\mathrm i\,\widehat\phi(k)\big(e^{\mathrm i\chi}-e^{-\mathrm i\chi}\big)
 =\mathrm i\,\widehat\phi(k)\cdot2\mathrm i\sin\chi(k)=-2\sin\chi(k)\,\widehat\phi(k) .\]</div>
 </div></details>
-<p>所以影像是投影的線性濾波，濾波器是 <span class="nb"><span class="math">\(-2\sin\chi\)</span>。</span>常數 2 併進尺度，就得到只有相位對比時的 CTF：<span class="nb"><span class="math">\(H=-\sin\chi\)</span>。</span>欠焦時 <span class="nb"><span class="math">\(\chi&gt;0\)</span>，</span>低頻的 <span class="math">\(H\)</span> 為負，蛋白質比背景暗。</p>
+<p>所以影像是投影的線性濾波，濾波器是 <span class="nb"><span class="math">\(-2\sin\chi\)</span>。</span>常數 2 併進尺度，就得到只有相位對比時的 CTF：<span class="nb"><span class="math">\(H=-\sin\chi\)</span>。</span>欠焦時，低頻的 <span class="nb"><span class="math">\(\chi&gt;0\)</span>，</span><span class="math">\(H\)</span> 為負，蛋白質比背景暗。</p>
 <p>這個近似好不好可以直接算：左邊用完整的 <span class="nb"><span class="math">\(|\psi_{\rm img}|^2\)</span>，</span>右邊用線性公式。</p>
 <figure id="fig-wpoa"><img src="img/image_formation/wpoa.webp" alt="相位物體在正焦幾乎看不見，欠焦後才有對比。右圖是線性模型的相對誤差隨最大相位的變化。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 2.1</b>　相位物體在正焦幾乎看不見，欠焦後才有對比。右圖是線性模型的相對誤差隨最大相位的變化。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>最大相位 (rad)   正焦對比    1.5 µm 欠焦對比   線性模型的相對誤差
@@ -133,7 +133,7 @@
 </div></details>
 <p><span class="math">\(w\)</span> 叫振幅對比，低溫樣品常設 0.07–0.1。最明顯的影響在低頻：沒有它，<span class="nb"><span class="math">\(H(0)=0\)</span>；</span>有了它，<span class="nb"><span class="math">\(H(0)=-w\)</span>，</span>粒子整體的明暗不會完全消失。它也把所有零點的位置移動一點。</p>
 <h3 id="envelope">包絡</h3>
-<p>電子束的能量不完全單一，角度也不完全平行，拍攝過程又有殘留的移動。每個因素都讓影像變成許多張略有不同的影像的平均。</p>
+<p>電子束中各電子的能量不完全相同，行進方向也不完全平行，拍攝過程又有殘留的移動。每個因素都讓影像變成許多張略有不同的影像的平均。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>離焦的起伏造成高斯型衰減</span></summary><div class="fold-body">
 <p>設離焦在曝光期間是隨機的，<span class="nb"><span class="math">\(\Delta f+\xi\)</span>，</span><span class="nb"><span class="math">\(\xi\sim N(0,\sigma_f^2)\)</span>。</span>偵測器收到的是平均</p>
 <div class="math-block" tabindex="0">\[\E\sin\big(\chi+\pi\lambda s^2\xi\big)=\mathrm{Im}\Big(e^{\mathrm i\chi}\,\E e^{\mathrm i\pi\lambda s^2\xi}\Big) .\]</div>
@@ -209,10 +209,10 @@
 離焦 4.0 µm：影像標準差 / 乾淨影像標準差 = 0.65，與乾淨影像的相關 -0.78</pre></div>
 <p>動畫裡所有影像用同一個灰階範圍。離焦 0 時，影像的標準差只有乾淨影像的 0.10 倍，剩下的幾乎全靠振幅對比；4 µm 時是 0.65 倍。最後一格的二維 CTF 在邊緣出現一圈圈假的同心圓，那是取樣不足造成的，<a href="#sampling">第 2.6 節</a>會算需要多大的方框。</p>
 <h3 id="scherzer">離焦與球差可以互相抵消</h3>
-<p>離焦項是正的、球差項是負的，兩者在某個頻率會抵消。相位 <span class="math">\(\chi(s)\)</span> 先上升，到頂點後才下降。頂點在 <span class="nb"><span class="math">\(\chi'(s)=0\)</span>：</span></p>
+<p>離焦項是正的、球差項是負的，兩者在某個頻率會抵消。相位 <span class="math">\(\chi(s)\)</span> 先上升，到頂點後才下降。頂點在 <span class="math">\(s&gt;0\)</span> 且 <span class="math">\(\chi'(s)=0\)</span> 的地方：</p>
 <div class="math-block" tabindex="0">\[2\pi\lambda\Delta f\,s-2\pi C_s\lambda^3s^3=0\quad\Rightarrow\quad s_*=\frac1\lambda\sqrt{\frac{\Delta f}{C_s}},\qquad
 \chi(s_*)=\frac{\pi\,\Delta f^2}{2\,C_s\lambda} .\]</div>
-<p>頂點附近相位變化很慢，CTF 有一段平坦的區域。材料科學的電子顯微鏡喜歡利用它，把離焦調到讓平坦區剛好落在 <span class="math">\(\lvert\sin\chi\rvert\)</span> 接近 1 的地方。</p>
+<p>頂點附近相位變化很慢，CTF 有一段平坦的區域。材料科學研究常利用這段平坦區，把離焦調到讓平坦區剛好落在 <span class="math">\(\lvert\sin\chi\rvert\)</span> 接近 1 的地方。</p>
 <p>低溫電顯用不上。令 <span class="math">\(\chi(s_*)=2\pi/3\)</span> 之類的小數值，離焦只有約 0.08 µm，這時低頻的對比太弱，連粒子在哪裡都看不到。實際使用的離焦在 1 µm 以上，<span class="math">\(s_*\)</span> 落在 <span class="math">\(\frac1{0.01969}\sqrt{10^4/(2.7\times10^7)}\approx0.98\)</span>/Å，也就是 1 Å 附近，遠在關心的頻率之外。所以在一般解析度下，CTF 就是一條越振越快的曲線，球差只是小修正。但小修正在 3 Å 仍有約 4 弧度，不能省略。</p>
 <h3 id="thon">從功率譜看見 CTF</h3>
 <p>單張影像的雜訊太強，看不到 CTF 的振盪。對許多小塊的功率譜取平均，圓環就會出現。</p>
@@ -292,7 +292,7 @@
 <figure class="dia dia-concept" id="concept-slice"><div class="ifig" data-fig="slice"><div class="cps" style="--n:3">
 <div class="cp"><svg viewBox="0 0 300 220" data-p="real" role="img" aria-label="結構與投影方向"></svg><div class="cp-t"><b>實空間。</b>紫色箭頭是投影方向。</div></div>
 <div class="cp"><canvas width="120" height="120" data-p="proj" role="img" aria-label="沿投影方向的投影"></canvas><div class="cp-t"><b>投影。</b>沿著箭頭把密度加起來。</div></div>
-<div class="cp"><svg viewBox="0 0 300 220" data-p="four" role="img" aria-label="Fourier 空間的切面"></svg><div class="cp-t"><b>Fourier 空間。</b>這張投影的頻譜，就是垂直箭頭的那一片。</div></div></div>
+<div class="cp"><svg viewBox="0 0 300 220" data-p="four" role="img" aria-label="Fourier 空間的切面"></svg><div class="cp-t"><b>Fourier 空間。</b>這張投影的頻譜，就是垂直於箭頭的那一片。</div></div></div>
 <div class="if-bar"><label>傾角 <input type="range" min="0" max="180" value="55" data-k="tilt"><output></output></label><label>方位角 <input type="range" min="0" max="360" value="60" data-k="az"><output></output></label>
 <span><button type="button" data-b="keep">留下這一片</button><button type="button" data-b="clear">清除</button></span></div><p class="if-read" aria-live="polite"></p></div><figcaption><span class="tag">示意圖</span><b>2-B</b>　拖曳投影方向，看投影與切面怎麼一起變。按幾次「留下這一片」，就能看到各方向的切面怎麼填滿三維 Fourier 空間。</figcaption></figure>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>逐行證明</span></summary><div class="fold-body">
@@ -327,9 +327,9 @@ NUFFT：相對誤差 5.14e-09
 <p>密度圖只在方框內非零，寬度 <span class="math">\(L\)</span> 個像素。離散 Fourier 轉換的格距是 <span class="nb"><span class="math">\(1/L\)</span>，</span>補零到 <span class="math">\(pL\)</span> 後格距變成 <span class="nb"><span class="math">\(1/(pL)\)</span>，</span>等於把同一個連續頻譜取樣得更密，沒有增加新的資訊。</p>
 <p>一維線性內插的誤差上界是 <span class="nb"><span class="math">\(\frac{h^2}8\max|\widehat V''|\)</span>，</span><span class="math">\(h\)</span> 是格距。頻譜的二次導數是</p>
 <div class="math-block" tabindex="0">\[\widehat V''(k)=\int(-2\pi\mathrm ix)^2V(x)e^{-2\pi\mathrm ikx}dx ,\]</div>
-<p>大小受 <span class="math">\(4\pi^2x_{\max}^2\int|V|\)</span> 限制。所以誤差和 <span class="math">\(h^2x_{\max}^2\)</span> 成正比：物體的半徑越大，頻譜變化越快；格距減半，誤差降為四分之一。</p>
+<p>大小受 <span class="math">\(4\pi^2x_{\max}^2\int|V|\)</span> 限制。所以誤差的上界和 <span class="math">\(h^2x_{\max}^2\)</span> 成正比：物體的半徑越大，頻譜變化越快；格距減半，上界降為四分之一。</p>
 </div></details>
-<p>數值符合這個規律：補零從 1 倍、2 倍到 4 倍，誤差是 0.066、0.017、0.0041，每次約降為四分之一。補 2 倍零再做三線性內插是常見的折衷，代價是三維 FFT 的記憶體變八倍。</p>
+<p>數值符合這個規律：補零從 1 倍、2 倍到 4 倍，誤差是 0.066、0.017、0.0041，每次約降為四分之一。補零到原來邊長的 2 倍，再做三線性內插是常見的折衷，代價是三維 FFT 的記憶體變八倍。</p>
 <p>非均勻 FFT（non-uniform fast Fourier transform，NUFFT）換一種做法：先把密度圖除以核函數的 Fourier 轉換，補零做 FFT，再用平滑的核函數從較密的格點取出切片上任意位置的值，可以指定要多準（<a class="cite" href="#ref-greengard2004">Greengard &amp; Lee, 2004</a>；<a class="cite" href="#ref-barnett2019finufft">Barnett et al., 2019</a>）。這裡誤差約 <span class="nb"><span class="math">\(5\times10^{-9}\)</span>，</span>主要剩密度圖的離散化。ASPIRE 使用這個方法。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>NUFFT 的三個步驟</span></summary><div class="fold-body">
 <p>要算 <span class="nb"><span class="math">\(F(\xi)=\sum_aV_ae^{-2\pi\mathrm i\,\xi\cdot a}\)</span>，</span><span class="math">\(\xi\)</span> 不在格點上。取一個寬度很小的平滑函數 <span class="nb"><span class="math">\(\varphi\)</span>，</span>它的 Fourier 轉換 <span class="math">\(\widehat\varphi\)</span> 已知。</p>
@@ -389,7 +389,7 @@ NUFFT：相對誤差 5.14e-09
 (3.0, -2.0)       1.1e-08    1.1e-08    1.1e-08
 (0.5, 0.5)        8.3e-08    1.3e-01    1.9e-02
 (1.3, -0.7)       6.8e-08    7.9e-02    1.6e-02</pre></div>
-<p>相位法在小數位移也精確到 <span class="math">\(10^{-7}\)</span> 以下；搬到最近像素的誤差約 8%，雙線性內插約 1.6%，因為內插等於再做一次低通濾波。FFT 假設影像是週期的，粒子若移出方框會從另一側繞回來，所以方框外圍要留空白。</p>
+<p>即使位移不是整數個像素，相位法的誤差也小於 <span class="nb"><span class="math">\(10^{-7}\)</span>；</span>搬到最近像素的誤差約 8%，雙線性內插約 1.6%，因為內插等於再做一次低通濾波。FFT 假設影像是週期的，粒子若移出方框會從另一側繞回來，所以方框外圍要留空白。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>三種平移方法</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;位移等於乘相位：整數與小數像素都成立。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_spa</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span><span class="p">,</span> <span class="n">random_rotations</span>
@@ -414,7 +414,7 @@ NUFFT：相對誤差 5.14e-09
 </section>
 <section id="noise"><h2><span class="sec-num">2.5</span>雜訊模型</h2>
 <h3>從計數到常態分布</h3>
-<p>偵測器數電子，每個像素的計數服從 Poisson 分布。單張影片影格的平均計數可能不到 1，整段影片加起來則有數十以上。</p>
+<p>偵測器數電子，每個像素的計數服從 Poisson 分布。單一影格中，每個像素平均可能收到不到 1 個電子。整段影片加起來，每個像素則能收到數十個甚至更多。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>計數夠大時，Poisson 接近常態</span></summary><div class="fold-body">
 <p><span class="nb"><span class="math">\(N\sim\mathrm{Poisson}(m)\)</span>，</span>標準化 <span class="nb"><span class="math">\(Z=(N-m)/\sqrt m\)</span>。</span>動差生成函數是 <span class="nb"><span class="math">\(\E e^{\theta N}=\exp\big(m(e^\theta-1)\big)\)</span>，</span>所以</p>
 <div class="math-block" tabindex="0">\[\log\E e^{\theta Z}=-\theta\sqrt m+m\big(e^{\theta/\sqrt m}-1\big) .\]</div>
@@ -687,7 +687,7 @@ NUFFT：相對誤差 5.14e-09
 <p>幾何的說法是：散射前後電子的能量不變，波向量長度都是 <span class="nb"><span class="math">\(1/\lambda\)</span>，</span>所以能取樣到的三維頻率落在半徑 <span class="math">\(1/\lambda\)</span> 的球面上，稱為 Ewald 球（<a class="cite" href="#ref-derosier2000">DeRosier, 2000</a>）。它在頻率 <span class="math">\(s\)</span> 處離平面的高度是</p>
 <div class="math-block" tabindex="0">\[\frac1\lambda-\sqrt{\frac1{\lambda^2}-s^2}\approx\frac{\lambda s^2}2 .\]</div>
 <p>三維頻譜的特徵寬度約 <span class="nb"><span class="math">\(1/D\)</span>，</span>高度差遠小於它時，球面和平面取到的值相同。條件 <span class="math">\(\lambda s^2/2\ll1/D\)</span> 和上面的相位條件是同一件事。</p>
-<p>表中的數字給出實用的界線。300 kV 下，200 Å 厚的粒子以對比剩 0.8 為準，到 2.3 Å 才受影響；1,000 Å 的大病毒在 5.2 Å 就要處理。電壓降到 100 kV，200 Å 的粒子在 3.2 Å 就碰到。推導假設各層互相獨立，所以這是粗估。直接模擬 Reovirus 的研究也看到同樣的趨勢：曲率到 2.5 Å 附近才造成嚴重的誤差（<a class="cite" href="#ref-leong2010">Leong et al., 2010</a>）。</p>
+<p>以對比降到 0.8 為界。電壓 300 kV 時，200 Å 厚的粒子到 2.3 Å 才達到這個界線，1,000 Å 的大病毒在 5.2 Å 就達到了。電壓降到 100 kV，200 Å 厚的粒子在 3.2 Å 就會達到。推導假設各層互相獨立，所以這是粗估。直接模擬 Reovirus 的研究也看到同樣的趨勢：曲率到 2.5 Å 附近才造成嚴重的誤差（<a class="cite" href="#ref-leong2010">Leong et al., 2010</a>）。</p>
 <p>Ewald 球還有一個用處。球面有曲度，原結構與鏡像在球面上取到的值不同，所以解析度夠高時，手性原則上可以由資料判斷，<a title="單粒子分析總覽：把整條流程寫成一個反問題" href="spa_overview.html">第 1 章</a>證明的鏡像對稱只在投影近似下成立。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>厚度與解析度的關係</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;厚度多大時，投影近似會出錯？&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -775,7 +775,7 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 <p>投影的差異來自內插：ASPIRE 用 NUFFT；RELION 在補零的 Fourier 空間做內插；EMAN2 這裡選的投影器在實空間轉密度圖再加總，誤差集中在尖峰處，因為內插把尖峰磨平了。三者都在 1% 上下或更小。</p>
 <p>CTF 有兩個值得留意的地方。</p>
 <p><strong>正負號相反。</strong> RELION 與 EMAN2 的 <span class="math">\(H(0)\)</span> 是 <span class="nb"><span class="math">\(+w\)</span>，</span>本站與 ASPIRE 是 <span class="nb"><span class="math">\(-w\)</span>。</span>兩種約定描述同一件事：前者先把影像的黑白反轉，讓粒子是亮的，再配上低頻為正的 CTF。兩邊只要一致就沒有問題，混用則會重建出黑白相反的密度圖。裁切粒子時的「反轉對比」選項就是在處理它。</p>
-<p><strong>同名的功能也要驗證。</strong> EMAN2 的 <code>math.simulatectf</code> 沿 <span class="math">\(y\)</span> 軸和本站一致，全部頻率一起比卻差很多。檢查後發現，這個版本的程式用補過邊的寬度 <span class="math">\(L+2\)</span> 計算 <span class="math">\(x\)</span> 方向的頻率，圓環因此被拉成微扁的橢圓；照這個方式修正 <span class="math">\(x\)</span> 軸，最大差降到 0.03，剩下的可能來自查表內插。影響只在這個模擬用的處理器，而且方框越大越小。這個例子說明，拿套件當標準答案之前，也要用已知的式子核對一次。</p>
+<p><strong>同名的功能也要驗證。</strong> EMAN2 的 <code>math.simulatectf</code> 沿 <span class="math">\(y\)</span> 軸和本站一致，全部頻率一起比卻差很多。檢查後發現，這個版本的程式用補過邊的寬度 <span class="math">\(L+2\)</span> 計算 <span class="math">\(x\)</span> 方向的頻率，圓環因此被拉成微扁的橢圓；照這個方式修正 <span class="math">\(x\)</span> 軸，最大差降到 0.03，剩下的可能來自查表內插。只有這個模擬用的處理器受到影響，而且方框越大，影響越小。這個例子說明，拿套件當標準答案之前，也要用已知的式子核對一次。</p>
 </section>
 <section id="cost"><h2><span class="sec-num">2.11</span>計算量</h2>
 <p>設影像 <span class="nb"><span class="math">\(L\times L\)</span>，</span>密度圖 <span class="nb"><span class="math">\(L^3\)</span>，</span>補零 <span class="math">\(p\)</span> 倍。</p>
@@ -796,7 +796,7 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 <tr>
 <td>取一張切片</td>
 <td><span class="math">\(O(L^2)\)</span></td>
-<td>每個點內插 8 個鄰居</td>
+<td>每個點都用鄰近的 8 個格點做內插</td>
 </tr>
 <tr>
 <td>實空間直接投影</td>
@@ -872,7 +872,7 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 <tr>
 <td>曝光期間結構不變</td>
 <td>輻射損傷隨劑量累積</td>
-<td>依劑量對每格影片加權</td>
+<td>依劑量對每個影格加權</td>
 </tr>
 </tbody>
 </table></div>
@@ -886,7 +886,7 @@ EMAN2 的 x 軸頻率若改乘 64/66，全部頻率的最大差降為 0.03</pre>
 <li>平穩雜訊在 Fourier 空間互不相關，共變異數矩陣縮成一條功率譜。</li>
 <li>方框半寬至少要有粒子半徑加上 <span class="nb"><span class="math">\(\lambda\Delta f/d\)</span>，</span>否則 CTF 散開的訊號會繞回來。</li>
 <li>投影與反投影必須是真正的轉置，用隨機向量的內積檢查。</li>
-<li>投影近似在 <span class="math">\(D\lesssim d^2/\lambda\)</span> 時可靠，更厚或解析度更高就要考慮 Ewald 球。</li>
+<li>投影近似大致適用於 <span class="nb"><span class="math">\(D\lesssim d^2/\lambda\)</span>，</span>更厚或解析度更高就要考慮 Ewald 球。</li>
 </ul>
 </div>
 <p>有了前向模型與雜訊模型，<a href="likelihood.html">下一章</a>把它們合成概似，說明怎麼比較一張影像和許多候選姿態。</p>

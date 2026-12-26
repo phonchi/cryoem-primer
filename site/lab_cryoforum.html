@@ -18,7 +18,7 @@
 <div class="hero-f"><span class="math">\(\hat q=\argmin_{q\T q=1}\,q\T A(\Theta)\,q\)</span></div><nav class="loc" aria-label="這一頁在流程中的位置"><p>這項研究對應的步驟：初始模型</p><ol><li class=""><a href="spa_overview.html#background"><i>1</i><span>拍攝影片</span></a></li><li class=""><a href="preprocessing.html"><i>2</i><span>位移校正</span></a></li><li class=""><a href="preprocessing.html#ctf-fit"><i>3</i><span>CTF 估計</span></a></li><li class=""><a href="particle_picking.html"><i>4</i><span>挑粒子</span></a></li><li class=" cut"><a href="classification_2d.html"><i>5</i><span>二維分類</span></a></li><li class="on" aria-current="step"><a href="orientation.html"><i>6</i><span>初始模型</span></a></li><li class=""><a href="refinement.html"><i>7</i><span>精修</span></a></li><li class=""><a href="heterogeneity_discrete.html"><i>8</i><span>異質性</span></a></li><li class=" cut"><a href="resolution.html"><i>9</i><span>解析度與後處理</span></a></li><li class=""><a href="model_building.html"><i>10</i><span>原子模型</span></a></li></ol></nav><div class="btns"><a class="btn" href="notebooks/lab_cryoforum.ipynb" download>下載本章 notebook</a><a class="btn" href="https://colab.research.google.com/github/phonchi/cryoem-primer/blob/main/site/notebooks/lab_cryoforum.ipynb">在 Colab 開啟</a></div></header>
 <article><div class="intro"><p><a title="角度估計與初始模型：角度未知時怎麼開始重建" href="orientation.html">第 11 章</a>的方法為每張影像比對許多參考投影，或從影像之間的共同線推出角度。影像多，計算就跟著多。另一種想法是攤銷推論（amortized inference）：先花時間訓練一個函數 <span class="nb"><span class="math">\(f_w\)</span>，</span>之後每張影像只要前向計算一次，就得到旋轉 <span class="nb"><span class="math">\(\hat q_i=f_w(I_i)\)</span>。</span></p>
 <p>這樣做有兩個難處。第一，旋轉不是普通的向量，選錯表示法，網路就得學一個不連續的函數。第二，網路對任何輸入都會給答案，雜訊太重或根本不是粒子的影像也一樣，我們需要知道哪些答案不能信。</p>
-<p>我們在 Cryo-forum （<a class="cite" href="#ref-cryoforum2024">Chung, 2024</a>）裡用同一個設計處理這兩件事：網路輸出一個 <span class="math">\(4\times4\)</span> 對稱矩陣，角度是它的最小特徵值的特徵向量，不確定性來自它的特徵值。本章推導這個設計，並用小模型示範它的行為。</p>
+<p>我們在 Cryo-forum （<a class="cite" href="#ref-cryoforum2024">Chung, 2024</a>）裡用同一個設計處理這兩件事：網路輸出一個 <span class="math">\(4\times4\)</span> 對稱矩陣，角度是它的最小特徵值的特徵向量，不確定性來自它的特徵值。這一頁推導這個設計，並用小模型示範它的行為。</p>
 </div>
 <nav class="toc" aria-label="本章目錄"><b>本章內容</b><div><a href="#problem"><span>R8.1</span>問題與記號</a><a href="#continuity"><span>R8.2</span>表示法為什麼會造成困難</a><a href="#qcqp"><span>R8.3</span>十個數字決定一個旋轉</a><a href="#bingham"><span>R8.4</span>特徵值怎麼變成不確定性</a><a href="#calibration"><span>R8.5</span>間距用來排序</a><a href="#loss"><span>R8.6</span>損失函數：直接比對加上成對距離</a><a href="#network"><span>R8.7</span>網路的其他部分</a><a href="#regress"><span>R8.8</span>小型重現：只換表示法</a><a href="#gapdemo"><span>R8.9</span>小型重現：間距能不能挑出角度估錯的影像</a><a href="#results"><span>R8.10</span>論文的實驗結果</a><a href="#pipeline"><span>R8.11</span>怎麼放進重建流程</a><a href="#compare"><span>R8.12</span>和其他做法比較</a><a href="#limits"><span>R8.13</span>適用設定與未來方向</a><a href="#links"><span>R8.14</span>接到主線</a></div></nav>
 <section id="problem"><h2><span class="sec-num">R8.1</span>問題與記號</h2>
@@ -38,7 +38,7 @@
 <section id="continuity"><h2><span class="sec-num">R8.2</span>表示法為什麼會造成困難</h2>
 <p>網路是連續函數。如果相近的旋轉在表示法裡數值差很多，網路就得在那裡學出一個斷崖，附近的影像都會估錯（<a class="cite" href="#ref-zhou2019rot">Zhou et al., 2018</a>）。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>沒有連續的四元數選法</span></summary><div class="fold-body">
-<p>假設存在連續函數 <span class="nb"><span class="math">\(s:\SO(3)\to S^3\)</span>，</span>對每個旋轉選出 <span class="math">\(q\)</span> 或 <span class="math">\(-q\)</span> 其中之一。考慮繞固定軸轉 <span class="math">\(\alpha\)</span> 從 0 到 <span class="nb"><span class="math">\(2\pi\)</span>，</span>記為 <span class="nb"><span class="math">\(R(\alpha)\)</span>。</span>起點和終點都是單位旋轉，所以 <span class="nb"><span class="math">\(s(R(0))=s(R(2\pi))\)</span>。</span></p>
+<p>假設存在連續函數 <span class="nb"><span class="math">\(s:\SO(3)\to S^3\)</span>，</span>對每個旋轉選出 <span class="math">\(q\)</span> 或 <span class="math">\(-q\)</span> 其中之一。考慮繞固定軸轉 <span class="math">\(\alpha\)</span> 的旋轉 <span class="nb"><span class="math">\(R(\alpha)\)</span>，</span><span class="math">\(\alpha\)</span> 從 0 到 <span class="nb"><span class="math">\(2\pi\)</span>。</span>起點和終點都是單位旋轉，所以 <span class="nb"><span class="math">\(s(R(0))=s(R(2\pi))\)</span>。</span></p>
 <p>另一方面，<span class="math">\(q(\alpha)=(\cos\frac\alpha2,\sin\frac\alpha2u)\)</span> 是連續的，且 <span class="nb"><span class="math">\(s(R(\alpha))=\pm q(\alpha)\)</span>。</span>正負號是 <span class="math">\(\alpha\)</span> 的連續函數，只能取 1 或 <span class="nb"><span class="math">\(-1\)</span>，</span>所以從頭到尾不變。但 <span class="nb"><span class="math">\(q(0)=(1,0)\)</span>、</span><span class="nb"><span class="math">\(q(2\pi)=(-1,0)\)</span>，</span>得到 <span class="nb"><span class="math">\(s(R(2\pi))=-s(R(0))\)</span>，</span>矛盾。</p>
 </div></details>
 <p>常見的補救是固定 <span class="nb"><span class="math">\(w\ge0\)</span>。</span>跳躍還在，只是集中到 <span class="nb"><span class="math">\(w=0\)</span>，</span>也就是轉 180 度的旋轉。Euler 角也有同樣的問題，角度會從 <span class="math">\(\pi\)</span> 跳到 <span class="nb"><span class="math">\(-\pi\)</span>，</span>而且第二個角接近 0 時另外兩個角無法分開。</p>
@@ -104,7 +104,7 @@ Euler 角	  719.58
      2       5.6661       3.03        0.0e+00
      5       5.6017       2.53        1.7e-06
     50     337.5668       0.56        2.4e-06</pre></div>
-<p>只有一對向量時，間距是 0：繞著那個向量怎麼轉，對齊的結果都一樣，資料沒有決定旋轉。兩對不平行的向量就有唯一解。這次抽到的 2 對與 5 對間距差不多，50 對時則大得多，誤差也最小。解出來的旋轉和 SciPy 的 <code>align_vectors</code> 相同。網路輸出的 <span class="math">\(A\)</span> 可以想成它自己整理出的「對齊證據」，間距則是證據夠不夠分辨方向。</p>
+<p>只有一對向量時，間距是 0：繞著那個向量怎麼轉，對齊的結果都一樣，資料沒有決定旋轉。兩對不平行的向量就有唯一解。這次抽到的 2 對與 5 對間距差不多，50 對時則大得多，誤差也最小。解出來的旋轉和 SciPy 的 <code>align_vectors</code> 相同。網路輸出的 <span class="math">\(A\)</span> 可以想成它自己整理出的「對齊證據」，間距則反映證據夠不夠決定角度。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>用特徵向量對齊向量</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;用最小特徵值的特徵向量對齊兩組向量，並和 SciPy 比對；間距告訴我們旋轉決定了沒有。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rotation</span>
@@ -177,7 +177,7 @@ Euler 角	  719.58
    300     6.19     6.19
   1000     3.41     3.39
 均勻分布 131.62 度</pre></div>
-<p>間距超過 30 之後，近似與抽樣幾乎相同。間距在 10 以下，近似會偏低，間距 3 時低了兩成；這時直接抽樣即可。完全均勻分布的旋轉是 132 度，可以當作「完全不知道」的參考值。</p>
+<p>間距超過 30 之後，近似與抽樣幾乎相同。間距在 10 以下，近似會偏低，間距 3 時低了兩成；這時直接抽樣即可。完全均勻分布的旋轉，角度散布是 132 度，可以當作「完全不知道」的參考值。</p>
 <details class="fold codefold"><summary><span class="ftag">程式</span><span>抽樣驗證</span></summary><div class="fold-body"><div class="code" tabindex="0"><pre><code><span class="sd">&quot;&quot;&quot;從 Bingham 分布抽四元數，核對角度散布與特徵值間距的關係。&quot;&quot;&quot;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">brentq</span>
@@ -227,16 +227,16 @@ Euler 角	  719.58
 <p>總損失把兩者加權合併：</p>
 <div class="math-block numbered" id="eq-fde" tabindex="0">\[L_{\mathrm{FDE}}=\beta_1\bigl[d_q(\hat q_i,q_i)+d_q(\hat q_j,q_j)\bigr]+\beta_2L_{\mathrm{DE}},
 \qquad \beta_1=\tfrac12\sqrt{t/T},\quad \beta_2=1-\sqrt{t/T},\]<span class="eqno">(R8.6)</span></div>
-<p><span class="math">\(t\)</span> 是目前的訓練進度，<span class="math">\(T\)</span> 是總長度。訓練開始時完全看成對距離，結束時完全看直接比對。</p>
+<p><span class="math">\(t\)</span> 是目前的訓練進度，<span class="math">\(T\)</span> 是總長度。訓練開始時損失只有成對距離項，結束時只有直接比對項。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>為什麼不能只用成對距離</span></summary><div class="fold-body">
 <p><span class="math">\(d_q\)</span> 在左右乘旋轉下都不變。把所有預測同時乘上一個固定旋轉 <span class="nb"><span class="math">\(g\)</span>，</span></p>
 <div class="math-block" tabindex="0">\[d_q(g\hat q_i,g\hat q_j)=2\arccos\lvert\langle g\hat q_i,g\hat q_j\rangle\rvert=d_q(\hat q_i,\hat q_j),\]</div>
 <p>因為四元數左乘 <span class="math">\(g\)</span> 是 <span class="math">\(\R^4\)</span> 上的正交變換，內積不變。所以 <span class="math">\(L_{\mathrm{DE}}\)</span> 分不出差了一個整體旋轉的解。直接比對項把座標系固定下來。</p>
 <p>反方向則有上界。用兩次三角不等式，</p>
 <div class="math-block" tabindex="0">\[\bigl\lvert d_q(\hat q_i,\hat q_j)-d_q(q_i,q_j)\bigr\rvert\le d_q(\hat q_i,q_i)+d_q(\hat q_j,q_j) .\]</div>
-<p>直接比對做到 0，成對距離也一定是 0。兩項的目標沒有衝突，成對項的作用是在訓練前期提供較寬鬆的目標。</p>
+<p>直接比對做到 0，成對距離的損失也一定是 0。兩項的目標沒有衝突，成對項的作用是在訓練前期提供較寬鬆的目標。</p>
 </div></details>
-<p>成對的數量是影像數的平方，不可能全用。論文隨機取約 1% 的配對，或依距離分層抽樣。為什麼要分層？看隨機配對的角度分布就知道。</p>
+<p>配對的數量是影像數的平方，不可能全用。論文隨機取約 1% 的配對，或依距離分層抽樣。為什麼要分層？看隨機配對的角度分布就知道。</p>
 <details class="fold proof"><summary><span class="ftag">推導</span><span>兩個隨機旋轉的夾角</span></summary><div class="fold-body">
 <p><span class="math">\(\SO(3)\)</span> 上均勻的旋轉對應 <span class="math">\(S^3\)</span> 上均勻的四元數。固定其中一個當作北極，另一個與它的夾角是 <span class="math">\(\psi\)</span> 時，所在的緯度球面半徑是 <span class="nb"><span class="math">\(\sin\psi\)</span>，</span>面積正比於 <span class="nb"><span class="math">\(\sin^2\psi\)</span>。</span></p>
 <p>旋轉角 <span class="nb"><span class="math">\(\alpha=2\psi\)</span>，</span>取 <span class="nb"><span class="math">\(\alpha\in[0,\pi]\)</span>，</span>密度正比於 <span class="nb"><span class="math">\(\sin^2(\alpha/2)=(1-\cos\alpha)/2\)</span>。</span>正規化之後</p>
@@ -309,7 +309,7 @@ Euler 角	   46.90    104.55     75.4%       51.81
 <div class="math-block" tabindex="0">\[\lambda_2-\lambda_1=\E[(v_1\T q)^2\mid y]-\E[(v_2\T q)^2\mid y] .\]</div>
 <p>後驗分布集中在一點時，間距是 1；完全均勻時 <span class="nb"><span class="math">\(M^*=I/4\)</span>，</span>間距是 0。</p>
 </div></details>
-<p>這和 Cryo-forum 端到端訓練出來的 <span class="math">\(A\)</span> 不同，它的間距有尺度，因為損失直接看到 <span class="math">\(M\)</span> 的數值。訓練方式同上；測試影像有 3,000 張，其中 600 張額外加了雜訊，雜訊變異數變成 5 倍，網路訓練時沒看過這種影像。</p>
+<p>這和 Cryo-forum 端到端訓練出來的 <span class="math">\(A\)</span> 不同，這裡的間距有尺度，因為損失直接看到 <span class="math">\(M\)</span> 的數值。訓練方式同上；測試影像有 3,000 張，其中 600 張額外加了雜訊，雜訊變異數變成 5 倍，網路訓練時沒看過這種影像。</p>
 <figure id="fig-gap"><img src="img/lab_cryoforum/gap.webp" alt="左：每張測試影像的間距與誤差。右：依不同指標保留最可信的一部分影像，平均誤差隨保留比例的變化。" loading="lazy"><figcaption><span class="tag solid">計算結果</span><b>圖 R8.5</b>　左：每張測試影像的間距與誤差。右：依不同指標保留最可信的一部分影像，平均誤差隨保留比例的變化。</figcaption></figure>
 <div class="out" tabindex="0"><span class="out-tag">輸出</span><pre>間距與誤差的等級相關：全部 -0.49，只看一般影像 -0.33；tr Λ 版本 -0.46
 平均誤差：全部 20.58 度，依間距去掉 25% 後 13.77，依 tr Λ 14.06
@@ -434,7 +434,7 @@ Euler 角	   46.90    104.55     75.4%       51.81
 <p>從表中可以看到：</p>
 <ul>
 <li>改善最大的是損失函數，測試誤差從 0.1166 降到 0.0742。表示法其次。高斯與低通兩種模糊層只差 0.0002，不能當成有差別。</li>
-<li>輔助損失讓測試誤差從 0.0787 再降到 0.0742，雖然訓練誤差沒有更低，表示它幫助的是推廣能力。</li>
+<li>輔助損失讓測試誤差從 0.0787 再降到 0.0742，訓練誤差卻沒有更低，表示它幫助的是推廣能力。</li>
 <li>訓練誤差是 0.0162，測試是 0.0742，增加訓練影像還有進步的空間。</li>
 </ul>
 <p>雜訊與中心偏移的影響如下，單位仍是弧度。</p>
@@ -516,7 +516,7 @@ Euler 角	   46.90    104.55     75.4%       51.81
 </tr>
 </tbody>
 </table></div>
-<p>過濾後影像少了四分之一，解析度反而變好，表示被去掉的影像多半弊大於利。實驗資料沒有真正的角度，「參考」是 cryoSPARC 估計的結果，網路也用它來訓練。論文提醒合成資料的 FSC 可能過於樂觀。</p>
+<p>過濾後影像少了四分之一，解析度反而變好，表示被去掉的影像多半弊大於利。實驗資料沒有真正的角度，「參考」是 CryoSPARC 估計的結果，網路也用它來訓練。論文提醒合成資料的 FSC 可能過於樂觀。</p>
 <p>β-半乳糖苷酶的對稱性讓多個旋轉產生同樣的投影。D2 有 4 個對稱旋轉 <span class="nb"><span class="math">\(g\)</span>，</span><span class="math">\(R\)</span> 與 <span class="math">\(Rg\)</span> 的投影完全相同，同一張影像就有 4 個正確答案。</p>
 <p>網路只能輸出一個答案。如果訓練標註在 4 個答案之間任意挑選，就會重演四元數正負號的問題。論文的做法是把標註的三個 Euler 角限制在 <span class="nb"><span class="math">\([0,2\pi)\times[0,\pi/2)\times[0,\pi)\)</span>，</span>每組等價的旋轉只留一個，測試誤差是 0.05 弧度。這樣做的代價是區域的邊界上仍有跳躍：邊界兩側的影像相近，標註卻差一個對稱旋轉。評估時也可以改用 <span class="nb"><span class="math">\(\min_g d_q(\hat q,q\,g)\)</span>，</span>把 4 個答案都算對。</p>
 <details class="fold detail"><summary><span class="ftag">補充</span><span>0.07 弧度的誤差對重建代表什麼</span></summary><div class="fold-body">
@@ -528,12 +528,12 @@ Euler 角	   46.90    104.55     75.4%       51.81
 <p>論文提出一種放進現有流程的方式，本頁整理成步驟。</p>
 <ol>
 <li>挑粒子時先用較高的信心門檻，得到一批比較乾淨的粒子。</li>
-<li>用 RELION 或 cryoSPARC 對這批粒子做傳統精修，取得角度。</li>
+<li>用 RELION 或 CryoSPARC 對這批粒子做傳統精修，取得角度。</li>
 <li>用這些影像與角度訓練 Cryo-forum。</li>
 <li>降低挑粒子的門檻，得到更大的資料集，用訓練好的網路估計角度。</li>
 <li>依 <a class="eqref" href="#eq-stat">(R8.4)</a> 去掉不確定的影像，其餘拿去重建，或當成傳統軟體的起始值。</li>
 </ol>
-<p>第 2 步決定了網路能學到什麼。傳統精修若在某個方向上系統性地偏了，網路會照著學。第 5 步的比例是人選的，論文固定去掉 25%；用在新資料時，應該看保留不同比例的重建怎麼變，而且兩組資料要分開處理，避免過濾時互相影響。</p>
+<p>第 2 步決定了網路能學到什麼。傳統精修若在某個方向上系統性地偏了，網路會照著學。第 5 步的比例是人選的，論文固定去掉 25%；用在新資料時，應該看保留不同比例的重建怎麼變，而且算 FSC 的兩半資料要分開處理，避免過濾時互相影響。</p>
 <p>要確認網路沒有只記住訓練影像，可以留一批有角度的影像不參與訓練，比較兩邊的誤差，再把同一張影像在平面內旋轉已知角度，看估計是否跟著轉。</p>
 </section>
 <section id="compare"><h2><span class="sec-num">R8.12</span>和其他做法比較</h2>
@@ -581,7 +581,7 @@ Euler 角	   46.90    104.55     75.4%       51.81
 <p>現在就能用的方式：</p>
 <ul>
 <li><strong>當快速的起始值。</strong> 測試誤差 0.07 弧度約 4 度，已經落在傳統精修能接手的範圍。</li>
-<li><strong>當篩選工具。</strong> 用間距排序，去掉最不確定的影像。過濾後順便檢查角度覆蓋，保持各投影方向的平衡。</li>
+<li><strong>當篩選工具。</strong> 用間距排序，去掉最不確定的影像。過濾後順便檢查投影方向的覆蓋，保持各投影方向的平衡。</li>
 </ul>
 <p>接下來的方向：</p>
 <ul>
@@ -598,7 +598,7 @@ Euler 角	   46.90    104.55     75.4%       51.81
 <li><a title="解析度與驗證：FSC 量到什麼、門檻在問什麼" href="resolution.html">第 13 章</a>：FSC 的意義，以及為什麼合成資料的 FSC 會偏樂觀。</li>
 <li><a title="前處理：位移校正、劑量加權與 CTF 估計" href="preprocessing.html">第 4 章</a>與<a title="挑粒子：從匹配濾波到偵測網路" href="particle_picking.html">第 5 章</a>：不合格的粒子還可以在更早的步驟去掉。</li>
 </ul>
-<div class="box key"><div class="box-label">這一章的重點</div>
+<div class="box key"><div class="box-label">這一頁的重點</div>
 <ul>
 <li><span class="math">\(\SO(3)\)</span> 上沒有連續的四元數選法；固定 <span class="math">\(w\ge0\)</span> 只是把跳躍移到轉 180 度的地方。</li>
 <li>網路輸出對稱矩陣，取最小特徵值的特徵向量，正負號的問題就消失，解碼在間距大於 0 時是連續的。</li>
@@ -606,8 +606,8 @@ Euler 角	   46.90    104.55     75.4%       51.81
 <li>間距可以替影像的可信度排序；想得到機率，可以改用 Bingham 概似訓練，再以驗證資料檢查校正程度。</li>
 <li>論文裡最大的改善來自成對距離的損失；去掉最不確定的 25% 之後，兩組 70S 資料的重建解析度都變好。</li>
 </ul>
-<p>接著可以讀<a title="連續異質性：高斯混合、圖拉普拉斯與傾斜影像系列" href="lab_heterogeneity.html">連續異質性</a>，處理角度之外的另一個未知數：構形。</p>
 </div>
+<p>接著可以讀<a title="連續異質性：高斯混合、圖拉普拉斯與傾斜影像系列" href="lab_heterogeneity.html">連續異質性</a>，處理角度之外的另一個未知數：構形。</p>
 </section>
 <section id="refs"><h2>參考文獻</h2><ol class="refs"><li id="ref-banjac2021">Banjac, J., Donati, L., Defferrard, M. (2021). <a href="https://doi.org/10.48550/ARXIV.2104.06237">Learning to recover orientations from projections in single-particle cryo-EM</a>. <i>arXiv</i>.</li><li id="ref-bingham1974">Bingham, C. (1974). <a href="https://doi.org/10.1214/aos/1176342874">An Antipodally Symmetric Distribution on the Sphere</a>. <i>The Annals of Statistics</i>, 2(6), 1201–1225.</li><li id="ref-cryoforum2024">Chung, S. (2024). <a href="https://doi.org/10.1016/j.jsb.2023.108058">Cryo-forum: A framework for orientation recovery with uncertainty measure with the application in cryo-EM image analysis</a>. <i>Journal of Structural Biology</i>, 216(1), 108058.</li><li id="ref-huynh2009">Huynh, D. Q. (2009). <a href="https://doi.org/10.1007/s10851-009-0161-2">Metrics for 3D Rotations: Comparison and Analysis</a>. <i>Journal of Mathematical Imaging and Vision</i>, 35(2), 155–164.</li><li id="ref-levinson2020">Levinson, J., Esteves, C., Chen, K., Snavely, N., Kanazawa, A., Rostamizadeh, A., Makadia, A. (2020). <a href="https://doi.org/10.48550/ARXIV.2006.14616">An Analysis of SVD for Deep Rotation Estimation</a>. <i>arXiv</i>.</li><li id="ref-levy2022">Levy, A., Poitevin, F., Martel, J., Nashed, Y., Peck, A., Miolane, N., Ratner, D., …, Wetzstein, G. (2022). <a href="https://doi.org/10.48550/ARXIV.2203.08138">CryoAI: Amortized Inference of Poses for Ab Initio Reconstruction of 3D Molecular Volumes from Real Cryo-EM Images</a>. <i>arXiv</i>.</li><li id="ref-peretroukhin2020">Peretroukhin, V., Giamou, M., Rosen, D. M., Greene, W. N., Roy, N., Kelly, J. (2020). <a href="https://doi.org/10.48550/ARXIV.2006.01031">A Smooth Representation of Belief over SO(3) for Deep Rotation Learning with Uncertainty</a>. <i>arXiv</i>.</li><li id="ref-shkolnisky2012">Shkolnisky, Y., Singer, A. (2012). <a href="https://doi.org/10.1137/120863642">Viewing Direction Estimation in Cryo-EM Using Synchronization</a>. <i>SIAM Journal on Imaging Sciences</i>, 5(3), 1088–1110.</li><li id="ref-singer2011">Singer, A. (2011). <a href="https://doi.org/10.1016/j.acha.2010.02.001">Angular synchronization by eigenvectors and semidefinite programming</a>. <i>Applied and Computational Harmonic Analysis</i>, 30(1), 20–36.</li><li id="ref-zhou2019rot">Zhou, Y., Barnes, C., Lu, J., Yang, J., Li, H. (2018). <a href="https://doi.org/10.48550/ARXIV.1812.07035">On the Continuity of Rotation Representations in Neural Networks</a>. <i>arXiv</i>.</li></ol></section><nav class="pager" aria-label="上一章與下一章"><a class="prev" href="lab_em2sdr.html"><small>上一章</small>EM-2SDR 與動態影像的不確定性</a><a class="next" href="lab_heterogeneity.html"><small>下一章</small>連續異質性：高斯混合、圖拉普拉斯與傾斜影像系列</a></nav></article>
 <footer>國立中山大學應用數學系　鍾思齊　·　<a href="https://github.com/phonchi/cryoem-primer">原始碼</a></footer></main>

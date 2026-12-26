@@ -1,7 +1,7 @@
 ---
 title: 軟體、資料與讀物
 short: 軟體與資料
-subtitle: 依流程順序整理常用工具，說明它背後是哪一種估計方法、什麼時候選它，以及到哪裡拿資料。
+subtitle: 依流程順序整理常用工具，說明每個工具背後是哪一種估計方法、什麼時候選用，以及到哪裡拿資料。
 card: 各步驟的套件與選用時機、公開資料庫、評比資料集、安裝與執行的起點、課程與綜述。
 ---
 這一頁從[Computational-CryoEM](https://github.com/phonchi/Computational-CryoEM)清單挑出和本站各章直接相關的項目。清單本身收錄更多方法，也持續更新，找最新的論文與程式碼時從那裡開始。
@@ -66,7 +66,7 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 | 模板比對（RELION、CryoSPARC）[@scheres2015] | 與二維平均或三維投影做相關 | 已有可信的參考；要留意模板偏差 |
 | APPLE picker [@heimowitz2018] | 自動取樣訓練支援向量機 | 不想標註 |
 | KLT picker [@eldar2020] | 由資料估共變異數，用特徵函數做概似比檢定 | 想要有統計解釋的免標註方法 |
-| Topaz [@bepler2019] | 正例與未標記資料學習 | 只標了少量粒子 |
+| Topaz [@bepler2019] | 只用正例與未標記資料學習 | 只標了少量粒子 |
 | crYOLO [@wagner2019] | 物件偵測網路 | 要處理大量影像、有預訓練模型可用 |
 | CryoSegNet [@gyawali2024] | U-Net 加上 SAM | 影像差異大、想用基礎模型 |
 | [CRISP](https://github.com/phonchi/CryoParticleSegment) [@crisp2025] | 語意分割加條件隨機場 | 需要粒子輪廓，或要比較不同網路與損失 |
@@ -78,7 +78,7 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 | 工具 | 方法重點 | 選用時機 |
 |---|---|---|
 | RELION、CryoSPARC 二維分類 | 混合模型加姿態邊際化 | 一般流程 |
-| CL2D [@sorzano2010] | 階層分裂，用 correntropy 取代平方距離 | 想要大量、大小相近的類別 |
+| CL2D [@sorzano2010] | 階層分裂，用相關熵（correntropy）取代平方距離 | 想要大量、大小相近的類別 |
 | ISAC [@yang2012] | 等大小分群，反覆檢查穩定性 | 需要同質、可重現的類別平均 |
 | γ-SUP [@chen2014] | 穩健散度，自動決定群數 | 有離群影像、類別大小懸殊，見[[lab_gamma_sup]] |
 | Pre-Pro、RE2DC | 2SDR 降維後分群 | 見[[lab_2sdr]]與[[lab_alignment]] |
@@ -122,7 +122,7 @@ conda create -n eman2  --override-channels -c cryoem -c conda-forge eman-dev=2.9
 | ResMap [@kucukelbir2014]、blocres [@cardone2013] | 局部解析度 | 解析度在各區域差很多 |
 | LocScale [@jakobi2017] | 以參考模型調整局部振幅 | 已有初步原子模型 |
 | DeepEMhancer [@sanchezgarcia2021] | 網路後處理 | 輔助看圖與建模；量化分析仍用原始密度圖 |
-| [ModelAngelo](https://github.com/3dem/model-angelo) [@jamali2024] | 圖神經網路加隱藏馬可夫模型 | 約 4 Å 以內、想自動建模或辨認未知蛋白 |
+| [ModelAngelo](https://github.com/3dem/model-angelo) [@jamali2024] | 圖神經網路加隱藏馬可夫模型 | 解析度約 4 Å 或更好、想自動建模或辨認未知蛋白 |
 | Phenix [@afonine2018]、Coot | 模型精修與手動修正 | 完成並驗證原子模型 |
 | Q-score [@pintilie2020] | 每個原子周圍的密度與理想高斯的相關 | 檢查局部是否真的看得到原子 |
 

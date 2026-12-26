@@ -1,4 +1,4 @@
-"""ASPIRE 的 common line 方法：投票同步化、三倍矩陣同步化與 SDP。"""
+"""ASPIRE 的共同線方法：投票同步化、三倍矩陣同步化與 SDP。"""
 from _asp import VERSION
 import numpy as np
 from aspire.abinitio import CLSync3N, CLSyncVoting, CommonlineSDP

@@ -26,7 +26,7 @@ for M in Ms:
 # hide
 cor = [np.corrcoef(a.ravel(), ref.ravel())[0, 1] for a in imgs]; k = np.hypot(np.fft.fftfreq(L)[:, None], np.fft.fftfreq(L)[None]) * L
 bands = [(1, 5), (5, 10), (10, 20), (20, 32)]; B = np.array([[m[(k >= a) & (k < b)].mean() for a, b in bands] for m in mse])
-amp = np.sum(imgs[-1] * ref); print("張數與參考的相關係數：", {m: round(float(c), 3) for m, c in zip(Ms, cor)}); print(f"平均影像沿參考方向的振幅 {amp:.2f} σ，單張最大相關的平均 {peak:.2f} σ，√(2 log d) = {np.sqrt(2*np.log(L*L)):.2f}")
+amp = np.sum(imgs[-1] * ref); print("不同張數下，平均與參考的相關係數：", {m: round(float(c), 3) for m, c in zip(Ms, cor)}); print(f"平均影像沿參考方向的振幅 {amp:.2f} σ，單張最大相關的平均 {peak:.2f} σ，√(2 log d) = {np.sqrt(2*np.log(L*L)):.2f}")
 fig, ax = plt.subplots(1, 6, figsize=(13.4, 2.5), width_ratios=[1, 1, 1, 1, 1, 1.7]); show(ax[0], ref, "參考"); show(ax[1], rng.normal(size=(L, L)), "一張輸入")
 for a, i in zip(ax[2:5], (0, 2, 3)): show(a, imgs[i], f"{Ms[i]:,} 張平均")
 for j, (a, b) in enumerate(bands): ax[5].loglog(Ms, B[:, j], "o-", ms=4, lw=1.4, label=f"{a}–{b}")
